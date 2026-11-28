@@ -2179,7 +2179,20 @@ function dexOne(n){const M=META[n],cc=G.dex.c[M.dex],L=LOC[n]||[];const evFrom=S
     p.querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>{const a=+x.dataset.go;if(!G.party.length){toast('먼저 첫 포켓몬을 받아요');return}if(SCENE!=='over')return;closePanel(1);navSet(a,n,'auto')});const wb=p.querySelector('#dWm');if(wb)wb.onclick=()=>{WM.pk=n;WM.hl=n;const L=LOC[n]||[];WM.sel=L.length?L.slice().sort((a,b)=>(areaOpen(b)-areaOpen(a))||Math.abs(a-G.a)-Math.abs(b-G.a))[0]:G.a;worldOpen()}})}
 function buildLoc(){LOC={};window.LOCG={};for(let a=1;a<NA;a+=2){if(a===18)continue;const T=encTable(a);for(const e of T.g.concat(T.w)){(LOC[e.n]=LOC[e.n]||[]);if(!LOC[e.n].includes(a))LOC[e.n].push(a)}for(const e of T.g){(LOCG[e.n]=LOCG[e.n]||[]);if(!LOCG[e.n].includes(a))LOCG[e.n].push(a)}}}
 // ---------- 저장 ----------
-function save(){if(!G)return;G.x=P.x;G.y=P.y;G.dir=P.dir;G.t=Date.now();LS.set('pka-save:'+(G.name||'처음 기록'),G)}
+// 11/29 저장 지키기: ① 저장 공간이 꽉 차면 지워도 되는 것(캐시)부터 지우고 다시 저장 ② 폰 안 다른 저장소(IndexedDB)에도 한 벌 더 저장
+//                  ③ 다른 창에서 같은 기록을 쓰고 있으면 이 창은 저장을 멈춰요 (예전 창이 새 기록을 덮어쓰는 것 막기)
+let SVLOCK=0,SVWARN=0,SVIDB=0;const SVTAB=Math.random().toString(36).slice(2,8);
+function svIdb(k,str){try{const r=indexedDB.open('pka-sv',1);r.onupgradeneeded=()=>{try{r.result.createObjectStore('s')}catch(e){}};r.onsuccess=()=>{try{const db=r.result;const tx=db.transaction('s','readwrite');tx.objectStore('s').put(str,k);tx.oncomplete=()=>db.close()}catch(e){}}}catch(e){}}
+function svIdbGet(k){return new Promise(res=>{try{const r=indexedDB.open('pka-sv',1);r.onupgradeneeded=()=>{try{r.result.createObjectStore('s')}catch(e){}};r.onerror=()=>res(null);r.onsuccess=()=>{try{const db=r.result;const q=db.transaction('s','readonly').objectStore('s').get(k);q.onsuccess=()=>{db.close();try{res(q.result?JSON.parse(q.result):null)}catch(e){res(null)}};q.onerror=()=>{db.close();res(null)}}catch(e){res(null)}}}catch(e){res(null)}})}
+function svFree(){const kill=['pka-om','pka-meta','pka-fxed-srv','pka-chat'];for(const k of kill)try{localStorage.removeItem(k)}catch(e){}}
+let SVBC=null;try{SVBC=new BroadcastChannel('pka-tab');SVBC.onmessage=e=>{try{const d=e.data||{};if(!G||d.id===SVTAB||d.n!==(G.name||'처음 기록'))return;if(document.hidden||d.k==='claim')svLockNow()}catch(_){}}}catch(e){}
+function svLockNow(){if(SVLOCK)return;SVLOCK=1;try{const o=document.createElement('div');o.id='svLock';o.innerHTML='<div class="gmw"><div class="gmt">다른 창에서 게임 중이에요</div><p>같은 기록이 다른 창(탭)에서 열려 있어요.<br>기록이 꼬이지 않게 <b>이 창은 저장을 멈췄어요.</b><br>이 창을 닫거나, 아래 버튼으로 최신 기록을 불러와요.</p><div class="gmb"><button class="main">최신 기록 불러오기</button></div></div>';o.style.cssText='position:fixed;inset:0;z-index:200000;background:rgba(5,8,20,.82);display:flex;align-items:center;justify-content:center';o.querySelector('button').onclick=()=>location.reload();document.body.appendChild(o)}catch(e){}}
+document.addEventListener('visibilitychange',()=>{try{if(!document.hidden&&G&&!SVLOCK&&SVBC)SVBC.postMessage({k:'claim',id:SVTAB,n:G.name||'처음 기록'})}catch(e){}});
+function save(){if(!G||SVLOCK)return;G.x=P.x;G.y=P.y;G.dir=P.dir;G.t=Date.now();const k='pka-save:'+(G.name||'처음 기록');let str;try{str=JSON.stringify(G)}catch(e){return}
+  let ok=true;try{localStorage.setItem(k,str)}catch(e){ok=false;svFree();try{localStorage.setItem(k,str);ok=true}catch(e2){}}
+  if(!ok&&!SVWARN){SVWARN=1;try{toast('폰 저장 공간이 꽉 찼어요! 다른 저장소에 대신 저장했어요. 안 쓰는 앱·사진을 정리해 주세요')}catch(e){}}
+  const now=Date.now();if(!ok||now-SVIDB>4000){SVIDB=now;svIdb(k,str)}
+  try{if(SVBC&&!document.hidden)SVBC.postMessage({k:'save',id:SVTAB,n:G.name||'처음 기록'})}catch(e){}}
 function newGame(){G={v:1,seed:ri(1,1e8),a:0,x:10,y:12,dir:3,party:[],box:[],bag:{},money:3000,badges:0,dex:{s:{},c:{}},beat:{},got:{},visit:{0:1},heal:{a:0,x:4,y:15},flags:{},opt:{catchNew:true},fast:0,autoBattle:0}}
 
 // 이름 바꾸기 (나 · 라이벌)
@@ -5204,6 +5217,9 @@ function start(sv,name){G=sv||null;if(!G){newGame();G.name=name}try{ncRefund(G)}
   for(const k in AREAS)delete AREAS[k];buildLoc();if(!sv&&RESOK){G.mapv=2;const A0=genArea(0);G.x=A0.spawn.x;G.y=A0.spawn.y;G.dir=0;G.heal={a:0,x:A0.spawn.x,y:A0.spawn.y}}else resFixSave();for(const m of G.party)askEvo(META[m.n].dex);
   bt('title').classList.remove('on');SCENE='over';place(G.a,G.x,G.y,G.dir);refreshSpr();hud();
   if(!sv)say(['<b>'+esc(G.name)+'</b>, 포켓몬 어드벤처에 온 걸 환영해!','이곳은 '+TOWNS[0]+'. 먼저 <b>포켓몬 연구소</b>에서 첫 포켓몬을 받아요.','화면 위 「▶ 자동」을 누르면 다음 할 일을 알아서 진행해요. 방향 버튼을 누르면 직접 움직여요!'])}
+// 11/29 켤 때 IndexedDB 에 더 최근 기록이 있으면(저장 공간이 꽉 차서 일반 저장이 실패했던 경우) 그걸로 이어해요
+const SVNEW={};(async()=>{try{for(const n of LS.get('pka-slots',[])){const k='pka-save:'+n,b=await svIdbGet(k);if(!b)continue;let a=null;try{a=JSON.parse(localStorage.getItem(k)||'null')}catch(e){}if(!a||((b.t||0)>(a.t||0)&&(b.lbN|0)>=(a.lbN|0)))SVNEW[n]=b}}catch(e){}})();
+{const _st=start;start=function(sv,name){try{const n=sv&&sv.name&&String(sv.name).split('#')[0],b=n&&SVNEW[n];if(b&&(b.t||0)>(sv.t||0)){delete SVNEW[n];arguments[0]=b;setTimeout(()=>{try{toast('더 최근 기록을 찾아서 불러왔어요')}catch(e){}},800)}}catch(e){}return _st.apply(this,arguments)}}
 bt('tNew').onclick=()=>{sfx('tap');const k=bt('tName').value.trim().slice(0,8);if(!k){bt('tName').focus();toast('아이 이름을 써 주세요');return}const num=normNum(bt('tNum').value);if(num&&num.length<10){toast('폰 번호를 다시 확인해 주세요');return}if(LS.get('pka-save:'+k,null)&&!confirm(k+'의 기록이 이미 있어요. 처음부터 다시 할까요?'))return;const L=LS.get('pka-slots',[]);if(!L.includes(k))L.push(k);LS.set('pka-slots',L);start(null,k);if(num){G.num=num;save()}};
 bt('tOp').onclick=()=>operLogin();bt('tSync').onclick=async()=>{const T=bt('tInfo');T.textContent='☁ 출결 서버에 연결하는 중…';let r=null;try{r=await UP.syncCloud(t=>T.textContent='☁ '+t,false)}catch(e){T.textContent='받기 실패: '+e.message;return}if(r===null&&/없어요|취소|못 받|실패/.test(T.textContent))return;LS.set('pka-meta',{});title(1)};
 bt('tZip').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;const T=bt('tInfo');try{await UP.importFiles(fs,t=>T.textContent=t)}catch(err){T.textContent='넣기 실패: '+err.message;return}LS.set('pka-meta',{});title()};
@@ -9578,6 +9594,7 @@ try{HUB.unshift({k:'dskin',n:'💥 데미지 스킨',d:'때릴 때 나오는 숫
 // ---------- 📢 업데이트 소식 ----------
 // 새 업데이트마다 맨 위에 하나씩 추가 (v를 올리면 다음에 켤 때 한 번 자동으로 보여 줘요)
 const NEWS=[
+ {v:2026112901,date:'11월 29일',t:'기록이 되돌아가던 문제',items:[{img:"",h:"명계 갔는데 하계로 돌아와요",p:["폰 저장 공간이 꽉 차면 저장이 <b>몰래 실패</b>해서, 다시 켜면 예전 기록으로 돌아갔어요.","이제 꽉 차면 지워도 되는 임시 자료부터 지우고 다시 저장하고, <b>폰 안 다른 저장소에도 한 벌 더</b> 저장해요. 켤 때 더 최근 기록으로 이어해요.","같은 기록을 <b>창 두 개</b>로 열면 예전 창이 새 기록을 덮어쓸 수 있었어요. 이제 예전 창은 저장을 멈추고 알려 줘요."]}]},
  {v:2026112805,date:'11월 28일',t:'하계 · 명계 경험치 폭발',items:[{img:"",h:"경험치 엄청 빠르게",p:["<b>하계</b>: 경험치 ×0.5 → <b>×5</b> (10배 빨라요)","<b>명계</b>: 경험치 ×0.5 → <b>×10</b> (20배 빨라요)","경험치 2배 아이템과도 함께 적용돼요."]}]},
  {v:2026112804,date:'11월 28일',t:'한계돌파 규칙 고침',items:[{img:"",h:"낮은 난이도 챔피언은 연습",p:["지금까지 가 본 <b>가장 높은 난이도</b>보다 낮은 곳에서 챔피언이 되면 <b>연습</b>이에요. 한계돌파(환생) · 다음 난이도로 넘어가지 않아요.","예: 하계까지 가 봤다면 천상계나 그 아래 챔피언은 연습. 한계돌파는 하계 챔피언부터."]}]},
  {v:2026112803,date:'11월 28일',t:'폰 발열 줄임',items:[{img:"",h:"폰이 뜨거워지던 문제",p:["화면 크기 자동으로 화면을 줄인 만큼 게임 그림을 <b>쓸데없이 크게(약 1.8배)</b> 그리고 있었어요.","이제 폰 화면에 맞는 크기로만 그려서 <b>덜 뜨겁고 배터리도 덜 써요</b>. 전투 · 월드보스 · 미니게임 모두 적용."]}]},
