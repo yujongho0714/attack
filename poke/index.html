@@ -5911,6 +5911,13 @@ setInterval(async()=>{try{if(!G||BANDONE||isGM())return;await banLoad();if(!G.pi
   const o=document.createElement('div');o.id='gmPw';o.innerHTML='<div class="gmw"><div class="gmt">계정이 삭제됐어요</div><p>운영자가 이 계정을 삭제했어요. 궁금한 점은 관장님께 여쭤 보세요.</p><div class="gmb"><button class="main" id="gmYes">확인</button></div></div>';document.body.appendChild(o);o.querySelector('#gmYes').onclick=()=>location.reload()}catch(e){}},20000);
 // 같은 번호로 새로 만들어도 막아요
 {const _rp=rankPush;rankPush=async function(){try{await banLoad();if(G&&(BANS.has(G.pid)||(G.num&&BANN.has(await banNumH(G.num)))))return false}catch(e){}return _rp.apply(this,arguments)}}
+// ---------- 11/29 관장님이 멀리서 한계돌파 1회 주기 (서명된 것만 · 한 번씩) ----------
+async function lbGive(pid,name){if(!isGM())return false;const sec=Math.floor(Date.now()/1000),id='c~'+pid+'~'+sec.toString(36)+Math.random().toString(36).slice(2,5),t=sec*1048576+await gmMac(id,name||'',1,sec);return await fsPut('gmgift',id,name||'',1,t)}
+let LBGT=0;
+setInterval(async()=>{try{if(!G||!G.pid||isGM()||SCENE!=='over'||DLG.on||PANEL||G.chapPend||_chapRun)return;if(Date.now()-LBGT<60000)return;LBGT=Date.now();
+  const L=await fsList('gmgift');if(!L)return;G.lbGot=G.lbGot||{};
+  for(const x of L){if(!x.id.startsWith('c~'+G.pid+'~')||G.lbGot[x.id])continue;const sec=Math.floor(x.t/1048576);if(await gmMac(x.id,x.name,x.v,sec)!==x.t%1048576)continue;if(x.v!==1)continue;
+    G.lbGot[x.id]=1;G.chapPend=DIFF()+1;window.__chapForce=1;save();await say(['<b>관장님이 한계돌파 1회를 선물했어요!</b>','지금 바로 한계돌파를 진행해요.']);setTimeout(()=>{try{chapAuto()}catch(e){}},200);return}}catch(e){}},15000);
 // ---------- 관장님 계정 관리 창 ----------
 const ACF={q:'',list:null,busy:0};
 async function acOpen(){if(!isGM()){toast('관장님(GM)만 쓸 수 있어요');return}if(!ACPRIV){const ok=await new Promise(done=>{const o=document.createElement('div');o.id='gmPw';o.innerHTML=`<div class="gmw"><div class="gmt">계정 관리</div><p>번호를 보려면 관장님 비밀번호를 한 번 더 넣어 주세요.</p><input type="password" id="gmIn" autocomplete="off" placeholder="비밀번호"><p class="gme"></p><div class="gmb"><button id="gmNo">닫기</button><button id="gmYes" class="main">열기</button></div></div>`;document.body.appendChild(o);
@@ -5921,10 +5928,12 @@ async function acOpen(){if(!isGM()){toast('관장님(GM)만 쓸 수 있어요');
   try{const RL=await acRankList();for(const x of RL){if(!by.has(x.pid))by.set(x.pid,{pid:x.pid,name:x.name,num:'',t:0,b:0,un:1})}}catch(e){}
   ACF.list=[...by.values()].sort((a,b)=>b.t-a.t);acDraw()}
 function acDraw(){const fmt=n=>String(n).replace(/^(\d{3})(\d{3,4})(\d{4})$/,'$1-$2-$3');const q=ACF.q.trim().replace(/-/g,'');const L=(ACF.list||[]).filter(x=>!q||x.name.includes(q)||x.num.includes(q));
-  const row=x=>{const ban=BANS.has(x.pid);return `<div class="acr${ban?' ban':''}"><span><b>${esc(x.name||'(이름 없음)')}</b><small>${x.num?fmt(x.num):'번호 모름'}</small></span><small>${x.un?'랭킹에만 있음 (아직 등록 전)':'배지 '+x.b+' · 마지막 '+new Date(x.t*1000).toLocaleDateString('ko-KR')}</small><button data-ac="${x.pid}" class="${ban?'':'del'}">${ban?'복구':'삭제'}</button></div>`};
+  const row=x=>{const ban=BANS.has(x.pid);return `<div class="acr${ban?' ban':''}"><span><b>${esc(x.name||'(이름 없음)')}</b><small>${x.num?fmt(x.num):'번호 모름'}</small></span><small>${x.un?'랭킹에만 있음 (아직 등록 전)':'배지 '+x.b+' · 마지막 '+new Date(x.t*1000).toLocaleDateString('ko-KR')}</small>${ban?'':`<button data-lbg="${x.pid}">돌파 +1</button>`}<button data-ac="${x.pid}" class="${ban?'':'del'}">${ban?'복구':'삭제'}</button></div>`};
   openPanel('계정 관리 (GM)',`<p class="hhint">게임을 켠 적 있는 계정이에요 (인터넷이 될 때 등록돼요). 도장 명단과 번호를 대조해서, 우리 도장이 아니거나 악용하는 계정은 <b>삭제</b>해요. 삭제하면 모든 랭킹 · 주간 보상에서 빠지고, 그 폰이 인터넷에 연결되면 게임 기록이 지워져요. 같은 번호로 새로 만들어도 막혀요.</p>
    <input id="acQ" class="gmq" value="${esc(ACF.q)}" placeholder="닉네임이나 번호로 찾기"><div class="acl">${ACF.list===null?'<p class="hhint">불러오는 중…</p>':L.length?L.map(row).join(''):'<p class="hhint">계정이 없어요</p>'}</div><p class="hhint">총 ${(ACF.list||[]).length}명 · 삭제 ${BANS.size}명</p>`,null,p=>{
    const qi=p.querySelector('#acQ');qi.oninput=()=>{ACF.q=qi.value;clearTimeout(qi._t);qi._t=setTimeout(()=>{acDraw();setTimeout(()=>{const x=document.querySelector('#acQ');if(x){x.focus();x.setSelectionRange(x.value.length,x.value.length)}},30)},350)};
+   p.querySelectorAll('[data-lbg]').forEach(b=>b.onclick=()=>{const x=ACF.list.find(y=>y.pid===b.dataset.lbg);if(!x)return;
+     itAsk('<b>'+esc(x.name)+'</b>에게 한계돌파 1회를 줄까요?','그 아이 폰에서 게임을 켜고 인터넷이 연결되면 1분 안에 <b>한계돌파 1회</b>가 진행돼요 (포켓몬 전부 ★+1 · 다음 난이도로). 한 번 누르면 1회예요.',async()=>{if(await lbGive(x.pid,x.name)){sfx('badge');toast(x.name+'에게 한계돌파 1회를 보냈어요')}else toast('보내지 못했어요 · 인터넷을 확인해 주세요')})});
    p.querySelectorAll('[data-ac]').forEach(b=>b.onclick=()=>{const x=ACF.list.find(y=>y.pid===b.dataset.ac);if(!x)return;const ban=BANS.has(x.pid);
      itAsk(ban?'<b>'+esc(x.name)+'</b> 계정을 복구할까요?':'<b>'+esc(x.name)+'</b> ('+fmt(x.num)+') 계정을 정말 삭제할까요?',ban?'다시 랭킹에 나오고 게임할 수 있어요 (지워진 기록은 돌아오지 않아요).':'모든 랭킹에서 빠지고, 그 폰의 게임 기록이 지워져요.',async()=>{if(await banSet(x.pid,x.num,x.name,!ban)){sfx(ban?'get':'hit');toast(ban?'복구했어요':'삭제했어요');acDraw()}else toast('실패 · 인터넷을 확인해 주세요')})})})}
 // GM 창에 「계정 관리」 버튼
