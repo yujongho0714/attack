@@ -2262,6 +2262,7 @@ function operOpen(){if(!OPER.on&&!(typeof isGM==='function'&&isGM())){operLogin(
   <label><input type="checkbox" id="xSh"> ✨이로치 (새로 만들 때)</label><label><input type="checkbox" id="xMx" checked> 기술 레벨 최대</label>
   <div><button class="it" id="xGo">적용</button><button class="it" id="xFull">풀한계돌파 · 풀각성 · Lv.1100 채우기</button><button class="it" id="xAll">내 포켓몬 전부 풀한계돌파 · 풀각성</button><button class="it" id="xClr">옛 실험 환생 풀기</button></div>
   <p class="hhint" style="font-size:12px">한계돌파 ★ 하나마다 레벨 제한 +100 · 능력치 +4%, 각성 ★ 하나마다 능력치 +6%예요. 레벨은 「100 + 100 × 한계돌파★」까지(★10 = Lv.1100). 기술칸은 비워 두면 그대로예요.</p>
+  <h4>한계돌파 1회 주기 (기록이 날아간 아이 살려 주기)</h4><p class="hhint" style="font-size:12px">지금 <b>${lbN()}돌파 · ${DNAME[DIFF()]}</b> → 누르면 <b>${lbN()+1}돌파 · ${DNAME[Math.min(9,DIFF()+1)]}</b>. 챔피언을 이긴 것처럼 한계돌파가 진행돼요 (포켓몬 전부 ★+1 · 다음 난이도로 처음부터).</p><div><button class="it" id="oChap">한계돌파 1회 주기</button></div>
   <h4>난이도 바꾸기 (운영자는 위 · 아래 모두 가능)</h4><div class="nw"><select id="xDf">${DNAME.map((n,i)=>`<option value="${i}" ${i===DIFF()?'selected':''}>${n}</option>`).join('')}</select><button class="it" id="xDfGo">이 난이도로</button></div>
   <h4>가방 · 돈 · 진행</h4><div><button class="it" id="oItem">아이템 99개씩</button><button class="it" id="oMoney">💰 +100000</button><button class="it" id="oBadge">배지 8개</button><button class="it" id="oChamp">챔피언 클리어</button><button class="it" id="oDex">도감 전부 잡음</button><button class="it" id="oVisit">마을 전부 가 봄</button><button class="it" id="oTest">🛠 테스트 모드 켜기/끄기</button><button class="it" id="oFx">🎬 기술 이펙트 관리자</button><button class="it" id="oNc">🆕 신캐 (추가 캐릭터)</button></div>
   <label><input type="checkbox" id="oGod" ${OPER.god?'checked':''}> 무적 (내 포켓몬 체력이 안 닳음)</label><label><input type="checkbox" id="oOne" ${OPER.one?'checked':''}> 한 방에 쓰러뜨리기</label><label><input type="checkbox" id="oNoEnc" ${G.repel>9e8?'checked':''}> 야생 포켓몬 안 나오기</label>
@@ -2287,6 +2288,7 @@ function operOpen(){if(!OPER.on&&!(typeof isGM==='function'&&isGM())){operLogin(
     q('#xFull').onclick=()=>{q('#xLv').value=100+100*LBMAX;q('#xRb').value=LBMAX;q('#xAw').value=AWMAX;toast('한계돌파 ★'+LBMAX+' · 각성 ★'+AWMAX+' · Lv.'+(100+100*LBMAX)+' 으로 채웠어요 · 「적용」을 눌러요')};
     q('#xAll').onclick=()=>{if(!G.party.length&&!G.box.length){toast('포켓몬이 없어요');return}for(const m of [...G.party,...G.box]){delete m.gmrb;m.lb=LBMAX;m.lv=lvCapOf(m);m.exp=expAt(m.lv);m.aw=AWMAX;m.hp=stOf(m)[0]}try{lbTopUpd()}catch(e){}xDone('✅ 내 포켓몬 '+(G.party.length+G.box.length)+'마리 한계돌파 ★'+LBMAX+' · 각성 ★'+AWMAX+' · Lv.'+(100+100*LBMAX))};
     q('#xClr').onclick=()=>{for(const m of [...G.party,...G.box]){delete m.gmrb;try{m.hp=Math.min(m.hp,stOf(m)[0])}catch(e){}}xDone('✅ 옛 실험 환생을 풀었어요 (한계돌파 · 각성 · 레벨은 그대로)')};
+    q('#oChap').onclick=async()=>{const d0=DIFF(),n0=lbN();if(!confirm(G.name+'\n'+n0+'돌파 · '+DNAME[d0]+'  →  '+(n0+1)+'돌파 · '+DNAME[Math.min(9,d0+1)]+'\n\n한계돌파를 1회 줄까요?'))return;closePanel(1);G.chapPend=d0+1;window.__chapForce=1;save();setTimeout(()=>{try{chapAuto()}catch(e){}},300)};
     q('#xDfGo').onclick=()=>{G.opt=G.opt||{};G.opt.diff=+q('#xDf').value;save();toast('난이도: '+DNAME[DIFF()]);operOpen()};
     const lvAll=k=>{for(const m of G.party){const S0=stOf(m);m.lv=k(m);m.exp=expAt(m.lv);const S1=stOf(m);m.hp=Math.max(1,m.hp+S1[0]-S0[0]);m.evoReady=1;for(const [l,id] of learnset(META[m.n]))if(l<=m.lv&&!m.moves.includes(id)){if(m.moves.length>=4)m.moves.shift();m.moves.push(id)}}save();operOpen()};
     q('#oLv').onclick=()=>lvAll(m=>Math.min(lvCapOf(m),m.lv+10));q('#oLv100').onclick=()=>lvAll(m=>lvCapOf(m));q('#oHeal').onclick=()=>{healAll();save();toast('✅ 회복')};q('#oEvo').onclick=()=>{closePanel(1);evolveAfterMenu()};
@@ -4660,7 +4662,8 @@ async function chapAuto(){
   if(!G||!G.chapPend||_chapRun)return;
   const cd=G.chapPend-1;
   try{dTopUpd()}catch(e){}
-  if(cd<Math.max(G.rbd||0,G.dTop||0)){G.chapPend=0;save();try{say(['<b>'+DNAME[cd]+'</b> 챔피언 승리! (연습)','이미 <b>'+DNAME[G.dTop]+'</b>까지 가 봤기 때문에 한계돌파는 안 돼요.','한계돌파는 지금까지 가 본 <b>가장 높은 난이도</b>에서 챔피언이 되면 해요.'])}catch(e){}return}   // 11월 28일: 가 본 가장 높은 난이도보다 낮은 곳의 챔피언은 연습 (아래 난이도로 내려가 환생 반복 막기)
+  const _frc=!!window.__chapForce;window.__chapForce=0;
+  if(!_frc&&cd<Math.max(G.rbd||0,G.dTop||0)){G.chapPend=0;save();try{say(['<b>'+DNAME[cd]+'</b> 챔피언 승리! (연습)','이미 <b>'+DNAME[G.dTop]+'</b>까지 가 봤기 때문에 한계돌파는 안 돼요.','한계돌파는 지금까지 가 본 <b>가장 높은 난이도</b>에서 챔피언이 되면 해요.'])}catch(e){}return}   // 11월 28일: 가 본 가장 높은 난이도보다 낮은 곳의 챔피언은 연습 (아래 난이도로 내려가 환생 반복 막기)
   _chapRun=1;
   try{
     const d=Math.min(9,cd+1),n=lbN()+1,cap=rbCap(n),tot=G.party.length+G.box.length;
