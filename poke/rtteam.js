@@ -1269,6 +1269,9 @@ function stop(r){
   try{const hpBy=Object.assign({},W.hpBy);hpBy[W.me.mon.uid]=W.me.hp/(W.me.hm||1);W.ents.filter(e=>e.side===0).forEach(e=>{if(e.mon&&e.mon.uid!=null)hpBy[e.mon.uid]=e.hp/(e.hm||1)});window.RTB3.last={foeList:W.ents.filter(e=>e.side===1).map(e=>e.hp),r,meHp:W.me.hp/(W.me.hm||1),meMax:W.me.max/(W.me.hm||1),foeHp:W.foe.hp,foeMax:W.foe.max,time:W.time,meUid:W.me.mon.uid,hpBy,used:W.used.slice()}}catch(er){}   // 6F-2: 진짜 전투가 체력을 되받아 감
   const res=W.res;W=null;res(r);
 }
+function rtErr(er){try{window.__rtErr=String(er&&er.stack||er).slice(0,600);console.warn('rt loop',er);if(!W)return;W.errN=(W.errN||0)+1;
+  if(W.errN===20){const d=document.createElement('div');d.style.cssText='position:absolute;left:50%;top:40%;transform:translateX(-50%);z-index:99;background:#5a0a20;color:#fff;border:3px solid #ffd23f;padding:10px 14px;font:900 14px Galmuri11,sans-serif;text-align:center';d.innerHTML='전투 화면에 문제가 생겼어요<br><small>잠시 뒤 자동으로 돌아가요 · 이 화면을 찍어 관장님께 보여 주세요</small><br><small style="font:11px monospace;color:#ffd0d0">'+String(er&&er.message||er).replace(/[<>&]/g,'').slice(0,90)+' @'+String(er&&er.stack||'').split('\n')[1].replace(/[<>&]/g,'').replace(/.*\//,'').slice(0,40)+'</small>';W.root.appendChild(d)}
+  if(W.errN>=90){const live=(W.ents||[]).filter(e=>e.side===1&&e.hp>0).length;const fo=W.foe&&W.foe.hp<=0;if(!W.forceEnd)W.forceEnd=W.over||((W.ents&&!live)||fo?'win':'quit')}}catch(e2){}}
 async function start(ctx){
   if(W)return 'quit';
   C=ctx;
@@ -1298,12 +1301,13 @@ async function start(ctx){
     const loop=now=>{
       if(!W||W.stopped)return;
       let dt=Math.min(.1,(now-last)/1000);last=now;acc+=dt*(W.fast?2:1);let n=0;   // 9O: 2배속
-      if(W.paused){acc=0}else while(acc>=TICK&&n<(W.fast?10:5)){update();acc-=TICK;n++;if(W.over)W.overT+=TICK}
+      if(W.paused){acc=0}else while(acc>=TICK&&n<(W.fast?10:5)){try{update()}catch(er){rtErr(er)}acc-=TICK;n++;if(W.over)W.overT+=TICK}
       if(n>=(W.fast?10:5))acc=0;
       if(C.autoMe){if(W.over&&W.overT>1.6&&!W.pp&&!W.ip){stop(W.over);return}
         if(W.autoTag){const a=autoNow(),tx='⚔ '+W.ents.filter(e=>e.side===0).length+'대'+W.ents.filter(e=>e.side===1).length+' 자동 대전';if(W.autoTag._t!==tx){W.autoTag._t=tx;W.autoTag.textContent=tx;W.autoTag.style.color=a?'#9bf0a8':'#ffd23f';W.autoTag.style.borderColor=a?'#9bf0a8':'#ffd23f'}}}
       if(fxOn()&&!W.paused){try{C.fxe.FX2.update(dt);C.fxe.VFX.update(dt)}catch(er){}}
-      render();
+      try{render()}catch(er){rtErr(er)}
+      if(!W||W.stopped)return;if(W.forceEnd){stop(W.forceEnd);return}
       W.raf=requestAnimationFrame(loop)};
     W.raf=requestAnimationFrame(loop);
   });

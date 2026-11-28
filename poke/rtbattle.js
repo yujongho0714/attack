@@ -2119,6 +2119,9 @@ function tutStart(){W.tut={n:0};const o=document.createElement('div');o.style.cs
 function tutRoll(){if(!W.tut)return;W.tut.n++;const c=W.tutEl&&W.tutEl.querySelector('.tutc');if(c){c.textContent=W.tut.n+' / '+TUTN;c.style.animation='none';void c.offsetWidth;c.style.animation='tutpop .3s'}
   try{C.sfx&&C.sfx('tap')}catch(e){}
   if(W.tut.n>=TUTN){const el=W.tutEl;W.tut=null;if(c)c.innerHTML='완벽해요! 이제 싸워요! ⚔';try{C.sfx&&C.sfx('badge')}catch(e){}try{C.onRollTut&&C.onRollTut()}catch(e){}setTimeout(()=>{try{el.remove()}catch(e){}},1300)}}
+function rtErr(er){try{window.__rtErr=String(er&&er.stack||er).slice(0,600);console.warn('rt loop',er);if(!W)return;W.errN=(W.errN||0)+1;
+  if(W.errN===20){const d=document.createElement('div');d.style.cssText='position:absolute;left:50%;top:40%;transform:translateX(-50%);z-index:99;background:#5a0a20;color:#fff;border:3px solid #ffd23f;padding:10px 14px;font:900 14px Galmuri11,sans-serif;text-align:center';d.innerHTML='전투 화면에 문제가 생겼어요<br><small>잠시 뒤 자동으로 돌아가요 · 이 화면을 찍어 관장님께 보여 주세요</small><br><small style="font:11px monospace;color:#ffd0d0">'+String(er&&er.message||er).replace(/[<>&]/g,'').slice(0,90)+' @'+String(er&&er.stack||'').split('\n')[1].replace(/[<>&]/g,'').replace(/.*\//,'').slice(0,40)+'</small>';W.root.appendChild(d)}
+  if(W.errN>=90){const live=(W.ents||[]).filter(e=>e.side===1&&e.hp>0).length;const fo=W.foe&&W.foe.hp<=0;if(!W.forceEnd)W.forceEnd=W.over||((W.ents&&!live)||fo?'win':'quit')}}catch(e2){}}
 async function start(ctx){
   if(W)return 'quit';
   C=ctx;
@@ -2170,13 +2173,14 @@ async function start(ctx){
       autoQ(raw);
       if(W.skipBtn&&!W.skip&&W.skipBtn.style.display==='none'&&W.time+((C.skipT0&&C.skipT0())||0)>=C.skipAfter)W.skipBtn.style.display='';
       if(W.skip){const t0=performance.now();W.paused=false;try{if(W.pp)closeParty();if(W.ip)closeItems()}catch(er){}W.manT=null;while(!W.over&&performance.now()-t0<14){for(let k=0;k<40&&!W.over;k++)update()}if(W.over){stop(W.over);return}try{render()}catch(er){}W.raf=requestAnimationFrame(loop);return}
-      if(W.paused){acc=0}else while(acc>=TICK&&n<(W.fast?10:5)){update();acc-=TICK;n++;if(W.over)W.overT+=TICK}
+      if(W.paused){acc=0}else while(acc>=TICK&&n<(W.fast?10:5)){try{update()}catch(er){rtErr(er)}acc-=TICK;n++;if(W.over)W.overT+=TICK}
       if(n>=(W.fast?10:5))acc=0;
       if(W.autoUpd&&W.autoBtn&&W.autoBtn._s!==W.autoOn){W.autoBtn._s=W.autoOn;W.autoUpd()}
       if(W.autoOn){if(W.over&&W.overT>1.6&&!W.pp&&!W.ip){stop(W.over);return}
         if(W.autoTag){const a=autoNow(),tx=a?'🤖 자동 전투 중 · 화면을 만지면 직접 조작':'✋ 직접 조작 중 · 손 떼면 자동';if(W.autoTag._t!==tx){W.autoTag._t=tx;W.autoTag.textContent=tx;W.autoTag.style.color=a?'#9bf0a8':'#ffd23f';W.autoTag.style.borderColor=a?'#9bf0a8':'#ffd23f'}}}
       if(fxOn()&&!W.paused){try{C.fxe.FX2.update(dt);C.fxe.VFX.update(dt)}catch(er){}}
-      render();
+      try{render()}catch(er){rtErr(er)}
+      if(!W||W.stopped)return;if(W.forceEnd){stop(W.forceEnd);return}
       W.raf=requestAnimationFrame(loop)};
     W.raf=requestAnimationFrame(loop);
   });

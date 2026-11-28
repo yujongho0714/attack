@@ -376,6 +376,9 @@ function stop(r){
   try{const E=window.BEAMFX&&BEAMFX.engine;if(E&&E.config&&window._wbWS)E.config.widthScale=window._wbWS}catch(er){}W.ui.root.remove();const res=W.res;W=null;res(r);
 }
 
+function rtErr(er){try{window.__rtErr=String(er&&er.stack||er).slice(0,600);console.warn('rt loop',er);if(!W)return;W.errN=(W.errN||0)+1;
+  if(W.errN===20){const d=document.createElement('div');d.style.cssText='position:absolute;left:50%;top:40%;transform:translateX(-50%);z-index:99;background:#5a0a20;color:#fff;border:3px solid #ffd23f;padding:10px 14px;font:900 14px Galmuri11,sans-serif;text-align:center';d.innerHTML='전투 화면에 문제가 생겼어요<br><small>잠시 뒤 자동으로 돌아가요 · 이 화면을 찍어 관장님께 보여 주세요</small><br><small style="font:11px monospace;color:#ffd0d0">'+String(er&&er.message||er).replace(/[<>&]/g,'').slice(0,90)+' @'+String(er&&er.stack||'').split('\n')[1].replace(/[<>&]/g,'').replace(/.*\//,'').slice(0,40)+'</small>';(W.root||document.getElementById('wbsRoot')||document.body).appendChild(d)}
+  if(W.errN>=90){const live=(W.ents||[]).filter(e=>e.side===1&&e.hp>0).length;const fo=W.foe&&W.foe.hp<=0;if(!W.forceEnd)W.forceEnd=W.over||((W.ents&&!live)||fo?'win':'quit')}}catch(e2){}}
 async function start(ctx){
   if(W)return 'quit';
   C=Object.assign({minSkip:120,maxTime:300,SC:1},ctx);
@@ -404,13 +407,14 @@ async function start(ctx){
         while(acc>=TICK&&n<5){
           // 키보드 방향 합치기
           const K=W.keys;W.in.dx=(K.r-K.l);W.in.dy=(K.d-K.u);if(W.in.dx||W.in.dy){const L=Math.hypot(W.in.dx,W.in.dy);W.in.dx/=L;W.in.dy/=L}
-          if(!W.over){W.delays=W.delays.filter(d=>{d.t-=TICK;if(d.t<=0){d.f();return false}return true});update()}else W.overT+=TICK;
+          if(!W.over){try{W.delays=W.delays.filter(d=>{d.t-=TICK;if(d.t<=0){d.f();return false}return true});update()}catch(er){rtErr(er)}}else W.overT+=TICK;
           acc-=TICK;n++}
         if(n>=5)acc=0;
       }else acc=0;
       if(W.over&&W.overT>1.8){stop(W.over);return}
       if(W.over&&W.ff)W.ff=0;
-      render();
+      try{render()}catch(er){rtErr(er)}
+      if(!W||W.stopped)return;if(W.forceEnd){stop(W.forceEnd);return}
       W.raf=requestAnimationFrame(loop)};
     W.raf=requestAnimationFrame(loop);
   });
