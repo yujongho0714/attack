@@ -222,6 +222,7 @@ function finish(r,timeout){
 
 // ---- 그리기 ----
 function render(){
+  try{if(W.cx&&W.cx.isContextLost&&W.cx.isContextLost()){const o=W.ui.cv,n=o.cloneNode(false);o.replaceWith(n);W.ui.cv=n;fit();console.warn('wb canvas restored')}}catch(er){}   // 11/29: 까만 화면 복구
   const cv=W.ui.cv,cx=W.cx,Wd=cv.width,Hd=cv.height;
   const sc=Math.min(Wd/AW,Hd/AH),ox=(Wd-AW*sc)/2,oy=(Hd-AH*sc)/2;W.sc=sc;W.ox=ox;W.oy=oy;
   cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#10142a';cx.fillRect(0,0,Wd,Hd);
@@ -369,7 +370,7 @@ function quitAsk(){
 }
 
 function stop(r){
-  if(!W||W.stopped)return;W.stopped=1;try{C.onProg&&C.onProg(W.dealt)}catch(e){}cancelAnimationFrame(W.raf);
+  if(!W||W.stopped)return;W.stopped=1;try{C.onProg&&C.onProg(W.dealt)}catch(e){}cancelAnimationFrame(W.raf);try{W.ui.cv.width=0;W.ui.cv.height=0}catch(e){}
   removeEventListener('keydown',W.kd);removeEventListener('keyup',W.ku);removeEventListener('resize',W.rs);
   const hpBy={};for(const e of W.allies)hpBy[e.mon.uid]=Math.max(0,e.hp/(e.max/(e.st[0]||1)));   // 장비 전 체력으로 되돌려 저장
   window.WBSW.last={r,bossHp:W.boss.hp,bossMax:W.boss.max,time:W.time,hpBy,meUid:W.me&&W.me.mon.uid,dealt:W.dealt,timeout:W.timeout};
@@ -397,7 +398,7 @@ async function start(ctx){
   buildUI();
   return new Promise(res=>{
     W.res=res;let last=performance.now(),acc=0;
-    const loop=now=>{
+    const loop0=now=>{
       if(!W||W.stopped)return;
       const dt=Math.min(.1,(now-last)/1000);last=now;
       if(W.ff&&!W.over){ // 건너뛰기: 화면 한 번 그릴 때마다 6초치씩 감기
@@ -416,6 +417,7 @@ async function start(ctx){
       try{render()}catch(er){rtErr(er)}
       if(!W||W.stopped)return;if(W.forceEnd){stop(W.forceEnd);return}
       W.raf=requestAnimationFrame(loop)};
+    const loop=now=>{try{loop0(now)}catch(er){try{rtErr(er)}catch(e2){}try{if(W&&!W.stopped){if(W.forceEnd){stop(W.forceEnd);return}W.raf=requestAnimationFrame(loop)}}catch(e3){}}};   // 11/29: 전투 반복이 오류로 통째로 멈추지 않게
     W.raf=requestAnimationFrame(loop);
   });
 }

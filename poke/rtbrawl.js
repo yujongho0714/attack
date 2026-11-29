@@ -849,7 +849,8 @@ function teraFront(e,ty){const cx=W.ctx,vs=e.vis||110,k=performance.now()/1000,t
   for(let i=0;i<6;i++){const a=k*1.4+i*1.047,r=vs*.45,px=e.x+Math.cos(a)*r,py=ty-vs*.25+Math.sin(a)*r*.5;cx.fillStyle=i%2?'#ffffff':C2;cx.beginPath();cx.moveTo(px,py-9);cx.lineTo(px+6,py);cx.lineTo(px,py+9);cx.lineTo(px-6,py);cx.closePath();cx.fill()}
   const u=(performance.now()-(e.teraAt||0))/900;if(u>=0&&u<1){cx.globalAlpha=1-u;cx.strokeStyle='#ffffff';cx.lineWidth=8*(1-u)+2;cx.beginPath();cx.arc(e.x,ty-vs*.25,vs*(.3+u*1.5),0,7);cx.stroke();cx.strokeStyle=C2;cx.lineWidth=4;cx.beginPath();cx.arc(e.x,ty-vs*.25,vs*(.2+u*1.1),0,7);cx.stroke()}
   cx.restore()}
-function render(){try{teraUi()}catch(er){}
+function render(){if(W.ctx&&W.ctx.isContextLost&&W.ctx.isContextLost()){try{const n=W.cv.cloneNode(false);W.cv.replaceWith(n);W.cv=n;W.ctx=n.getContext('2d');W.rs&&W.rs();for(const k in PXC)delete PXC[k];console.warn('rt canvas restored')}catch(er){}}   // 11/29: 폰이 메모리 아끼려 그림판을 버리면(까만 화면) 새로 만들어요
+  try{teraUi()}catch(er){}
   const cv=W.cv,cx=W.ctx,Wd=cv.width,Hd=cv.height;
   const land=Wd>=Hd;
   let viewW=land?AW:Math.min(AW,Math.max(620,Wd/Hd*520));
@@ -1245,7 +1246,7 @@ function buildUI(){
     if(k==='Escape'&&!W.over&&!C.noQuit)stop('quit')};
   W.ku=e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;IN.keys[k]=0};
   addEventListener('keydown',W.kd);addEventListener('keyup',W.ku);
-  W.rs=()=>{const dpr=Math.min(2,devicePixelRatio||1)*(window.VSCALE||1);cv.width=Math.round(innerWidth*dpr);cv.height=Math.round(innerHeight*dpr)};
+  W.rs=()=>{const dpr=Math.min(2,devicePixelRatio||1)*(window.VSCALE||1);W.cv.width=Math.round(innerWidth*dpr);W.cv.height=Math.round(innerHeight*dpr)};
   W.rs();addEventListener('resize',W.rs);
 }
 function updSide(){try{   // 9R: 교대·약 버튼에 남은 시간·개수 표시
@@ -1274,7 +1275,7 @@ function stop(r){
   removeEventListener('keydown',W.kd);removeEventListener('keyup',W.ku);removeEventListener('resize',W.rs);
   try{for(const p of W.proj)if(p.fxa)C.fxe.VFX.stop(p.fxa)}catch(er){}   // 9E: 날아가던 기술 그림(돌·소용돌이)이 다음 전투에 남던 문제
   if(fxOn()){try{for(let i=0;i<4;i++){C.fxe.VFX.update(3)}C.fxe.FX2.clear();C.fxe.VFX.clear&&C.fxe.VFX.clear()}catch(er){}}
-  W.root.remove();IN.keys={};IN.stick={on:0,id:null,sx:0,sy:0,x:0,y:0};IN.press=[];IN.hold={};IN.roll=0;
+  try{W.cv.width=0;W.cv.height=0}catch(er){}W.root.remove();IN.keys={};IN.stick={on:0,id:null,sx:0,sy:0,x:0,y:0};IN.press=[];IN.hold={};IN.roll=0;
   try{const hpBy=Object.assign({},W.hpBy);hpBy[W.me.mon.uid]=W.me.hp/(W.me.hm||1);window.RTBR.last={r,rank:W.rank,place:W.place,meHp:W.me.hp/(W.me.hm||1),meMax:W.me.max/(W.me.hm||1),foeHp:W.foe.hp,foeMax:W.foe.max,time:W.time,meUid:W.me.mon.uid,hpBy,used:W.used.slice()}}catch(er){}   // 6F-2: 진짜 전투가 체력을 되받아 감
   const res=W.res;W=null;res(r);
 }
@@ -1308,7 +1309,7 @@ async function start(ctx){
   if(C.autoMe){const t=document.createElement('div');t.style.cssText='position:absolute;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);padding:4px 12px;border-radius:8px;background:rgba(0,0,0,.55);color:#9bf0a8;font:bold 13px sans-serif;pointer-events:none;white-space:nowrap;border:2px solid #9bf0a8';W.root.appendChild(t);W.autoTag=t}
   return new Promise(res=>{
     W.res=res;let last=performance.now(),acc=0;
-    const loop=now=>{
+    const loop0=now=>{
       if(!W||W.stopped)return;
       let dt=Math.min(.1,(now-last)/1000);last=now;acc+=dt*(W.fast?2:1);let n=0;   // 9O: 2배속
       if(W.paused){acc=0}else while(acc>=TICK&&n<(W.fast?10:5)){try{update()}catch(er){rtErr(er)}acc-=TICK;n++;if(W.over)W.overT+=TICK}
@@ -1319,6 +1320,7 @@ async function start(ctx){
       try{render()}catch(er){rtErr(er)}
       if(!W||W.stopped)return;if(W.forceEnd){stop(W.forceEnd);return}
       W.raf=requestAnimationFrame(loop)};
+    const loop=now=>{try{loop0(now)}catch(er){try{rtErr(er)}catch(e2){}try{if(W&&!W.stopped){if(W.forceEnd){stop(W.forceEnd);return}W.raf=requestAnimationFrame(loop)}}catch(e3){}}};   // 11/29: 전투 반복이 오류로 통째로 멈추지 않게
     W.raf=requestAnimationFrame(loop);
   });
 }
@@ -1369,7 +1371,7 @@ async function netStart(){
   return new Promise(res=>{
     W.res=res;let last=performance.now(),acc=0,t0=performance.now();
     if(C.net.host){W.readyN=0}else{try{C.net.tx({k:'rd'})}catch(er){}}
-    const loop=now=>{
+    const loop0=now=>{
       if(!W||W.stopped)return;
       let dt=Math.min(.1,(now-last)/1000);last=now;acc+=dt;let n2=0;
       if(C.net.host&&W.paused&&!W.go){const need=C.net.guests||[];const all=need.every(j=>(W.readyN&(1<<j))||(C.net.rdy&&C.net.rdy[j]));if(all||now-t0>9000){W.go=1;W.paused=0;C.net.bc({k:'B'});floatTxt(AW/2,AH/2,'시작!','#ffe14a',true)}}
@@ -1381,6 +1383,7 @@ async function netStart(){
       try{render()}catch(er){rtErr(er)}
       if(!W||W.stopped)return;if(W.forceEnd){stop(W.forceEnd);return}
       W.raf=requestAnimationFrame(loop)};
+    const loop=now=>{try{loop0(now)}catch(er){try{rtErr(er)}catch(e2){}try{if(W&&!W.stopped){if(W.forceEnd){stop(W.forceEnd);return}W.raf=requestAnimationFrame(loop)}}catch(e3){}}};   // 11/29: 전투 반복이 오류로 통째로 멈추지 않게
     W.raf=requestAnimationFrame(loop);
   });
 }
