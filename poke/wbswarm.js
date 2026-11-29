@@ -29,7 +29,7 @@ const CFG={
   autoIdle:3            // 내 캐릭터를 이 시간(초) 안 만지면 자동
 };
 
-const fmtN=v=>{v=Math.max(0,Math.round(v));if(v<1e4)return v.toLocaleString('en-US');if(v<1e8){const q=v/1e4;return (q<100?q.toFixed(1):Math.round(q))+'만'}const q=v/1e8;return (q<100?q.toFixed(1):Math.round(q))+'억'};
+const fmtN=v=>{v=Math.max(0,Math.round(v));if(v<1e4)return v.toLocaleString('en-US');if(v<1e8){const q=v/1e4;return (q<100?q.toFixed(1):Math.round(q))+'만'}if(v<1e12){const q=v/1e8;return (q<100?q.toFixed(1):Math.round(q))+'억'}if(v<1e16){const q=v/1e12;return (q<100?q.toFixed(1):Math.round(q))+'조'}const q=v/1e16;return (q<100?q.toFixed(1):Math.round(q).toLocaleString('en-US'))+'경'};
 const rr=(a,b)=>a+Math.random()*(b-a);
 
 // ---- 기술 정보 (rtbattle 의 RZM 그대로 읽기) ----
