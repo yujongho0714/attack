@@ -21,6 +21,7 @@ function load(){
   if (ready) return ready;
   ready = (async () => {
     const [m, l, z, d, fm] = await Promise.all([j('rzmoves.json'), j('rzlearn.json'), j('rzmap.json'), j('rzdex.json'), j('fxmap.json')]);
+    addScript(HB + 'pkfx.js?v=2612031830');   // 어드벤처 기술 연출 엔진
     MV = m || {}; LN = (l && l.l) || {}; MAP = z || {}; DEX = d || {}; FXM = fm || {};
     return true;
   })();
@@ -78,7 +79,7 @@ function canvas(){
 }
 function loop(t){
   raf = 0; const dt = Math.min(.05, last ? (t - last) / 1000 : .016); last = t;
-  const dpr = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight;
+  const dpr = 1, W = innerWidth, H = innerHeight;
   if (CV.width !== Math.round(W * dpr) || CV.height !== Math.round(H * dpr)){ CV.width = Math.round(W * dpr); CV.height = Math.round(H * dpr); }
   CX.setTransform(dpr, 0, 0, dpr, 0, 0); CX.clearRect(0, 0, W, H);
   for (let i = LIVE.length - 1; i >= 0; i--){ const f = LIVE[i];
@@ -92,20 +93,21 @@ function loop(t){
   if (LIVE.length || FL.length) raf = requestAnimationFrame(loop); else { last = 0; CX.clearRect(0, 0, W, H); }
 }
 function kick(){ canvas(); if (!raf) raf = requestAnimationFrame(loop); }
-/** 맞는 곳에 작은 충격파 · 불똥 (타입 색) — 캐릭터를 가리지 않게 작게 */
-function impact(x, y, t, big){
-  const c = TYC[t] || '#ffffff', s = Math.max(.6, Math.min(1.2, Math.min(innerWidth, innerHeight) / 600)) * (big ? 1.4 : 1);
-  if (big) FL.push({ k: 'flash', t: 0, d: .12, a: .08, c });
-  FL.push({ k: 'ring', t: 0, d: .3, x, y, r0: 6, v: 160 * s, c });
-  FL.push({ k: 'spark', t: 0, d: .45, c, p: Array.from({ length: big ? 16 : 9 }, () => { const a = Math.random() * 6.28, v = (90 + Math.random() * 200) * s; return { x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80 }; }) });
-  kick();
-}
+/** (12/3) 충격파 · 번쩍임 · 불똥은 화면을 가리고 렉이 걸려서 안 써요 — poke 기술 그림만 */
+function impact(){}
+// 빛 탄 그림을 색마다 한 번만 만들어 두고 재사용 (매 프레임 그라디언트 만들면 느려요)
+const GLOW = {};
+function glow(col){ if (GLOW[col]) return GLOW[col]; const c = document.createElement('canvas'); c.width = c.height = 48; const g = c.getContext('2d'), r = g.createRadialGradient(24, 24, 0, 24, 24, 24); r.addColorStop(0, '#fff'); r.addColorStop(.35, col); r.addColorStop(1, col + '00'); g.fillStyle = r; g.fillRect(0, 0, 48, 48); return GLOW[col] = c; }
 // poke 의 기술 그림(vfx 스프라이트 237종) — Empress 는 화면을 덮어서 안 써요
 const IMG = {};
 function sheet(f){ if (IMG[f]) return IMG[f]; const i = new Image(); i.crossOrigin = 'anonymous'; i.src = HB + 'vfx/' + f + '.png'; IMG[f] = i; return i; }
 /** 기술 이펙트: 화면 (ax,ay) → (bx,by). 작은 탄이 날아가고, 맞는 곳에서 그 기술 그림이 재생돼요. 맞는 순간 o.onhit() */
 function fx(id, ax, ay, bx, by, o){
-  o = o || {}; const d = Math.max(40, Math.hypot(bx - ax, by - ay)), ang = Math.atan2(by - ay, bx - ax);
+  o = o || {};
+  // 포켓몬 어드벤처와 같은 기술 연출 (PKFX). 동시에 3개 넘으면 그림 없이 맞는 것만 (렉 방지)
+  if (window.PKFX){ const m0 = MV && MV[id];
+    if (PKFX.busy >= 3){ try { o.onhit && o.onhit(); } catch(e){} return {}; }
+    PKFX.run(id, ax, ay, bx, by, { type: (m0 && m0.t) || o.type || 'NORMAL', power: (m0 && m0.p) || 60, name: m0 && m0.n, onhit: o.onhit, size: o.size }); return {}; } const d = Math.max(40, Math.hypot(bx - ax, by - ay)), ang = Math.atan2(by - ay, bx - ax);
   const m = MV && MV[id], t = (m && m.t) || o.type || 'NORMAL', col = TYC[t] || '#fff', big = !!(o.big || (m && m.p >= 100));
   const ent = FXM && FXM[id], im = ent ? sheet(ent[0]) : null;
   const S = Math.max(70, Math.min(170, Math.min(innerWidth, innerHeight) * .2)) * (big ? 1.25 : 1);
@@ -119,7 +121,7 @@ function fx(id, ax, ay, bx, by, o){
       // 1) 날아가는 작은 탄 (빔 기술은 가는 줄기)
       if (tt < fly + (beam ? .25 : 0)){ const q = Math.min(1, tt / fly), x = ax + (bx - ax) * q, y = ay + (by - ay) * q; c.save(); c.globalCompositeOperation = 'lighter';
         if (beam){ c.globalAlpha = .75; c.strokeStyle = col; c.lineWidth = 7; c.beginPath(); c.moveTo(ax, ay); c.lineTo(x, y); c.stroke(); c.strokeStyle = '#fff'; c.lineWidth = 2.5; c.stroke(); }
-        else for (let i = 0; i < 5; i++){ const qq = Math.max(0, q - i * .06), px = ax + (bx - ax) * qq, py = ay + (by - ay) * qq, r = (big ? 11 : 8) * (1 - i * .15); const g = c.createRadialGradient(px, py, 0, px, py, r * 1.7); g.addColorStop(0, '#fff'); g.addColorStop(.4, col); g.addColorStop(1, col + '00'); c.fillStyle = g; c.globalAlpha = 1 - i * .18; c.beginPath(); c.arc(px, py, r * 1.7, 0, 7); c.fill(); }
+        else { const G = glow(col); for (let i = 0; i < 3; i++){ const qq = Math.max(0, q - i * .07), px = ax + (bx - ax) * qq, py = ay + (by - ay) * qq, r = (big ? 18 : 14) * (1 - i * .2); c.globalAlpha = 1 - i * .3; c.drawImage(G, px - r, py - r, r * 2, r * 2); } }
         c.restore(); }
       // 2) 맞은 곳에서 그 기술 그림 재생 (반투명 · 작게)
       if (hit && im && im.complete && im.naturalWidth){ const [, cols, rows] = ent, n = cols * rows, fw = im.naturalWidth / cols, fh = im.naturalHeight / rows, k = Math.min(n - 1, Math.floor((tt - fly) * 20));
@@ -127,6 +129,7 @@ function fx(id, ax, ay, bx, by, o){
           if (wide){ c.translate(ax, ay); c.rotate(ang); const h = Math.min(S * .7, d * fh / fw * 1.4); c.drawImage(im, sx, sy, fw, fh, 0, -h / 2, d, h); }
           else { const w = S, h = S * fh / fw; c.drawImage(im, sx, sy, fw, fh, bx - w / 2, by - h / 2, w, h); }
           c.restore(); } } } };
+  if (LIVE.length >= 5){ doHit(); return f; }   // 동시에 너무 많으면 그림은 건너뛰고 맞는 것만
   LIVE.push(f); kick(); return f;
 }
 /** 3D(three.js) 위치 → 화면 좌표 */
