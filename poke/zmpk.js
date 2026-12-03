@@ -69,7 +69,7 @@ function pick(list, n, key){
   try { localStorage.setItem(key, JSON.stringify(seen)); } catch(e){}
   return out;
 }
-// ---------- 화면 위 기술 이펙트 (Empress 엔진) ----------
+// ---------- 화면 위 기술 이펙트 (poke 기술 그림 · Empress 안 씀) ----------
 let CV = null, CX = null, LIVE = [], raf = 0, last = 0, FL = [];
 function canvas(){
   if (CV && CV.isConnected) return CX;
