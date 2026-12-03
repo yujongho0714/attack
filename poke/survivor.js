@@ -243,11 +243,11 @@ window.svOpen=()=>pickTier('play');window.svStart=start;
 function tasks(){
  const out=[],s=sv();
  for(const k of ['gold','soul','boss','play']){const D=DG[k],n=s.n[k]|0;if(n<DAILY)out.push({id:k,t:D.e+' '+D.n,c:n+'/'+DAILY,go:()=>pickTier(k)})}
- try{if(typeof wbS==='function'&&typeof WB_TRY!=='undefined'){const n=wbS().tries[dayKey()]||0;if(n<WB_TRY)out.push({id:'wb',t:'🐉 월드보스',c:n+'/'+WB_TRY,go:()=>wbOpen()})}}catch(e){}
+ try{if(typeof wbS==='function'&&typeof WB_TRY!=='undefined'){const n=wbS().tries[dayKey()]||0;if(n<WB_TRY)out.push({id:'wb',t:'월드보스',c:n+'/'+WB_TRY,go:()=>wbOpen()})}}catch(e){}
  try{if(typeof vdOpen==='function'){const h=HUB.find(x=>x.k==='mut'),m=h&&String(h.st()||'').match(/오늘 입장 (\d+)\/(\d+)/);if(m&&+m[1]>0)out.push({id:'mut',t:'변이 던전',c:(+m[2]-+m[1])+'/'+m[2],go:()=>vdOpen()})}}catch(e){}
  try{if(typeof eggThiefOpen==='function'){const d=new Date().toISOString().slice(0,10),f=(G.flags&&G.flags.et&&G.flags.et.d===d)?G.flags.et:{n:0};if((f.n|0)<5)out.push({id:'et',t:'계란훔치기',c:(f.n|0)+'/5',go:()=>eggThiefOpen()})}}catch(e){}
  try{if(typeof foodThrowOpen==='function'){const d=dayKey();if(!(G.flags&&G.flags.ftd===d))out.push({id:'ft',t:'먹이 던지기',c:'0/1',go:()=>{G.flags=G.flags||{};G.flags.ftd=d;save();foodThrowOpen()}})}}catch(e){}
- try{const h=HUB.find(x=>x.k==='dq');if(h){const m=String(h.st()||'').match(/(\d+)\/3/);if(m&&+m[1]<3)out.push({id:'dq',t:'📜 천계 의뢰',c:m[1]+'/3',go:()=>h.go[0][1]()})}}catch(e){}
+ try{const h=HUB.find(x=>x.k==='dq');if(h){const m=String(h.st()||'').match(/(\d+)\/3/);if(m&&+m[1]<3)out.push({id:'dq',t:'천계 의뢰',c:m[1]+'/3',go:()=>h.go[0][1]()})}}catch(e){}
  return out;
 }
 const css=document.createElement('style');css.textContent=`
@@ -258,18 +258,24 @@ const css=document.createElement('style');css.textContent=`
 #svHw .hwr{display:flex;align-items:center;gap:6px;padding:5px 4px;border-bottom:1px dashed #1c255055}#svHw .hwr:last-child{border:0}
 #svHw .hwb{max-height:calc(100vh - 150px);overflow-y:auto}#svHw .hwr{padding:3px 4px!important;font-size:12px}#svHw .hwr small{display:inline!important;margin-left:5px;font-size:11px}#svHw .hwr button{padding:3px 8px!important;font-size:11px!important}#svHw .hwr span{flex:1;min-width:0}#svHw .hwauto{background:#e3f6d8}#svHw .hwauto button{background:#3fae5a!important;color:#fff!important}#svHw .hwr small{display:block;font-size:11px;opacity:.75}
 #svHw .hwr button{padding:5px 9px!important;border:2px solid #0b0f24!important;background:#ffd23f!important;color:#1c2550!important;font:900 12px 'Galmuri11',system-ui!important;box-shadow:0 2px 0 #0b0f24!important;border-radius:0!important;min-height:0!important;height:auto!important;width:auto!important}
-#svHw .hwr button{padding:2px 8px!important;font-size:11px!important;box-shadow:0 1px 0 #0b0f24!important}#svHw .hwr{gap:4px}`;
+#svHw .hwr button{padding:2px 8px!important;font-size:11px!important;box-shadow:0 1px 0 #0b0f24!important}#svHw .hwr{gap:4px}
+#svHw{width:156px!important;border-radius:0}#svHw .hwh{padding:4px 8px;font-size:12px}#svHw .hwh i{background:none!important;color:#fff!important;padding:0!important;font-size:11px}
+#svHw .hwq{padding:5px 6px 6px}#svHw .hwbar{height:8px;background:#1c255026;border:2px solid #1c2550;overflow:hidden}#svHw .hwbar s{display:block;height:100%;background:#3fae5a;text-decoration:none;transition:width .4s}
+#svHw .hwqb{display:flex;gap:4px;margin-top:5px}#svHw .hwqb button{border:2px solid #0b0f24;background:#ffd23f;color:#1c2550;font:900 11px 'Galmuri11',system-ui;box-shadow:0 2px 0 #0b0f24;padding:3px 6px;white-space:nowrap}
+#svHw .hwqb .hwgo{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}#svHw .hwqb .hwgA{background:#3fae5a;color:#fff}#svHw .hwqb button:active{transform:translateY(1px);box-shadow:0 1px 0 #0b0f24}
+#svHw .hwb{border-top:2px dashed #1c255055}`;
 document.head.appendChild(css);
 let hw=null,sig='';
-const POSK='sv-hw-pos',CLK='sv-hw-cl';
-function clampPos(){if(!hw)return;const w=hw.offsetWidth||188,h=hw.offsetHeight||40;let x=parseFloat(hw.style.left)||0,y=parseFloat(hw.style.top)||0;
+const POSK='sv-hw-pos2',CLK='sv-hw-cl2';
+function clampPos(){if(!hw)return;{const b=hw.querySelector('.hwb'),t=parseFloat(hw.style.top)||0;if(b)b.style.maxHeight=Math.max(90,innerHeight-t-(hw.querySelector('.hwh').offsetHeight+hw.querySelector('.hwq').offsetHeight)-14)+'px'}const w=hw.offsetWidth||188,h=hw.offsetHeight||40;let x=parseFloat(hw.style.left)||0,y=parseFloat(hw.style.top)||0;
  x=Math.max(0,Math.min(innerWidth-w,x));y=Math.max(0,Math.min(innerHeight-h,y));hw.style.left=x+'px';hw.style.top=y+'px'}
 function build(){
  hw=document.createElement('div');hw.id='svHw';
  let pos=null;try{pos=JSON.parse(localStorage.getItem(POSK)||'null')}catch(e){}
- hw.style.left=(pos?pos.x:Math.max(0,innerWidth-200))+'px';hw.style.top=(pos?pos.y:90)+'px';
- try{if(localStorage.getItem(CLK)==='1')hw.classList.add('cl')}catch(e){}
- hw.innerHTML='<div class="hwh"><b>📋 일일 숙제</b><i></i><span class="hwa">▾</span></div><div class="hwb"></div>';
+ hw.style.left=(pos?pos.x:8)+'px';hw.style.top=(pos?pos.y:defTop())+'px';
+ let cl0=true;try{cl0=localStorage.getItem(CLK)!=='0'}catch(e){}if(cl0)hw.classList.add('cl');
+ hw.innerHTML='<div class="hwh"><b>일일 숙제</b><i></i></div><div class="hwq"><div class="hwbar"><s></s></div><div class="hwqb"><button class="hwgo"></button><button class="hwa">목록</button></div></div><div class="hwb"></div>';
+ hw.querySelector('.hwa').onclick=()=>{try{sfx('tap')}catch(e){}const c=hw.classList.toggle('cl');try{localStorage.setItem(CLK,c?'1':'0')}catch(e){}arrow();clampPos()};
  document.body.appendChild(hw);
  const h=hw.querySelector('.hwh');let drag=null;
  h.onpointerdown=e=>{drag={sx:e.clientX,sy:e.clientY,x:parseFloat(hw.style.left)||0,y:parseFloat(hw.style.top)||0,moved:0};try{h.setPointerCapture(e.pointerId)}catch(_){}};
@@ -278,7 +284,11 @@ function build(){
   else{const c=hw.classList.toggle('cl');try{localStorage.setItem(CLK,c?'1':'0')}catch(e){}arrow();clampPos()}drag=null};
  addEventListener('resize',clampPos);
 }
-const arrow=()=>{if(hw)hw.querySelector('.hwa').textContent=hw.classList.contains('cl')?'▸':'▾'};
+const arrow=()=>{if(hw)hw.querySelector('.hwa').textContent=hw.classList.contains('cl')?'목록 ▾':'접기 ▴'};
+// 12/4: 왼쪽 위(날씨 · 채팅 설정 아래)에 놓아요
+function defTop(){let y=0;try{const els=[document.getElementById('wxBadge'),...[...document.querySelectorAll('button,div')].filter(e=>e.children.length<3&&(e.textContent||'').trim()==='채팅 설정')];els.forEach(e=>{if(!e)return;const r=e.getBoundingClientRect();if(r.height&&r.left<innerWidth/3&&r.bottom<innerHeight*.7)y=Math.max(y,r.bottom+8)})}catch(e){}return y||200}
+// 오늘 나온 숙제 수 기억 (다 한 것은 목록에서 빠지니까)
+function dayIds(T){const d=new Date().toDateString();let o={d,ids:[]};try{const v=JSON.parse(localStorage.getItem('sv-hw-day')||'null');if(v&&v.d===d)o=v}catch(e){}let ch=0;T.forEach(x=>{if(!o.ids.includes(x.id)){o.ids.push(x.id);ch=1}});if(ch)try{localStorage.setItem('sv-hw-day',JSON.stringify(o))}catch(e){}return o.ids.length}
 function pop(){try{
  const ok=G&&G.party&&G.party.length&&(typeof SCENE==='undefined'||SCENE==='over')&&!document.getElementById('svOv');
  const T=ok?tasks():[];
@@ -287,9 +297,10 @@ function pop(){try{
  hw.style.display='';
  const sg=T.map(x=>x.id+x.c).join('|')+'#'+(AUTO?1:0);
  if(sg!==sig){sig=sg;
-  hw.querySelector('.hwh i').textContent=T.length;
+  const tot=Math.max(dayIds(T),T.length),done=tot-T.length;hw.querySelector('.hwh i').textContent=done+' / '+tot;hw.querySelector('.hwbar s').style.width=(tot?done/tot*100:0)+'%';
+  {const g=hw.querySelector('.hwgo'),aq0=autoQueue().length;if(aq0>1){g.textContent='자동으로';g.className='hwgo hwgA';g.onclick=()=>{try{sfx('tap')}catch(e){}autoAll()}}else{g.textContent=T[0].t+' 하기';g.className='hwgo';g.onclick=()=>{try{sfx('tap')}catch(e){}T[0].go()}}}
   const b=hw.querySelector('.hwb');b.innerHTML='';
-  const aq=autoQueue().length;if(aq>1){const r=document.createElement('div');r.className='hwr hwauto';r.innerHTML='<span>일일 던전 '+aq+'판</span><button>자동으로</button>';r.querySelector('button').onclick=()=>{try{sfx('tap')}catch(e){}autoAll()};b.appendChild(r)}
+  const aq=autoQueue().length;if(0&&aq>1){const r=document.createElement('div');r.className='hwr hwauto';r.innerHTML='<span>일일 던전 '+aq+'판</span><button>자동으로</button>';r.querySelector('button').onclick=()=>{try{sfx('tap')}catch(e){}autoAll()};b.appendChild(r)}
   T.forEach(x=>{const r=document.createElement('div');r.className='hwr';r.innerHTML='<span>'+x.t+'<small>'+x.c+'</small></span><button>하기</button>';
    r.querySelector('button').onclick=()=>{try{sfx('tap')}catch(e){}x.go()};b.appendChild(r)});
   arrow();clampPos()}
