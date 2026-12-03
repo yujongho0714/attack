@@ -64,7 +64,7 @@ body.inb #bMenu:not(:empty){display:grid}body.inb #bMenu:not(:empty)~#bTx{bottom
 .boxg,.dexg{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px}.bx,.dx{border:2px solid #2c305030;border-radius:10px;background:#fff;padding:4px;display:flex;flex-direction:column;align-items:center;font-size:11px;position:relative;color:#2c3050}.bx img,.dx img{width:52px;height:52px;object-fit:contain;image-rendering:pixelated}
 .dx.c{background:#e8ffe8;border-color:#3be06a}.dx.s{background:#fff8e0}.dx b{font-size:11.5px}.dx i{position:absolute;right:3px;top:2px;font-style:normal;font-size:11px}
 .d1{display:flex;gap:12px;align-items:center}.d1 img{width:110px;height:110px;object-fit:contain;image-rendering:pixelated;background:#e8f0ff;border-radius:14px}.d1>div{display:flex;flex-direction:column;gap:5px}
-.st3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.card{border:3px solid #2c3050;border-radius:14px;background:#fff;padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px;color:#2c3050}.card img{width:80px;height:80px;object-fit:contain;image-rendering:pixelated}
+.st3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.st3 .card{padding:14px 6px 14px;min-height:min(52vh,260px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}.st3 .card img{width:min(26vh,140px);height:auto;image-rendering:pixelated}.st3 .card b{font-size:1.35em}.st3 .card small{font-size:1em}.card{border:3px solid #2c3050;border-radius:14px;background:#fff;padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px;color:#2c3050}.card img{width:80px;height:80px;object-fit:contain;image-rendering:pixelated}
 #title{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;background:radial-gradient(circle at 50% 30%,#3a6ae8,#1a2a4a);color:#fff;text-align:center}#title.on{display:flex}
 #title h1{margin:0;font-size:clamp(34px,10vw,58px);color:#ffd23f;text-shadow:0 4px 0 #2c3050,0 0 24px #fff6;letter-spacing:1px}#title p{margin:0;opacity:.85}
 #title .tb{display:flex;flex-direction:column;gap:9px;width:min(320px,86vw)}#title button,#title label{border:3px solid #2c3050;border-radius:14px;background:#fffdf0;font-weight:900;font-size:18px;padding:13px;color:#2c3050;box-shadow:0 4px 0 #2c3050;display:block}#title button.main{background:#ffd23f}#title button:disabled{opacity:.45}
@@ -6200,7 +6200,7 @@ try{const _dd=dexDev;dexDev=async function(n,isNew){await _dd.apply(this,argumen
 // ===== 자동 켤 때 고르기 =====
 // 어느 지역이든 자동을 다시 켜면 「퀘스트 진행」과 「이곳에서 자동 사냥」 중에서 골라요
 const apHuntA=()=>{let a=G.a;if(G.a>=UP0&&isTown(G.a))return G.a===26?25:areaOpen(G.a+1)?G.a+1:G.a-1;if(isTown(a)||a===18)a=Math.max(1,Math.min(17,G.a<=2*G.badges?a+1:a-1));return a};
-function autoPick(){if(!G.party.length){toast('먼저 첫 포켓몬을 받아요');return}
+function autoPick(){if(!G.party.length){/* 12/4 처음엔 포켓몬이 없어도 퀘스트(연구소에서 첫 포켓몬 받기) 자동 진행 */if(G.nav&&!G.nav.n&&G.nav.stay)G.nav=null;AUTO.on=1;AUTO.guide=0;AUTO.huntOnly=0;AUTO.hunt=null;G.autoQuest=1;hud();toast('퀘스트 자동 진행을 시작해요');return}
   let q='';try{q=objective().t||''}catch(e){}const ha=apHuntA(),here=ha===G.a;
   openPanel('자동 시작',`<p class="aph">무엇을 자동으로 할까요?</p><div class="apk">
    <button class="lgk best" data-ap="q"><b>퀘스트 진행</b><small>${esc(q)||'다음 목표를 따라가요'}</small><em>배틀까지 전부 자동</em></button>
@@ -7441,7 +7441,7 @@ function skillOpen(){if(!G||SCENE!=='over')return;
   // 더 센 기술로 바꿀 수 있으면 「기술」 단추에 빨간 점
   setInterval(()=>{try{notiDot(document.getElementById('bSkill'),!!(G&&SCENE==='over'&&SKL.hasRec()))}catch(e){}},2500);
   // 새로 생긴 것들 처음 한 번 안내
-  setInterval(()=>{try{if(!G||SCENE!=='over'||PANEL||DLG.on)return;G.opt=G.opt||{};if(G.opt.skTut)return;G.opt.skTut=1;save();
+  setInterval(()=>{try{if(!G||SCENE!=='over'||PANEL||DLG.on)return;if(!(G.party||[]).length)return;/* 12/4 처음 시작한 친구는 첫 포켓몬 받은 뒤에 안내 */G.opt=G.opt||{};if(G.opt.skTut)return;G.opt.skTut=1;save();
     say(['<b>새로 생긴 것</b>이 있어요!','오른쪽 <b>「기술」</b> 단추: 내 포켓몬 기술 레벨 · 더 센 기술로 <b>교체 추천</b> · Lv.1~8 <b>써 보기</b>(진짜 전투 연출)를 볼 수 있어요. 기술 레벨이 오를수록 <b>연출이 화려해져요</b>!','<b>Lv.6~8 초월</b>은 한계돌파 ★가 늘수록 열려요. 위력만 더 올라가요.','<b>테라스탈</b>은 배틀 중 한 번, 왼쪽 「테라스탈」 단추로 써요. 난이도 <b>종말</b>은 나이트메어 챔피언이 되면 열려요.'])}catch(e){}},4000);
 }catch(e){console.warn(e)}})();
 try{HUB.push({k:'skill',n:'기술 · 단계 미리보기',d:'기술은 쓸수록 Lv.1→8로 올라가고 위력이 +8%씩 늘어요. Lv.3부터는 맞는 순간 효과가 커져요. 포켓몬마다 기술 레벨과 교체 추천을 보고, 「써 보기」로 진짜 전투 연출을 볼 수 있어요.',st:()=>'한계돌파 ★'+rbTier()+'/3 · 열린 최고 Lv.'+(5+Math.min(3,rbTier())),go:[['기술 열기',()=>skillOpen()]]})}catch(e){}
@@ -9609,6 +9609,7 @@ try{HUB.unshift({k:'dskin',n:'💥 데미지 스킨',d:'때릴 때 나오는 숫
 // ---------- 📢 업데이트 소식 ----------
 // 새 업데이트마다 맨 위에 하나씩 추가 (v를 올리면 다음에 켤 때 한 번 자동으로 보여 줘요)
 const NEWS=[
+ {v:2026120401,date:'12월 4일',t:'글꼴 · 처음 자동 · 전투 화면',items:[{img:"",h:"게임 글꼴이 제대로 나와요",p:["기본 글꼴 <b>주아</b>(그리고 도현 · 검은고딕 · 감자꽃)이 파일 위치 문제로 <b>한 번도 안 불러와지고</b> 폰 기본 글꼴로 나오고 있었어요. 이제 제대로 나와요.","메뉴 → 설정 → 「글꼴 바꾸기」에서 골라 볼 수 있어요."]},{img:"",h:"처음 시작해도 「▶ 자동」이 돼요",p:["처음 시작한 친구가 안내대로 <b>「▶ 자동」</b>을 누르면 「먼저 첫 포켓몬을 받아요」만 나오고 멈췄어요.","이제 누르면 <b>연구소까지 알아서 걸어가요</b>. 첫 포켓몬은 직접 골라요 (카드도 더 크게).","새로 생긴 기능 안내는 첫 포켓몬을 받은 뒤에 나와요."]},{img:"",h:"전투에서 포켓몬이 더 크게",p:["가로 화면 전투에서 경기장 전체를 보여 주느라 포켓몬이 작았어요.","이제 <b>두 포켓몬 거리에 맞춰 카메라가 다가가서</b> 포켓몬 · 기술이 1.5배쯤 크게 보여요. 멀어지면 다시 넓게 봐요.","거인 보스 · 여러 마리 전투는 예전처럼 넓게 봐요."]}]},
  {v:2026112904,date:'11월 29일',t:'전투 까만 화면',items:[{img:"",h:"전투 뒤 화면이 까매지던 문제",p:["전투를 여러 번 하면 폰이 메모리를 아끼려고 전투 그림판을 버려서 <b>까만 화면</b>이 될 수 있었어요. 이제 버려지면 바로 새로 만들어요.","전투가 끝나면 그림판 메모리를 바로 돌려줘요 (폰도 덜 뜨거워요).","그래도 문제가 생기면 「전투 화면에 문제가 생겼어요」가 뜨고 자동으로 돌아가요. 그 화면을 찍어 관장님께 보여 주세요."]}]},
  {v:2026112903,date:'11월 29일',t:'배지 · 큰 숫자',items:[{img:"",h:"배지가 줄어들던 문제",p:["배지를 다 모은 뒤 <b>앞 체육관을 다시 이기면</b> 배지가 그 체육관 번호로 줄어들었어요 (8개 → 2개). 이제 절대 줄지 않아요."]},{img:"",h:"조 · 경 단위",p:["억 다음은 <b>조</b>, 그다음은 <b>경</b>! 데미지 숫자 · 체력 · 전투력이 <b>3조4000억</b>처럼 보여요."]}]},
  {v:2026112902,date:'11월 29일',t:'하계 · 명계 도전 조건',items:[{img:"",h:"하는 방법이 진짜로 알려 줘요",p:["하계 · 명계에서 레벨만 보고 「충분해요」라고 하던 걸 고쳤어요. 이제 <b>도전 조건</b>(방무 · 장비 · 각성 · 전투력)을 보고 무엇이 부족한지 알려 줘요.","하계 · 명계 전용 도전 조건이 생겼어요. 하계: 장비 8부위 · 장비 공격력 120% · 각성 합 30 · 신화 이상 4마리 · 방무 · 전투력. 명계는 더 높아요."]}]},

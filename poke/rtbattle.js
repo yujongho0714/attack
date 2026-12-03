@@ -1614,6 +1614,8 @@ function render(){if(W.ctx&&W.ctx.isContextLost&&W.ctx.isContextLost()){try{cons
   const land=Wd>=Hd;
   let viewW=land?AW:Math.min(AW,Math.max(620,Wd/Hd*520));
   let sc=Wd/viewW; if(AH*sc>Hd&&land)sc=Hd/AH;
+  // 12/4: 가로 화면에선 두 포켓몬 거리에 맞춰 카메라가 다가가요 (포켓몬·기술이 더 크게 보여요). 거인 보스·여러 마리 전투는 예전처럼 넓게
+  if(land&&!(W.foe&&W.foe.giant)&&!(W.foes&&W.foes.length>2)){const m0=W.me,f0=W.foe;if(m0&&f0){const needW=Math.max(820,Math.abs(m0.x-f0.x)+560),needH=Math.max(520,Math.abs(m0.y-f0.y)+420);const zs=Math.max(sc,Math.min(Wd/needW,Hd/needH,sc*1.6));W.zs=W.zs?W.zs+(zs-W.zs)*.06:zs;sc=W.zs}}
   const viewH=Hd/sc;
   const me=W.me,foe=W.foe;
   let tx=(me.x*.6+foe.x*.4),ty=(me.y*.6+foe.y*.4);
