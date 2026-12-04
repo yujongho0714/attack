@@ -72,7 +72,7 @@ function mat(tint){if(!tint)return MAT;const m=MAT.clone();m.color.setHex(tint);
 const PKC={};
 function loadImg(src){return new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src})}
 function pkLoad(base,key){const k=base+key;if(PKC[k])return PKC[k];return PKC[k]=(async()=>{const b=base+key+'/';const meta=await fetch(b+key+'.pmd.json').then(r=>r.json());const img={};
-  await Promise.all(['walk','idle'].map(async st=>{const A=meta.anims[st];if(A)img[st]=await loadImg(b+A.f+'-Anim.png')}));return{meta,img,geo:{}}})().catch(()=>null)}
+  await Promise.all(['walk','idle'].map(async st=>{const A=meta.anims[st];if(A)img[st]=await loadImg(b+A.f+'-Anim.'+(meta.ext||'png'))}));return{meta,img,geo:{}}})().catch(()=>null)}
 const _f=new T.Vector3();
 /* 한 화면에 새 모양을 너무 많이 만들면 끊겨서 · 화면마다 몇 개까지만 */
 let BUD=2;function frame(n){BUD=n||2}

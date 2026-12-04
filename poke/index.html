@@ -899,7 +899,7 @@ const SPR=new Map();let SPRQ=[];
 // 레조넌스 전투 그림: rzmap.json(도감번호→레조넌스키) + rz/<키>/<키>.pmd.json·<동작>-Anim.png. 없으면 예전 그림(scSpr)으로
 let RZP=null;function rzmap(){return RZP||(RZP=fetch('rzmap.json').then(r=>r.ok?r.json():{}).catch(()=>({})))}
 async function rzSpr(d){try{const M=await rzmap();const k=M[d];if(!k)return null;const b='rz/'+k+'/';const r=await fetch(b+k+'.pmd.json');if(!r.ok)return null;const meta=await r.json();const img={};
-  await Promise.all(Object.keys(meta.anims||{}).map(async st=>{try{const q=await fetch(b+meta.anims[st].f+'-Anim.png');if(q.ok)img[st]=await createImageBitmap(await q.blob())}catch(e){}}));
+  await Promise.all(Object.keys(meta.anims||{}).map(async st=>{try{const q=await fetch(b+meta.anims[st].f+'-Anim.'+(meta.ext||'png'));if(q.ok)img[st]=await createImageBitmap(await q.blob())}catch(e){}}));
   const al=(st,L)=>{if(img[st])return;for(const x of L)if(img[x]){img[st]=img[x];meta.anims[st]=meta.anims[x];return}};
   al('shoot',['charge','attack']);al('special',['shoot','charge','attack']);al('faint',['sleep','hurt']);al('walk',['idle']);
   return img.idle?{meta,img}:null}catch(e){return null}}
@@ -913,7 +913,7 @@ const NCAL={};const NCPOR={};const SCB='pk/';const ICO={};function ico(f){if(!IC
 function faceUrl(n,e){const M=META[(NCPOR[n]?n:NCAL[n])||n];const d=String(M?M.dex:0).padStart(4,'0');return FACEB+d+'/'+(e||'Normal')+'.png'}
 // 초상화: pk/portrait 폴더가 없어졌으므로, 불러오기에 실패한 초상화는 레조넌스 idle 그림의 정면 첫 장을 잘라서 대신 보여줌(없으면 예전처럼 숨김)
 const RZFACE=new Map();
-function rzFace(d){if(RZFACE.has(d))return RZFACE.get(d);const P=(async()=>{try{const M=await rzmap();const k=M[d];if(!k)return null;const b='rz/'+k+'/';const r=await fetch(b+k+'.pmd.json');if(!r.ok)return null;const meta=await r.json();const A=meta.anims&&(meta.anims.idle||Object.values(meta.anims)[0]);if(!A)return null;const q=await fetch(b+A.f+'-Anim.png');if(!q.ok)return null;const bm=await createImageBitmap(await q.blob());const w=A.w,h=A.h;const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(bm,0,0,w,h,0,0,w,h);const D=x.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;for(let y=0;y<h;y++)for(let u=0;u<w;u++)if(D[(y*w+u)*4+3]>16){if(u<x0)x0=u;if(u>x1)x1=u;if(y<y0)y0=y;if(y>y1)y1=y}if(x1<0)return null;const bw=x1-x0+1,bh=y1-y0+1,S=Math.max(bw,bh)+4;const o=document.createElement('canvas');o.width=o.height=S;o.getContext('2d').drawImage(c,x0,y0,bw,bh,(S-bw)>>1,(S-bh)>>1,bw,bh);return o.toDataURL()}catch(e){return null}})();RZFACE.set(d,P);return P}
+function rzFace(d){if(RZFACE.has(d))return RZFACE.get(d);const P=(async()=>{try{const M=await rzmap();const k=M[d];if(!k)return null;const b='rz/'+k+'/';const r=await fetch(b+k+'.pmd.json');if(!r.ok)return null;const meta=await r.json();const A=meta.anims&&(meta.anims.idle||Object.values(meta.anims)[0]);if(!A)return null;const q=await fetch(b+A.f+'-Anim.'+(meta.ext||'png'));if(!q.ok)return null;const bm=await createImageBitmap(await q.blob());const w=A.w,h=A.h;const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(bm,0,0,w,h,0,0,w,h);const D=x.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;for(let y=0;y<h;y++)for(let u=0;u<w;u++)if(D[(y*w+u)*4+3]>16){if(u<x0)x0=u;if(u>x1)x1=u;if(y<y0)y0=y;if(y>y1)y1=y}if(x1<0)return null;const bw=x1-x0+1,bh=y1-y0+1,S=Math.max(bw,bh)+4;const o=document.createElement('canvas');o.width=o.height=S;o.getContext('2d').drawImage(c,x0,y0,bw,bh,(S-bw)>>1,(S-bh)>>1,bw,bh);return o.toDataURL()}catch(e){return null}})();RZFACE.set(d,P);return P}
 document.addEventListener('error',ev=>{const t=ev.target;if(!t||t.tagName!=='IMG'||t.dataset.rzf)return;const m=/pk\/portrait\/(\d{4,5})\//.exec(t.getAttribute('src')||'');if(!m)return;ev.stopPropagation();t.dataset.rzf='1';rzFace(m[1]).then(u=>{if(u)t.src=u;else t.remove()})},true);
 function faceImg(n,e){return '<img class="face" src="'+faceUrl(n,e)+'" onerror="if(this.src.indexOf(\'/Normal.png\')<0)this.src=this.src.replace(/[A-Za-z]+\\.png$/,\'Normal.png\');else this.remove()">'}const SCS={idle:['Idle'],walk:['Walk'],attack:['Attack','Strike','QuickStrike'],shoot:['Shoot','Charge','Attack'],special:['SpAttack','Special','Shoot','Charge','Attack'],hurt:['Hurt'],faint:['Faint','Sleep','Hurt']};
 async function scSpr(d){try{const x=await (await fetch(SCB+'sprite/'+d+'/AnimData.xml')).text();const doc=new DOMParser().parseFromString(x,'text/xml');const A={};
@@ -928,7 +928,8 @@ const ROWOF=[0,6,2,4];// 아래 왼 오 위 → 그림 줄
 function animLen(A){return(A.d||[]).reduce((a,b)=>a+b,0)||1}
 function frameAt(A,t,loop){const tk=t*60,L=animLen(A);let u=loop?tk%L:Math.min(tk,L-1);for(let i=0;i<A.n;i++){u-=(A.d[i]||1);if(u<0)return i}return A.n-1}
 function drawPm(c,S,state,row,t,x,y,sc,o){if(!S)return;o=o||{};let A=S.meta.anims[state],im=S.img[state];if(!A||!im){A=S.meta.anims.idle;im=S.img.idle;state='idle'}if(!A||!im)return;
-  const f=frameAt(A,t,o.loop!==false),w=A.w,h=A.h;if(im.height<(row+1)*h)row=0;c.save();if(o.alpha!=null)c.globalAlpha=o.alpha;if(o.white){c.filter='brightness(3)'}c.imageSmoothingEnabled=false;
+  const f=frameAt(A,t,o.loop!==false),w=A.w,h=A.h;const fl=S.meta.r1&&row>=5;if(S.meta.r1)row=0;if(im.height<(row+1)*h)row=0;c.save();if(o.alpha!=null)c.globalAlpha=o.alpha;if(o.white){c.filter='brightness(3)'}c.imageSmoothingEnabled=false;
+  if(fl){c.translate(Math.round(x),0);c.scale(-1,1);x=0}   // 12/5 원작 크기 디지몬: 한 줄 그림 · 왼쪽은 뒤집기
   c.drawImage(im,f*w,row*h,w,h,Math.round(x-w*sc/2),Math.round(y-h*sc/2-(o.lift||0)),Math.round(w*sc),Math.round(h*sc));c.restore()}
 // ---------- 사람 도트 (12×16) ----------
 const PD=["....HHHH....","...HHHHHH...","..HHHHHHHH..","..HSSSSSSH..","...SESSES...","...SSSSSS...","....SSSS....","..CCCCCCCC..",".SCCCCCCCCS.",".SCCCCCCCCS.","..CCCCCCCC..","..PPPPPPPP..","..PPP..PPP..","..PPP..PPP..","..BBB..BBB.."];
@@ -9709,6 +9710,7 @@ try{HUB.unshift({k:'dskin',n:'💥 데미지 스킨',d:'때릴 때 나오는 숫
 // ---------- 📢 업데이트 소식 ----------
 // 새 업데이트마다 맨 위에 하나씩 추가 (v를 올리면 다음에 켤 때 한 번 자동으로 보여 줘요)
 const NEWS=[
+ {v:2026120503,date:'12월 5일',t:'디지몬 선명하게 · 크기 맞추기',items:[{img:'',h:'디지몬 그림이 선명해졌어요',p:['디지몬 702마리의 서기 · 걷기 · 맞기 · 공격 그림을 원작 크기 그대로 다시 넣었어요. 예전엔 작게 줄였다가 키워서 도트가 깨져 보였어요.']},{img:'',h:'전투 크기',p:['포켓몬은 조금 작게(도트가 덜 깨지게), 듀얼리스트는 몸이 작아 보여서 크게 바꿨어요.']}]},
  {v:2026120502,date:'12월 5일',t:'디지몬 원작 공격 모션',items:[{img:'',h:'디지몬이 원작처럼 싸워요',p:['디지몬 642마리가 디지털 테이머즈 원작 공격 그림을 <b>원래 크기</b>로 써요.','<b>일격</b>: 몸이 날아가 상대를 꿰뚫고 돌아와요 · <b>비기 · 필살기</b>: 모은 덩어리(가이아 포스 같은)를 던져요.','일반~전설 디지몬은 일격 · 비기, 한정 디지몬은 필살기까지 (위력도 더 세요).']},{img:'stages/g_01.webp',h:'디지털 월드 전투 바닥',p:['위에서 내려다보는 그 구역의 땅으로 바뀌었어요.']}]},
  {v:2026120501,date:'12월 5일',t:'디지털 월드',items:[{img:'stages/g_01.webp',h:'명계 다음: 디지털 월드',p:['명계 챔피언을 이기면 새 난이도 <b>디지털 월드</b>가 열려요. (이미 이긴 친구는 바로 열려요)','디지털 테이머즈의 지도 19곳(시작의 마을 · 부트 정글 · 클리어 오아시스 … 서버 시티 · 다크 에어리어)을 걸어 다녀요.','야생 · 관장 8명 · 사천왕 · 챔피언 모두 <b>디지몬</b>! 챔피언은 로열 나이츠 오메가몬이에요.','전투 배경도 구역마다 원작 그대로예요. 경험치 ×30 · 상금 ×45.']}]},
  {v:2026120408,date:'12월 4일 밤',t:'신화 기술 92종',items:[{img:'ui/fx2/my_fire4.webp',h:'신화 기술이 38종 → 92종',p:['디지털 테이머즈 이펙트로 신화 기술 54종이 더 생겼어요 (태양 대폭발 · 뇌광 기둥 · 차원의 구멍 · 용왕 광선 …).','얻는 곳은 그대로 월드보스 주간 보상 · 변이 던전 5층 정복이에요.']}]},

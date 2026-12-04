@@ -453,7 +453,7 @@ function mkEnt(mon,S,side,hp0){
   // 6C-4 몸 크기: 원본 sizing.power — 크기 = 30×(키/0.4m)^0.7 (24~380), 몸 반지름 = 크기×0.3 (12~110), 그림도 크기에 비례
   let size=57;try{if(C.bodySize){const b=+C.bodySize(mon);if(b>0)size=clamp(b,SIZE.min,SIZE.max)}}catch(er){}
   let sc=2,vis=110;
-  try{const A=S&&S.meta&&S.meta.anims&&(S.meta.anims.idle);if(A){const tgtPx=clamp(200*Math.pow(size/SIZE.refSize,.6),160,400);/* 폰에서 작은 포켓몬도 잘 보이게 최소 100px(판정 반지름은 원본 그대로) */sc=clamp(tgtPx/Math.max(A.w,A.h),.5,6);vis=A.h*sc}}catch(e){}
+  try{const A=S&&S.meta&&S.meta.anims&&(S.meta.anims.idle);if(A){const _nk=String(mon&&mon.n||''),_km=/^sc:22/.test(_nk)?1.45:/^sc:20/.test(_nk)?1:.82;/* 12/5 포켓몬은 조금 작게(도트 덜 깨지게) · 듀얼리스트는 그림 칸에 비해 몸이 작아서 크게 */const tgtPx=clamp(200*Math.pow(size/SIZE.refSize,.6),160,400)*_km;/* 폰에서 작은 포켓몬도 잘 보이게 최소 100px(판정 반지름은 원본 그대로) */sc=clamp(tgtPx/Math.max(A.w,A.h),.5,6);vis=A.h*sc}}catch(e){}
   const e={mon,S,side,x:side?970:230,y:380,vx:0,vy:0,kx:0,ky:0,face:{x:side?-1:1,y:0},
     st:s,hp:s[0],max:s[0],lv:Math.min(100,mon.lv||50),types:(C.META[mon.n]||{types:['NORMAL']}).types,
     sc,vis,size,r:Math.round(clamp(SIZE.rf*size,SIZE.rmin,SIZE.rmax)),spd:clamp(128+.65*s[5],125,250),
