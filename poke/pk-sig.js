@@ -57,13 +57,15 @@
   SF.preload=dex=>{const M=SF.meta&&SF.meta[dex];if(M)for(const k in M)img(dex,k)};
   // 편성에 한정 디지몬이 있으면 미리 받아 둬요
   setInterval(()=>{try{if(!SF.meta||typeof G==='undefined'||!G||!G.party)return;for(const m of G.party.slice(0,6)){const d=/^sc:(\d+)$/.exec(m.n||'');if(d&&SF.meta[d[1]])SF.preload(d[1])}}catch(e){}},5000);
-  const DUR={a:1.05,b:1.0,s:1.5},FLY=.38;
+  // 원작 속도(초당 14장)로 · 맞는 순간도 그림에 맞춰요 (던진 덩어리가 닿을 때 / 날아가 꿰뚫을 때)
+  const FPS=14,FLY=.45,durOf=E=>Math.max(.7,Math.min(3,(E.on||E.n)/FPS));
   SF.start=function(e,m,tgt){const r=/^sg_dg(\d+)([abs])$/.exec(String(m&&m.id||''));if(!r||!SF.meta)return;const E=SF.meta[r[1]]&&SF.meta[r[1]][r[2]];if(!E)return;const im=img(r[1],r[2]);
-    if(!(im.complete&&im.naturalWidth))return;e.sov={k:r[2],E,im,t0:performance.now(),ox:e.x,oy:e.y,tx:tgt?tgt.x:e.x+200,ty:tgt?tgt.y:e.y,flip:tgt?tgt.x<e.x:false}};
+    if(!(im.complete&&im.naturalWidth))return;e.sov={k:r[2],E,im,t0:performance.now(),ox:e.x,oy:e.y,tx:tgt?tgt.x:e.x+200,ty:tgt?tgt.y:e.y,flip:tgt?tgt.x<e.x:false};
+    try{const T=durOf(E),hit=r[2]==='a'?T*.67:(E.pf!=null?(E.pf+1)/E.n*T+FLY:T*.7);if(e.cast&&e.cast.su!=null)e.cast.su=Math.max(e.cast.su,Math.round(hit*60))}catch(x){}};
   function scaleOf(e,E){let h=46;try{h=e.S.meta.anims.idle.h}catch(x){}return Math.max(.4,h*(e.sc||1)*.9/Math.max(24,E.bh))}
-  SF.draw=function(cx,e,ty){const o=e.sov;if(!o)return false;const E=o.E,T=DUR[o.k],el=(performance.now()-o.t0)/1000;
+  SF.draw=function(cx,e,ty){const o=e.sov;if(!o)return false;const E=o.E,T=durOf(o.E),el=(performance.now()-o.t0)/1000;
     let h=46;try{h=e.S.meta.anims.idle.h}catch(x){}
-    const foot=(X,Y)=>[X,Y+h*(e.sc||1)/2],k=scaleOf(e,E),fl=o.flip?-1:1;
+    const k=scaleOf(e,E),fl=o.flip?-1:1,foot=(X,Y)=>[X,Math.max(Y+h*(e.sc||1)/2,E.ay*k+6)];   // 큰 덩어리가 화면 위로 잘리지 않게
     const frame=(fi,X,Y,a)=>{const [fx,fy]=foot(X,Y);cx.save();cx.imageSmoothingEnabled=false;if(a!=null)cx.globalAlpha*=a;cx.translate(fx,fy);cx.scale(fl*k,k);cx.drawImage(o.im,fi*E.w,0,E.w,E.h,-E.ax,-E.ay,E.w,E.h);cx.restore()};
     // 던진 덩어리
     let flying=false;
