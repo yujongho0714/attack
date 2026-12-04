@@ -44,3 +44,36 @@
   // 다른 기술로 바꾸는 창에서 빼지 못하게 하진 않아요 (아이가 바꾸고 싶으면 바꿔요) — 대신 기술 바꾸기 목록에 다시 넣을 수 있게
   try{const _ls=learnset;learnset=function(M){const L=_ls.apply(this,arguments);try{const k=M&&M.dex!=null?'sc:'+M.dex:'';const S=SIG[k];if(S){const o=L.filter(x=>!S.includes(x[1]));return o.concat(S.slice().reverse().map(id=>[1,id]))}}catch(e){}return L}}catch(e){}
 })();
+/* 12/5 한정 디지몬 전용기 = 원작 공격 그림을 원래 크기로 (ui/sig/d<번호>_<a|b|s>.webp · sig.json)
+   일격(a): 모으고 → 몸이 날아가 상대를 꿰뚫고 → 제자리로 · 비기(b) · 필살기(s): 모으는 동작 그대로 → 모은 덩어리를 던져요
+   그림이 아직 안 왔으면 원래 작은 그림으로 (렉 없게 · 그 디지몬을 가진 아이만 받아요) */
+(function(){
+  const SF={meta:null,img:{}};window.SIGFX=SF;
+  fetch('ui/sig/sig.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{SF.meta=j||{}}).catch(()=>{});
+  const img=(dex,k)=>{const key=dex+k;if(!SF.img[key]){const i=new Image();i.decoding='async';i.src='ui/sig/d'+dex+'_'+k+'.webp';SF.img[key]=i}return SF.img[key]};
+  SF.preload=dex=>{const M=SF.meta&&SF.meta[dex];if(M)for(const k in M)img(dex,k)};
+  // 편성에 한정 디지몬이 있으면 미리 받아 둬요
+  setInterval(()=>{try{if(!SF.meta||typeof G==='undefined'||!G||!G.party)return;for(const m of G.party.slice(0,6)){const d=/^sc:(\d+)$/.exec(m.n||'');if(d&&SF.meta[d[1]])SF.preload(d[1])}}catch(e){}},5000);
+  const DUR={a:1.05,b:1.0,s:1.5},FLY=.38;
+  SF.start=function(e,m,tgt){const r=/^sg_dg(\d+)([abs])$/.exec(String(m&&m.id||''));if(!r||!SF.meta)return;const E=SF.meta[r[1]]&&SF.meta[r[1]][r[2]];if(!E)return;const im=img(r[1],r[2]);
+    if(!(im.complete&&im.naturalWidth))return;e.sov={k:r[2],E,im,t0:performance.now(),ox:e.x,oy:e.y,tx:tgt?tgt.x:e.x+200,ty:tgt?tgt.y:e.y,flip:tgt?tgt.x<e.x:false}};
+  function scaleOf(e,E){let h=46;try{h=e.S.meta.anims.idle.h}catch(x){}return Math.max(.4,h*(e.sc||1)*.9/Math.max(24,E.bh))}
+  SF.draw=function(cx,e,ty){const o=e.sov;if(!o)return false;const E=o.E,T=DUR[o.k],el=(performance.now()-o.t0)/1000;
+    let h=46;try{h=e.S.meta.anims.idle.h}catch(x){}
+    const foot=(X,Y)=>[X,Y+h*(e.sc||1)/2],k=scaleOf(e,E),fl=o.flip?-1:1;
+    const frame=(fi,X,Y,a)=>{const [fx,fy]=foot(X,Y);cx.save();cx.imageSmoothingEnabled=false;if(a!=null)cx.globalAlpha*=a;cx.translate(fx,fy);cx.scale(fl*k,k);cx.drawImage(o.im,fi*E.w,0,E.w,E.h,-E.ax,-E.ay,E.w,E.h);cx.restore()};
+    // 던진 덩어리
+    let flying=false;
+    if(E.pf!=null&&o.k!=='a'){const tr=(E.pf+1)/E.n*T;if(el>=tr&&el<tr+FLY){flying=true;const u=(el-tr)/FLY,b=E.pb,[fx,fy]=foot(o.ox,ty);
+      const sx=fx+fl*((b[0]+b[2])/2-E.ax)*k,sy=fy+((b[1]+b[3])/2-E.ay)*k,[tx,tyy]=[o.tx,o.ty-30],x=sx+(tx-sx)*u,y=sy+(tyy-sy)*u-Math.sin(u*Math.PI)*40,s=1-u*.25;
+      cx.save();cx.imageSmoothingEnabled=false;cx.translate(x,y);cx.scale(fl*k*s,k*s);cx.drawImage(o.im,E.pf*E.w+b[0],b[1],b[2]-b[0],b[3]-b[1],-(b[2]-b[0])/2,-(b[3]-b[1])/2,b[2]-b[0],b[3]-b[1]);cx.restore()}}
+    if(el>=T){if(!flying&&el>=T+FLY)e.sov=null;return false}
+    const fi=Math.min(E.n-1,Math.floor(el/T*E.n));
+    if(o.k==='a'){const u=el/T;let X=o.ox,Y=ty;
+      if(u>.32&&u<.82){const v=(u-.32)/.5,dx=o.tx-o.ox,dy=o.ty-o.oy,L=Math.hypot(dx,dy)||1,over=90;const d=v<.7?v/.7*(L+over):(L+over)*(1-(v-.7)/.3);X=o.ox+dx/L*d;Y=ty+dy/L*d}
+      frame(fi,X,Y);return true}
+    // 비기 · 필살기: 던진 뒤 장에서는 덩어리 자리를 빼고 그려요
+    if(E.pf!=null&&fi>E.pf){const b=E.pb;const [fx,fy]=foot(o.ox,ty);cx.save();cx.imageSmoothingEnabled=false;cx.translate(fx,fy);cx.scale(fl*k,k);
+      cx.beginPath();cx.rect(-E.ax,-E.ay,E.w,E.h);cx.rect(b[2]-E.ax,b[1]-E.ay,-(b[2]-b[0]),b[3]-b[1]);cx.clip('evenodd');cx.drawImage(o.im,fi*E.w,0,E.w,E.h,-E.ax,-E.ay,E.w,E.h);cx.restore();return true}
+    frame(fi,o.ox,ty);return true};
+})();
