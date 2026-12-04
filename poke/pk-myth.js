@@ -1,4 +1,4 @@
-/* 12/4 신화 기술 (sg_my_*) — 디지털 테이머즈 이펙트 38종 · 위력 185~200
+/* 12/4 신화 기술 (sg_my_*) — 디지털 테이머즈 이펙트 92종 · 위력 185~200
    얻는 곳: 월드보스 주간 보상 1개 · 변이 던전 5층 정복(그 주 처음) 1개 — 카드팩 · 상점에서는 안 나와요
    강화: 「신화 기술 조각」(월드보스 · 변이 던전에서만) · Lv.1~10 · 단계마다 데미지 +10% (Lv.10 = 2배) · Lv.4 2타 · Lv.7 3타 */
 (function(){
@@ -47,7 +47,7 @@
       p.querySelectorAll('[data-myup]').forEach(b=>b.onclick=()=>{const id=b.dataset.myup,L2=lvOf(id),c=COST[L2];if(L2>=MAXLV)return;if((G.bag.mythshard||0)<c){toast('조각이 부족해요');return}
         G.bag.mythshard-=c;S().lv[id]=L2+1;save();try{sfx('badge')}catch(e){}toast((MOVES[id]?MOVES[id].name:'신화 기술')+' Lv.'+(L2+1)+'!');mythOpen()})})}
   window.mythOpen=mythOpen;
-  try{HUB.push({k:'myth',n:'신화 기술',d:'월드보스 · 변이 던전에서만 얻는 위력 185~200 기술 38종. 신화 기술 조각으로 Lv.10까지 강화해요.',st:()=>{try{G.mvown=G.mvown||{};return '모음 '+all().filter(x=>G.mvown[x[2]]).length+'/'+all().length+' · 조각 '+(G.bag.mythshard||0)}catch(e){return ''}},go:[['신화 기술 열기',()=>mythOpen()]]})}catch(e){}
+  try{HUB.push({k:'myth',n:'신화 기술',d:'월드보스 · 변이 던전에서만 얻는 위력 185~200 기술 92종. 신화 기술 조각으로 Lv.10까지 강화해요.',st:()=>{try{G.mvown=G.mvown||{};return '모음 '+all().filter(x=>G.mvown[x[2]]).length+'/'+all().length+' · 조각 '+(G.bag.mythshard||0)}catch(e){return ''}},go:[['신화 기술 열기',()=>mythOpen()]]})}catch(e){}
   const css=document.createElement('style');css.textContent=`
 .myw .myh{font-size:12.5px;line-height:1.55;margin:0 0 8px;padding:8px 10px;background:#fff5fd;border:3px solid #1c2550;box-shadow:0 3px 0 #0b0f24}
 .myw .mysh{font:900 13px 'Galmuri11',monospace;margin:6px 0 8px;color:#1c2550}.myw .mysh b{color:#c0208f}
