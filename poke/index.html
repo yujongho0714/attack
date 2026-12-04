@@ -9650,6 +9650,7 @@ try{HUB.unshift({k:'dskin',n:'💥 데미지 스킨',d:'때릴 때 나오는 숫
 // ---------- 📢 업데이트 소식 ----------
 // 새 업데이트마다 맨 위에 하나씩 추가 (v를 올리면 다음에 켤 때 한 번 자동으로 보여 줘요)
 const NEWS=[
+ {v:2026120406,date:'12월 4일 밤',t:'디지몬이 카드팩에',items:[{img:'',h:'디지몬 516마리',p:['일반 · 희귀 · 영웅 · 전설 등급 디지몬이 이제 <b>포켓몬 카드팩 · 합성 · 알</b>에서도 나와요.','신화 · 환상 · 유일 디지몬은 지금처럼 <b>한정뽑기</b>에서만 나와요.']}]},
  {v:2026120405,date:'12월 4일 밤',t:'신화 기술 38종',items:[{img:'ui/fx2/my_fire1.webp',h:'새 등급: 신화 기술',p:['위력 185~200의 <b>신화 기술 38종</b>이 생겼어요. 모든 포켓몬이 배울 수 있어요.','카드팩 · 상점에서는 안 나와요. <b>월드보스 주간 보상</b>에서 1개, <b>변이 던전 5층 정복</b>(매주 처음)에서 1개씩 아직 없는 기술 중에서 얻어요.']},{img:'',h:'신화 기술 강화',p:['강화 재료 <b>신화 기술 조각</b>은 월드보스(한 판 2개 · 주간 순위 보상)와 변이 던전(깬 층마다 1개 · 5층 정복 +5)에서만 나와요.','Lv.1~10 · 단계마다 데미지 +10% (Lv.10은 2배) · Lv.4부터 2타, Lv.7부터 3타.','메뉴 → 장비 · 기술 → <b>신화 기술</b>에서 강화해요.']}]},
  {v:2026120404,date:'12월 4일 밤',t:'잠재옵션 지키기',items:[{img:'',h:'레전드리가 레어로 돌아가던 문제',p:['큐브로는 등급이 절대 내려가지 않아요. 그런데 다른 기기 · 다른 창 · 기록 옮기기로 <b>예전 기록이 불러와지면</b> 그때 등급으로 돌아가는 일이 있었어요.','이제 엠블럼 · 아티팩트 잠재옵션이 오를 때마다 따로 기억해 두고, 예전 기록을 불러와도 <b>가장 높았던 등급 · 옵션으로 저절로 되살려요</b>.','<b>이미 레어로 돌아가 버린 아이도</b> 채팅에 「레전드리!」 공지가 남아 있으면 게임을 켤 때 저절로 레전드리로 되살아나요 (다른 기기에서 만든 것도). 공지가 없으면 관장님이 되살려 줄 수 있어요.']}]},
  {v:2026120403,date:'12월 4일',t:'기술 그림 효과 34개 추가',items:[{img:"ui/fx2/fire_fang.webp",h:"새 기술 그림 효과 34개",p:["<b>불꽃엄니 · 얼음엄니 · 번개엄니</b>는 불꽃 용 · 얼음 호랑이 · 번개 용이 달려들어요.","폭포오르기 · 아쿠아브레이크 · 애크러뱃 · 신속 · 사이코커터 · 쪼아대기 · 유턴 · 드래곤다이브 · 아쿠아제트 · 페인트 · 파워휩 · 암해머 · 마구찌르기 · 헤비봄버 · 니트로차지 · 원수갚기 · 플레어드라이브","기가임팩트 · 독찌르기 · 뛰어오르기 · 비장의무기 · 기사회생 · 두번차기 · 더블어택 · 벌레먹기 · 보복 · 역린 · 시저크로스 · 구멍파기 · 힘껏치기 · 박치기","예전처럼 <b>불멸 등급 이상</b> 포켓몬이 쓸 때 나와요. 기술을 쓰면 내 쪽에서 기운을 모으고, 맞는 쪽에서 터져요.","화염바퀴 · 드래곤클로 · 벌레먹기는 그림이 있었는데 이름이 달라서 안 나오고 있었어요. 이제 나와요."]}]},
@@ -11525,7 +11526,8 @@ const startMs=()=>{const m=/^(\d+)-(\d+)-(\d+)/.exec((SCH&&SCH.start)||'');retur
 const wkOff=()=>{try{return(typeof opAny==='function'&&opAny())?(+LS.get('nc-wk-off',0)||0):0}catch(e){return 0}};
 function ncWeek(){const s=startMs();if(isNaN(s))return -1;return Math.floor((Date.now()-s)/WEEK)+wkOff()}
 // 등급 뽑기(카드팩 · 합성)에 들어가도 되는 신캐: 출시 주가 지난 것만
-window.NCPK=d=>{const x=IDX[d];return !!x&&x.i<ncWeek()};window.NCREL=d=>{const x=IDX[d];return !!x&&x.i<=ncWeek()};window.NCINFO={sch:()=>SCH,week:ncWeek,start:startMs,idx:d=>IDX[d]};   // 11B 한정판 도감: 출시된(이번 주 포함) 신캐
+window.NCPK=d=>{if(d>=20000&&d<21000&&(RARP[d]|0)<=3)return true;const x=IDX[d];return !!x&&x.i<ncWeek()};   // 12/4 디지몬은 일반~전설까지 카드팩 · 합성 · 알에서 언제나 나와요 (신화 이상은 한정뽑기)
+window.NCREL=d=>{const x=IDX[d];return !!x&&x.i<=ncWeek()};window.NCINFO={sch:()=>SCH,week:ncWeek,start:startMs,idx:d=>IDX[d]};   // 11B 한정판 도감: 출시된(이번 주 포함) 신캐
 {const _r=rpoolInit;rpoolInit=function(){const w=ncWeek();if(!RPOOL.ok||RPOOL._ncw!==w){RPOOL.ok=0;RPOOL.P=RPOOL.P.map(()=>[]);RPOOL.M=RPOOL.M.map(()=>[])}const r=_r.apply(this,arguments);RPOOL._ncw=w;return r}}
 {const _l=loadPool;loadPool=async function(...a){const r=await _l.apply(this,a);try{await schLoad();RPOOL.ok=0;RPOOL.P=RPOOL.P.map(()=>[]);RPOOL.M=RPOOL.M.map(()=>[])}catch(e){}return r}}
 schLoad();
