@@ -1600,8 +1600,8 @@ const STGF={dist:'night',orig:'league',cave:'ruins',swamp:'forest',city:'grass',
 function side(mine){if(ACT.on||(advOn()&&BS.me&&BS.me.ax!=null)){const B=mine?BS.me:BS.foe;if(B&&B.ax!=null)return{x:B.ax,y:B.ay,row:B.row??(mine?2:6)}}return VW>VH?(mine?{x:VW*.3,y:VH*.7,row:4}:{x:VW*.55,y:VH*.46,row:7}):mine?{x:VW*.27,y:VH*.6,row:4}:{x:VW*.73,y:VH*.36,row:7}}
 const bsz=()=>VW>VH?Math.min(VW*.105,VH*.17)*(ACT.on?.95:1):Math.min(VW*.3,VH*.19);
 // 큰 포켓몬(거다이맥스 등)은 그림이 커서 오라·불꽃도 그림 크기에 맞춰 키워요 (보통 크기는 ×1)
-const AFX=B=>{try{const an=B.S.meta.anims.idle,h=an.h,cl=Math.max(.7,Math.min(1.6,30/Math.max(16,h*.6)));return Math.max(1,Math.min(4,h*(B.S.meta.k||1)*cl/50))}catch(e){return 1}};
-function bsc(S,mine){const A=S.meta.anims.idle;return (S.meta.k||1)*bsz()/24*(mine?1.15:1)*Math.max(.7,Math.min(1.6,30/Math.max(16,A.h*.6)))}
+const AFX=B=>{try{const an=B.S.meta.anims.idle,h=an.h,cl=Math.max(.2,Math.min(1.6,30/Math.max(16,h*.6)));return Math.max(1,Math.min(4,h*(B.S.meta.k||1)*cl/50))}catch(e){return 1}};
+function bsc(S,mine){const A=S.meta.anims.idle,kk=/^NC_nl_/.test(S.meta.key||'')?1.4:1;return (S.meta.k||1)*kk*bsz()/24*(mine?1.15:1)*Math.max(.2,Math.min(1.6,30/Math.max(16,A.h*.6)))}   // 12/5 큰 그림(원작 크기 디지몬 · 듀얼리스트)은 너무 커지지 않게 (예전엔 최소 0.7배라 크게 나왔어요)
 function drawBattle(dt){const W=cv.width,H=cv.height,d=DPR;FX2.update(dt);VFX.update(dt);try{GMFX.update(dt)}catch(e){}try{actUpdate(dt)}catch(e){console.warn(e)}const fr=FX2.stop>0?0:dt;cx.setTransform(1,0,0,1,0,0);
   const [sx,sy]=FX2.shakeXY();cx.setTransform(d,0,0,d,sx*d,sy*d);const th=THEME[BS.bg]||THEME.meadow;const im=bgImg(STG[BS.bg]||'grass');
   const CAM=camOn();if(CAM){camUpd(dt);const z=1+(ACT.zp||0);if(z!==1){cx.translate(VW/2,VH/2);cx.scale(z,z);cx.translate(-VW/2,-VH/2)}cx.translate(-(ACT.cx||0)+(ACT.bx||0),-(ACT.cy||0)+(ACT.by||0))}const BW=CAM?WW():VW,BH=CAM?WH():VH;
