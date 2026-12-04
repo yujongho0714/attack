@@ -1614,8 +1614,6 @@ function render(){if(W.ctx&&W.ctx.isContextLost&&W.ctx.isContextLost()){try{cons
   const land=Wd>=Hd;
   let viewW=land?AW:Math.min(AW,Math.max(620,Wd/Hd*520));
   let sc=Wd/viewW; if(AH*sc>Hd&&land)sc=Hd/AH;
-  // 12/4: 가로 화면에선 두 포켓몬 거리에 맞춰 카메라가 다가가요 (포켓몬·기술이 더 크게 보여요). 거인 보스·여러 마리 전투는 예전처럼 넓게
-  if(land&&!(W.foe&&W.foe.giant)&&!(W.foes&&W.foes.length>2)){const m0=W.me,f0=W.foe;if(m0&&f0){const needW=Math.max(820,Math.abs(m0.x-f0.x)+560),needH=Math.max(520,Math.abs(m0.y-f0.y)+420);const zs=Math.max(sc,Math.min(Wd/needW,Hd/needH,sc*1.6));W.zs=W.zs?W.zs+(zs-W.zs)*.06:zs;sc=W.zs}}
   const viewH=Hd/sc;
   const me=W.me,foe=W.foe;
   let tx=(me.x*.6+foe.x*.4),ty=(me.y*.6+foe.y*.4);
@@ -1717,12 +1715,16 @@ function render(){if(W.ctx&&W.ctx.isContextLost&&W.ctx.isContextLost()){try{cons
   // ---- 화면 고정 HUD ----
   cx.setTransform(1,0,0,1,0,0);
   if(W.flashA>.01){cx.save();cx.globalAlpha=W.flashA*.3;cx.fillStyle=W.flashC||'#fff';cx.fillRect(0,0,Wd,Hd);cx.restore();W.flashA*=.82}
+  // 12/4: 포켓몬이 체력바 · 기술 단추 밑에 들어가면 그 칸을 반투명하게 (구석에 몰려도 보이게)
+  try{W.scrP=[];for(const e of (W.ents&&W.ents.length?W.ents:[W.me,W.foe])){if(!e||e.hp<=0&&e!==W.me&&e!==W.foe)continue;W.scrP.push([Wd/2+(e.x-W.cam.x)*sc,Hd/2+(e.y-70-W.cam.y)*sc,Math.max(40,75*sc)])}
+    W.scrN=(W.scrN||0)+1;if(W.scrN%6===0&&W.ui&&W.ui.btns){const k=Wd/(W.cv.clientWidth||Wd);for(const b of W.ui.btns){const el=b&&(b.el||b);if(!el||!el.getBoundingClientRect)continue;const r=el.getBoundingClientRect();const hit=W.scrP.some(q=>q[0]/k>r.left-q[2]/k*.6&&q[0]/k<r.right+q[2]/k*.6&&q[1]/k>r.top-q[2]/k*.6&&q[1]/k<r.bottom+q[2]/k*.6);if(el.classList.contains('rtFade')!==hit)el.classList.toggle('rtFade',hit)}if(!document.getElementById('rtFadeCss')){const st=document.createElement('style');st.id='rtFadeCss';st.textContent='.rtFade{opacity:.3!important;transition:opacity .2s}';document.head.appendChild(st)}}}catch(er){}
   hud(cx,Wd,Hd);
 }
 function hud(cx,Wd,Hd){
   const me=W.me,foe=W.foe,u=Math.max(.62,Math.min(Wd,Hd*1.6)/700*(window.PKHS||.66));
   const PKN=C.net?6:((W.ents&&W.ents.length)?Math.max(W.ents.filter(q=>q.side===0).length,W.ents.filter(q=>q.side===1).length):1);
-  const bar=(x,y,w,e,right)=>{
+  const bar=(x,y,w,e,right)=>{const hh=(window.PKHX?PKHX.h(PKN):46)*u,hit=(W.scrP||[]).some(q=>q[0]>x-q[2]*.5&&q[0]<x+w+q[2]*.5&&q[1]>y-q[2]*.5&&q[1]<y+hh+q[2]*.6);cx.save();if(hit)cx.globalAlpha=.32;try{bar0(x,y,w,e,right)}finally{cx.restore()}};
+  const bar0=(x,y,w,e,right)=>{
     cx.fillStyle='rgba(0,0,0,.55)';cx.fillRect(x,y,w,(window.PKHX?PKHX.h(PKN):46)*u);
     cx.fillStyle='#fff';cx.font='bold '+(15*u)+'px sans-serif';cx.textAlign=right?'right':'left';
     cx.fillText(C.nm(e.mon)+'  Lv.'+(C.dLv?C.dLv(e.mon):e.mon.lv),right?x+w-8*u:x+8*u,y+18*u);
