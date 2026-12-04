@@ -30,5 +30,20 @@
       function done(){if(!out.length)return;try{_save()}catch(e){}snap();setTimeout(()=>{try{toast('예전 기록으로 돌아가 있던 잠재옵션을 되살렸어요: '+[...new Set(out)].join(', '))}catch(e){}},1500)}
       done()}catch(e){}
     return r}}
-  window.PKGUARD={snap,read,log:()=>{try{return JSON.parse(localStorage.getItem('pka-svlog')||'[]')}catch(e){return []}}};
+  // 다른 아이들도: 채팅 서버에 남은 「○○ 님의 ○○ 엠블럼 잠재옵션이 레전드리!」 공지(그 아이 계정 번호로 남아요)를 찾아서,
+  // 지금 그 엠블럼이 레전드리보다 낮으면 레전드리로 되살려요 (다른 기기에서 만든 것도). 하루 한 번 · 인터넷 될 때만.
+  async function chatFix(){try{if(typeof G==='undefined'||!G||!G.pid||!navigator.onLine||typeof chQuery!=='function')return;
+    const today=new Date().toISOString().slice(0,10);G.flags=G.flags||{};if(G.flags.potChat===today)return;
+    const now=new Date(),bds=[];for(let k=0;k<2;k++){const d=new Date(now.getFullYear(),now.getMonth()-k,1);if(d<new Date(2026,10,1))break;bds.push('chat-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'))}
+    const hits=new Set();let okAll=true;
+    for(const bd of bds){let v=0;for(let pg=0;pg<8;pg++){const L=await chQuery(bd,'GREATER_THAN_OR_EQUAL',v,'ASCENDING',500);if(!L){okAll=false;break}
+      for(const o of L)if(o.pid===G.pid&&o.ty==='t'&&/잠재옵션이 레전드리/.test(o.x||''))hits.add(o.x);
+      if(L.length<500)break;v=Math.max(...L.map(o=>o.v))}}
+    const out=[];for(const x of hits)for(const e of (window.EMB||[])){if(!x.includes(e.n+' 잠재옵션이 레전드리'))continue;if(!(G.emb&&G.emb[e.id]))continue;const P=(G.embPot||{})[e.id];
+      if(!P||P.g<3){window.EMBPOT_SET&&EMBPOT_SET(e.id,3);G.annSeen=G.annSeen||{};G.annSeen['em:'+e.id]=1;out.push(e.n)}}
+    if(okAll)G.flags.potChat=today;
+    if(out.length){snap();try{_save()}catch(e){}try{toast('예전에 레전드리였던 엠블럼을 되살렸어요: '+[...new Set(out)].join(', '))}catch(e){}}else{try{_save()}catch(e){}}
+  }catch(e){}}
+  setTimeout(chatFix,8000);setInterval(chatFix,600000);
+  window.PKGUARD={chatFix,snap,read,log:()=>{try{return JSON.parse(localStorage.getItem('pka-svlog')||'[]')}catch(e){return []}}};
 })();
