@@ -21,8 +21,8 @@
   try{const _rc=window.regChamp;window.regChamp=function(){const o=_rc&&_rc.apply(this,arguments);if(o&&isG()){const D=[20151,20205,20158,20355,20164,20299];o.team=(n,lvs)=>D.slice(-n).map((d,i)=>mkMon('sc:'+d,lvs[i]));o.bg='champ'}return o}}catch(e){}
   // 전투 배경: 구역마다 원작 전투 배경
   try{const _bg=bgImg,C={};bgImg=function(k){if(!isG())return _bg.apply(this,arguments);let f;
-      if(/^gym/.test(String(k)))f='gym';else if(k==='league')f='league';else if(k==='champ')f='champ';else f=String(Math.max(0,Math.min(18,(G&&G.a)|0))).padStart(2,'0');
-      if(f==='gym'||f==='league'||f==='champ'){}else if(G&&G.a>18)f='18';
+      // 위에서 내려다보는 싸움터: 지금 구역 땅 + 둘레 장식 (리그 · 챔피언은 다크 에어리어)
+      if(k==='league'||k==='champ'||(G&&G.a>=18))f='18';else f=String(Math.max(0,Math.min(18,(G&&G.a)|0))).padStart(2,'0');
       const key='g_'+f;if(C[key])return C[key];const im=new Image();im.onerror=()=>{im.onerror=null;try{const o=_bg.call(this,k);im.src=o.src}catch(e){}};im.src='stages/'+key+'.webp';return C[key]=im}}catch(e){}
   // 처음 왔을 때 이야기
   setInterval(()=>{try{if(!G||!isG()||SCENE!=='over'||DLG.on||PANEL||P.busy||P.mv)return;G.dw=G.dw||{};

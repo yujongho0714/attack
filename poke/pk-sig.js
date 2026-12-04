@@ -16,7 +16,10 @@
   const SIG={};   // 'sc:dex' → [기술 id ...]
   window.SIGMOVES=SIG;
   function build(){if(done)return true;const L=(window.NCLIST&&NCLIST())||[];if(!L.length||typeof MOVES==='undefined')return false;
-    for(const c of L){if((c.rar|0)<4)continue;const key='sc:'+c.dex,M=META[key];if(!M)continue;const t=(M.types&&M.types[0])||(c.ty&&c.ty[0])||'NORMAL',nm=c.name.replace(/\s*\(.*\)\s*$/,'').replace(/\s+\d+$/,''),fx=fxName(t);
+    for(const c of L){if((c.rar|0)<4){   // 12/5 일반~전설 디지몬도 원작 공격(일격 · 비기)
+        if(!/^nd_/.test(c.id))continue;const key='sc:'+c.dex,M=META[key];if(!M)continue;const t=(M.types&&M.types[0])||'NORMAL',nm=c.name.replace(/\s*\(.*\)\s*$/,'').replace(/\s+\d+$/,''),r=c.rar|0,b='sg_dg'+c.dex;
+        addMove(b+'a',nm+'의 일격',t,70+10*r,1,'melee','dash','attack','');addMove(b+'b',nm+'의 비기',t,85+12*r,0,'projectile','shot','special','');SIG[key]=[b+'b',b+'a'];
+        try{const rz=(M.rzmv||[]).filter(x=>!SIG[key].includes(x));M.rzmv=SIG[key].concat(rz).slice(0,4)}catch(e){}continue}const key='sc:'+c.dex,M=META[key];if(!M)continue;const t=(M.types&&M.types[0])||(c.ty&&c.ty[0])||'NORMAL',nm=c.name.replace(/\s*\(.*\)\s*$/,'').replace(/\s+\d+$/,''),fx=fxName(t);
       const top=c.rar>=6?15:c.rar>=5?8:0;   // 유일 · 환상은 조금 더 세게
       if(/^nd_/.test(c.id)){const b='sg_dg'+c.dex;
         addMove(b+'a',nm+'의 일격',t,110+top,1,'melee','strike','attack',fx);
