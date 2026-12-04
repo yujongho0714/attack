@@ -987,7 +987,7 @@ function dealDamage(att,def,mi,opt){
     W.hitstop=Math.max(W.hitstop,fin?Math.max(HSTOP[m.g],.1):HSTOP[m.g]*.6)}
   else W.hitstop=Math.max(W.hitstop,HSTOP[m.g]);
   if(dmg>0){fxShake(m.g);if(!opt.chain&&(m.k==='melee'||m.k==='roll'||m.k==='target'||m.k==='vanish'))skillFx(att,m,{x:att.x,y:att.y},{x:def.x,y:def.y})}
-  if(dmg>0&&!opt.chain&&NFX()&&BEAMFX.sheetHit&&(SHX(att)||/^sg_my_/.test(String(m.id||'')))){try{BEAMFX.sheetHit(m.name,def.x,def.y-(def.r||40)*.6,clamp((def.r||40)*5,200,320),att.x>def.x)}catch(er){}}   // 9BM 그림 효과: 맞는 쪽
+  if(dmg>0&&!opt.chain&&NFX()&&BEAMFX.sheetHit&&(SHX(att)||/^sg_my_/.test(String(m.id||''))||(m.d&&m.d.fxn))){try{BEAMFX.sheetHit((m.d&&m.d.fxn)||m.name,def.x,def.y-(def.r||40)*.6,clamp((def.r||40)*5,200,320),att.x>def.x)}catch(er){}}   // 9BM 그림 효과: 맞는 쪽
   // 경직·넉백·끊기
   const dirv=norm(def.x-att.x,def.y-att.y);
   const kb=KB[m.g]*(def.r>SIZE.kbRef?Math.max(SIZE.kbMin,Math.pow(SIZE.kbRef/def.r,SIZE.kbExp)):1);   // 6C-4 큰 몸은 덜 밀림(원본 knockbackResist)
@@ -1075,7 +1075,7 @@ function startCast(e,i,aimDir,dist){
   if(m.ppMax>0&&e.pp){e.pp[i]=Math.max(0,e.pp[i]-1);if(e.pp[i]<=0)ppOut(e,i)}
   if(!e.side&&C.onUse){try{const up=C.onUse(e.mon,m.id);if(up)floatTxt(e.x,e.y-130,'⬆ '+m.name+' Lv.'+up,'#ffd23f',true)}catch(er){}}   // 7G 기술 레벨 올리기
   if(m.ramp){cast.pm=RAMP.powerMul;e.ramp={mi:i,left:(RAMP.min-1)+(rnd()<.5?1:0)}}   // 연속기: 2~3번, 한 번 위력 ×0.75
-  e.anim=m.melee?'attack':'shoot';e.at=0;
+  e.anim=m.d&&m.d.anm?m.d.anm:m.melee?'attack':'shoot';e.at=0;   // 12/4 한정캐 전용기: 원래 공격 동작(일격 · 비기 · 필살기)
   try{window.PKS&&PKS.cast(m,!e.side)}catch(er){}
   W.fx.push({k:'callout',x:e.x,y:e.y-120,t:0,life:.9,s:m.name,c:C.TCOL[m.type]||'#fff'});
 }
