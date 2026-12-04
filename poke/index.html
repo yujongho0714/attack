@@ -9246,7 +9246,7 @@ window.rtGo=rtGo;
 const rtWildOn=()=>{try{return !!(G&&!BS.on)}catch(e){return false}};   // 10A: 모두(아이들·GM) 새 전투 고정 — 끄는 스위치 없음
 const rtPartyRow=q=>({uid:q.uid,name:nm(q),lv:dLv(q),hp:q.hp,max:stOf(q)[0],face:(()=>{try{return faceUrl(q.n,'Normal')}catch(e){return ''}})(),lbS:(()=>{try{return awStars(q)}catch(e){return ''}})(),awS:''});   // 10A: 왼쪽 교대 목록용(초상화·별)   // 7C: 모두에게 기본 ON (메뉴 → 🔧 설정에서 끄기)   // 7A: 자동(AUTO) 중에도 새 전투 (내 포켓몬은 AI가 조종)
 // 7D: 숫자 배율 K = 10^(표시레벨/200) → Lv.1 ×1 · Lv.100 ×3 · 환생3(Lv.400) ×100 · 환생9(Lv.1000) ×10만 (체력·데미지 숫자만, 승패 밸런스와 무관)
-const rtNumK=m=>{try{return Math.min(1e9,Math.pow(10,dLv(m)/200)*(DIFF()>=9?1e4:DIFF()>=8?1e3:DIFF()>=7?100:DIFF()>=6?10:1))}catch(e){return 1}};   // 9C: 천계 숫자 ×10 · 천상계 ×100 (보이는 숫자만)
+const rtNumK=m=>{try{return Math.min(DIFF()>=10?1e10:1e9,Math.pow(10,dLv(m)/200)*(DIFF()>=10?1e5:DIFF()>=9?1e4:DIFF()>=8?1e3:DIFF()>=7?100:DIFF()>=6?10:1))}catch(e){return 1}};   // 9C: 천계 숫자 ×10 · 천상계 ×100 (보이는 숫자만)
 // 7D: 예전 전투와 같은 보정 — 기술 레벨(+8%/레벨) · 난이도별 상대 데미지(DDMG)
 const rtDmgMul=(a,d,id)=>{let k=1;try{k*=awDmgOf(a,id)}catch(e){}try{if(a&&a.moves&&a.moves.includes(id))k*=1+.08*(mlv(a,id)-1)}catch(e){}try{if(!isMine(a))k*=DDMG[DIFF()]*((a&&a.akx)||1)}catch(e){}
   // 환생하면 체력이 ×(1+0.4×환생)으로 커지는데 데미지는 그대로라 실시간 전투가 너무 길어짐(환생9 트레이너 74초) → 데미지도 같은 배율(양쪽 똑같이, 밸런스 그대로)
