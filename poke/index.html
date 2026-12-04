@@ -9710,6 +9710,7 @@ try{HUB.unshift({k:'dskin',n:'💥 데미지 스킨',d:'때릴 때 나오는 숫
 // ---------- 📢 업데이트 소식 ----------
 // 새 업데이트마다 맨 위에 하나씩 추가 (v를 올리면 다음에 켤 때 한 번 자동으로 보여 줘요)
 const NEWS=[
+ {v:2026120504,date:'12월 5일',t:'기술 맞는 그림',items:[{img:'ui/fx2/dt_fire1.webp',h:'보통 기술도 디지털 테이머즈 이펙트',p:['위력 40 이상 기술이 맞으면 타입마다 디지털 테이머즈 폭발 그림이 나와요 (18타입 × 2종).','한 번에 6개까지만 나와서 렉이 안 걸려요.']}]},
  {v:2026120503,date:'12월 5일',t:'디지몬 선명하게 · 크기 맞추기',items:[{img:'',h:'디지몬 그림이 선명해졌어요',p:['디지몬 702마리의 서기 · 걷기 · 맞기 · 공격 그림을 원작 크기 그대로 다시 넣었어요. 예전엔 작게 줄였다가 키워서 도트가 깨져 보였어요.']},{img:'',h:'전투 크기',p:['포켓몬은 조금 작게(도트가 덜 깨지게), 듀얼리스트는 몸이 작아 보여서 크게 바꿨어요.']}]},
  {v:2026120502,date:'12월 5일',t:'디지몬 원작 공격 모션',items:[{img:'',h:'디지몬이 원작처럼 싸워요',p:['디지몬 642마리가 디지털 테이머즈 원작 공격 그림을 <b>원래 크기</b>로 써요.','<b>일격</b>: 몸이 날아가 상대를 꿰뚫고 돌아와요 · <b>비기 · 필살기</b>: 모은 덩어리(가이아 포스 같은)를 던져요.','일반~전설 디지몬은 일격 · 비기, 한정 디지몬은 필살기까지 (위력도 더 세요).']},{img:'stages/g_01.webp',h:'디지털 월드 전투 바닥',p:['위에서 내려다보는 그 구역의 땅으로 바뀌었어요.']}]},
  {v:2026120501,date:'12월 5일',t:'디지털 월드',items:[{img:'stages/g_01.webp',h:'명계 다음: 디지털 월드',p:['명계 챔피언을 이기면 새 난이도 <b>디지털 월드</b>가 열려요. (이미 이긴 친구는 바로 열려요)','디지털 테이머즈의 지도 19곳(시작의 마을 · 부트 정글 · 클리어 오아시스 … 서버 시티 · 다크 에어리어)을 걸어 다녀요.','야생 · 관장 8명 · 사천왕 · 챔피언 모두 <b>디지몬</b>! 챔피언은 로열 나이츠 오메가몬이에요.','전투 배경도 구역마다 원작 그대로예요. 경험치 ×30 · 상금 ×45.']}]},
@@ -10212,7 +10213,7 @@ window.hitTierOf=hitTierOf;window.awDmgOf=awDmgOf;
 // · 예전 Empress 이펙트(관리자가 기술에 붙여 둔 emp|…)는 더 이상 안 씀 → 새 엔진/기본 이펙트로
 // · 기술 레벨이 오르면 발사체는 여러 발, 근접은 연타 (Lv.1~2: 1 · 3~4: 2 · 5~6: 3 · 7~8: 4)
 (function(){try{
-if(!window.BEAMFX&&!document.getElementById('beamfxJs')){const sc=document.createElement('script');sc.id='beamfxJs';sc.src='beamfx.js?v=20261204f';document.head.appendChild(sc)}
+if(!window.BEAMFX&&!document.getElementById('beamfxJs')){const sc=document.createElement('script');sc.id='beamfxJs';sc.src='beamfx.js?v=20261205a';document.head.appendChild(sc)}
 const kOf=m=>{if(!m)return '';if(m.rk)return m.rk;const r=typeof RZM!=='undefined'&&RZM[m.id];return r&&r.k||''};
 const isBeam=m=>{const k=kOf(m);if(k)return k==='beam';return /빔|광선|레이저|캐논|방사|펌프/.test(m&&m.name||'')};
 window.isBeamMv=isBeam;

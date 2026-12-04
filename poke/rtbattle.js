@@ -987,7 +987,8 @@ function dealDamage(att,def,mi,opt){
     W.hitstop=Math.max(W.hitstop,fin?Math.max(HSTOP[m.g],.1):HSTOP[m.g]*.6)}
   else W.hitstop=Math.max(W.hitstop,HSTOP[m.g]);
   if(dmg>0){fxShake(m.g);if(!opt.chain&&(m.k==='melee'||m.k==='roll'||m.k==='target'||m.k==='vanish'))skillFx(att,m,{x:att.x,y:att.y},{x:def.x,y:def.y})}
-  if(dmg>0&&!opt.chain&&NFX()&&BEAMFX.sheetHit&&(SHX(att)||/^sg_my_/.test(String(m.id||''))||(m.d&&m.d.fxn))){try{BEAMFX.sheetHit((m.d&&m.d.fxn)||m.name,def.x,def.y-(def.r||40)*.6,clamp((def.r||40)*5,200,320),att.x>def.x)}catch(er){}}   // 9BM 그림 효과: 맞는 쪽
+  if(dmg>0&&!opt.chain&&NFX()&&BEAMFX.sheetHit&&(SHX(att)||/^sg_my_/.test(String(m.id||''))||(m.d&&m.d.fxn))){try{BEAMFX.sheetHit((m.d&&m.d.fxn)||m.name,def.x,def.y-(def.r||40)*.6,clamp((def.r||40)*5,200,320),att.x>def.x)}catch(er){}}
+  else if(dmg>0&&!opt.chain&&NFX()&&window.BEAMFX&&BEAMFX.typeHit&&!(att&&att.sov)&&(m.p|0)>=40&&!(C.dthOff&&C.dthOff())){try{BEAMFX.typeHit(m.type,def.x,def.y-(def.r||40)*.6,clamp((def.r||40)*3.4,150,230),att.x>def.x)}catch(er){}}   // 12/5 보통 기술도 디지털 테이머즈 맞는 그림   // 9BM 그림 효과: 맞는 쪽
   // 경직·넉백·끊기
   const dirv=norm(def.x-att.x,def.y-att.y);
   const kb=KB[m.g]*(def.r>SIZE.kbRef?Math.max(SIZE.kbMin,Math.pow(SIZE.kbRef/def.r,SIZE.kbExp)):1);   // 6C-4 큰 몸은 덜 밀림(원본 knockbackResist)
