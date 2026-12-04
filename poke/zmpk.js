@@ -22,6 +22,7 @@ function load(){
   ready = (async () => {
     const [m, l, z, d, fm] = await Promise.all([j('rzmoves.json'), j('rzlearn.json'), j('rzmap.json'), j('rzdex.json'), j('fxmap.json')]);
     addScript(HB + 'pkfx.js?v=2612031830');   // 어드벤처 기술 연출 엔진
+    setTimeout(() => myPre(), 1500);
     MV = m || {}; LN = (l && l.l) || {}; MAP = z || {}; DEX = d || {}; FXM = fm || {};
     return true;
   })();
@@ -90,11 +91,27 @@ function loop(t){
     else if (f.k === 'ring'){ CX.globalAlpha = a; CX.strokeStyle = f.c; CX.lineWidth = 10 * a + 2; CX.beginPath(); CX.arc(f.x, f.y, f.r0 + f.t * f.v, 0, 7); CX.stroke(); }
     else if (f.k === 'spark'){ CX.globalAlpha = a; CX.fillStyle = f.c; f.p.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 600 * dt; CX.fillRect(p.x - 3, p.y - 3, 6, 6); }); }
     CX.globalAlpha = 1; if (f.t >= f.d) FL.splice(i, 1); }
-  if (LIVE.length || FL.length) raf = requestAnimationFrame(loop); else { last = 0; CX.clearRect(0, 0, W, H); }
+  myDraw(CX, dt);
+  if (LIVE.length || FL.length || MYL) raf = requestAnimationFrame(loop); else { last = 0; CX.clearRect(0, 0, W, H); }
 }
 function kick(){ canvas(); if (!raf) raf = requestAnimationFrame(loop); }
 /** (12/3) 충격파 · 번쩍임 · 불똥은 화면을 가리고 렉이 걸려서 안 써요 — poke 기술 그림만 */
 function impact(){}
+// ---------- (12/4) 신화 기술 이펙트 (디지털 테이머즈) — 강한 기술(위력 100+)이 맞을 때만 · 한 번에 하나 · 1.5초 간격 · 그림이 아직 안 왔으면 건너뜀 (렉 방지) ----------
+const MYT = {"FIRE":[["fire1",21],["fire2",22],["fire3",19]],"WATER":[["water1",41],["water2",22],["water3",11]],"ELECTRIC":[["elec1",7],["elec2",7]],"ICE":[["ice1",7],["ice2",16]],"GRASS":[["grass1",24],["grass2",9]],"ROCK":[["rock1",20],["rock2",8]],"GROUND":[["ground1",22],["ground2",12]],"DARK":[["dark1",34],["dark2",31]],"GHOST":[["ghost1",13],["ghost2",41]],"PSYCHIC":[["psy1",37],["psy2",32]],"FAIRY":[["fairy1",11],["fairy2",9]],"FLYING":[["fly1",20],["fly2",22]],"NORMAL":[["normal1",9],["normal2",49]],"FIGHTING":[["fight1",10],["fight2",10]],"DRAGON":[["dragon1",9],["dragon2",32]],"POISON":[["poison1",13],["poison2",9]],"STEEL":[["steel1",28],["steel2",18]],"BUG":[["bug1",8],["bug2",11]]};
+const MYI = {}; let MYL = null, MYT0 = 0;
+function myImg(k){ if (MYI[k]) return MYI[k]; const i = new Image(); i.decoding = 'async'; i.src = HB + 'ui/fx2/my_' + k + '.webp'; MYI[k] = i; return i; }
+function myPick(t){ const L = MYT[t] || MYT.NORMAL, ok = L.filter(e => MYI[e[0]] && MYI[e[0]].complete && MYI[e[0]].naturalWidth); const A = ok.length ? ok : L; return A[Math.random() * A.length | 0]; }
+// 게임이 시작되면 타입마다 하나씩만 미리 받아 둬요 (처음 맞을 때 멈칫하지 않게 · 약한 태블릿 메모리 아끼게 18장만)
+function myPre(types){ try { (types || Object.keys(MYT)).forEach(t => { const L = MYT[t]; if (L && !L.some(e => MYI[e[0]])) myImg(L[Math.random() * L.length | 0][0]); }); } catch(e){} }
+function myth(t, x, y, big){
+  const now = performance.now(); if (MYL || now - MYT0 < 1500) return false;
+  const [k, n] = myPick(t), im = myImg(k); if (!(im.complete && im.naturalWidth)) return false;
+  MYT0 = now; const S = Math.max(160, Math.min(420, Math.min(innerWidth, innerHeight) * (big ? .62 : .5)));
+  MYL = { im, n, x, y, S, t: 0 }; kick(); return true;
+}
+function myDraw(c, dt){ const f = MYL; if (!f) return; f.t += dt; const k = Math.floor(f.t * 24); if (k >= f.n){ MYL = null; return; }
+  c.save(); c.globalAlpha = k > f.n - 4 ? Math.max(0, (f.n - k) / 4) : 1; c.drawImage(f.im, k * 256, 0, 256, 256, f.x - f.S / 2, f.y - f.S / 2, f.S, f.S); c.restore(); }
 // 빛 탄 그림을 색마다 한 번만 만들어 두고 재사용 (매 프레임 그라디언트 만들면 느려요)
 const GLOW = {};
 function glow(col){ if (GLOW[col]) return GLOW[col]; const c = document.createElement('canvas'); c.width = c.height = 48; const g = c.getContext('2d'), r = g.createRadialGradient(24, 24, 0, 24, 24, 24); r.addColorStop(0, '#fff'); r.addColorStop(.35, col); r.addColorStop(1, col + '00'); g.fillStyle = r; g.fillRect(0, 0, 48, 48); return GLOW[col] = c; }
@@ -104,6 +121,8 @@ function sheet(f){ if (IMG[f]) return IMG[f]; const i = new Image(); i.crossOrig
 /** 기술 이펙트: 화면 (ax,ay) → (bx,by). 작은 탄이 날아가고, 맞는 곳에서 그 기술 그림이 재생돼요. 맞는 순간 o.onhit() */
 function fx(id, ax, ay, bx, by, o){
   o = o || {};
+  { const m1 = MV && MV[id], p1 = (m1 && m1.p) || o.power || 0, t1 = (m1 && m1.t) || o.type || 'NORMAL';
+    if (!o.nomyth && (o.myth || o.big || p1 >= 100)){ const oh = o.onhit; o = Object.assign({}, o, { onhit(){ try { myth(t1, bx, by, p1 >= 120 || o.big); } catch(e){} try { oh && oh(); } catch(e){} } }); } }
   // 포켓몬 어드벤처와 같은 기술 연출 (PKFX). 동시에 3개 넘으면 그림 없이 맞는 것만 (렉 방지)
   if (window.PKFX){ const m0 = MV && MV[id];
     if (PKFX.busy >= 3){ try { o.onhit && o.onhit(); } catch(e){} return {}; }
@@ -137,5 +156,5 @@ function scr(v, cam){ try { const p = v.clone().project(cam); return { x: (p.x +
 const ICON = { NORMAL:'⭐', FIRE:'🔥', WATER:'💧', ELECTRIC:'⚡', GRASS:'🍃', ICE:'❄️', FIGHTING:'👊', POISON:'☠️', GROUND:'🪨', FLYING:'🌪️', PSYCHIC:'💗', BUG:'🐛', ROCK:'🗿', GHOST:'👻', DRAGON:'🐉', DARK:'🌑', STEEL:'⚙️', FAIRY:'🌸' };
 /** 모델이 있는 포켓몬 전체 [{dex,key,ko,types,bst}] */
 function all(){ if (!MAP) return []; const o = []; for (const d in MAP){ const k = MAP[d], r = DEX && DEX[k]; if (!r) continue; o.push({ dex: +d, key: k, ko: r[1], types: r[2] || ['NORMAL'], bst: (r[3] || []).reduce((a, b) => a + b, 0) }); } return o; }
-window.ZMPK = { load, all, movesOf, mvList, idByName, tiers, pick, fx, impact, scr, dexOf, nameOf, koOf, typesOf, TYC, ICON, TYK, get moves(){ return MV; } };
+window.ZMPK = { load, myth, myPre, all, movesOf, mvList, idByName, tiers, pick, fx, impact, scr, dexOf, nameOf, koOf, typesOf, TYC, ICON, TYK, get moves(){ return MV; } };
 })();
