@@ -1284,23 +1284,23 @@ const ELITE=[{t:'ICE',n:'사천왕 칸나',lv:57},{t:'FIGHTING',n:'사천왕 시
 // 챔피언 에이스 레벨: 난이도마다 직접 정해요 (쉬움 76 · 보통 80 · 어려움 86 · 지옥 92 · 나이트메어 97 · 종말 100)
 const CHL=()=>[76,80,86,92,97,100,100,100,100,100][Math.min(9,Math.max(0,(G&&G.opt&&G.opt.diff!=null)?G.opt.diff:1))];
 // 난이도: 0 쉬움 · 1 보통(기본) · 2 어려움
-const DIFF=()=>G&&G.opt&&G.opt.diff!=null?G.opt.diff:1;const DLV=[0,.18,.38,.62,.9,1.25,1.6,2.0,2.6,3.4],DEXP=[1,.55,.5,.5,.5,.5,.5,.5,5,10],DDMG=[1,1.15,1.35,1.6,2.0,2.5,8,32,110,380];const DBST=[0,25,55,90,130,180,230,290,340,400];const DNAME=['쉬움','보통','어려움','지옥','나이트메어','종말','천계','천상계','하계','명계'],DCOL=['#9be89b','#ffd060','#ff8a8a','#c05aff','#3a0a2a','#120018','#2a9ee8','#d9a400','#6a2a9a','#0b0b18'];   // 8E: 천계·천상계(종말 위, 다 깬 친구들용)
+const DIFF=()=>G&&G.opt&&G.opt.diff!=null?G.opt.diff:1;const DLV=[0,.18,.38,.62,.9,1.25,1.6,2.0,2.6,3.4,4.4],DEXP=[1,.55,.5,.5,.5,.5,.5,.5,5,10,30],DDMG=[1,1.15,1.35,1.6,2.0,2.5,8,32,110,380,1300];const DBST=[0,25,55,90,130,180,230,290,340,400,460];const DNAME=['쉬움','보통','어려움','지옥','나이트메어','종말','천계','천상계','하계','명계','디지털 월드'],DCOL=['#9be89b','#ffd060','#ff8a8a','#c05aff','#3a0a2a','#120018','#2a9ee8','#d9a400','#6a2a9a','#0b0b18','#0b3d2e'];   // 8E: 천계·천상계(종말 위, 다 깬 친구들용)
 // 어려울수록 보상: 상금 · 희귀 포켓몬 · 이로치 · 승리 카드팩
-const DHX=[1,1.6,2.1,2.8,3.6,4.6,25,115,220,520];
+const DHX=[1,1.6,2.1,2.8,3.6,4.6,25,115,220,520,1200];
 // 11월 27일 상대 방어율(%) — 데미지 = 1 − 방어율 × (1 − 방어력 무시) (최소 5%) · 천계부터 · 체력 대신 방어로 단단하게
-const DFR=[0,0,0,0,0,0,.3,.5,.8,1.2],DFR_ADD={wild:0,trainer:.1,gym:.25,elite:.35,champ:.5},DFR_WB={n:1,c:1.5,e:2};
+const DFR=[0,0,0,0,0,0,.3,.5,.8,1.2,1.6],DFR_ADD={wild:0,trainer:.1,gym:.25,elite:.35,champ:.5},DFR_WB={n:1,c:1.5,e:2};
 // 상대 크리티컬 저항: 내 크리티컬 확률에서 이만큼 빼요 (크확을 맞춰야 크리티컬이 터져요)
-const CRR=[0,0,0,0,0,0,.1,.2,.3,.4],CRR_ADD={wild:0,trainer:.05,gym:.1,elite:.15,champ:.2},CRR_WB={n:.3,c:.4,e:.5};
+const CRR=[0,0,0,0,0,0,.1,.2,.3,.4,.5],CRR_ADD={wild:0,trainer:.05,gym:.1,elite:.15,champ:.2},CRR_WB={n:.3,c:.4,e:.5};
 const foeCls=o=>{const t=String((o&&o.trainer)||'');return /챔피언|기라티나|아르세우스/.test(t)?'champ':/사천왕/.test(t)||(o&&o.league)?'elite':(o&&o.gym)||/관장/.test(t)?'gym':o&&o.trainer?'trainer':'wild'};
 window.crrOf=o=>{try{const d=DIFF();if(o&&o.wb)return d>=6?(CRR_WB[(G&&G.wbK)||'n']||.3):0;const b=CRR[Math.min(9,d)]||0;if(!b)return 0;const c=foeCls(o);return Math.round((c==='wild'?b*.5:b+CRR_ADD[c])*100)/100}catch(e){return 0}};
-window.dfrOf=o=>{try{const d=DIFF();if(o&&o.wb){const k=(G&&G.wbK)||'n';return d>=6?(DFR_WB[k]||1):0}const b=DFR[Math.min(9,d)]||0;if(!b)return 0;const t=String((o&&o.trainer)||'');const c=/챔피언|기라티나|아르세우스/.test(t)?'champ':/사천왕/.test(t)||(o&&o.league)?'elite':(o&&o.gym)||/관장/.test(t)?'gym':o&&o.trainer?'trainer':'wild';return Math.round((c==='wild'?b*.5:b+DFR_ADD[c])*100)/100}catch(e){return 0}};const DDEF=[1,1.03,1.06,1.1,1.15,1.25,1.5,2,3,4.5];   // 9E: AI를 낮춘 뒤 다시 시뮬 — 천상계 115→70 (장비 풀세트 40% · 만제 팀 100%)
+window.dfrOf=o=>{try{const d=DIFF();if(o&&o.wb){const k=(G&&G.wbK)||'n';return d>=6?(DFR_WB[k]||1):0}const b=DFR[Math.min(9,d)]||0;if(!b)return 0;const t=String((o&&o.trainer)||'');const c=/챔피언|기라티나|아르세우스/.test(t)?'champ':/사천왕/.test(t)||(o&&o.league)?'elite':(o&&o.gym)||/관장/.test(t)?'gym':o&&o.trainer?'trainer':'wild';return Math.round((c==='wild'?b*.5:b+DFR_ADD[c])*100)/100}catch(e){return 0}};const DDEF=[1,1.03,1.06,1.1,1.15,1.25,1.5,2,3,4.5,6.5];   // 9E: AI를 낮춘 뒤 다시 시뮬 — 천상계 115→70 (장비 풀세트 40% · 만제 팀 100%)
 // 회복약은 「최대 체력의 %」만큼 회복 (ITEMS 의 pct) · pct 가 없으면 예전처럼 heal 숫자만큼
 function HEALV(it,mx){return it&&it.pct?Math.max(1,Math.round(mx*it.pct/100)):((it&&it.heal)||0)}
 // 9D 물약 제한: 종말·천계·천상계는 전투 1번에 회복약 10개까지 (0 = 제한 없음)
 const POTLIM=()=>20;   // 상대 체력 배율(난이도별). 천계·천상계는 시뮬로 맞춤: 천계=풀강 장비없이 약 50%·장비 풀세트 100% / 천상계=장비 풀세트로 약 50%
-const DMONEY=[1,1.6,2.4,3.5,5,7,10,14,20,30],DRARE=[1,1.6,2.5,3.5,5,7,10,14,20,30],DSHINY=[150,90,50,35,20,12,8,5,4,3],DPACK=[0,.08,.2,.3,.45,.6,.75,.9,.95,1];
+const DMONEY=[1,1.6,2.4,3.5,5,7,10,14,20,30,45],DRARE=[1,1.6,2.5,3.5,5,7,10,14,20,30,45],DSHINY=[150,90,50,35,20,12,8,5,4,3,2],DPACK=[0,.08,.2,.3,.45,.6,.75,.9,.95,1,1];
 const gymAce=k=>Math.round((12+6*k)*(1+DLV[DIFF()]));// k=0..7
-const NA=27;const isTown=a=>a%2===0&&a!==18&&a<NA;const townOf=a=>a/2;const areaName=a=>a===18?'포켓몬 리그':isTown(a)?TOWNS[a/2]:RTN[(a-1)/2];
+const NA=27;const isTown=a=>a%2===0&&a!==18&&a<NA;const townOf=a=>a/2;const areaName=a=>a===18?(window.REGCUR==='g'?'다크 에어리어 · 리그':'포켓몬 리그'):isTown(a)?TOWNS[a/2]:RTN[(a-1)/2];
 const AREAS={};
 function areaLv(a){const k=(a-1)/2;if(k===0)return[2,5];const lo=Math.round((3+6*k)*(1+DLV[DIFF()]*.8));return[lo,lo+5]}
 // ---------- 지역에 나오는 포켓몬 정하기 (세이브마다 같게) ----------
@@ -3084,7 +3084,7 @@ const TOWNF=[
 // 타입 부적 아이템
 for(const g of GYM){if(g.league)continue;const k='ch_'+g.t;ITEMS[k]={n:TN[g.t]+'의 부적',e:`<i class="tyi ic" style="${tyIco(g.t)}"></i>`,charm:g.t,tp:4000+GYM.indexOf(g)*1500}}
 // 부적은 포켓몬에게 먹여요 (토템처럼 영구) · 1개마다 그 타입 기술 위력 +5% · 포켓몬 1마리에 먹일 수 있는 수는 난이도별
-const CHMAX=[3,5,7,9,12,16,20,25,30,35],chMax=()=>CHMAX[Math.min(CHMAX.length-1,DIFF())]+rbTier(),chFed=m=>m.chN!=null?m.chN:Object.values(m.ch||{}).reduce((a,b)=>a+b,0);
+const CHMAX=[3,5,7,9,12,16,20,25,30,35,40],chMax=()=>CHMAX[Math.min(CHMAX.length-1,DIFF())]+rbTier(),chFed=m=>m.chN!=null?m.chN:Object.values(m.ch||{}).reduce((a,b)=>a+b,0);
 {const _dc=dmgCalc;dmgCalc=function(a,d,m,c){const r=_dc(a,d,m,c);try{if(a&&a.ch&&a.ch[m.type])r.d=Math.floor(r.d*(1+.05*a.ch[m.type]))}catch(e){}return r}}
 if(!ITEMS.master)ITEMS.master={n:'마스터볼',e:'<img class="ic" src="items/MASTERBALL.png">',ball:255,col:'#8a3ab0'};
 const townIdx=a=>isTown(a)?a/2:-1;
@@ -4573,10 +4573,11 @@ try{const O=Object.assign({},PKT);for(const k in PKT)delete PKT[k];
 // ===== 난이도 8단계 (쉬움·보통·어려움·지옥·나이트메어·종말·천계·천상계) · 환생 =====
 // 8E: 천계는 종말에서, 천상계는 천계에서 챔피언이 되면 열려요
 // 지옥은 어려움에서 챔피언이 되면, 나이트메어는 지옥에서, 종말은 나이트메어에서 챔피언이 되면 열려요. 환생: 챔피언이 되면 이야기를 처음부터 (포켓몬·가방·돈·도감·장비는 그대로)
-const DDESC=['기본 보상','상금×1.6 · 희귀×1.6 · 이로치↑ · 카드팩','상금×2.4 · 희귀×2.5 · 이로치↑↑ · 카드팩↑','상금×3.5 · 희귀×3.5 · 이로치 1/35 · 카드팩↑↑','상금×5 · 희귀×5 · 이로치 1/20 · 카드팩↑↑↑','상금×7 · 희귀×7 · 이로치 1/12 · 카드팩↑↑↑↑','☁️ 상금×10 · 희귀×10 · 이로치 1/8 · 카드팩↑↑↑↑↑ · 장비 강화가 힘이 돼요','👑 상금×14 · 희귀×14 · 이로치 1/5 · 카드팩 거의 매번 · 최강자만','🌑 경험치 ×10배 빠름 · 상금×20 · 희귀×20 · 이로치 1/4 · 반전된 세계 · 물약 5개 · 기라티나가 기다려요','💀 경험치 ×20배 빠름 · 상금×30 · 희귀×30 · 이로치 1/3 · 만제 연속 대결 · 물약 3개 · 아르세우스의 그림자'];
+const DDESC=['기본 보상','상금×1.6 · 희귀×1.6 · 이로치↑ · 카드팩','상금×2.4 · 희귀×2.5 · 이로치↑↑ · 카드팩↑','상금×3.5 · 희귀×3.5 · 이로치 1/35 · 카드팩↑↑','상금×5 · 희귀×5 · 이로치 1/20 · 카드팩↑↑↑','상금×7 · 희귀×7 · 이로치 1/12 · 카드팩↑↑↑↑','☁️ 상금×10 · 희귀×10 · 이로치 1/8 · 카드팩↑↑↑↑↑ · 장비 강화가 힘이 돼요','👑 상금×14 · 희귀×14 · 이로치 1/5 · 카드팩 거의 매번 · 최강자만','🌑 경험치 ×10배 빠름 · 상금×20 · 희귀×20 · 이로치 1/4 · 반전된 세계 · 물약 5개 · 기라티나가 기다려요','💀 경험치 ×20배 빠름 · 상금×30 · 희귀×30 · 이로치 1/3 · 만제 연속 대결 · 물약 3개 · 아르세우스의 그림자','💾 경험치 ×30배 빠름 · 상금×45 · 희귀×45 · 이로치 1/2 · 디지몬만 사는 세계 · 오메가몬이 기다려요'];
 const dMax=()=>Math.max(2,G&&G.dmax||0);
-setInterval(()=>{try{if(G&&G.champ){G.champOn=G.champOn||{};const d=DIFF();if(!G.champOn[d]&&(G.champD!=null&&d<=G.champD)){G.champOn[d]=1;if(d>=2&&d<9&&(G.dmax||2)<d+1){G.dmax=d+1;save();say(['<b>'+DNAME[d]+'</b>에서 챔피언이 됐어요!','새 난이도 <b>'+DNAME[d+1]+'</b>이(가) 열렸어요! 메뉴 → 난이도에서 도전해요.'])}else save()}}}catch(e){}},3000);
-function diffOpen(){if(!G)return;const cur=DIFF(),mx=opAny()?9:dMax();
+setInterval(()=>{try{if(G&&G.champOn&&G.champOn[9]&&(G.dmax||2)<10&&!G.dwOpen){G.dwOpen=1;G.dmax=10;save();say(['<b>명계</b> 챔피언을 이긴 기록이 있어요!','새 난이도 <b>디지털 월드</b>가 열렸어요! 메뉴 → 난이도에서 도전해요.'])}}catch(e){}},4000);
+setInterval(()=>{try{if(G&&G.champ){G.champOn=G.champOn||{};const d=DIFF();if(!G.champOn[d]&&(G.champD!=null&&d<=G.champD)){G.champOn[d]=1;if(d>=2&&d<10&&(G.dmax||2)<d+1){G.dmax=d+1;save();say(['<b>'+DNAME[d]+'</b>에서 챔피언이 됐어요!','새 난이도 <b>'+DNAME[d+1]+'</b>이(가) 열렸어요! 메뉴 → 난이도에서 도전해요.'])}else save()}}}catch(e){}},3000);
+function diffOpen(){if(!G)return;const cur=DIFF(),mx=opAny()?10:dMax();
   openPanel('난이도',`<p class="hhint">난이도가 높을수록 상대가 세지고 레벨도 높고, <b>더 높은 등급 포켓몬</b>이 나와요. 대신 보상이 커져요. 부적 먹이기 한도도 늘어나요.</p><div class="dfg">${DNAME.map((n,i)=>{const lk=i>mx;return `<div class="dfc${i===cur?' on':''}${lk?' lk':''}" style="--dc:${DCOL[i]}"><b>${n}</b><small>상대 레벨 +${Math.round(DLV[i]*100)}% · 상대 공격 ×${DDMG[i]}</small><small>경험치 ×${DEXP[i]}</small><small>${DDESC[i]}</small><small>부적 한도 ${CHMAX[i]+rbTier()}개</small>${lk?`<em>${DNAME[i-1]}에서 챔피언이 되면 열려요</em>`:i===cur?'<em>지금 난이도</em>':`<button data-df="${i}">이 난이도로</button>`}</div>`}).join('')}</div>
    <div class="hcard"><b>한계돌파 ★${rbTier()?'(최고 ★'+rbTier()+')':''}</b><p>환생은 <b>한계돌파</b>로 바뀌었어요! 레벨이 1로 돌아가지 않아요. ★ 하나마다 포켓몬 <b>레벨 제한 +100</b>, 능력치도 올라요. 이상한사탕은 Lv.100까지만 쓸 수 있어요.</p><div class="wbt"><button class="main" id="dfRb">한계돌파 열기</button></div></div>`,null,p=>{
     p.querySelectorAll('[data-df]').forEach(b=>b.onclick=()=>{G.opt.diff=+b.dataset.df;save();sfx('get');toast('난이도: '+DNAME[DIFF()]);diffOpen()});const rb=p.querySelector('#dfRb');if(rb)rb.onclick=()=>{closePanel(1);rebirthOpen()}})}
@@ -4702,7 +4703,7 @@ try{HUB.push({k:'gymdirect',n:'체육관 바로 도전',d:'맵을 걸어 다니�
 setInterval(()=>{try{if(G&&SCENE==='over')for(const m of G.party){const mx=stOf(m)[0];if(m.hp>mx)m.hp=mx}for(const m of G.box||[]){const mx=stOf(m)[0];if(m.hp>mx)m.hp=mx}}catch(e){}},2000);
 
 // ===== 지옥 난이도부터: 화면이 어두워지고, 마을에서는 번개가 쳐요 =====
-(function(){let el=null,nextZap=0;const OP=[0,0,0,.55,.7,.85,.9,.95,.97,.99];
+(function(){let el=null,nextZap=0;const OP=[0,0,0,.55,.7,.85,.9,.95,.97,.99,.99];
   function thunder(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume();const n=AC.sampleRate*1.2,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.2);const s=AC.createBufferSource();s.buffer=b;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=380;const g=AC.createGain();g.gain.value=.5;s.connect(f);f.connect(g);g.connect(AC.destination);s.start()}catch(e){}}
   function bolt(){const x0=10+Math.random()*80;let x=x0,y=0,pts=[x+',0'];while(y<100){y+=8+Math.random()*10;x+=(Math.random()-.5)*26;pts.push(Math.max(2,Math.min(98,x)).toFixed(1)+','+Math.min(y,100).toFixed(1))}return pts.join(' ')}
   function make(){el=document.createElement('div');el.id='hellFx';el.innerHTML='<div class="fl"></div><svg id="hfB" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" points=""/></svg>';document.body.appendChild(el)}
@@ -4876,7 +4877,7 @@ const PXRAW=[
  [6,'유일한','atk spa hp spe.5'],[6,'창조신의','hp def spd atk.5'],[6,'절대자의','atk crt cdm'],[6,'전지전능한','atk spa spe crt.5 cdm.5']];
 const PX=PXRAW.map(([g,n,s],i)=>{const e={};for(const t of s.split(' ')){const m=t.match(/^([a-z]+)([\d.]*)$/);e[m[1]]=+(PXB*(m[2]?+m[2]:1)*PXM[g]).toFixed(1)}return{i,g,n,e}});
 // 난이도별 최고 등급: 쉬움 희귀 · 보통 영웅 · 어려움 전설 · 지옥 환상 · 나이트메어 유일 (환생 1번마다 한 칸 더 · 최대 유일)
-const PXCAP=[1,2,3,5,6,6,6,6,6,6];const pxCap=()=>{try{return Math.min(6,PXCAP[Math.min(9,DIFF())]+rbTier())}catch(e){return 2}};
+const PXCAP=[1,2,3,5,6,6,6,6,6,6,6];const pxCap=()=>{try{return Math.min(6,PXCAP[Math.min(9,DIFF())]+rbTier())}catch(e){return 2}};
 function pxRoll(){const cap=pxCap(),W=PXW.slice(0,cap+1);let u=R()*W.reduce((a,b)=>a+b,0),g=0;for(;g<W.length;g++){u-=W[g];if(u<0)break}g=Math.min(g,cap);const L=PX.filter(p=>p.g===g&&!p.lim);return L[ri(0,L.length-1)].i}
 const pxOf=m=>m&&m.px!=null?PX[m.px]:null;
 const pxTxt=p=>Object.keys(p.e).map(k=>PXS[k]+' +'+p.e[k]+'%').join(' · ');
@@ -4960,7 +4961,7 @@ try{const h=HUB.find(x=>x.k==='prefix');if(h){h.d+=' 내 캐릭터도 접두사�
 @keyframes pxRb6{0%,100%{box-shadow:0 0 0 4px #ff2aa0,0 0 0 7px #ffd23f,0 0 0 10px #1c2550,0 0 26px #ff2aa0}25%{box-shadow:0 0 0 4px #ffb020,0 0 0 7px #ff2aa0,0 0 0 10px #1c2550,0 0 30px #ffb020}50%{box-shadow:0 0 0 4px #14c8b8,0 0 0 7px #ffd23f,0 0 0 10px #1c2550,0 0 26px #14c8b8}75%{box-shadow:0 0 0 4px #c070ff,0 0 0 7px #ff2aa0,0 0 0 10px #1c2550,0 0 30px #c070ff}}`;document.head.appendChild(c)})();
 
 // ===== 야생에서 접두사 달린 포켓몬이 나와요 (난이도가 높을수록 자주 · 잡으면 그 접두사 그대로!) =====
-const PXWILD=[.08,.12,.16,.2,.25,.3,.35,.4,.45,.5];
+const PXWILD=[.08,.12,.16,.2,.25,.3,.35,.4,.45,.5,.55];
 {const _b=battle;battle=function(o){try{if(o&&!o.trainer&&!o.wb&&o.foes)for(const f of o.foes){if(f.px==null&&R()<PXWILD[Math.min(9,DIFF())]){f.px=pxRoll();f.hp=stOf(f)[0];const p=PX[f.px];if(p.g>=1)setTimeout(()=>toast('접두사 포켓몬 등장! ['+PXG[p.g]+'] '+p.n+' '+META[f.n].name+' · 잡으면 접두사 그대로!'),400)}}}catch(e){}return _b.apply(this,arguments)}}
 try{const h=HUB.find(x=>x.k==='prefix');if(h)h.d+=' 야생에서도 가끔 접두사 달린 포켓몬이 나와요 (난이도가 높을수록 자주). 잡으면 그 접두사가 그대로 와요!'}catch(e){}
 
@@ -4999,7 +5000,7 @@ body.inb #wxBadge{display:none!important}@media (orientation:landscape){#wxBadge
 
 // ===== 난이도마다 한 등급씩 열려요: 쉬움·보통 전설까지 · 어려움 신화 · 지옥 환상 · 나이트메어 유일 =====
 // (야생 · 알 · 보상) · 카드팩과 합성은 어느 난이도든 운 좋으면 신화까지
-const RCAP=[3,3,4,5,6,6,6,6,6,6];const rarCap=()=>{try{return RCAP[Math.min(9,DIFF())]}catch(e){return 3}};
+const RCAP=[3,3,4,5,6,6,6,6,6,6,6];const rarCap=()=>{try{return RCAP[Math.min(9,DIFF())]}catch(e){return 3}};
 const rarCapOk=n=>{try{return rarOf(n)<=rarCap()}catch(e){return true}};
 {const _ri=rollItem;rollItem=function(kind,rar){if(kind!=='P'||window.PKNOCAP)return _ri.apply(this,arguments);const cap=Math.max(4,rarCap());if(rar!=null&&rar>cap)rar=cap;let g=_ri.call(this,kind,rar);for(let i=0;i<6&&g&&g.rar>cap;i++)g=_ri.call(this,kind,cap);return g}}
 try{const h=HUB.find(x=>x.k==='card');if(h)h.d+=' 난이도마다 한 등급씩 열려요: 쉬움·보통 전설까지 · 어려움 신화 · 지옥 환상 · 나이트메어 유일. 카드팩·합성은 어느 난이도든 운 좋으면 신화까지!'}catch(e){}
@@ -5652,7 +5653,7 @@ setInterval(()=>{try{aHealN()}catch(e){}},700);
 try{HUB.push({k:'hitfx',n:'배틀 덧붙임 효과',d:'맞을 때 땅 갈라짐 · 파편 · 화면 깨짐 · 도트 효과를 더 그려요. 기술 이펙트가 가려져서 기본은 꺼져 있어요.',st:()=>G&&G.opt&&G.opt.hitfx===1?'켜짐':'꺼짐',go:[['켜기 / 끄기',()=>{G.opt=G.opt||{};G.opt.hitfx=G.opt.hitfx===1?0:1;save();toast('배틀 덧붙임 효과 '+(G.opt.hitfx===1?'켜짐':'꺼짐'));closePanel(1)}]]})}catch(e){}
 
 // ===== 확률 정보: 확률로 정해지는 건 전부 「뭐가 나오는지 · 몇 %인지」 볼 수 있게 (지금 난이도 기준으로 계산) =====
-const ODN=['쉬움','보통','어려움','지옥','나이트메어','종말','천계','천상계','하계','명계'];
+const ODN=['쉬움','보통','어려움','지옥','나이트메어','종말','천계','천상계','하계','명계','디지털 월드'];
 const pct=v=>{v*=100;return String(+v.toFixed(v>=1?1:v>=.1?2:3))+'%'};
 function odRows(L){const mx=Math.max(...L.map(x=>x[1]),1e-9);return `<div class="odt">${L.map(([n,p,c,s])=>`<div class="odr"><b style="${c?'color:'+c:''}">${n}</b><span class="odb"><i style="width:${Math.max(1.5,p/mx*100)}%;${c?'background:'+c:''}"></i></span><em>${pct(p)}</em>${s?`<small>${s}</small>`:''}</div>`).join('')}</div>`}
 function odFold(W,cap){const t=W.reduce((a,b)=>a+b,0),o=W.map(w=>w/t);for(let i=cap+1;i<o.length;i++){o[cap]+=o[i];o[i]=0}return o}
@@ -6177,12 +6178,12 @@ setTimeout(()=>{try{dexInfo()}catch(e){}},8000);
 let DXB={t:0,v:0};const dexBonus=()=>{if(!G||!G.dex)return 0;const n=Date.now();if(n-DXB.t>2000){DXB={t:n,v:Math.min(.25,Math.floor(Object.keys(G.dex.c).length/25)*.01)}}return DXB.v};
 {const _s=stOf;stOf=function(m){const s=_s.apply(this,arguments);try{const b=dexBonus();if(b&&G&&(G.party.includes(m)||G.box.includes(m)))return s.map(v=>Math.round(v*(1+b)))}catch(e){}return s}}
 // 크기: 신화 ×1.12 · 환상(거다이맥스) ×1.45 · 유일(원시 · 무한) ×1.3
-const GSC=[1,1,1,1,1.12,1.45,1.3,1.45,1.6,1.75];const gradeOf=m=>{try{return m&&META[m.n]?rarM(m):0}catch(e){return 0}};
+const GSC=[1,1,1,1,1.12,1.45,1.3,1.45,1.6,1.75,1.9];const gradeOf=m=>{try{return m&&META[m.n]?rarM(m):0}catch(e){return 0}};
 {const _b=bsc;bsc=function(S,mine){const k=_b.apply(this,arguments);try{const m=mine?BS.me&&BS.me.m:BS.foe&&BS.foe.m;return k*(GSC[gradeOf(m)]||1)}catch(e){return k}}}
 /* 크기 상한: 화면에 그려지는 키(배율×프레임높이)를 일반 포켓몬(프레임 50px 기준)의 최대 1.8배로 제한 (갸라도스 1.79 기준). 월드보스는 제외 */
 const BSC_MAX=1.8;{const _b=bsc;bsc=function(S,mine){const k=_b.apply(this,arguments);try{if(BS.wb)return k;const h=Math.max(1,S.meta.anims.idle.h),r=bsz()/24*(mine?1.15:1),mx=r*BSC_MAX*50/h;return k>mx?mx:k}catch(e){return k}}}
 // 기술 위력: 신화 +15% · 환상 +25% · 유일 +35%
-const GPW=[0,0,0,0,.15,.25,.35,.5,.7,1.0];
+const GPW=[0,0,0,0,.15,.25,.35,.5,.7,1.0,1.3];
 {const _d=dmgCalc;dmgCalc=function(a){const r=_d.apply(this,arguments);try{const b=GPW[gradeOf(a)]||0;if(b&&r&&r.d)r.d=Math.round(r.d*(1+b))}catch(e){}return r}}
 // 기술 구성: 신화 이상은 자기 타입의 제일 센 기술을 꼭 배워요
 function gradeMoves(m){const M=META[m.n];if(!M||!M.types)return;const want=[];for(const t of M.types){const L=(TM[t]||[]).slice().sort((a,b)=>b[2]-a[2]);if(L[0])want.push(L[0][0]);if(rarM(m)>=5&&L[1])want.push(L[1][0])}
@@ -8395,9 +8396,9 @@ try{HUB.push({k:'trans',n:'승급 · 초월 (좋아하는 포켓몬을 만제까
 // ===== 9C 천계 새 스토리: 호연 지방 (천계·천상계 난이도에서 이야기 무대가 호연으로 바뀌어요) =====
 // 지도: maps/hNN.json + hNN_lo/hi.webp (레조넌스 호연 지도를 변환) · 관장/사천왕/챔피언 · 야생 포켓몬(호연 도감 위주) · 트레이너 2배
 (function(){try{
-window.REGCUR='m';const RESDA={m:null,h:null,s:null,u:null,d:null};
+window.REGCUR='m';const RESDA={m:null,h:null,s:null,u:null,d:null,g:null};
 // 9AT: 천계 = 호연 · 천상계 = 신오
-const REGOF=()=>DIFF()>=9&&RESDA.d?'d':DIFF()>=8&&RESDA.u?'u':DIFF()>=7&&RESDA.s?'s':DIFF()>=6&&RESDA.h?'h':'m';window.REGOF=REGOF;
+const REGOF=()=>DIFF()>=10&&RESDA.g?'g':DIFF()>=9&&RESDA.d?'d':DIFF()>=8&&RESDA.u?'u':DIFF()>=7&&RESDA.s?'s':DIFF()>=6&&RESDA.h?'h':'m';window.REGOF=REGOF;
 const XH=[[null,0],[1,0],[2,5],[2,['w',79,6]],[0,3],[2,0],[3,1],[1,7],[0,['w',12,15]],[0,1],[3,2],[0,2],[2,3],[1,8],[8,1],[7,0],[5,15],[3,6],[['w',18,41],null]];
 for(let a=19;a<=26;a++){const s=XH[UMAP[a]];XH[a]=[a===19?null:s[0],a===26?null:s[1]]}
 const XS=[[null,1],[0,3],[0,7],[0,2],[4,7],[0,3],[0,1],[0,2],[3,6],[2,3],[0,7],[0,4],[3,4],[0,2],[0,2],[0,6],[0,1],[1,4],[2,null]];
@@ -8405,6 +8406,9 @@ for(let a=19;a<=26;a++){const s=XS[UMAP[a]];XS[a]=[a===19?null:s[0],a===26?null:
 // 11A 하계=성도: 출구표 [이전 출구 run 번호, 다음 출구 run 번호] (maps/u00~u18)
 const XU=[[null,0],[1,0],[0,1],[0,3],[0,1],[0,1],[3,2],[3,0],[0,1],[0,1],[4,1],[1,0],[0,1],[0,3],[3,7],[3,0],[2,1],[2,5],[0,null]];
 for(let a=19;a<=26;a++){const s=XU[UMAP[a]];XU[a]=[a===19?null:s[0],a===26?null:s[1]]}
+// 12/5 디지털 월드(g): 디지털 테이머즈 필드 맵 19장 · 출구는 원작 이동 NPC · 던전 문 자리의 게이트
+const XG=[[null,["w",29,21]],[["w",6,29],["w",27,5]],[["w",3,22],["w",14,5]],[["w",30,10],["w",4,26]],[["w",4,7],["w",27,29]],[["w",26,29],["w",1,5]],[["w",4,24],["w",5,4]],[["w",12,20],["w",1,4]],[["w",26,10],["w",5,29]],[["w",25,27],["w",16,5]],[["w",5,23],["w",1,5]],[["w",20,29],["w",3,4]],[["w",24,4],["w",28,22]],[["w",4,20],["w",29,9]],[["w",6,27],["w",20,13]],[["w",6,24],["w",26,4]],[["w",43,39],["w",46,4]],[["w",11,27],["w",30,4]],[["w",20,8],null]];
+for(let a=19;a<=26;a++){const s=XG[UMAP[a]];XG[a]=[a===19?null:s[0],a===26?null:s[1]]}
 const R={m:null,h:{
   X:XH,towns:['미로마을','금탄도시','무로마을','보라시티','용암마을','등화도시','검방울시티','이끼시티','루네시티'],
   r17:'114번도로 · 승리의 길',
@@ -8447,6 +8451,7 @@ const R={m:null,h:{
     {pre:['사천왕 대엽! 내 마음은 언제나 불타고 있다!','뜨거운 승부를 시작하자!'],win:['크으… 불꽃이 꺼졌다! 대단해!']},
     {pre:['사천왕 오엽입니다. 책을 읽듯 당신의 수를 읽어 드리죠.','에스퍼 포켓몬의 힘, 넘어설 수 있을까요?'],win:['…훌륭합니다. 챔피언이 기다리고 있어요.']}],
   ch:{spr:'CHAMPION_Cynthia',n:'챔피언 난천',dex:[442,407,468,448,350,445],pre:()=>['어서 와, '+(G.name||'친구')+'. 나는 신오 지방의 챔피언, 난천.','천상계의 끝, 마지막 시험이야. 나의 한카리아스와 함께 전력으로 갈게!']}}};
+R.g={X:XG,"towns":["시작의 마을","클리어 오아시스","드라이브 사바나","팔레트 아마존","바위 협곡","마그마 산","웨이브 해안","메카 플랜트","서버 시티"],"r17":"미끌 늪 · 챔피언 로드","gym":[{"t":"WATER","n":"관장 마린","c":"#3a8ee8"},{"t":"GROUND","n":"관장 사막","c":"#c8a050"},{"t":"GRASS","n":"관장 리리","c":"#5cb85c"},{"t":"FIGHTING","n":"관장 강철주먹","c":"#c05030"},{"t":"FIRE","n":"관장 화염","c":"#e86020"},{"t":"FLYING","n":"관장 하늘","c":"#7aa8f0"},{"t":"STEEL","n":"관장 메카","c":"#8a9ab0"},{"t":"ELECTRIC","n":"관장 서버","c":"#e8c020"}],"gbg":["seaside","desert","forest","ruins","volcano","ice","power","city"],"gwx":["rain","sand",null,null,"sun","snow",null,null],"trg":["LEADER_Juan","LEADER_Clay","LEADER_Erika","LEADER_Brawly","LEADER_Flannery","LEADER_Winoa","LEADER_Jasmine","LEADER_Volkner"],"tre":["ELITEFOUR_Karen","ELITEFOUR_Will","SINNOH_Lucian","CHAMPION_Lance"],"elite":[{"t":"DARK","n":"사천왕 다크","lv":57},{"t":"GHOST","n":"사천왕 팬텀","lv":58},{"t":"PSYCHIC","n":"사천왕 오라클","lv":59},{"t":"DRAGON","n":"사천왕 드라코","lv":61}],"gl":[{"pre":["클리어 오아시스 체육관의 테이머, 마린다.","내 물 디지몬들이 너의 디지바이스를 시험하겠다!"],"win":["…디지코어가 흔들렸다. 대단한 테이머군!","디지 배지를 가져가라. 다음은 드라이브 사바나다!"],"lose":["데이터가 아직 부족하군. 다시 와라."]},{"pre":["드라이브 사바나 체육관의 테이머, 사막다.","내 땅 디지몬들이 너의 디지바이스를 시험하겠다!"],"win":["…디지코어가 흔들렸다. 대단한 테이머군!","디지 배지를 가져가라. 다음은 팔레트 아마존다!"],"lose":["데이터가 아직 부족하군. 다시 와라."]},{"pre":["팔레트 아마존 체육관의 테이머, 리리다.","내 풀 · 벌레 디지몬들이 너의 디지바이스를 시험하겠다!"],"win":["…디지코어가 흔들렸다. 대단한 테이머군!","디지 배지를 가져가라. 다음은 바위 협곡다!"],"lose":["데이터가 아직 부족하군. 다시 와라."]},{"pre":["바위 협곡 체육관의 테이머, 강철주먹다.","내 격투 디지몬들이 너의 디지바이스를 시험하겠다!"],"win":["…디지코어가 흔들렸다. 대단한 테이머군!","디지 배지를 가져가라. 다음은 마그마 산다!"],"lose":["데이터가 아직 부족하군. 다시 와라."]},{"pre":["마그마 산 체육관의 테이머, 화염다.","내 불꽃 디지몬들이 너의 디지바이스를 시험하겠다!"],"win":["…디지코어가 흔들렸다. 대단한 테이머군!","디지 배지를 가져가라. 다음은 웨이브 해안다!"],"lose":["데이터가 아직 부족하군. 다시 와라."]},{"pre":["웨이브 해안 체육관의 테이머, 하늘다.","내 하늘 · 얼음 디지몬들이 너의 디지바이스를 시험하겠다!"],"win":["…디지코어가 흔들렸다. 대단한 테이머군!","디지 배지를 가져가라. 다음은 메카 플랜트다!"],"lose":["데이터가 아직 부족하군. 다시 와라."]},{"pre":["메카 플랜트 체육관의 테이머, 메카다.","내 강철 디지몬들이 너의 디지바이스를 시험하겠다!"],"win":["…디지코어가 흔들렸다. 대단한 테이머군!","디지 배지를 가져가라. 다음은 서버 시티다!"],"lose":["데이터가 아직 부족하군. 다시 와라."]},{"pre":["서버 시티 체육관의 테이머, 서버다.","내 전기 디지몬들이 너의 디지바이스를 시험하겠다!"],"win":["…디지코어가 흔들렸다. 대단한 테이머군!","디지 배지를 가져가라. 이제 다크 에어리어의 리그로 가라!"],"lose":["데이터가 아직 부족하군. 다시 와라."]}],"el":[{"pre":["사천왕 다크. 어둠의 데이터는 끝이 없지.","다크 에어리어까지 온 테이머는 오랜만이다."],"win":["…좋다. 다음 방으로 가라."]},{"pre":["사천왕 팬텀. 지워진 데이터들이 나를 따른다.","너도 디지털의 유령이 되고 싶나?"],"win":["…사라지는 건 나였군."]},{"pre":["사천왕 오라클. 너의 다음 명령어가 다 보인다.","미래를 읽는 디지몬을 넘어설 수 있을까?"],"win":["…읽을 수 없는 테이머였다."]},{"pre":["사천왕 드라코. 용의 데이터는 모든 것을 삼킨다.","로열 나이츠에 닿을 자격이 있는지 보자!"],"win":["…훌륭하다. 최후의 기사가 기다린다."]}],ch:{spr:'CHAMPION_Red',n:'로열 나이츠 · 오메가몬',dex:[20151,20205,20158,20355,20164,20299],pre:()=>['…여기까지 온 테이머는 처음이다, '+(G.name||'테이머')+'.','나는 로열 나이츠의 오메가몬. 디지털 월드의 마지막 시험을 시작하겠다!']}};
 const cp=o=>JSON.parse(JSON.stringify(o));
 // ===== 10A 하계 · 명계: 신오 지도를 어둡게 뒤집어 재사용 =====
 {const mk=(tag,pfx,chn,chspr,chdex,prel)=>{const o=cp(R.s);
@@ -8527,9 +8532,9 @@ function apply(r){const D=R[r];if(!D||!RESDA[r])return;
 function fixPos(){if(!G)return;if(G.reg===REGCUR)return;const first=G.reg!=null;G.reg=REGCUR;if(!first&&REGCUR==='m')return;
   try{const A=genArea(G.a),c=A.bld.find(b=>b.kind==='center')||A.bld.find(b=>b.kind==='home')||A.bld.find(b=>b.kind==='league');const s=c?c.out:A.spawn;G.x=P.x=s.x;G.y=P.y=s.y;
     const H=genArea(G.heal&&G.heal.a!=null&&G.heal.a<19?G.heal.a:0),hc=H.bld.find(b=>b.kind==='center')||H.bld.find(b=>b.kind==='home');G.heal=hc?{a:H.a,x:hc.out.x,y:hc.out.y}:{a:0,x:H.spawn.x,y:H.spawn.y}}catch(e){console.warn('9C pos',e)}}
-window.regSync=function(){if(!RESOK)return;snapM();if(!RESDA.m)RESDA.m=RESD;if(!RESDA.h||!RESDA.s||!RESDA.u){regLoad();}if(RESDA.s){RESDA.d=RESDA.s}const r=REGOF();if(r!==REGCUR){apply(r)}if(G&&G.reg!==REGCUR){G._regFix=1}};
+window.regSync=function(){if(!RESOK)return;snapM();if(!RESDA.m)RESDA.m=RESD;if(!RESDA.h||!RESDA.s||!RESDA.u||(DIFF()>=10&&!RESDA.g)){regLoad();}if(RESDA.s){RESDA.d=RESDA.s}const r=REGOF();if(r!==REGCUR){apply(r)}if(G&&G.reg!==REGCUR){G._regFix=1}};
 // 지도 불러오기: 관동(원래) + 호연
-let RLB={};window.regLoad=async function(){for(const rg of ['h','s','u']){if(RESDA[rg]||RLB[rg])continue;RLB[rg]=1;try{const XX=rg==='s'?XS:rg==='u'?XU:XH;const L=await Promise.all(XX.map((_,a)=>fetch('maps/'+rg+String(UMAP[a]??a).padStart(2,'0')+'.json').then(r=>r.ok?r.json():null).catch(()=>null)));
+let RLB={};window.regLoad=async function(){for(const rg of ['h','s','u','g']){if(RESDA[rg]||RLB[rg])continue;if(rg==='g'&&DIFF()<10)continue;RLB[rg]=1;try{const XX=rg==='g'?XG:rg==='s'?XS:rg==='u'?XU:XH;const L=await Promise.all(XX.map((_,a)=>fetch('maps/'+rg+String(UMAP[a]??a).padStart(2,'0')+'.json').then(r=>r.ok?r.json():null).catch(()=>null)));
   if(L.every(Boolean)){if(rg==='u')L.forEach(j=>{if(j._cv)return;/* 성도 지도 칸 코드(0땅·1풀숲·2막힘·3길·4물·5문·15다리) → 게임 칸 코드(0막힘·1땅·2풀숲·3물·5문) */const r=atob(j.cells),M={0:1,1:2,2:0,3:1,4:3,5:5,15:1};let t='';for(let i=0;i<r.length;i++)t+=String.fromCharCode(M[r.charCodeAt(i)]??0);j.cells=btoa(t);j._cv=1});const D={};L.forEach((j,a)=>D[a]=j);RESDA[rg]=D;
     // 이미 천계 이상으로 게임 중이면 바로 호연으로 바꿔요
     if(G&&SCENE!=='title'&&REGOF()!==REGCUR){try{regSync();const A=genArea(G.a);place(G.a,G.x,G.y,G.dir)}catch(e){}}}else RLB[rg]=0}catch(e){RLB[rg]=0;console.warn('9C 지도 '+rg,e)}}};
@@ -8540,7 +8545,7 @@ regLoad();
   if(_tt){const o=new Image();o.onload=()=>{try{const c=document.createElement('canvas');c.width=o.naturalWidth;c.height=o.naturalHeight;const g=c.getContext('2d');g.filter=_tt;g.drawImage(o,0,0);c.toBlob(b=>{i.src=URL.createObjectURL(b)},'image/webp',.9)}catch(e){i.src=src}};o.src=src}else i.src=src;RIMG[key]=i}return RIMG[key]}}
 {const _ga=genArea;genArea=function(a){try{regSync()}catch(e){}const A=_ga(a);if(G&&G._regFix&&a===G.a&&A){delete G._regFix;fixPos()}return A}}
 // 야생 포켓몬: 호연에선 호연 도감(252~386번) 포켓몬이 주로 나와요
-{const _et=encTable;encTable=function(a){const T=_et(a);if(REGCUR==='m')return T;try{const r=rng(G.seed*7+a*313);const D0=REGCUR==='u'?152:REGCUR!=='h'?387:252,D1=REGCUR==='u'?251:REGCUR!=='h'?493:386;const HO=SPECIES.filter(s=>{const d=META[s].dex;return d>=D0&&d<=D1&&!META[s].form});
+{const _et=encTable;encTable=function(a){const T=_et(a);if(REGCUR==='m')return T;if(REGCUR==='g'){try{return window.dwEnc?dwEnc(a,T):T}catch(e){return T}}try{const r=rng(G.seed*7+a*313);const D0=REGCUR==='u'?152:REGCUR!=='h'?387:252,D1=REGCUR==='u'?251:REGCUR!=='h'?493:386;const HO=SPECIES.filter(s=>{const d=META[s].dex;return d>=D0&&d<=D1&&!META[s].form});
   const sw=(L,water)=>L.map(e=>{const b=bst(META[e.n].stats),d=META[e.n].dex;if(d>=D0&&d<=D1||r()>.8)return e;const C=HO.filter(s=>Math.abs(bst(META[s].stats)-b)<=70&&(!water||META[s].types.includes('WATER'))&&rarOf(s)<=Math.max(2,rarOf(e.n)));return C.length?{n:C[r()*C.length|0],w:e.w}:e});
   return{g:sw(T.g,0),w:sw(T.w,1)}}catch(e){return T}}}
 // 챔피언: 호연에선 윤진 (에이스 가이오가)
@@ -9399,7 +9404,7 @@ async function rtWild(o){
   try{BGM.battle(o)}catch(e){}try{sfx('enc')}catch(e){}
   // AI 단계: 야생=W · 트레이너는 난이도(0~5)별 T1,T2,G4,T4,T5,REF · 관장·사천왕·챔피언은 한 단계 위
   const TIERS=['W','T1','T1','T2','T2','G4','G4','G4','G4','G4','G4'];   // 9E: 컴퓨터가 너무 잘 피해서 조작이 안 통함 → 전부 낮춤(어려움은 체력·데미지 배율로)
-  const WTIERS=['W','W','W','W','T1','T1','T2','T2','T2','T2'];   // 7D: 야생도 난이도 따라 (예전 턴제 승률과 맞춤 — 지옥↑에서 야생이 너무 쉬웠음)
+  const WTIERS=['W','W','W','W','T1','T1','T2','T2','T2','T2','T2'];   // 7D: 야생도 난이도 따라 (예전 턴제 승률과 맞춤 — 지옥↑에서 야생이 너무 쉬웠음)
   const tier=!tr?WTIERS[Math.min(9,Math.max(0,DIFF()))]:TIERS[Math.min(9,Math.max(0,DIFF())+((o.gym||o.league||/관장|챔피언|사천왕/.test(o.trainer))?1:0))];
   const balls=()=>BALLS().map(k=>({k,e:ITEMS[k].e,n:ITEMS[k].n,count:G.bag[k]||0}));
   const takeBall=k=>{const it=ITEMS[k];if(!it||(G.bag[k]||0)<=0)return null;G.bag[k]--;let r=it;
@@ -9645,7 +9650,7 @@ const fix=()=>{try{if(G&&!window.__wbPay)apply(cur())}catch(e){}};setInterval(fi
 // 챔피언이 되면 서버(pokeBoss/first-dN/players/{기기id} = {name, dmg:난이도, t})에 기록 → 가장 먼저 기록한 친구가 그 난이도 「최초 정복」 접두사(내 캐릭터 접두사 칸)
 // 이번 업데이트부터 기록돼요(예전 기록은 서버에 없어서)
 (function(){try{
-const FN=['새싹 개척자의','모험 개척자의','용맹한 정복자의','지옥 정복자의','악몽 정복자의','종말 정복자의','천계 정복자의','천상계 정복자의','하계 정복자의','명계 정복자의'];
+const FN=['새싹 개척자의','모험 개척자의','용맹한 정복자의','지옥 정복자의','악몽 정복자의','종말 정복자의','천계 정복자의','천상계 정복자의','하계 정복자의','명계 정복자의','디지털 월드 정복자의'];
 PXG[7]='최초 정복';PXC[7]='#ffd700';PXM[7]=9;
 const B0=PX.length;FN.forEach((n,d)=>{const k=1+d*.15;PX.push({i:B0+d,g:7,n,lim:1,fd:d,e:{atk:+(27*k).toFixed(1),spa:+(27*k).toFixed(1),hp:+(27*k).toFixed(1),spe:+(13.5*k).toFixed(1),crt:+(9*k).toFixed(1),cdm:+(18*k).toFixed(1)}})});
 window.FPX0=B0;
@@ -9704,6 +9709,7 @@ try{HUB.unshift({k:'dskin',n:'💥 데미지 스킨',d:'때릴 때 나오는 숫
 // ---------- 📢 업데이트 소식 ----------
 // 새 업데이트마다 맨 위에 하나씩 추가 (v를 올리면 다음에 켤 때 한 번 자동으로 보여 줘요)
 const NEWS=[
+ {v:2026120501,date:'12월 5일',t:'디지털 월드',items:[{img:'stages/g_01.webp',h:'명계 다음: 디지털 월드',p:['명계 챔피언을 이기면 새 난이도 <b>디지털 월드</b>가 열려요. (이미 이긴 친구는 바로 열려요)','디지털 테이머즈의 지도 19곳(시작의 마을 · 부트 정글 · 클리어 오아시스 … 서버 시티 · 다크 에어리어)을 걸어 다녀요.','야생 · 관장 8명 · 사천왕 · 챔피언 모두 <b>디지몬</b>! 챔피언은 로열 나이츠 오메가몬이에요.','전투 배경도 구역마다 원작 그대로예요. 경험치 ×30 · 상금 ×45.']}]},
  {v:2026120408,date:'12월 4일 밤',t:'신화 기술 92종',items:[{img:'ui/fx2/my_fire4.webp',h:'신화 기술이 38종 → 92종',p:['디지털 테이머즈 이펙트로 신화 기술 54종이 더 생겼어요 (태양 대폭발 · 뇌광 기둥 · 차원의 구멍 · 용왕 광선 …).','얻는 곳은 그대로 월드보스 주간 보상 · 변이 던전 5층 정복이에요.']}]},
  {v:2026120407,date:'12월 4일 밤',t:'한정캐 전용 기술',items:[{img:'',h:'디지몬 한정캐는 원래 기술로',p:['한정뽑기 신화 · 환상 · 유일 디지몬은 원작 공격 동작 그대로 <b>일격 · 비기 · 필살기</b>(위력 110 · 135 · 170, 유일은 더 세게)를 써요.','이미 가진 한정캐도 자동으로 전용 기술이 들어가요. 이 기술은 그 캐릭터만 쓸 수 있어요.']},{img:'',h:'듀얼리스트 한정캐',p:['신화 · 유일 듀얼리스트는 타입에 어울리는 전용기 2개(위력 140 · 165)를 써요.']}]},
  {v:2026120406,date:'12월 4일 밤',t:'디지몬이 카드팩에',items:[{img:'',h:'디지몬 516마리',p:['일반 · 희귀 · 영웅 · 전설 등급 디지몬이 이제 <b>포켓몬 카드팩 · 합성 · 알</b>에서도 나와요.','신화 · 환상 · 유일 디지몬은 지금처럼 <b>한정뽑기</b>에서만 나와요.']}]},
@@ -10487,7 +10493,7 @@ const EV={};const ev=(k,n)=>{try{(EV[k]||[]).forEach(f=>f(n||1))}catch(e){}};win
 {const _a=awGo;awGo=async function(){const n0=(arguments[0]&&arguments[0].aw)|0;const r=await _a.apply(this,arguments);try{if(((arguments[0]&&arguments[0].aw)|0)>n0)ev('aw')}catch(e){}return r}}
 // ========== ① 일일 천계 의뢰 ==========
 const DQP=[['catch','포켓몬 {n}마리 잡기',5],['wild','야생 포켓몬 {n}번 이기기',15],['trainer','트레이너 {n}명 이기기',5],['catchR','{R} 포켓몬 {n}마리 잡기',3]];   // 자동으로 갈 수 있는 의뢰만 (전설 레이드·월드보스·강화·탑·관장은 길을 몰라 막혀서 뺐어요)
-const RN=()=>REGCUR==='s'?'신오':REGCUR==='h'?'호연':REGCUR==='u'?'성도':'관동';
+const RN=()=>REGCUR==='g'?'디지털 월드':REGCUR==='s'?'신오':REGCUR==='h'?'호연':REGCUR==='u'?'성도':'관동';
 function dqS(){const day=dayKey();if(!G.dq||G.dq.day!==day){let h=7;for(const ch of day+(G.pid||''))h=(h*31+ch.charCodeAt(0))>>>0;const L=DQP.slice();const pick=[];while(pick.length<3&&L.length){h=(h*1103515245+12345)>>>0;pick.push(L.splice(h%L.length,1)[0])}
   G.dq={day,L:pick.map(p=>({id:p[0],t:p[1],n:p[2],c:0,got:0})),all:0};save()}
   try{const ok=DQP.map(p=>p[0]);const D=G.dq;if(D.L.some(q=>!ok.includes(q.id))){const have=D.L.filter(q=>ok.includes(q.id));const rest=DQP.filter(p=>!have.some(q=>q.id===p[0]));D.L=D.L.map(q=>{if(ok.includes(q.id))return q;const p=rest.shift();return p?{id:p[0],t:p[1],n:p[2],c:0,got:0}:null}).filter(Boolean);save()}}catch(e){}
@@ -11037,7 +11043,7 @@ function draw(){try{const RH=document.getElementById('reqHud');let b=document.ge
   const hv=RH&&RH.style.display!=='none';const on=SCENE==='over'&&!PANEL&&!document.body.classList.contains('inb')&&(DIFF()>=6||(G.rbd|0)>=6||(G.champD|0)>=5);if(!on){if(b)b.style.display='none';return}
   if(!b){b=document.createElement('div');b.id='reqBack';document.body.appendChild(b);b.onclick=e=>{if(e.target.closest('[data-fold]')){sfx('tap');G.opt.dfFold=G.opt.dfFold?0:1;save();sig='';draw();return}const x=e.target.closest('[data-d]');if(x)go(+x.dataset.d)}}
   b.style.display='block';if(hv){const R=RH.getBoundingClientRect();b.style.top=R.top+'px';b.style.left=Math.max(4,R.left-156)+'px';b.style.right=''}else{b.style.top='108px';b.style.left='';b.style.right='6px'}
-  const cur=DIFF(),mx=Math.max((typeof opAny==='function'&&opAny())?9:dMax(),cur,G.rbd|0),rc=Math.max(0,cur-1),k=cur+'|'+mx+'|'+(G.opt&&G.opt.dfFold?1:0);if(k===sig)return;sig=k;
+  const cur=DIFF(),mx=Math.max((typeof opAny==='function'&&opAny())?10:dMax(),cur,G.rbd|0),rc=Math.max(0,cur-1),k=cur+'|'+mx+'|'+(G.opt&&G.opt.dfFold?1:0);if(k===sig)return;sig=k;
   const fold=!!(G.opt&&G.opt.dfFold);if(fold){b.innerHTML=`<b data-fold="1" style="cursor:pointer;margin:0">난이도 <span style="color:#fff">${DNAME[cur]}</span> ▼</b>`;b.style.width='auto';return}b.style.width='';let h='<b data-fold="1" style="cursor:pointer">난이도 바로 바꾸기 ▲</b>';for(let d=mx;d>=0;d--)h+=`<div class="d${d===cur?' on':''}" data-d="${d}" style="--dc:${DCOL[d]||'#888'}">${DNAME[d]}${d===cur?'<em>지금</em>':d===rc?'<em>추천</em>':''}</div>`;
   b.innerHTML=h+'<small>누르면 바로 바뀌고, 맞는 사냥터로 걸어가요</small>'}catch(e){}}
 function go(d){if(d===DIFF())return;if(SCENE!=='over'){toast('밖에서만 할 수 있어요');return}sfx('get');G.opt.diff=d;save();sig='';toast('난이도: '+DNAME[DIFF()]);try{regSync&&regSync()}catch(e){}
@@ -11296,11 +11302,12 @@ const BADGE={
 u:{1:['주변이 아주 조금 밝아졌다.'],2:['빛이 번지는 곳에서 그림자가 한 걸음 물러난다.'],3:['소리가 한 박자씩 제자리를 찾는다.'],4:['세계가 절반쯤 밝아졌다.','어디선가 군주가 이쪽을 바라보는 기척이 느껴진다.'],5:['그림자가 이제 네 뒤를 따라온다.'],6:['얼어붙은 소리들이 하나둘 녹아내린다.'],7:['저 멀리 거대한 궁전의 윤곽이 보이기 시작한다.'],8:['여덟 조각이 하나로 모여 리그로 가는 길 위에 빛의 길이 열렸다!','군주: …기다리고 있겠다.']},
 d:{1:['첫 번째 기억이 가슴속에 돌아왔다.'],2:['잊고 있던 설렘이 되살아난다.'],3:['패배조차 소중한 기억이었다.'],4:['기억의 절반. 하얀 빛이 눈부시게 번진다.'],5:['무서웠던 밤도 내 일부였다.'],6:['약속이 더 단단해졌다.'],7:['홀로 걸은 시간이 빛이 되었다.'],8:['여덟 개의 기억이 모두 돌아왔다. 기원의 전당으로 가는 문이 열린다.','목소리: …시험을 시작하자.']}};
 // 관장 전용 팀 (약한 순 → 에이스 마지막 · 전투 때 뒤에서 n마리)
+const GTG=[[20429, 20417, 20104, 20144, 20175, 20171], [20841, 20308, 20440, 20059, 20579, 20539], [20634, 20461, 20750, 20633, 20186, 20701], [20307, 20577, 20145, 20846, 20590, 20163], [20824, 20086, 20576, 20097, 20155, 20844], [20084, 20078, 20352, 20192, 20471, 20188], [20799, 20771, 20162, 20206, 20692, 20372], [20730, 20304, 20385, 20623, 20161, 20744]];   // 12/5 디지털 월드 관장 팀 (디지몬)
 const GT={
 u:[[18,164,169,227,398,142],[166,193,123,127,214,212],[162,424,463,143,242,241],[200,426,354,477,429,94],[237,106,107,297,68,448],[437,462,212,227,208,376],[478,131,461,471,473,144],[230,334,149,373,445,384]],
 d:[[74,95,111,112,139,141],[3,182,189,45,154,254],[67,106,107,297,308,392],[9,55,121,186,230,350],[93,200,302,356,429,94],[81,227,208,306,376,448],[87,124,221,362,473,461],[25,26,125,135,181,466]]};
-window.GTEAM=(k,n,lv)=>{if(!ur())return null;const L=GT[rg()][k-1];if(!L)return null;return L.slice(-n).map((d,i)=>mkMon(BYDEX[d]||SPECIES[0],lv[i]))};
-window.GBG=k=>rg()==='u'?(['ruins','forest','city','night','gym_ground','gym_elec','ice','volcano'][(k|0)-1]||'dist'):rg()==='d'?(['ruins','forest','volcano','beach','night','power','ice','gym_elec'][(k|0)-1]||'orig'):rg()==='h'?(['ruins','meadow','power','volcano','town','ice','night','gym_water'][(k|0)-1]||'town'):rg()==='s'?(['ruins','forest','power','gym_water','night','city','snow','gym_elec'][(k|0)-1]||'town'):'town';
+window.GTEAM=(k,n,lv)=>{if(window.REGCUR==='g'){const L=GTG[k-1];return L?L.slice(-n).map((d,i)=>mkMon('sc:'+d,lv[i])):null}if(!ur())return null;const L=GT[rg()][k-1];if(!L)return null;return L.slice(-n).map((d,i)=>mkMon(BYDEX[d]||SPECIES[0],lv[i]))};
+window.GBG=k=>window.REGCUR==='g'?(['seaside','desert','forest','ruins','volcano','ice','power','city'][(k|0)-1]||'city'):rg()==='u'?(['ruins','forest','city','night','gym_ground','gym_elec','ice','volcano'][(k|0)-1]||'dist'):rg()==='d'?(['ruins','forest','volcano','beach','night','power','ice','gym_elec'][(k|0)-1]||'orig'):rg()==='h'?(['ruins','meadow','power','volcano','town','ice','night','gym_water'][(k|0)-1]||'town'):rg()==='s'?(['ruins','forest','power','gym_water','night','city','snow','gym_elec'][(k|0)-1]||'town'):'town';
 // 목표 문구
 const _o=objective;objective=function(){const r=_o.apply(this,arguments);try{if(r&&ur()&&G&&G.party&&G.party.length){const T=TAG[rg()],b=G.badges|0,t=String(r.t||'');
  if(b<8&&t.indexOf('체육관')>=0)r.t=T.e+' '+T.n+' '+b+'/8 · '+t;
@@ -12891,5 +12898,6 @@ const css=document.createElement('style');css.textContent=`
 <script src="pk-guard.js?v=20261204c"></script>
 <script src="pk-myth.js?v=20261204b"></script>
 <script src="pk-sig.js?v=20261204a"></script>
+<script src="pk-dw.js?v=20261205a"></script>
 <script src="https://yujongho0714.github.io/allinone/back-guard.js" defer></script>
 </body></html>
