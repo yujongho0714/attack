@@ -89,4 +89,37 @@ function bindStrip(p,re){p.querySelectorAll('[data-qe]').forEach(b=>b.onclick=()
 .cfq{flex:0 0 auto;width:44px;height:44px;padding:2px;border:2px solid #c9b48a;border-radius:8px;background:#fff;cursor:pointer}.cfq img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
 .cfbag .cfq.on{border-color:#e0a800!important;background:#ffe88a!important;box-shadow:0 0 0 3px #e0a800!important;transform:translateY(-1px)}
 .cfr .emb-b{flex:0 0 auto;font-size:11px}`;document.head.appendChild(st)}
+
+// ===== 장비 창에도 「엠블럼 · 액자」 (12/5) — 장비 탭 줄에 새 탭 · 장비창 탭 맨 아래에도 장착 줄
+const GTABS=[['eq','장비창'],['bag','아이템'],['sf','강화'],['cube','큐브'],['art','아티팩트'],['emb','엠블럼 · 액자']];
+function gearEmb(){openPanel('장비',`<div class="tabs">${GTABS.map(([k,n])=>`<button data-gt2="${k}" class="${k==='emb'?'on':''}">${n}</button>`).join('')}</div>${eqStrip()}
+   <p class="wbpd">엠블럼과 캐릭터 액자는 장착하면 <b>내 포켓몬 모두</b> 능력치가 올라요 · 포켓몬 액자틀은 포켓몬마다 따로 끼우고, <b>채팅 초상화</b>에도 보여요</p>`,null,p=>{
+  p.querySelectorAll('[data-gt2]').forEach(b=>b.onclick=()=>{try{sfx('tap')}catch(e){}const k=b.dataset.gt2;if(k!=='emb')gearOpen(k)});bindStrip(p,()=>gearEmb())})}
+{const _g=gearOpen;gearOpen=async function(tab){if(tab==='emb'&&G&&G.me)return gearEmb();const r=await _g.apply(this,arguments);
+  setTimeout(()=>{try{const pn=[...document.querySelectorAll('.panel')].pop();if(!pn)return;const t=pn.querySelector('.tabs [data-gt]')&&pn.querySelector('.tabs [data-gt]').parentElement;
+    if(t&&!t.querySelector('[data-gt="emb"]')){t.insertAdjacentHTML('beforeend','<button data-gt="emb">엠블럼 · 액자</button>');t.querySelector('[data-gt="emb"]').onclick=()=>{try{sfx('tap')}catch(e){}gearOpen('emb')}}
+    if((tab||'eq')==='eq'&&!pn.querySelector('.cfbag')){const q=pn.querySelector('.geq');if(q){q.insertAdjacentHTML('afterend',eqStrip());bindStrip(pn,()=>gearOpen('eq'))}}}catch(e){console.warn('장비 엠블럼',e)}},30);return r}}
+
+// ===== 채팅 초상화 액자틀 (12/5) — 내 채팅 초상화(대표 포켓몬)에 액자틀 · 다른 친구 화면에도 보여요
+// 고르는 곳: 채팅 → 설정 → 「초상화 액자틀」 · 「자동」이면 초상화 포켓몬에 끼운 액자틀
+function chFrOf(){try{const c=G.chat||{};if(c.fr==='none')return'';if(c.fr&&c.fr!=='auto'){const ok=c.fr.startsWith('c:')?own()[c.fr.slice(2)]>0:(G.frm||{})[c.fr]>0;if(ok)return c.fr}
+  const av=chAva(),m=[...G.party,...G.box].find(x=>x.n===av&&x.frm);return m&&(G.frm||{})[m.frm]>0?m.frm:''}catch(e){return''}}
+const frImg=id=>{if(!id)return'';if(id.startsWith('c:')){const f=byId(id.slice(2));return f?f.img:''}const f=(window.FR||[]).find(x=>x.id===id);return f?f.img:''};
+{const _a=chAdd;chAdd=function(m){try{if(m&&G&&m.pid===G.pid&&m.fr===undefined&&Date.now()-m.t<10000)m.fr=chFrOf()}catch(e){}return _a.apply(this,arguments)}}
+{const _p=pkcParse;pkcParse=function(d){const r=_p.apply(this,arguments);try{r.fr=((d.fields||{}).fr||{}).stringValue||''}catch(e){}return r}}
+chPost=async function(m){const b=chBase();if(!b||!navigator.onLine)return false;try{const c=wbCfg();const S=v=>({stringValue:String(v||'')}),I=v=>({integerValue:String(Math.floor(v||0))});
+  const r=await fetch(`${b}?key=${c.apiKey}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{pid:S(m.pid),name:S(m.name),ava:S(m.ava),title:S(m.title),cp:I(m.cp),cpl:S(m.cpl),type:S(m.type),text:S(m.text),deck:S(m.deck),dcp:I(m.dcp),t:I(m.t),fr:S(m.fr)}})});return r.ok}catch(e){return false}};
+{const _l=chLine;chLine=function(m){let h=_l.apply(this,arguments);try{const fi=frImg(m.fr);if(fi)h=h.replace(/<img class="cha" src="([^"]*)" alt="">/,(x,u)=>`<span class="chaw"><img class="cha" src="${u}" alt=""><img class="chafr" src="${fi}" alt=""></span>`)}catch(e){}return h}}
+{const _c=chCfg;chCfg=function(){const r=_c.apply(this,arguments);setTimeout(()=>{try{const pn=[...document.querySelectorAll('.panel')].pop();if(!pn||pn.querySelector('.chfrs'))return;const c=G.chat||{},cur=c.fr||'auto',fo=G.frm||{};
+    const L=[['auto','','자동'],['none','','없음'],...(window.FR||[]).filter(f=>fo[f.id]>0).map(f=>[f.id,f.img,f.n]),...CF.filter(f=>own()[f.id]>0).map(f=>['c:'+f.id,f.img,f.n])];
+    const av=chAva();const pk=av&&META[av]?faceUrl(av,'Normal'):'';
+    const box=document.createElement('div');box.className='chfrs';box.innerHTML=`<h4>초상화 액자틀 <small>채팅에 내 초상화 둘레로 보여요 · 「자동」은 초상화 포켓몬에 끼운 액자틀</small></h4><div class="chfl">${L.map(([id,img,n])=>`<button type="button" data-chf="${id}" class="${id===cur?'on':''}" title="${n}"><span class="chaw big">${pk?`<img class="cha" src="${pk}" alt="">`:''}${img?`<img class="chafr" src="${img}" alt="">`:''}</span><small>${n}</small></button>`).join('')}</div>${L.length<=2?'<small>가진 액자틀이 없어요 · 액자틀 상자를 열어 보세요</small>':''}`;
+    (pn.querySelector('.pb')||pn).appendChild(box);box.querySelectorAll('[data-chf]').forEach(b=>b.onclick=()=>{G.chat=G.chat||{};G.chat.fr=b.dataset.chf;save();try{sfx('tap')}catch(e){}box.querySelectorAll('[data-chf]').forEach(x=>x.classList.toggle('on',x===b));try{chRender()}catch(e){}})}catch(e){console.warn('초상화 액자틀',e)}},30);return r}}
+{const st=document.createElement('style');st.textContent=`
+.chaw{position:relative;display:inline-block;width:30px;height:30px;flex:none}.chaw .cha{position:absolute;left:17%;top:17%;width:66%;height:66%;margin:0;z-index:2}.chaw .chafr{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#pkChat .chaw{width:22px;height:22px}
+.chaw.big{width:56px;height:56px}
+.chfrs{margin-top:10px;border-top:2px dashed #c9b48a;padding-top:8px}.chfrs h4{margin:0 0 6px;font-size:14px}.chfrs h4 small{display:block;font-size:11px;font-weight:500;opacity:.75}
+.chfl{display:flex;flex-wrap:wrap;gap:6px}.chfl button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px;border:2px solid #c9b48a;border-radius:8px;background:#fff;cursor:pointer;min-width:66px}.chfl button small{font-size:10px;max-width:70px;line-height:1.2}
+.chfl button.on{border-color:#e0a800;background:#ffe88a;box-shadow:0 0 0 2px #e0a800}`;document.head.appendChild(st)}
 }catch(e){console.warn('캐릭터 액자',e)}})();
