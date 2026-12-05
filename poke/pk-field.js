@@ -68,4 +68,14 @@ modeToggle=function(){window.modeSelect()};
 {const _mo2=menuOpen;menuOpen=function(){const r=_mo2.apply(this,arguments);setTimeout(()=>{try{const b=document.querySelector('#oMode');if(b){const m=MODES.find(x=>x[0]===(G.mode||'adv'))||MODES[1];b.textContent='모드: '+m[1]+' · 눌러서 바꾸기 (턴제 · 어드벤처 · 오픈월드)';b.onclick=()=>{closePanel(1);window.modeSelect()}}}catch(e){}},20);return r}}
 {const st=document.createElement('style');st.textContent=`.mdg{display:grid;gap:8px}.mdc{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:10px 12px;border:3px solid #1c2550;border-left:12px solid var(--c);border-radius:10px;background:#fff8e6;color:#1c2550;cursor:pointer;position:relative}
 .mdc b{font-size:17px}.mdc span{font-size:12px;opacity:.85}.mdg .mdc{border-left:12px solid var(--c)!important}.mdg .mdc.on{background:#ffe88a!important;box-shadow:0 0 0 3px #e0a800!important}.mdc i{position:absolute;right:10px;top:10px;font-style:normal;font-size:11px;font-weight:900;background:var(--c);color:#fff;padding:2px 8px;border-radius:999px}`;document.head.appendChild(st)}
+
+// ===== 포켓몬 3마리 데리고 다니기 (12/5) — 대표 포켓몬 뒤로 파티 2마리가 줄줄이 따라와요 (걸을 때)
+const FT=[];const FS={};
+function fspr(m){const k=sprKey(m);if(FS[k]===undefined){FS[k]=null;getSpr(k).then(S=>FS[k]=S).catch(()=>{})}return FS[k]}
+{const _ts=tryStep;tryStep=function(d){const x0=P.x,y0=P.y,dir0=P.dir;const r=_ts.apply(this,arguments);try{if(r&&(P.x!==x0||P.y!==y0)){FT.unshift([x0,y0,dir0]);FT.length=Math.min(FT.length,6)}}catch(e){}return r}}
+{const _pl2=place;place=function(){FT.length=0;return _pl2.apply(this,arguments)}}
+{const _s2=stopEnts;stopEnts=function(ents,A,s,camX,camY){try{_s2.apply(this,arguments)}catch(e){}try{if(!G||P.mode!=='walk'||(G.opt&&G.opt.follow3===false))return;
+  const L=folMon()||G.party[0];const ms=G.party.filter(m=>m!==L&&m.hp>0).slice(0,2);const u=P.mv?Math.min(1,P.mv.t/P.mv.d):1;
+  ms.forEach((m,i)=>{const k=i+1;const a=FT[k],b=FT[k+1]||a;if(!a)return;const fx=P.mv?b[0]+(a[0]-b[0])*u:a[0],fy=P.mv?b[1]+(a[1]-b[1])*u:a[1];const S=fspr(m);if(!S)return;
+    ents.push({y:fy-.01,f:()=>drawPm(cx,S,P.mv?'walk':'idle',ROWOF[(FT[k-1]||a)[2]],NOW+k*.37,fx*s-camX+s/2,fy*s-camY+s*.45,s/15*pmScale(S)*(G.mode==='open'?.82:1))})})}catch(e){}}}
 }catch(e){console.warn('필드 1단계',e)}})();
