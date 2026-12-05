@@ -555,7 +555,7 @@ tr.lnx4 td{background:#ff3b3b;color:#fff;font-weight:900;text-shadow:0 0 3px #00
 <div id="pad" style="display:none"><button data-d="3">▲</button><button data-d="1">◀</button><button data-d="2">▶</button><button data-d="0">▼</button></div><div id="joyZ"><div id="joyB"><i id="joyK"></i></div></div><button id="bA">A<br><small>조사</small></button>
 <div id="bF"></div><div id="bM"></div><div id="bMenu"></div><div id="bTx"></div>
 <div id="dlg"></div><div id="toasts"></div><div id="fade"></div>
-<div id="title"><h1>포켓몬<br>어드벤처</h1><p>배지 8개 · 사천왕 · 챔피언 · 도감 완성까지!</p><div id="tInfo"></div><div id="tOff" style="font-weight:800;font-size:13px;opacity:.9"></div><button id="tFull">📱 전체 화면 · 가로로 돌리기</button>
+<div id="title"><h1>포켓몬<br>어드벤처</h1><p>배지 8개 · 사천왕 · 챔피언 · 도감 완성까지!</p><div id="tInfo"></div><div id="tOff" style="font-weight:800;font-size:13px;opacity:.9"></div><button id="tFull">📱 전체 화면 · 가로로 돌리기</button><button id="tCred" type="button" style="position:absolute;left:50%;bottom:calc(6px + env(safe-area-inset-bottom));transform:translateX(-50%);background:none;border:0;box-shadow:none;color:#fff;opacity:.85;font:700 11px Galmuri11,sans-serif;text-decoration:underline;padding:4px;width:auto;min-width:0">비공식 팬게임 · 비상업 · 권리는 각 원저작권자에게 있어요 (저작권 · 감사 인사)</button>
 <div class="tb"><div id="tMode"><button data-m="adv">⚔️ 어드벤처 모드<small>직접 움직이며 싸워요</small></button><button data-m="turn">🎴 턴제 모드<small>기술을 골라 싸워요</small></button></div><div id="tSlots"></div><div class="nw"><input id="tName" maxlength="8" placeholder="내 이름 (예: 지민)" autocomplete="off"><input id="tNum" inputmode="numeric" maxlength="13" placeholder="내 폰 번호" autocomplete="off"><button id="tNew" class="main">✨ 새로 시작</button></div>
 <div class="tqrs"><button id="tQr" class="tqr">📷 QR 찍어서 가져오기 <small>다른 폰의 내 기록 · 출석 앱 캐릭터·포켓몬</small></button><button id="tQrA" class="tqr">🖼 앨범에서 QR 가져오기 <small>캡처해 둔 출석 앱 QR 사진</small></button></div><button id="tInst" style="display:none">📲 홈 화면에 설치하기</button>
 <details class="adm"><summary>선생님용</summary><button id="tOp">🔑 운영자 모드</button><button id="tSync">☁ 출결 서버에서 포켓몬 받기</button><label>📦 ZIP 넣기<input type="file" id="tZip" accept=".zip" multiple hidden></label></details></div></div>
@@ -3835,6 +3835,13 @@ async function ugym(i){const g=GYM[9+i],town=TOWNS[10+i],ub=G.ub||0;
     await say(['<b>'+town+' 상위 배지</b>를 받았다! (상위 배지 '+G.ub+'/4)','하이퍼볼 10개 · 이상한사탕 5개도 받았다!',G.ub<4?'다음 섬으로 가는 길이 열렸어요!':'상위 배지 4개 완성! 이제 섬 어디서든 전설·신화·환상·유일 포켓몬을 찾아 보세요.']);save()}
   else if(r==='lose')await blackout()}
 {const _g=gym;gym=function(k){if(k>=10)return ugym(k-10);return _g.apply(this,arguments)}}
+// 12/6 저작권 · 감사 인사 (팬게임 · 비상업)
+window.CREDHTML=`<p><b>이 게임은 비공식 팬게임입니다.</b> 용인대 정도 태권도 2관 원생들이 즐기도록 만든 것이고, <b>어떠한 상업적 목적도 없습니다</b> (판매 · 광고 · 유료 결제 없음).</p>
+<h4>권리는 각 원저작권자에게 있습니다</h4>
+<p>포켓몬: Nintendo / Creatures Inc. / GAME FREAK inc. / The Pokémon Company<br>디지몬: Akiyoshi Hongo / Toei Animation / Bandai<br>포켓몬 레조넌스(공명): 제작 Boying 님<br>디지털 테이머즈: 제작자분들<br>장비 그림 등 그 밖의 그림: 각 원저작권자</p>
+<h4>가져온 것</h4>
+<p>8방향 포켓몬 스프라이트: PMDCollab SpriteCollab (CC BY-NC 4.0 · 원본 CHUNSOFT / Spike Chunsoft)<br>UI · 그림 일부: PokéRogue (CC BY-NC-SA 4.0)<br>효과음: Pokémon Reborn Team · pokemonbattlegrounds<br>글꼴: Galmuri (OFL 1.1)</p>
+<p>모든 원작자와 팬게임 제작자, 스프라이트를 그려 주신 분들께 <b>감사드립니다</b>. 권리자분께서 원치 않으시면 알려 주세요. 바로 내리겠습니다.</p>`;window.credOpen=()=>{try{ovBox('저작권 · 감사 인사','<div style="text-align:left;font-size:12px;line-height:1.5;max-height:56vh;overflow:auto">'+CREDHTML+'</div>',[{t:'닫기',main:1,v:1}])}catch(e){alert(CREDHTML.replace(/<[^>]+>/g,' '))}};try{document.getElementById('tCred').onclick=e=>{e.stopPropagation();credOpen()}}catch(e){}
 // 배 타고 가기 (갈색시티 항구 ↔ 얼음꽃마을)
 async function shipTo(a){P.busy=1;toast('배를 타고 '+areaName(a)+'(으)로 가요');sfx('get');await fade(1);const A=genArea(a);const b=A.bld.find(b=>b.kind==='center');place(a,b?b.out.x:A.spawn.x,b?b.out.y:A.spawn.y,0);await fade(0);P.busy=0;save()}
 {const _n=navArea;navArea=function(a){if(a>=UP0&&G.a<UP0){if(!G.champ){toast('상위 지역은 챔피언이 되면 갈 수 있어요');return}const v=Object.keys(G.visit||{}).map(Number).filter(x=>x>=UP0&&x<=a);shipTo(v.length?Math.max(...v):20);return}
@@ -9739,6 +9746,7 @@ try{HUB.unshift({k:'dskin',n:'💥 데미지 스킨',d:'때릴 때 나오는 숫
 // ---------- 📢 업데이트 소식 ----------
 // 새 업데이트마다 맨 위에 하나씩 추가 (v를 올리면 다음에 켤 때 한 번 자동으로 보여 줘요)
 const NEWS=[
+ {v:2026120604,date:'12월 6일',t:'저작권 · 감사 인사',items:[{img:'',h:'이 게임은 비공식 팬게임이에요',p:['<b>상업적 목적이 전혀 없는 팬게임</b>이에요. 포켓몬 · 디지몬 · 포켓몬 레조넌스 · 디지털 테이머즈 등의 권리는 <b>각 원저작권자</b>에게 있어요.','처음 화면 맨 아래 <b>저작권 · 감사 인사</b>를 누르면 가져온 것과 만든 분들을 볼 수 있어요. 원작자와 팬게임 제작자분들께 감사드려요.']}]},
  {v:2026120603,date:'12월 6일',t:'하계부터 골드 1.5배',items:[{img:'',h:'높은 난이도 골드가 늘었어요',p:['<b>하계 · 명계 · 디지털 월드</b>에서 얻는 골드(야생 · 트레이너 · 상금)가 <b>1.5배</b>가 됐어요.','천상계까지는 그대로예요.']}]},
  {v:2026120602,date:'12월 6일',t:'「방어력 무시가 모자라요」 영상',items:[{img:'',h:'큐브 돌리라는 영상이 계속 뜨던 문제',p:['방무가 모자라면 전투 전에 뜨던 <b>큐브 안내 영상</b>이 20분마다 다시 뜨고, 13.5초 동안 넘길 수 없었어요. 자동 사냥 중이면 거기서 멈췄어요.','이제 <b>기록마다 딱 한 번만</b> 보여 주고, <b>건너뛰기</b>를 바로 누를 수 있어요. 자동 사냥 · 자동 전투 중에는 아예 안 떠요.','방무 · 데미지 정보는 전투 시작할 때 위쪽 줄에 계속 보여요.']}]},
  {v:2026120601,date:'12월 6일',t:'하계부터 보스전이 세졌어요',items:[{img:'',h:'관장 · 사천왕 · 챔피언만 세게',p:['하계 · 명계 · 디지털 월드의 <b>관장 · 사천왕 · 챔피언</b>이 세졌어요. 관장은 체력 3배 · 공격 2.5배, 사천왕은 3.5배 · 2.8배, 챔피언은 4배 · 3배예요 (명계부터 체력 조금 더).','<b>야생 포켓몬 · 일반 트레이너 · 수련생은 그대로</b>예요. 사냥은 편하게, 보스전만 긴장감 있게요.','같은 보스에게 지면 <b>질 때마다 15%씩 약해져요</b> (4번까지). 이기면 원래대로 돌아가요. 그래서 막혀서 못 가는 일은 없어요.','세진 만큼 <b>보스 상금은 2배</b>로 올렸어요.']}]},

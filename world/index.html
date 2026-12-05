@@ -463,17 +463,24 @@ function mapPanel(){panel('지도 <small>가 본 방으로 바로 갈 수 있어
 function optPanel(){const sv=S.opt.salv??0;panel('설정',`<h3>자동 분해 (주울 때 바로 골드로)</h3><div class="row">${[[-1,'안 함'],[0,'일반'],[1,'레어 이하'],[2,'에픽 이하']].map(([v,t])=>`<button class="chip ${sv===v?'on':''}" data-sv="${v}">${t}</button>`).join('')}</div>
   <div class="row"><button class="chip ${S.opt.autoEq!==false?'on':''}" id="ae">더 좋은 장비 자동 장착</button><button class="chip ${S.opt.shake!==false?'on':''}" id="sh">화면 흔들림</button><button class="chip ${S.opt.mute?'on':''}" id="mu">소리 끄기</button></div>
   <p>더 좋은 장비는 주우면 바로 껴요(끼던 건 가방으로). 요구 레벨이 안 되면 가방에 넣어 둬요. 유니크 · 레전드리는 자동 분해하지 않아요.</p>
-  <div class="row"><button class="bt" id="toAdv">포켓몬 어드벤처로</button><button class="bt" id="reset">처음부터 다시</button></div>`,o=>{
+  <div class="row"><button class="bt" id="toAdv">포켓몬 어드벤처로</button><button class="bt" id="cred">저작권 · 감사 인사</button><button class="bt" id="reset">처음부터 다시</button></div>`,o=>{o.querySelector('#cred').onclick=credPanel;
   o.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{S.opt.salv=+b.dataset.sv;save();optPanel()});const tg=(id,k,def)=>o.querySelector(id).onclick=()=>{S.opt[k]=def?S.opt[k]===false:!S.opt[k];save();optPanel()};tg('#ae','autoEq',1);tg('#sh','shake',1);tg('#mu','mute',0);
   o.querySelector('#toAdv').onclick=()=>{save();location.href='../poke/'};o.querySelector('#reset').onclick=()=>{if(confirm('정말 처음부터 다시 할까요? 오픈월드 기록이 모두 지워져요 (포켓몬 어드벤처는 그대로예요)')){localStorage.removeItem(KEY);location.reload()}}})}
+function credPanel(){panel('저작권 · 감사 인사',CREDHTML)}
+const CREDHTML=`<p><b>이 게임은 비공식 팬게임입니다.</b> 용인대 정도 태권도 2관 원생들이 즐기도록 만든 것이고, <b>어떠한 상업적 목적도 없습니다</b> (판매 · 광고 · 유료 결제 없음).</p>
+<h3>권리는 각 원저작권자에게 있습니다</h3>
+<p>포켓몬: Nintendo / Creatures Inc. / GAME FREAK inc. / The Pokémon Company<br>디지몬: Akiyoshi Hongo / Toei Animation / Bandai<br>포켓몬 레조넌스(공명): 제작 Boying 님<br>디지털 테이머즈: 제작자분들<br>장비 그림 등 그 밖의 그림: 각 원저작권자</p>
+<h3>가져온 것</h3>
+<p>8방향 포켓몬 스프라이트: PMDCollab SpriteCollab (CC BY-NC 4.0 · 원본 CHUNSOFT / Spike Chunsoft)<br>UI · 그림 일부: PokéRogue (CC BY-NC-SA 4.0)<br>효과음: Pokémon Reborn Team · pokemonbattlegrounds<br>글꼴: Galmuri (OFL 1.1)</p>
+<p>모든 원작자와 팬게임 제작자, 스프라이트를 그려 주신 분들께 <b>감사드립니다</b>. 권리자분께서 원치 않으시면 알려 주세요. 바로 내리겠습니다.</p>`;
 // ---------- 시작 ----------
-function title(){const sv=load();const o=document.createElement('div');o.className='title';o.innerHTML=`<h1>포켓몬 오픈월드</h1><div class="sub">뽑기 없음 · 장비도 기술도 포켓몬도 전부 사냥으로 · 5개 지역과 끝없는 균열</div>
+function title(){const sv=load();const o=document.createElement('div');o.className='title';o.innerHTML=`<h1>포켓몬 오픈월드</h1><div class="sub">뽑기 없음 · 장비도 기술도 포켓몬도 전부 사냥으로 · 5개 지역과 끝없는 균열</div><div class="sub" id="fan" style="position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:11px;cursor:pointer;text-decoration:underline">비공식 팬게임 · 비상업 · 포켓몬/디지몬 등의 권리는 각 원저작권자에게 있습니다 (저작권 · 감사 인사)</div>
   ${sv?`<button class="bt main" id="cont" style="min-width:240px;font-size:18px">이어하기 · ${DEX[sv.party[0].k]?DEX[sv.party[0].k][1]+' Lv.'+sv.party[0].lv:''}</button>`:''}
   <div class="pn" style="width:min(94vw,520px)"><h2>${sv?'새로 시작하기':'첫 포켓몬을 골라요'}</h2><div class="grid" id="st"></div></div>`;document.body.appendChild(o);
   const g=o.querySelector('#st');[['BULBASAUR','풀 · 튼튼해요'],['CHARMANDER','불꽃 · 공격이 세요'],['SQUIRTLE','물 · 방어가 좋아요']].forEach(([k,d])=>{const c=document.createElement('div');c.className='card';c.appendChild(monCanvas(k,84));c.insertAdjacentHTML('beforeend',`<b>${DEX[k][1]}</b><small>${d}</small>`);
     c.onclick=()=>{if(sv&&!confirm('새로 시작하면 지금 오픈월드 기록이 지워져요. 할까요?'))return;S={v:3,party:[],box:[],gold:0,pot:5,scroll:1,cube:0,inv:[],eq:{},gems:[],dex:{[k]:1},zone:0,seen:0,last:0,act:0,clear:{},first:{},rift:1,riftMax:0,opt:{salv:0}};
       const m=mk(k,5,1);S.party.push(m);innate(m);for(const c2 of ['weapon','coat','hair','shoes']){const L=DRS&&DRS.cats[c2];const d2=L&&L.length?pick(L):{id:'001',n:CKO[c2]};S.eq[c2]={id:uid(),c:c2,d:d2.id,n:d2.n,g:0,lv:1,o:[[c2==='weapon'?'atk':'hp',3]],en:0}}start(o)};g.appendChild(c)});
-  const ct=o.querySelector('#cont');if(ct)ct.onclick=()=>{S=sv;start(o)}}
+  const ct=o.querySelector('#cont');if(ct)ct.onclick=()=>{S=sv;start(o)};o.querySelector('#fan').onclick=credPanel}
 function start(o){o.remove();GSC=null;for(const m of S.party)m.mine=1;for(const m of S.box)m.mine=1;buildMe();updFol();enter(0);updHud();updParty();if(S.opt.auto)setAuto(true);
   if(!S.tip){S.tip=1;setTimeout(()=>toast('「자동」을 누르면 알아서 사냥해요 · 오른쪽 문으로 나가면 1막이에요'),700)}save()}
 addEventListener('visibilitychange',()=>{if(document.hidden)save()});
