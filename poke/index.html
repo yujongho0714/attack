@@ -9444,7 +9444,7 @@ async function rtWild(o){
         useItem:k=>{const it=ITEMS[k];if(!it||!it.heal||it.ball||(G.bag[k]||0)<=0)return null;const L=POTLIM();if(L&&(BS.potN||0)>=L)return{deny:'물약은 전투 1번에 '+L+'개까지!'};G.bag[k]--;BS.potN=(BS.potN||0)+1;return{heal:it.heal,pct:it.pct}},sfx,
         loseTxt:reserve?'쓰러졌다! 다음 포켓몬!':'눈앞이 캄캄해졌다…',endHint:autoActive()?'자동으로 계속해요':'화면을 누르면 계속해요',
         // 7A: 자동전투 — 내 포켓몬도 AI(T4). 야생은 잡고 싶은 포켓몬이면 자동 볼(예전 자동 규칙 wantCatch·autoBallFor 그대로)
-        autoMe:autoActive()?1:0,autoTier:'T4',rollTut:!G.rollTut,onRollTut:()=>{G.rollTut=1;save()},catchAt:()=>{try{const r=rarM(f);return r<=0?.35:r===1?.28:r===2?.22:.15}catch(e){return .25}},autoBall:()=>{try{return(!tr&&autoActive()&&wantCatch(f)&&!capFull(f))?autoBallFor(f):null}catch(e){return null}}},
+        autoMe:autoActive()?1:0,autoTier:'T4',rollTut:!G.rollTut,onRollTut:()=>{G.rollTut=1;save()},catchAt:()=>{try{const r=rarM(f);return r<=0?.35:r===1?.28:r===2?.22:.15}catch(e){return .25}},autoBall:()=>{try{return(!tr&&(autoActive()||(window.fieldBallOk&&fieldBallOk(f)))&&wantCatch(f)&&!capFull(f))?autoBallFor(f):null}catch(e){return null}}},
         tr?{noQuit:0,maxTime:300,quitText:'배틀에서 나갈까요? (진 걸로 쳐요 · 돈은 안 잃고, 다시 도전할 수 있어요)'}:{noTimeLimit:1,quitText:'도망칠까요?',drawTxt:'시간이 다 됐다',balls,takeBall,catchP,saveFoe:()=>{try{return BALLS().length>0&&mustCatch(f)}catch(e){return false}},blockBall:()=>capFull(f)?'이미 '+MONCAP+'마리라서 못 잡아요':null}));
       const L=window.RTB.last||{};
       // 6F-4b: 교대로 여러 마리가 싸웠을 수 있음 → 체력은 uid별로 저장, 마지막에 싸운 포켓몬이 cur
@@ -9719,6 +9719,7 @@ try{HUB.unshift({k:'dskin',n:'💥 데미지 스킨',d:'때릴 때 나오는 숫
 // ---------- 📢 업데이트 소식 ----------
 // 새 업데이트마다 맨 위에 하나씩 추가 (v를 올리면 다음에 켤 때 한 번 자동으로 보여 줘요)
 const NEWS=[
+ {v:2026120511,date:'12월 5일',t:'모드 고르기 · 오픈월드 1단계',items:[{img:'',h:'모드를 셋 중에 골라요',p:['메뉴 → 기본 탭 맨 위 <b>「모드」</b> 버튼 → <b>턴제 · 어드벤처 · 오픈월드</b> 중에 골라요. 언제든 바꿀 수 있어요.']},{img:'',h:'오픈월드 모드: 보이는 야생 포켓몬',p:['길과 풀숲에 야생 포켓몬이 <b>이름 · 레벨</b>을 달고 돌아다녀요. 등급마다 이름표 색이 달라요.','가까이 가면 다가와서 전투가 시작돼요. 풀숲을 헤맬 필요가 없어요. 쓰러뜨리면 잠시 뒤 다시 나타나요.','지도가 하나로 이어지는 큰 세상은 다음 단계에서 바뀌어요.']},{img:'',h:'자동 볼 던지기 등급',p:['메뉴 → 설정 → <b>자동 볼 던지기</b>에서 「희귀 이상」처럼 고르면, 빨간 체력이 됐을 때 직접 싸울 때도 몬스터볼을 알아서 던져요.']}]},
  {v:2026120510,date:'12월 5일',t:'턱은 아래로만',items:[{img:'',h:'지도의 턱(낮은 언덕)이 진짜 턱이 됐어요',p:['길에 가로로 그려진 <b>턱</b>은 이제 원작처럼 <b>아래로만 뛰어내려요</b>. 위나 옆에서는 못 지나가요.','턱 쪽으로 아래 방향을 누르면 폴짝 뛰어서 턱 너머에 내려요.','자동 이동 · 눌러서 이동도 턱을 알아서 피하거나 뛰어내려요. 마을 · 출구 · 건물로 못 가게 되는 곳은 없게 맞췄어요.']}]},
  {v:2026120509,date:'12월 5일',t:'타입 엠블럼 18종',items:[{img:'ui/gm/emblem_type/emblem_type_02.webp',h:'타입 엠블럼 18종',p:['노말 · 불꽃 · 물 · 풀 · 전기 · 얼음 · 격투 · 독 · 비행 · 에스퍼 · 벌레 · 바위 · 고스트 · 땅 · 드래곤 · 강철 · 페어리 · 악 엠블럼이 생겼어요.','<b>얻는 법</b>: 그 타입 포켓몬을 도감에 많이 잡으면 저절로 받아요 (타입마다 8~30종). 엠블럼 창 카드에 지금 몇 종인지 나와요.','장착하면 내 포켓몬 모두 +3% · <b>그 타입 포켓몬은 공격 · 특공 +20% 더</b>. 한 타입으로 팀을 짜면 좋아요.','찾는 곳: 메뉴 → 키우기 → 엠블럼 · 액자틀 · 장비 → 엠블럼 · 액자 · 가방 맨 위 장착 줄']}]},
  {v:2026120508,date:'12월 5일',t:'방어력 무시 상향',items:[{img:'',h:'방어력 무시가 더 높게 나와요',p:['장비(무기 · 방패) · 엠블럼 · 아티팩트 잠재옵션의 <b>방어력 무시</b> 한 줄 수치가 올랐어요.','<b>유니크 7~12%</b> · <b>레전드리 15~22%</b> (엠블럼 유니크는 8~13%) · 앱솔루트 · 어메이징 큐브 이탈 옵션이 뜨면 <b>최대 31%</b>까지!','이미 있는 옵션은 그대로예요. 큐브를 다시 돌리면 새 수치로 나와요.']}]},
@@ -12923,5 +12924,6 @@ const css=document.createElement('style');css.textContent=`
 <script src="pk-dw.js?v=20261205b"></script>
 <script src="pk-chfr.js?v=20261205d"></script>
 <script src="pk-ledge.js?v=20261205a"></script>
+<script src="pk-field.js?v=20261205b"></script>
 <script src="https://yujongho0714.github.io/allinone/back-guard.js" defer></script>
 </body></html>
