@@ -68,4 +68,25 @@ const css=document.createElement('style');css.textContent=`
 @keyframes cfIn{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}`;document.head.appendChild(css);
 // 메뉴 허브 설명에 한 줄
 try{const h=HUB.find(x=>x.k==='emb'||/엠블럼/.test(x.n||''));if(h){const st=h.st;h.st=()=>{let a='';try{a=st()}catch(e){}return a+(G?' · 캐릭터 액자 '+cnt()+'/'+CF.length+' · 상자 '+(G.bag.chbox|0):'')}}}catch(e){}
+
+// ===== 가방에서도 장착 (12/5) — 가방 맨 위에 「장착 중」 줄 · 엠블럼 · 캐릭터 액자를 눌러서 바로 바꾸기 · 상자 누르면 열기 화면
+function eqStrip(){const own2=G.emb||{},E=(window.EMB||[]).filter(e=>own2[e.id]),C=CF.filter(f=>own()[f.id]>0);
+  const ic=(on,img,attr,t)=>`<button type="button" class="cfq ${on?'on':''}" ${attr} title="${t}"><img src="${img}" alt=""></button>`;
+  return `<div class="cfbag"><div class="cfbh"><b>장착</b><small>눌러서 바로 바꿔요</small></div>
+   <div class="cfr"><span>엠블럼</span><div class="cfl">${E.length?E.map(e=>ic(G.embEq===e.id,e.img,`data-qe="${e.id}"`,e.n)).join(''):'<small>아직 없어요 · 월드보스 순위 · 업적</small>'}</div><button type="button" class="emb-b" data-qo="emb">자세히</button></div>
+   <div class="cfr"><span>캐릭터 액자</span><div class="cfl">${C.length?C.map(f=>ic(G.cfEq===f.id,f.img,`data-qc="${f.id}"`,f.n)).join(''):'<small>상자를 열면 생겨요</small>'}</div><button type="button" class="emb-b" data-qo="cf">${(G.bag.chbox|0)?'상자 '+G.bag.chbox+'개 열기':'자세히'}</button></div>
+   <div class="cfr"><span>포켓몬 액자틀</span><div class="cfl"><small>포켓몬마다 따로 끼워요${(G.bag.frbox|0)?' · 상자 '+G.bag.frbox+'개':''}</small></div><button type="button" class="emb-b" data-qo="fr">끼우러 가기</button></div></div>`}
+function bindStrip(p,re){p.querySelectorAll('[data-qe]').forEach(b=>b.onclick=()=>{G.embEq=b.dataset.qe;save();try{sfx('tap');hud()}catch(e){}const e=(window.EMB||[]).find(x=>x.id===G.embEq);toast((e?e.n:'엠블럼')+' 장착!');re()});
+  p.querySelectorAll('[data-qc]').forEach(b=>b.onclick=()=>{G.cfEq=G.cfEq===b.dataset.qc?null:b.dataset.qc;save();try{sfx('tap');hud()}catch(e){}const f=byId(G.cfEq);toast(f?f.n+' 장착! 내 포켓몬 모두 +'+bonus()+'%':'캐릭터 액자를 뺐어요');re()});
+  p.querySelectorAll('[data-qo]').forEach(b=>b.onclick=()=>{try{sfx('tap')}catch(e){}closePanel(1);const k=b.dataset.qo;if(k==='cf')cfOpen();else embOpen(k)})}
+{const _bo=bagOpen;bagOpen=function(){const r=_bo.apply(this,arguments);try{const pn=[...document.querySelectorAll('.panel')].pop();if(pn&&!pn.querySelector('.cfbag')){const t=pn.querySelector('.tabs');if(t){t.insertAdjacentHTML('beforebegin',eqStrip());bindStrip(pn,()=>bagOpen())}}}catch(e){console.warn('가방 장착',e)}return r}}
+{const _bb=bagItBind;bagItBind=function(p){_bb.apply(this,arguments);try{p.querySelectorAll('[data-it="chbox"],[data-it="frbox"]').forEach(x=>x.onclick=()=>{try{sfx('tap')}catch(e){}closePanel(1);if(x.dataset.it==='chbox')cfOpen();else embOpen('fr')})}catch(e){}}}
+{const st=document.createElement('style');st.textContent=`
+.cfbag{border:3px solid #1c2550;border-radius:10px;background:#fff8e6;padding:6px 8px;margin:6px 0 8px;color:#1c2550}
+.cfbh{display:flex;align-items:baseline;gap:8px;margin-bottom:4px}.cfbh b{font-size:15px}.cfbh small{font-size:11px;opacity:.7}
+.cfr{display:flex;align-items:center;gap:6px;padding:4px 0;border-top:1px dashed #c9b48a}.cfr>span{flex:0 0 88px;font-weight:900;font-size:12px}
+.cfl{flex:1;display:flex;gap:4px;overflow-x:auto;min-height:44px;align-items:center}.cfl small{font-size:11px;opacity:.75}
+.cfq{flex:0 0 auto;width:44px;height:44px;padding:2px;border:2px solid #c9b48a;border-radius:8px;background:#fff;cursor:pointer}.cfq img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.cfbag .cfq.on{border-color:#e0a800!important;background:#ffe88a!important;box-shadow:0 0 0 3px #e0a800!important;transform:translateY(-1px)}
+.cfr .emb-b{flex:0 0 auto;font-size:11px}`;document.head.appendChild(st)}
 }catch(e){console.warn('캐릭터 액자',e)}})();
