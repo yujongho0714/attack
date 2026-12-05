@@ -1,0 +1,4 @@
+mc/ 폴더 자료
+- blocks.png, heart.png : VoxeLibre (https://github.com/VoxeLibre/VoxeLibre) 텍스처 — CC BY-SA 3.0/4.0 (Pixel Perfection 기반). 원본에서 16×16 타일로 모으고 풀·잎은 초록으로 칠함.
+- skins/ : 운영자(정도 태권도)가 직접 올린 마인크래프트 스킨 (정도 RPG maker/us 와 같은 파일)
+비상업 · 도장 아이들 수업용
