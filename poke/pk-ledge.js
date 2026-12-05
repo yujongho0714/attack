@@ -2,12 +2,15 @@
 // 지도에 그려진 턱(가로로 난 낮은 언덕)은 원작처럼 「아래로만」 뛰어내려요 · 위나 옆에서는 못 지나가요
 // 어느 칸이 턱인지는 maps/ledges.json (지도 id → 칸 번호). 입구 · 출구 · 건물끼리 오갈 수 없게 되는 턱은 미리 빼 뒀어요
 (function(){try{
+let BK={};fetch('maps/blocks.json').then(r=>r.ok?r.json():null).then(j=>{BK=j||{};for(const k in AREAS){const A=AREAS[k];if(A&&A.res)delete A._bk}}).catch(()=>{});
 let LG=null;fetch('maps/ledges.json').then(r=>r.ok?r.json():null).then(j=>{LG=j||{};for(const k in AREAS){const A=AREAS[k];if(A&&A.res)delete A._lg}}).catch(()=>{LG={}});
 function lset(A){if(!A||!A.res||!LG)return null;if(A._lg!==undefined)return A._lg;let s=null;try{const j=RESD[A.a];const L=j&&LG[String(j.id)];if(L&&L.length)s=new Set(L)}catch(e){}A._lg=s;return s}
+function bset(A){if(!A||!A.res)return null;if(A._bk!==undefined)return A._bk;let s=null;try{const j=RESD[A.a];const L=j&&BK[String(j.id)];if(L&&L.length)s=new Set(L)}catch(e){}A._bk=s;return s}
+const isB=(A,x,y)=>{const s=bset(A);return !!(s&&s.has(y*A.W+x))};   // 그림은 울타리 · 바위인데 길로 잘못 옮겨진 칸
 const isL=(A,x,y)=>{const s=lset(A);return !!(s&&x>=0&&y>=0&&x<A.W&&y<A.H&&s.has(y*A.W+x))};
 window.isLedge=isL;
 // 걸을 수 있는 칸: 턱 위는 못 서요 (날 때는 상관없어요)
-{const _c=canGo;canGo=function(A,x,y,mode){if(mode!=='fly'&&isL(A,x,y))return false;return _c.apply(this,arguments)}}
+{const _c=canGo;canGo=function(A,x,y,mode){if(mode!=='fly'&&(isL(A,x,y)||isB(A,x,y)))return false;return _c.apply(this,arguments)}}
 // 한 칸 움직이기: 아래로 턱을 만나면 뛰어내려서 턱 너머에 내려요
 {const _t=tryStep;tryStep=function(d){try{if(!P.mv&&!P.busy&&P.mode==='walk'){const A=curA(),dx=[0,-1,1,0][d],dy=[1,0,0,-1][d],X=P.x+dx,Y=P.y+dy;
     if(isL(A,X,Y)){P.dir=d;if(d===0&&canGo(A,X,Y+1,'walk')){P.trail.unshift([P.x,P.y,P.dir]);P.trail.length=Math.min(P.trail.length,3);P.mv={x0:P.x,y0:P.y,t:0,d:.34,hop:1};P.x=X;P.y=Y+1;
