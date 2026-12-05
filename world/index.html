@@ -85,10 +85,10 @@ function resize(){DPR=Math.min(2,window.devicePixelRatio||1);VW=innerWidth;VH=in
 addEventListener('resize',resize);resize();
 // ---------- 소리 ----------
 let AC=null,S=null,NOWT=0;function snd(f,d,type,v,sl){try{if(S&&S.opt&&S.opt.mute)return;AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.value=f;if(sl)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+sl),AC.currentTime+d);g.gain.value=v||.05;g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
-const AUD={};function mp3(n,v){try{if(S&&S.opt&&S.opt.mute)return;let L=AUD[n];if(!L)L=AUD[n]=[0,1,2].map(()=>{const a=new Audio(PK+'sfx/'+n+'.mp3');a.preload='auto';return a});const a=L.find(x=>x.paused)||L[0];a.volume=v||.4;a.currentTime=0;a.play().catch(()=>{})}catch(e){}}
-let SFT=0;const SFX={hit:()=>{if(NOWT-SFT<.05)return;SFT=NOWT;snd(200+R()*60,.07,'square',.035,-110)},crit:()=>mp3('crit',.3),ko:()=>snd(150,.22,'sawtooth',.045,-100),boom:()=>mp3('explosion',.3),coin:()=>{snd(988,.06,'square',.035);setTimeout(()=>snd(1318,.09,'square',.035),60)},item:()=>{snd(660,.08,'triangle',.06);setTimeout(()=>snd(880,.1,'triangle',.06),70)},
+const AUD={};const AUT={};function mp3(n,v){try{if(S&&S.opt&&S.opt.mute)return;if(AUT[n]&&performance.now()-AUT[n]<90)return;AUT[n]=performance.now();let L=AUD[n];if(!L)L=AUD[n]=[0,1,2].map(()=>{const a=new Audio(PK+'sfx/'+n+'.mp3');a.preload='auto';return a});const a=L.find(x=>x.paused)||L[0];a.volume=v||.4;a.currentTime=0;a.play().catch(()=>{})}catch(e){}}
+let SFT=0;const SFX={hit:()=>{if(NOWT-SFT<.05)return;SFT=NOWT;snd(200+R()*60,.07,'square',.035,-110)},crit:()=>mp3('crit',.3),ko:()=>mp3('ko',.25),boom:()=>mp3('explosion',.3),coin:()=>{snd(988,.06,'square',.035);setTimeout(()=>snd(1318,.09,'square',.035),60)},item:()=>{snd(660,.08,'triangle',.06);setTimeout(()=>snd(880,.1,'triangle',.06),70)},
  lv:()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>snd(f,.12,'triangle',.06),i*90)),no:()=>snd(160,.2,'square',.05,-60),
- rare:()=>[392,523,659,784,1047].forEach((f,i)=>setTimeout(()=>snd(f,.18,'triangle',.07),i*80)),leg:()=>[523,659,784,1047,1319,1568].forEach((f,i)=>setTimeout(()=>snd(f,.22,'triangle',.08),i*90)),heal:()=>[523,784,1047].forEach((f,i)=>setTimeout(()=>snd(f,.12,'sine',.06),i*100)),gate:()=>snd(300,.3,'sine',.06,400)};
+ rare:()=>[392,523,659,784,1047].forEach((f,i)=>setTimeout(()=>snd(f,.18,'triangle',.07),i*80)),leg:()=>[523,659,784,1047,1319,1568].forEach((f,i)=>setTimeout(()=>snd(f,.22,'triangle',.08),i*90)),heal:()=>mp3('heal',.3),gate:()=>snd(300,.3,'sine',.06,400)};
 function toast(t){const b=$('#toast');const d=document.createElement('div');d.innerHTML=t;b.appendChild(d);while(b.children.length>3)b.firstChild.remove();setTimeout(()=>d.remove(),2800)}
 // ---------- 그림 ----------
 const IMG={};function img(src){if(!IMG[src]){const i=new Image();i.src=src;IMG[src]=i}return IMG[src]}
@@ -106,6 +106,12 @@ const EFF={FIRE:{GRASS:2,ICE:2,BUG:2,STEEL:2,FIRE:.5,WATER:.5,ROCK:.5,DRAGON:.5}
 const eff=(mt,dt)=>dt.reduce((a,t)=>a*((EFF[mt]||{})[t]??1),1);   // 안 통하는 타입도 0이 아니라 1/4 (못 때려서 막히지 않게)
 // 그 타입들에게 잘 통하는 공격 타입 (지도에서 추천으로 보여 줘요 · 컨텐츠마다 필요한 포켓몬이 달라요)
 const weakTo=types=>TYL.filter(a=>types.reduce((s,t)=>s+(((EFF[a]||{})[t]??1)>1?1:((EFF[a]||{})[t]??1)<1?-1:0),0)>0).slice(0,4);
+// ---------- 기술 이펙트 그림 · 효과음 (어드벤처 vfx · sfx 를 그대로 써요) ----------
+const TYFX={FIRE:'fireblast',WATER:'hydropump',ELECTRIC:'thunderbolt',GRASS:'leafstorm',ICE:'blizzardimpact',FIGHTING:'brickbreak',POISON:'sludgebomb',GROUND:'earthquake',FLYING:'aerialace',PSYCHIC:'extrasensory',BUG:'xscissor',ROCK:'rockslide',GHOST:'shadowball',DRAGON:'dragonpulse',DARK:'darkpulse',STEEL:'flashcannon',FAIRY:'playrough',NORMAL:'takedown'};
+const TYSND={FIRE:'fireball_launch',WATER:'splash',ELECTRIC:'zap',GRASS:'leaf',ICE:'freeze',FIGHTING:'hit_heavy',POISON:'poison',GROUND:'quake',FLYING:'wing_flap',PSYCHIC:'psychic',BUG:'rb9_buzz',ROCK:'rock',GHOST:'ghost',DRAGON:'roar',DARK:'slash',STEEL:'blade',FAIRY:'twinkle',NORMAL:'hit_light'};
+const KSND={beam:'beam_charge',dash:'dash',meteor:'mf4_whoosh',storm:'whirl',orbit:'spin_loop',chain:'thunder'};
+const fximg=ty=>img(PK+'vfx/refined-121/'+TYFX[ty]+'.png');
+function sprFx(x,y,ty,sc){FX.push({spr:1,x,y,im:fximg(ty),t:0,life:.3,sc:sc||1.4})}
 // ---------- 등급 ----------
 const GN=['일반','레어','에픽','유니크','레전드리'],GC=['#9aa3b5','#4aa4ff','#a35ae8','#f0b020','#3ad66a'];
 const bst=k=>DEX[k][3].reduce((a,b)=>a+b,0);
@@ -123,15 +129,19 @@ const RIFTBG=['d_bone','d_crystal','d_fungus','d_ghostsea','d_void','d_temple','
 const ZN=[{id:0,n:'태초마을',bg:'city',town:1}];
 ACTS.forEach((A,ai)=>A.rooms.forEach((r,ri2)=>ZN.push({id:ZN.length,act:ai,ri:ri2,n:r[1],bg:r[0],boss:ri2===4,lv:Math.round(A.lv[0]+(A.lv[1]-A.lv[0])*ri2/4)})));
 let RIFT={room:0,bg:'d_void',ty:['GHOST']};
-const zinfo=id=>id>=100?{id,rift:1,n:'균열 '+S.rift+'단계 · 방 '+(RIFT.room+1)+' / 4',bg:RIFT.bg,boss:RIFT.room===3,lv:80+S.rift*4,act:-1}:ZN[id];
+// 타입 시련 (200 + 타입 번호): 그 타입 포켓몬만 제대로 피해를 줘요 → 컨텐츠마다 필요한 포켓몬이 달라요. 보스가 그 타입 원석을 확정으로 줘요
+const TRBG={FIRE:'u_fire',WATER:'h_fall',ELECTRIC:'h_thunder',GRASS:'h_forest',ICE:'h_ice',FIGHTING:'s_colosseum',POISON:'u_mushroom',GROUND:'s_dune',FLYING:'h_cloud',PSYCHIC:'h_star',BUG:'h_fairy',ROCK:'s_stone',GHOST:'u_soul',DRAGON:'h_rune',DARK:'s_abyss',STEEL:'u_furnace',FAIRY:'h_sakura',NORMAL:'s_marble'};
+const weakOf=T=>TYL.filter(t=>((EFF[T]||{})[t]??1)>1);
+const zinfo=id=>id>=200?{id,trial:TYL[id-200],ri:0,act:-1,boss:true,n:TYK[TYL[id-200]]+' 시련',bg:TRBG[TYL[id-200]]||'s_marble',lv:Math.max(12,topLv())}:id>=100?{id,rift:1,n:'균열 '+S.rift+'단계 · 방 '+(RIFT.room+1)+' / 4',bg:RIFT.bg,boss:RIFT.room===3,lv:80+S.rift*4,act:-1}:ZN[id];
 const POOLC={};
-function pool(z){const ck=z.rift?'r'+RIFT.ty.join()+S.rift:'z'+z.id;if(POOLC[ck])return POOLC[ck];let L;const K=Object.keys(DEX);
+function pool(z){const ck=z.trial?'t'+z.trial+z.lv:z.rift?'r'+RIFT.ty.join()+S.rift:'z'+z.id;if(POOLC[ck])return POOLC[ck];let L;const K=Object.keys(DEX);
+  if(z.trial){const W=weakOf(z.trial),lo=clamp(230+z.lv*3,230,520);L=K.filter(k=>kindOf(k)!==1&&(kindOf(k)===0||z.lv>=80)&&bst(k)>=lo&&bst(k)<=lo+170&&DEX[k][2].some(t=>W.includes(t)));if(L.length<3)L=K.filter(k=>kindOf(k)===0&&bst(k)>=lo&&bst(k)<=lo+170);return POOLC[ck]=L}
   if(z.rift){const hi=Math.min(700,540+S.rift*8);L=K.filter(k=>kindOf(k)!==1&&bst(k)>=420&&bst(k)<=hi&&DEX[k][2].some(t=>RIFT.ty.includes(t)));if(L.length<3)L=K.filter(k=>kindOf(k)!==1&&bst(k)>=420&&bst(k)<=hi)}
   else{const A=ACTS[z.act];if(A.digi){const lo=400+z.ri*55;L=K.filter(k=>kindOf(k)===2&&bst(k)>=lo&&bst(k)<=lo+150&&k!==A.boss)}
     else{const hi=A.bmax-(z.ri<2?50:0),lo=hi-200;L=K.filter(k=>(kindOf(k)===0||(A.mix&&kindOf(k)===2&&z.ri>=2))&&DEX[k][2].some(t=>A.ty.includes(t))&&bst(k)<=hi&&bst(k)>=lo&&k!==A.boss)}}
   return POOLC[ck]=L}
 // 정예는 그 지역 타입의 폼(메가 등)도 나와요 (모든 포켓몬이 어딘가에 쓰여요)
-function elitePick(z,PL){const A=z.rift?null:ACTS[z.act];if(R()<.4){const ty=A?A.ty:RIFT.ty,hi=(A?A.bmax:560)+90;const F=Object.keys(DEX).filter(k=>kindOf(k)===1&&DEX[k][2].some(t=>ty.includes(t))&&bst(k)<=hi&&bst(k)>=hi-220);if(F.length)return pick(F)}return PL.slice().sort((a,b)=>bst(b)-bst(a))[ri(0,Math.min(5,PL.length-1))]}
+function elitePick(z,PL){const A=z.rift||z.trial?null:ACTS[z.act];if(R()<.4){const ty=A?A.ty:z.trial?weakOf(z.trial):RIFT.ty,hi=(A?A.bmax:560)+90;const F=Object.keys(DEX).filter(k=>kindOf(k)===1&&DEX[k][2].some(t=>ty.includes(t))&&bst(k)<=hi&&bst(k)>=hi-220);if(F.length)return pick(F)}return PL.slice().sort((a,b)=>bst(b)-bst(a))[ri(0,Math.min(5,PL.length-1))]}
 // ---------- 저장 ----------
 const KEY='pkw-save-3';   // (12/6 포켓몬 전 세대 + 디지몬 데이터로 넓혔지만 기록 형식은 같아요)
 function save(){try{if(!S)return;S.t=Date.now();localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -216,19 +226,21 @@ function enter(id,from){curZ=zinfo(id);S.zone=id;MON=[];DROP=[];SHOT=[];FX=[];ZO
   P.trail=[];for(const f of FOL){f.x=P.x-30;f.y=P.y+10;f.dash=null;f.orb=null}CAM.x=P.x;CAM.y=P.y;img(PK+'stages/'+curZ.bg+'.webp');
   ROOM={left:0,cleared:false,resp:0};
   if(curZ.town)healAll(true);else spawnRoom();
-  if(!curZ.rift&&!curZ.town){S.seen=Math.max(S.seen|0,id);S.last=id}
-  const ty=curZ.rift?RIFT.ty:curZ.town?null:ACTS[curZ.act].ty;
-  $('#zone b').textContent=curZ.n;$('#zone small').textContent=curZ.town?'마을 · 들어오면 회복 · 오른쪽 문으로 나가요':'Lv.'+curZ.lv+(curZ.boss?' · 보스 방':'')+' · 잘 통하는 타입: '+weakTo(ty).map(t=>TYK[t]).join(' · ');toast(curZ.n);save()}
+  if(!curZ.rift&&!curZ.town&&!curZ.trial){S.seen=Math.max(S.seen|0,id);S.last=id}
+  const ty=curZ.trial?weakOf(curZ.trial):curZ.rift?RIFT.ty:curZ.town?null:ACTS[curZ.act].ty;
+  $('#zone b').textContent=curZ.n;$('#zone small').textContent=curZ.town?'마을 · 들어오면 회복 · 오른쪽 문으로 나가요':curZ.trial?'Lv.'+curZ.lv+' · '+TYK[curZ.trial]+' 타입 포켓몬만 제대로 피해를 줘요':'Lv.'+curZ.lv+(curZ.boss?' · 보스 방':'')+' · 잘 통하는 타입: '+weakTo(ty).map(t=>TYK[t]).join(' · ');toast(curZ.n);save()}
 function go(id,from){if(BUSY)return;BUSY=true;SFX.gate();$('#fade').style.opacity=1;setTimeout(()=>{try{enter(id,from)}catch(e){console.error(e)}$('#fade').style.opacity=0;BUSY=false},240)}
 function rpos(){return[ri(BX0+220,BX1-80),ri(BY0+30,BY1-30)]}
 function mkFoe(k,lv,kind){const m=mk(k,lv);const e={m,x:0,y:0,dir:0,st:'idle',t:R()*2,cd:1+R(),hit:0,aggro:0,kind:kind||0,id:R(),hpx:1,akx:1,sc:1.8};
-  if(kind===1){e.hpx=4.5;e.akx=1.35;e.sc=2.3;e.aff=[pick(['빠름','단단함','불꽃 오라','흡혈','분노'])];if(e.aff[0]==='단단함')e.hpx=8}
-  if(kind===2){e.hpx=26;e.akx=1.6;e.sc=3.4;e.scd=3}
+  // 12/6 밸런스: 적 체력 · 공격이 레벨을 따라 자라요 (초반은 한 대에 40%씩 깎여서 너무 아팠고, 후반은 1분에 7대밖에 안 맞았어요) · 균열은 단계마다 12%씩 더
+  const rf=curZ&&curZ.rift?1+.12*(S.rift-1):1;e.hpx=(1+lv/36)*rf;e.akx=(.38+lv/58)*rf;
+  if(kind===1){e.hpx*=4;e.akx*=1.3;e.sc=2.3;e.aff=[pick(['빠름','단단함','불꽃 오라','흡혈','분노'])];if(e.aff[0]==='단단함')e.hpx*=1.7}
+  if(kind===2){e.hpx*=16;e.akx*=1.5;e.sc=3.4;e.scd=3}
   e.mx=Math.round(stat(m)[0]*e.hpx);m.hp=e.mx;return e}
 function spawnRoom(){const z=curZ,PL=pool(z);if(!PL.length)return;const n=z.boss?6:14;
   for(let i=0;i<n;i++){const e=mkFoe(pick(PL),Math.max(2,z.lv+ri(-1,1)));[e.x,e.y]=rpos();e.hx=e.x;e.hy=e.y;MON.push(e)}
   if(!z.boss){const k=elitePick(z,PL);const e=mkFoe(k,z.lv+2,1);e.x=ri(RW/2,BX1-120);e.y=ri(BY0+60,BY1-60);e.hx=e.x;e.hy=e.y;MON.push(e)}
-  else{const A=z.rift?null:ACTS[z.act];let bk=A?A.boss:pick(Object.keys(DEX).filter(k=>bst(k)>=580&&bst(k)<=720&&DEX[k][2].some(t=>RIFT.ty.includes(t))));if(!DEX[bk])bk=pick(Object.keys(DEX).filter(k=>bst(k)>=580&&bst(k)<=720));const e=mkFoe(bk,z.lv+4,2);e.x=BX1-260;e.y=(BY0+BY1)/2;e.hx=e.x;e.hy=e.y;e.bn=A?A.bn:'균열의 수호자 '+DEX[bk][1];BOSS=e;MON.push(e)}
+  else{const A=z.rift||z.trial?null:ACTS[z.act];const bty=z.trial?weakOf(z.trial):RIFT.ty,blo=z.trial?clamp(330+z.lv*3,330,580):580;let bk=A?A.boss:pick(Object.keys(DEX).filter(k=>bst(k)>=blo&&bst(k)<=blo+140&&DEX[k][2].some(t=>bty.includes(t))));if(!DEX[bk])bk=pick(Object.keys(DEX).filter(k=>bst(k)>=580&&bst(k)<=720));const e=mkFoe(bk,z.lv+4,2);e.x=BX1-260;e.y=(BY0+BY1)/2;e.hx=e.x;e.hy=e.y;e.bn=A?A.bn:(z.trial?TYK[z.trial]+' 시련의 주인 ':'균열의 수호자 ')+DEX[bk][1];BOSS=e;MON.push(e)}
   ROOM.left=MON.length}
 // ---------- 전투 계산 ----------
 function calc(att,def,pw,ty,my){const A=stat(att),D=stat(def);const at=Math.max(A[1],A[3]),df=(D[2]+D[4])/2;const e=eff(ty,DEX[def.k][2]),stab=DEX[att.k][2].includes(ty)?1.3:1;
@@ -239,27 +251,28 @@ function shake(v){if(S.opt.shake===false)return;SHAKE=Math.max(SHAKE,v)}
 function hitFoe(f,e,pw,ty,heavy){if(!e||e.m.hp<=0||!MON.includes(e))return;const G0=GS();const r=calc(f.m,e.m,pw,ty,true);let d=r.d;if(G0.leg.exec&&e.m.hp<e.mx*.3)d=Math.floor(d*1.4);if(e.aff&&e.aff[0]==='단단함')d=Math.floor(d*.8);
   // 보스는 약점이 아니면 덜 맞아요 (컨텐츠마다 필요한 포켓몬이 달라요)
   if(e.kind===2)d=Math.max(1,Math.floor(d*(r.e>1?1.25:r.e<1?.6:.8)));
-  e.m.hp=Math.max(0,e.m.hp-d);e.hit=.14;e.aggro=1;SFX.hit();if(r.crit)SFX.crit();fx(e.x,e.y-20,TYC[ty],r.crit?12:6,r.crit?150:90);
-  ftxt(e.x,e.y-44,(r.crit?'치명 ':'')+(r.e>1?'약점 ':'')+d.toLocaleString(),r.crit?'#ffe14a':r.e>1?'#ffb050':r.e<1?'#9aa3b5':'#fff',r.crit||heavy);
+  const off=curZ.trial&&!DEX[f.m.k][2].includes(curZ.trial);if(off)d=Math.max(1,Math.floor(d*.2));
+  e.m.hp=Math.max(0,e.m.hp-d);e.hit=.14;e.aggro=1;SFX.hit();if(r.crit)SFX.crit();else if(r.e>1)mp3('super_eff',.22);fx(e.x,e.y-20,TYC[ty],r.crit?10:4,r.crit?150:90);sprFx(e.x,e.y-22,ty,heavy?2.2:1.3);
+  ftxt(e.x,e.y-44,(r.crit?'치명 ':'')+(r.e>1&&!off?'약점 ':'')+d.toLocaleString(),off?'#7a8090':r.crit?'#ffe14a':r.e>1?'#ffb050':r.e<1?'#9aa3b5':'#fff',!off&&(r.crit||heavy));
   if(G0.ls>0){const h=Math.round(d*G0.ls/100);if(h>0&&f.m.hp>0)f.m.hp=Math.min(stat(f.m)[0],f.m.hp+h)}
   if(heavy){shake(e.kind===2?5:3);STOP=Math.max(STOP,.035)}
   if(e.m.hp<=0)kill(e,f)}
 function kill(e,by){MON=MON.filter(x=>x!==e);if(ENG===e)ENG=null;ROOM.left=MON.filter(x=>!x.re).length;SFX.ko();fx(e.x,e.y-16,'#ffffff',e.kind?26:12,e.kind?200:120);
   const G0=GS();if(G0.leg.boom){FX.push({burst:1,x:e.x,y:e.y,t:0,life:.4,col:'#ffb050',r:90});for(const o of MON.slice())if(dist(o.x,o.y,e.x,e.y)<90)hitFoe(by,o,40,'FIRE')}
   const xp=Math.max(1,Math.round(bst(e.m.k)/4.5*e.m.lv/6*(e.kind===2?12:e.kind===1?4:1)*(1+G0.exp/100)));for(const f of FOL)if(f.m.hp>0)gainExp(f.m,f===by?xp:Math.round(xp*.7));
-  const lv=e.m.lv,gm=(1+G0.gold/100)*(curZ.rift?1+S.rift*.15:1),ty=curZ.rift?RIFT.ty:ACTS[curZ.act].ty;
+  const lv=e.m.lv,gm=(1+G0.gold/100)*(curZ.rift?1+S.rift*.15:1),ty=curZ.trial?[curZ.trial]:curZ.rift?RIFT.ty:ACTS[curZ.act].ty;
   drop({k:'gold',n:Math.round(lv*(5+R()*6)*(e.kind===2?14:e.kind===1?4:1)*gm)},e.x,e.y);
   const monDrop=(p,bonus)=>{if(R()<p)drop({k:'mon',m:{k:e.m.k,lv:Math.max(1,lv-1),px:rollPfx(bonus)}},e.x,e.y)};
-  if(e.kind===2){const A=curZ.rift?null:ACTS[curZ.act];const n=3+(curZ.rift?1:0);for(let i=0;i<n;i++)drop({k:'item',it:mkItem(lv,'boss',A&&A.fav)},e.x,e.y);drop({k:'gem',g:rollGem('boss',ty)},e.x,e.y);drop({k:'gem',g:rollGem('boss',ty)},e.x,e.y);drop({k:'pot',n:3},e.x,e.y);drop({k:'scroll',n:2},e.x,e.y);drop({k:'cube',n:curZ.rift?2:1},e.x,e.y);
-    const key='b'+(curZ.rift?'r'+S.rift:curZ.act);if(!S.first[key]){S.first[key]=1;const it=mkItem(lv+2,'boss',A&&A.fav);if(it.g<3){it.g=3;it.o=rollOpts(it.c,3,it.lv)}drop({k:'item',it},e.x,e.y);drop({k:'mon',m:{k:e.m.k,lv:Math.max(1,lv-3),px:rollPfx(4)}},e.x,e.y)}else monDrop(.12,3);
+  if(e.kind===2){const A=curZ.rift||curZ.trial?null:ACTS[curZ.act];const n=curZ.trial?1:3+(curZ.rift?1:0);if(curZ.trial)for(let i=0;i<2;i++){const g=rollGem('boss');g.t=curZ.trial;drop({k:'gem',g},e.x,e.y)}for(let i=0;i<n;i++)drop({k:'item',it:mkItem(lv,'boss',A&&A.fav)},e.x,e.y);drop({k:'gem',g:rollGem('boss',ty)},e.x,e.y);drop({k:'gem',g:rollGem('boss',ty)},e.x,e.y);drop({k:'pot',n:3},e.x,e.y);drop({k:'scroll',n:2},e.x,e.y);drop({k:'cube',n:curZ.rift?2:1},e.x,e.y);
+    const key='b'+(curZ.trial?'t'+curZ.trial:curZ.rift?'r'+S.rift:curZ.act);if(!S.first[key]){S.first[key]=1;const it=mkItem(lv+2,'boss',A&&A.fav);if(it.g<3){it.g=3;it.o=rollOpts(it.c,3,it.lv)}drop({k:'item',it},e.x,e.y);drop({k:'mon',m:{k:e.m.k,lv:Math.max(1,lv-3),px:rollPfx(4)}},e.x,e.y)}else monDrop(.12,3);
     bossDown(e)}
   else if(e.kind===1){drop({k:'item',it:mkItem(lv,'elite')},e.x,e.y);if(R()<.6)drop({k:'gem',g:rollGem('elite',ty)},e.x,e.y);if(R()<.5)drop({k:'pot',n:1},e.x,e.y);if(R()<.4)drop({k:'scroll',n:1},e.x,e.y);if(R()<.22)drop({k:'cube',n:1},e.x,e.y);monDrop(.3,2)}
   else{if(R()<.075)drop({k:'item',it:mkItem(lv,'mob')},e.x,e.y);if(R()<.045)drop({k:'gem',g:rollGem('mob',ty)},e.x,e.y);if(R()<.07)drop({k:'pot',n:1},e.x,e.y);if(R()<.025)drop({k:'scroll',n:1},e.x,e.y);if(R()<.012)drop({k:'cube',n:1},e.x,e.y);monDrop(S.dex[e.m.k]?.02:.1,0)}
   S.kills=(S.kills|0)+1;if(ROOM.left<=0&&!ROOM.cleared)roomClear()}
-function roomClear(){ROOM.cleared=true;ROOM.resp=curZ.boss?999:22;if(!curZ.rift)S.clear[curZ.id]=1;if(!curZ.boss)toast('방을 다 치웠어요 · 오른쪽 문이 열렸어요')}
+function roomClear(){ROOM.cleared=true;ROOM.resp=curZ.boss?999:22;if(!curZ.rift&&!curZ.trial)S.clear[curZ.id]=1;if(!curZ.boss)toast('방을 다 치웠어요 · 오른쪽 문이 열렸어요')}
 function bossDown(e){SLOW=1.1;shake(9);SFX.boom();SFX.leg();$('#boss').style.display='none';
-  if(curZ.rift){S.riftMax=Math.max(S.riftMax|0,S.rift);toast('<b>균열 '+S.rift+'단계</b>를 깼어요! 다음 단계가 열렸어요')}else{S.act=Math.max(S.act|0,curZ.act+1);toast('<b>'+e.bn+'</b> 처치! '+(curZ.act===4?'균열(마을 위쪽 포탈)과 디지털 월드가 열렸어요':curZ.act<LASTA?'다음 지역이 열렸어요':'디지털 월드를 정복했어요! 균열에서 더 강한 상대가 기다려요'))}save()}
-function hitMine(e,f,pw,ty){if(!f||f.m.hp<=0)return;const r=calc(e.m,f.m,pw*e.akx,ty,false);f.m.hp=Math.max(0,f.m.hp-r.d);f.hit=.14;fx(f.x,f.y-16,TYC[ty],5,80);ftxt(f.x,f.y-36,'-'+r.d,'#ff8a8a');
+  if(curZ.trial){S.trial=S.trial||{};S.trial[curZ.trial]=(S.trial[curZ.trial]|0)+1;toast('<b>'+TYK[curZ.trial]+' 시련</b>을 깼어요! ('+S.trial[curZ.trial]+'번째)')}else if(curZ.rift){S.riftMax=Math.max(S.riftMax|0,S.rift);toast('<b>균열 '+S.rift+'단계</b>를 깼어요! 다음 단계가 열렸어요')}else{S.act=Math.max(S.act|0,curZ.act+1);toast('<b>'+e.bn+'</b> 처치! '+(curZ.act===4?'균열(마을 위쪽 포탈)과 디지털 월드가 열렸어요':curZ.act<LASTA?'다음 지역이 열렸어요':'디지털 월드를 정복했어요! 균열에서 더 강한 상대가 기다려요'))}save()}
+function hitMine(e,f,pw,ty){if(!f||f.m.hp<=0)return;const r=calc(e.m,f.m,pw*e.akx,ty,false);f.m.hp=Math.max(0,f.m.hp-r.d);f.hit=.14;fx(f.x,f.y-16,TYC[ty],5,80);mp3('hit_light',.12);ftxt(f.x,f.y-36,'-'+r.d,'#ff8a8a');
   if(e.aff&&e.aff[0]==='흡혈')e.m.hp=Math.min(e.mx,e.m.hp+r.d*3);if(f.m.hp<=0){ftxt(f.x,f.y-52,nm(f.m)+' 쓰러짐','#ffb0b0',true);shake(4)}PUT=1}
 // ---------- 드롭 ----------
 const DIC={gold:PK+'ui/gm/items/it_coin.webp',pot:PK+'items/POTION.png',mon:PK+'items/POKEBALL.png',scroll:PK+'ui/gm/drop_plain/drop_plain_13.webp',cube:PK+'ui/cube2.webp'};
@@ -285,10 +298,10 @@ const gemOf=id=>S.gems.find(g=>g.id===id);
 function updFol(){const L=S.party.slice(0,3);FOL=L.map((m,i)=>{const o=FOL.find(f=>f.m===m);return o||{m,x:P.x-(i+1)*30,y:P.y,dir:0,st:'idle',hit:0,i,cds:{},gcd:.4+i*.3}});FOL.forEach((f,i)=>f.i=i);autoGems();updParty()}
 // ---------- 기술 쓰기 ----------
 function cast(f,g,e){const K=SKK[g.k],G0=GS(),pw=gpow(g),ty=g.t,col=TYC[ty];f.cds[g.id]=NOWT+K.cd*(1-G0.cdr/100);f.gcd=.45;f.st='attack';f.at=.3;f.dir=Math.abs(e.x-f.x)>Math.abs(e.y-f.y)?(e.x<f.x?1:2):(e.y<f.y?3:0);
-  ftxt(f.x,f.y-58,gname(g),col,g.k==='meteor'||g.k==='nova');const ar=G0.leg.area30?1.3:1;
+  ftxt(f.x,f.y-58,gname(g),col,g.k==='meteor'||g.k==='nova');const ar=G0.leg.area30?1.3:1;if(g.k!=='heal')mp3(KSND[g.k]||TYSND[ty],.22);
   if(g.k==='bolt'||g.k==='multi'){const n=(g.k==='multi'?3:1)+(G0.leg.proj1?1:0),a0=Math.atan2(e.y-f.y,e.x-f.x);for(let i=0;i<n;i++){const a=a0+(i-(n-1)/2)*.22;SHOT.push({x:f.x,y:f.y-22,vx:Math.cos(a)*620,vy:Math.sin(a)*620,pw,ty,col,f,life:.9,t:0,hitS:new Set(),r:6})}}
   else if(g.k==='beam'){const n=G0.leg.beam2?2:1;for(let i=0;i<n;i++){const a=Math.atan2(e.y-f.y,e.x-f.x)+(n>1?(i-.5)*.16:0);FX.push({beam:1,x:f.x,y:f.y-22,a,len:K.r+60,t:0,life:.32,col});for(const o of MON.slice()){const dx=o.x-f.x,dy=o.y-f.y,al=dx*Math.cos(a)+dy*Math.sin(a),pe=Math.abs(-dx*Math.sin(a)+dy*Math.cos(a));if(al>0&&al<K.r+60&&pe<34)hitFoe(f,o,pw,ty,1)}}shake(2)}
-  else if(g.k==='nova'){const r=K.r*ar;FX.push({burst:1,x:f.x,y:f.y,t:0,life:.42,col,r});for(const o of MON.slice())if(dist(o.x,o.y,f.x,f.y)<r)hitFoe(f,o,pw,ty,1);shake(3)}
+  else if(g.k==='nova'){const r=K.r*ar;FX.push({burst:1,x:f.x,y:f.y,t:0,life:.42,col,r});sprFx(f.x,f.y-10,ty,4.2);mp3('explosion',.2);for(const o of MON.slice())if(dist(o.x,o.y,f.x,f.y)<r)hitFoe(f,o,pw,ty,1);shake(3)}
   else if(g.k==='meteor'){ZONES.push({met:1,x:e.x,y:e.y,t:0,T:.75,r:110*ar,pw,ty,col,f})}
   else if(g.k==='chain'){let cur=e,from=f;const seen=new Set();const n=3+(G0.leg.chain2?2:0);for(let i=0;i<n&&cur;i++){FX.push({bolt:1,x0:from.x,y0:from.y-22,x1:cur.x,y1:cur.y-20,t:0,life:.22,col});const c0=cur;seen.add(c0);hitFoe(f,c0,pw*(i?.75:1),ty);from=c0;let nx=null,bd=230;for(const o of MON)if(!seen.has(o)){const d=dist(o.x,o.y,from.x,from.y);if(d<bd){bd=d;nx=o}}cur=nx}}
   else if(g.k==='orbit'){f.orb={t:0,T:4.5,n:3+(G0.leg.orbit2?2:0),pw,ty,col,tick:0}}
@@ -308,7 +321,7 @@ $('#auto').onclick=()=>setAuto(!P.auto);
 // ---------- 자동 ----------
 let AT=0,PUT=0;
 function newRift(){RIFT={room:0,bg:pick(RIFTBG),ty:[pick(TYL),pick(TYL)]}}
-const LASTA=ACTS.length-1;function nextId(){if(curZ.rift)return 100;if(curZ.town)return S.last||1;if(curZ.boss)return curZ.act<LASTA?curZ.id+1:0;return curZ.id+1}
+const LASTA=ACTS.length-1;function nextId(){if(curZ.trial)return 0;if(curZ.rift)return 100;if(curZ.town)return S.last||1;if(curZ.boss)return curZ.act<LASTA?curZ.id+1:0;return curZ.id+1}
 const canNext=()=>curZ.town||ROOM.cleared;
 function autoThink(){if(!P.auto||BUSY)return;const alive=FOL.filter(f=>f.m.hp>0);
   if(curZ.town){if(P.path)return;if(S.opt.farm==='rift'&&S.act>=5){P.path=[RW/2,BY0-10];return}P.path=[BX1+40,(BY0+BY1)/2];return}
@@ -328,7 +341,7 @@ function step(dt){NOWT+=dt;const G0=GS(),gy=(BY0+BY1)/2;
   {const t0=P.trail[0];if(!t0||dist(t0[0],t0[1],P.x,P.y)>5){P.trail.unshift([P.x,P.y]);if(P.trail.length>60)P.trail.length=60}}
   // 문
   if(!BUSY){if(P.x>BX1+25){if(canNext()){if(curZ.rift){if(RIFT.room>=3){S.rift=Math.min((S.riftMax|0)+1,S.rift+1);newRift()}else{RIFT.room++;RIFT.bg=pick(RIFTBG)}go(100,'next')}else{const n=nextId();go(n,n===0?null:'next')}}else{P.x=BX1+20;P.path=null;if(!P.wt||NOWT-P.wt>2.5){P.wt=NOWT;toast(curZ.boss?'보스를 쓰러뜨려야 문이 열려요':'이 방의 포켓몬을 모두 치워야 문이 열려요 (남은 '+ROOM.left+')')}}}
-    else if(P.x<BX0-25){if(curZ.town){P.x=BX0-20;P.path=null}else if(curZ.rift||curZ.ri===0)go(0);else go(curZ.id-1,'prev')}
+    else if(P.x<BX0-25){if(curZ.town){P.x=BX0-20;P.path=null}else if(curZ.rift||curZ.trial||curZ.ri===0)go(0);else go(curZ.id-1,'prev')}
     else if(curZ.town&&P.y<BY0+5&&Math.abs(P.x-RW/2)<80){if(S.act>=5){newRift();S.rift=clamp(S.rift||1,1,(S.riftMax|0)+1);go(100,'next')}else{P.y=BY0+10;P.path=null;if(!P.wt||NOWT-P.wt>3){P.wt=NOWT;toast('균열은 5막 보스를 쓰러뜨리면 열려요')}}}}
   // 줍기
   for(const d of DROP.slice()){d.t+=dt;if(d.z<0||d.vz<0){d.vz+=520*dt;d.z+=d.vz*dt;if(d.z>0){d.z=0;d.vz=0}}if(d.t>.35&&dist(P.x,P.y,d.x,d.y)<70)pickUp(d)}
@@ -366,7 +379,7 @@ function step(dt){NOWT+=dt;const G0=GS(),gy=(BY0+BY1)/2;
     else for(const o of MON)if(!s.hitS.has(o)&&dist(o.x,o.y-20,s.x,s.y)<24+o.sc*6){s.hitS.add(o);hitFoe(s.f,o,s.pw,s.ty);dead=true;break}
     if(dead){const i=SHOT.indexOf(s);if(i>=0)SHOT.splice(i,1)}}
   // 낙하 · 지대
-  for(const z of ZONES.slice()){z.t+=dt;if(z.met){if(z.t>=z.T){ZONES.splice(ZONES.indexOf(z),1);FX.push({burst:1,x:z.x,y:z.y,t:0,life:.5,col:z.col,r:z.r});fx(z.x,z.y,z.col,22,220);SFX.boom();shake(z.foe?4:5);STOP=Math.max(STOP,.05);
+  for(const z of ZONES.slice()){z.t+=dt;if(z.met){if(z.t>=z.T){ZONES.splice(ZONES.indexOf(z),1);FX.push({burst:1,x:z.x,y:z.y,t:0,life:.5,col:z.col,r:z.r});sprFx(z.x,z.y-14,z.ty,5);fx(z.x,z.y,z.col,22,220);SFX.boom();shake(z.foe?4:5);STOP=Math.max(STOP,.05);
         if(z.foe){for(const f of FOL)if(f.m.hp>0&&dist(f.x,f.y,z.x,z.y)<z.r&&MON.includes(z.foe))hitMine(z.foe,f,z.pw,z.ty)}else for(const o of MON.slice())if(dist(o.x,o.y,z.x,z.y)<z.r)hitFoe(z.f,o,z.pw,z.ty,1)}}
     else if(z.storm){z.tick-=dt;if(z.tick<=0){z.tick=.4;for(const o of MON.slice())if(dist(o.x,o.y,z.x,z.y)<z.r)hitFoe(z.f,o,z.pw,z.ty)}if(z.t>=z.T)ZONES.splice(ZONES.indexOf(z),1)}}
   for(const p of FX){p.t+=dt;if(p.vx!=null){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=220*dt}}FX=FX.filter(p=>p.t<p.life);if(FX.length>500)FX.splice(0,FX.length-500);
@@ -385,7 +398,7 @@ function draw(){cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#0a0604';cx.fillRect(
   const k=Z*DPR;cx.setTransform(k,0,0,k,cv.width/2-(CAM.x+sx)*k,cv.height/2-(CAM.y+sy)*k);cx.imageSmoothingEnabled=true;
   const bg=img(PK+'stages/'+curZ.bg+'.webp');if(ok(bg))cx.drawImage(bg,0,0,RW,RH);else{cx.fillStyle='#1a140c';cx.fillRect(0,0,RW,RH)}
   const gy=(BY0+BY1)/2;const gate=(x,open,lab)=>{cx.save();cx.globalCompositeOperation='lighter';const g=cx.createRadialGradient(x,gy,5,x,gy,90);g.addColorStop(0,open?'#7fffa0aa':'#ff5a4a66');g.addColorStop(1,'#00000000');cx.fillStyle=g;cx.beginPath();cx.ellipse(x,gy,60,110,0,0,7);cx.fill();cx.restore();label(x,gy-120,lab,open?'#1a5a2a':'#5a1a1a',13)};
-  gate(BX1+30,canNext(),curZ.town?(S.last?zname(S.last)+'(으)로':'1막으로'):curZ.boss?(curZ.rift?'다음 단계':curZ.act<LASTA?'다음 지역':'마을로'):'다음 방');if(!curZ.town)gate(BX0-30,true,curZ.rift||curZ.ri===0?'마을로':'이전 방');
+  gate(BX1+30,canNext(),curZ.town?(S.last?zname(S.last)+'(으)로':'1막으로'):curZ.boss?(curZ.rift?'다음 단계':!curZ.trial&&curZ.act<LASTA?'다음 지역':'마을로'):'다음 방');if(!curZ.town)gate(BX0-30,true,curZ.rift||curZ.ri===0?'마을로':'이전 방');
   if(curZ.town){const X=RW/2,Y=BY0+20,op=S.act>=5;cx.save();cx.globalCompositeOperation='lighter';const g=cx.createRadialGradient(X,Y,5,X,Y,110);g.addColorStop(0,op?'#c080ffcc':'#55555566');g.addColorStop(1,'#00000000');cx.fillStyle=g;cx.beginPath();cx.ellipse(X,Y,100,60,0,0,7);cx.fill();cx.restore();const pi=img(PK+'ui/gm/items/vd_door.webp');if(ok(pi))cx.drawImage(pi,X-45,Y-80,90,90);label(X,Y-90,op?'균열 '+clamp(S.rift||1,1,(S.riftMax|0)+1)+'단계':'균열 (5막 뒤에 열려요)',op?'#3a1a5a':'#333',13)}
   for(const z of ZONES){const u=z.t/z.T;cx.save();if(z.met){cx.strokeStyle=z.col;cx.lineWidth=3;cx.globalAlpha=.5+.4*Math.sin(NOWT*18);cx.beginPath();cx.ellipse(z.x,z.y,z.r,z.r*.5,0,0,7);cx.stroke();cx.globalAlpha=.22*u+.08;cx.fillStyle=z.col;cx.beginPath();cx.ellipse(z.x,z.y,z.r*u,z.r*.5*u,0,0,7);cx.fill()}
     else{cx.globalCompositeOperation='lighter';cx.globalAlpha=.22+.1*Math.sin(NOWT*10);cx.fillStyle=z.col;cx.beginPath();cx.ellipse(z.x,z.y,z.r,z.r*.5,0,0,7);cx.fill();for(let i=0;i<5;i++){const a=NOWT*3+i*1.26,rr=z.r*(.3+.6*((i*37)%10)/10);cx.globalAlpha=.7;cx.fillRect(z.x+Math.cos(a)*rr-2,z.y+Math.sin(a)*rr*.5-2-((NOWT*60+i*20)%30),4,10)}}cx.restore()}
@@ -411,6 +424,7 @@ function draw(){cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#0a0604';cx.fillRect(
     if(p.burst){const r=p.r*(.3+u*.8);cx.strokeStyle=p.col;cx.lineWidth=7*(1-u)+1;cx.beginPath();cx.ellipse(p.x,p.y,r,r*.5,0,0,7);cx.stroke();cx.globalAlpha=(1-u)*.4;cx.fillStyle=p.col;cx.beginPath();cx.ellipse(p.x,p.y,r*.85,r*.42,0,0,7);cx.fill()}
     else if(p.beam){cx.strokeStyle=p.col;cx.lineWidth=22*(1-u);cx.lineCap='round';cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(p.x+Math.cos(p.a)*p.len,p.y+Math.sin(p.a)*p.len);cx.stroke();cx.strokeStyle='#fff';cx.lineWidth=7*(1-u);cx.stroke()}
     else if(p.bolt){cx.strokeStyle=p.col;cx.lineWidth=4;cx.beginPath();cx.moveTo(p.x0,p.y0);for(let i=1;i<5;i++){const q=i/5;cx.lineTo(p.x0+(p.x1-p.x0)*q+(R()-.5)*22,p.y0+(p.y1-p.y0)*q+(R()-.5)*22)}cx.lineTo(p.x1,p.y1);cx.stroke();cx.strokeStyle='#fff';cx.lineWidth=1.5;cx.stroke()}
+    else if(p.spr){if(ok(p.im)){const fw=p.im.naturalWidth/4,fh=p.im.naturalHeight,fr=Math.min(3,Math.floor(u*4)),w=fw*p.sc,h=fh*p.sc;cx.globalCompositeOperation='source-over';cx.globalAlpha=1;cx.imageSmoothingEnabled=false;cx.drawImage(p.im,fr*fw,0,fw,fh,p.x-w/2,p.y-h/2,w,h);cx.imageSmoothingEnabled=true;cx.globalCompositeOperation='lighter'}}
     else if(p.ring){cx.strokeStyle=p.col;cx.lineWidth=2;cx.beginPath();cx.ellipse(p.x,p.y,8+u*22,4+u*11,0,0,7);cx.stroke()}
     else{cx.fillStyle=p.col;cx.fillRect(p.x-p.r/2,p.y-p.r/2,p.r,p.r)}}
   cx.restore();cx.globalAlpha=1;
@@ -465,6 +479,7 @@ function boxPanel(){panel('보관함 <small>누르면 지금 고른 포켓몬('+
 // 지도
 function mapPanel(){panel('지도 <small>가 본 방으로 바로 갈 수 있어요 · 지역마다 잘 통하는 타입이 달라요</small>',`<div class="row"><button class="zb ${curZ.town?'here':''}" data-z="0">태초마을 (회복)</button>${S.act>=5?'<button class="zb boss" data-z="100">균열 '+clamp(S.rift||1,1,(S.riftMax|0)+1)+'단계 (끝없이)</button>':''}</div>
   ${ACTS.map((A,ai)=>`<div class="act"><b>${A.n}</b> Lv.${A.lv[0]}~${A.lv[1]} · 잘 통하는 타입 <span style="color:#7fffa0">${weakTo(A.ty).map(t=>TYK[t]).join(' · ')}</span><br>보스 ${DEX[A.boss][1]} (약점 ${weakTo(DEX[A.boss][2]).map(t=>TYK[t]).join(' · ')}) · ${A.fav.map(c=>CKO[c]).join(' · ')} 잘 줘요<br>${A.rooms.map((r,ri2)=>{const id=1+ai*5+ri2;const openQ=id===1||id<=(S.seen|0)||(S.clear[id-1]&&ri2>0)||(ri2===0&&(S.act|0)>=ai);return `<span class="zb ${openQ?'':'lock'} ${curZ.id===id?'here':''} ${ri2===4?'boss':''}" data-z="${id}">${r[1]}</span>`}).join('')}</div>`).join('')}
+  <div class="act"><b>타입 시련</b> <span style="color:#bfa77a">그 타입 포켓몬만 제대로 피해를 줘요 (나머지는 1/5) · 보스가 그 타입 기술 원석 2개를 꼭 줘요 · 2막 보스 뒤에 열려요</span><br>${TYL.map((t,i)=>`<span class="zb ${(S.act|0)>=2?'':'lock'}" data-z="${200+i}" style="border-color:${TYC[t]}">${TYK[t]}${S.trial&&S.trial[t]?' ×'+S.trial[t]:''}${S.party.slice(0,3).some(m=>DEX[m.k][2].includes(t))?'':' <small style="color:#ff8a8a">대표 없음</small>'}</span>`).join('')}</div>
   <div class="row"><button class="chip ${S.opt.next!==false?'on':''}" id="nx">방을 다 치우면 다음 방으로 (자동)</button><button class="chip ${S.opt.farm==='rift'?'on':''}" id="rf" ${S.act>=5?'':'style="display:none"'}>자동일 때 균열 돌기</button></div>`,o=>{
   o.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{const id=+b.dataset.z;closePanel();if(id===100){newRift();S.rift=clamp(S.rift||1,1,(S.riftMax|0)+1)}go(id)});
   o.querySelector('#nx').onclick=()=>{S.opt.next=S.opt.next===false;save();mapPanel()};o.querySelector('#rf').onclick=()=>{S.opt.farm=S.opt.farm==='rift'?'':'rift';save();mapPanel()}})}
