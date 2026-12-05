@@ -2488,6 +2488,7 @@ async function meApply(link,quiet){if(!G)return false;if(!G.num){await askNum()}
     if(add&&!quiet)toast('출결 앱의 새 옷 '+add+'벌이 장비 가방에 들어왔어요 (끼던 장비는 그대로예요)');return true}
   G.me={eq:r.eq,own:r.own,t:Date.now()};G.meSig=sig;save();MEFK='';await meBuild();sfx('get');if(!quiet)toast('👕 내 출결 캐릭터가 왔어요! (옷 '+r.own.length+'벌)');return true}
 async function mePending(){const p=LS.get('pka-me-pending','');if(!p||!G)return;const had=!!(G.me&&G.me.eq&&Object.keys(G.me.eq).length);if(had){if(await meApply(p))LS.set('pka-me-pending','');return}if(await meApply(p)){LS.set('pka-me-pending','');await say([{t:'👕 출결 앱의 <b>내 캐릭터</b>가 게임에 들어왔어요!<br>메뉴 → 👕 옷장에서 가진 옷과 무기로 갈아입을 수 있어요. A를 누르면 무기를 휘둘러요!'}])}}
+/* 12/6 출결 연결표(at=): 키오스크 QR을 한 번 찍으면 기기에 저장 → 오픈월드가 등원 · 하원 보상을 알아서 받아요 */try{const a=new URLSearchParams(location.search).get('at');if(a&&/^[0-9A-Z]{11}$/.test(a))localStorage.setItem('jd-att-tok',a)}catch(e){}
 try{const U=new URLSearchParams(location.search),q=U.get('me');if(q){LS.set('pka-me-pending',q);if(!U.get('gb')&&!U.get('dj')){U.delete('me');const s=U.toString();history.replaceState(null,'',location.pathname+(s?'?'+s:'')+location.hash)}}}catch(e){}
 // 옷장
 async function wardrobe(cat){if(SCENE!=='over')return;const pk=await dressPack();if(!pk){toast('옷 그림을 아직 못 받았어요 (인터넷 연결 후 다시)');return}cat=cat||'coat';
@@ -9746,6 +9747,7 @@ try{HUB.unshift({k:'dskin',n:'💥 데미지 스킨',d:'때릴 때 나오는 숫
 // ---------- 📢 업데이트 소식 ----------
 // 새 업데이트마다 맨 위에 하나씩 추가 (v를 올리면 다음에 켤 때 한 번 자동으로 보여 줘요)
 const NEWS=[
+{v:2026120606,date:'12월 6일',t:'출결과 오픈월드가 이어져요',items:[{img:'',h:'등원 · 하원 보상',p:['출석 키오스크에서 <b>포켓몬 QR</b>을 한 번 찍어 두면, 그 뒤로는 등원 · 하원을 누를 때마다 <b>오픈월드 게임</b>에 골드 · 강화 주문서가 들어오고 가끔 큐브도 나와요.','키오스크 앱이 새 버전으로 바뀐 뒤부터 돼요.']}]},
  {v:2026120605,date:'12월 6일',t:'명계 지도가 너무 까맣던 문제',items:[{img:'',h:'명계 마을 · 길이 다시 보여요',p:['명계에서는 지도에 어두운 색이 너무 세게 들어가서 <b>화면이 거의 까맣게</b> 나왔어요 (무쇠시티에 아무것도 없는 것처럼 보였어요).','건물 · 체육관 · 포켓몬센터 · 길이 보이도록 밝기를 올렸어요. 명계 분위기(푸르스름하고 어두운 색)는 그대로예요.']}]},
  {v:2026120604,date:'12월 6일',t:'저작권 · 감사 인사',items:[{img:'',h:'이 게임은 비공식 팬게임이에요',p:['<b>상업적 목적이 전혀 없는 팬게임</b>이에요. 포켓몬 · 디지몬 · 포켓몬 레조넌스 · 디지털 테이머즈 등의 권리는 <b>각 원저작권자</b>에게 있어요.','처음 화면 맨 아래 <b>저작권 · 감사 인사</b>를 누르면 가져온 것과 만든 분들을 볼 수 있어요. 원작자와 팬게임 제작자분들께 감사드려요.']}]},
  {v:2026120603,date:'12월 6일',t:'하계부터 골드 1.5배',items:[{img:'',h:'높은 난이도 골드가 늘었어요',p:['<b>하계 · 명계 · 디지털 월드</b>에서 얻는 골드(야생 · 트레이너 · 상금)가 <b>1.5배</b>가 됐어요.','천상계까지는 그대로예요.']}]},

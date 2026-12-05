@@ -342,7 +342,7 @@ function pickUp(d){DROP=DROP.filter(x=>x!==d);if(d.k==='gold'){S.gold+=d.n;SFX.c
 const ACH=[{k:'dex',n:'도감 채우기',d:'동료로 만든 종류 · 10종마다 공격 · 체력 +1%',v:()=>Object.keys(S.dex).length,T:[5,10,25,50,100,150,200,300,400,500,750,1000,1500,2000]},
  {k:'kill',n:'사냥꾼',d:'쓰러뜨린 수',v:()=>S.kills|0,T:[50,200,500,1000,2500,5000,10000,25000,50000,100000]},{k:'boss',n:'보스 사냥',d:'쓰러뜨린 보스',v:()=>S.bk|0,T:[1,5,10,25,50,100,250,500]},
  {k:'dg',n:'지역 정복',d:'방을 하나도 안 남기고 치운 횟수',v:()=>S.dgc|0,T:[1,5,10,25,50,100,250]},{k:'chest',n:'보물 사냥',d:'연 보물 상자',v:()=>S.chc|0,T:[1,5,15,40,100,250]},
- {k:'rift',n:'균열 탐험',d:'깬 균열 단계',v:()=>S.riftMax|0,T:[1,3,5,10,15,20,30,40,50]},{k:'jog',n:'조그레스',d:'합체한 횟수',v:()=>S.jgc|0,T:[1,5,10,25,50,100]},{k:'tw',n:'시련의 탑',d:'올라간 층',v:()=>S.tw|0,T:[3,5,10,20,30,40,50,75,100]},{k:'trial',n:'타입 시련',d:'깬 시련 종류',v:()=>Object.keys(S.trial||{}).length,T:[1,3,6,10,14,18]}];
+ {k:'rift',n:'균열 탐험',d:'깬 균열 단계',v:()=>S.riftMax|0,T:[1,3,5,10,15,20,30,40,50]},{k:'jog',n:'조그레스',d:'합체한 횟수',v:()=>S.jgc|0,T:[1,5,10,25,50,100]},{k:'att',n:'개근',d:'도장 등원 · 하원으로 받은 보상 횟수',v:()=>S.attN|0,T:[1,10,20,40,80,150,300,500]},{k:'tw',n:'시련의 탑',d:'올라간 층',v:()=>S.tw|0,T:[3,5,10,20,30,40,50,75,100]},{k:'trial',n:'타입 시련',d:'깬 시련 종류',v:()=>Object.keys(S.trial||{}).length,T:[1,3,6,10,14,18]}];
 const achRw=i=>({gold:2000*(i+1)*(i+1),scroll:1+i,cube:1+(i>>1),item:i>=3});
 const rwTxt=r=>[r.gold?'골드 '+r.gold.toLocaleString():'',r.scroll?'주문서 '+r.scroll:'',r.cube?'큐브 '+r.cube:'',r.item?'유니크 이상 장비 1개':''].filter(Boolean).join(' · ');
 function giveRw(r){S.gold+=r.gold|0;S.scroll+=r.scroll|0;S.cube+=r.cube|0;if(r.item){const it=mkItem(topLv(),'boss');if(it.g<3){it.g=3;it.o=rollOpts(it.c,3,it.lv)}S.inv.push(it);S.newIt=(S.newIt|0)+1;trimInv()}}
@@ -356,7 +356,8 @@ function day(){const d=new Date(),t=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.g
 const cnt=(k,n)=>{const D=day();D[k]=(D[k]|0)+(n||1)};
 function fullClear(){if(!DG||DG.full||Object.values(DG.rooms).some(x=>!x.cleared))return;DG.full=1;S.dgc=(S.dgc|0)+1;const g=curZ.lv*150;S.gold+=g;toast('지역을 남김없이 정복했어요! 보너스 골드 +'+g.toLocaleString());checkAch()}
 function achPanel(){const D=day();const bar=(v,t)=>`<div class="bar" style="height:8px;max-width:420px"><em style="width:${Math.min(100,v/t*100)}%;background:#ffd34a"></em></div>`;
-  panel('임무 · 업적 <small>달성하면 보상이 바로 들어와요</small>',`<h3>오늘의 임무 <small>매일 새로 · 네 개를 모두 끝내면 큐브 5 · 주문서 5 · 유니크 이상 장비</small></h3>
+  panel('임무 · 업적 <small>달성하면 보상이 바로 들어와요</small>',`<div class="act" style="border-color:#3ad66a"><b>도장 출석 보상</b> ${attTok()?'<span style="color:#7fffa0">연결됨</span> · 지금까지 '+(S.attN|0)+'번 받았어요':'<span style="color:#ff8a8a">아직 연결 안 됨</span>'}<br><span style="color:#bfa77a">도장에서 등원 · 하원을 누를 때마다 골드 · 강화 주문서(절반 확률)가 들어오고, 가끔 큐브도 나와요 (1개 30% · 3개 5%). 연속 출석이면 골드가 하루에 5%씩 더 (최대 2배).${attTok()?'':'<br>연결하는 법: 출석 키오스크의 포켓몬 QR을 이 폰으로 한 번만 찍으면 돼요.'}</span></div>
+  <h3>오늘의 임무 <small>매일 새로 · 네 개를 모두 끝내면 큐브 5 · 주문서 5 · 유니크 이상 장비</small></h3>
   ${DAYQ.map(q=>`<div class="act" style="${D.done[q.k]?'opacity:.55':''}"><b>${q.n}</b> ${D.done[q.k]?'<span style="color:#7fffa0">끝</span>':Math.min(q.t,D[q.k]|0)+' / '+q.t}<br><span style="color:#bfa77a">보상: ${rwTxt(q.r())}</span>${bar(D.done[q.k]?q.t:D[q.k]|0,q.t)}</div>`).join('')}
   <h3>업적 <small>도감 보너스 지금 공격 · 체력 +${GS().dexB}%</small></h3>
   ${ACH.map(a=>{const i=(S.ach||{})[a.k]|0,v=a.v(),t=a.T[i];return `<div class="act"><b>${a.n}</b> <span style="color:#bfa77a">${a.d}</span><br>${t?v.toLocaleString()+' / '+t.toLocaleString()+' <span style="color:#bfa77a">· 다음 보상: '+rwTxt(achRw(i))+'</span>'+bar(v,t):'<span style="color:#7fffa0">모두 달성 ('+v.toLocaleString()+')</span>'}</div>`}).join('')}`)}
@@ -617,9 +618,20 @@ function title(){const sv=load();const o=document.createElement('div');o.classNa
     c.onclick=()=>{if(sv&&!confirm('새로 시작하면 지금 오픈월드 기록이 지워져요. 할까요?'))return;S={v:3,party:[],box:[],gold:0,pot:5,scroll:1,cube:0,inv:[],eq:{},gems:[],dex:{[k]:1},zone:0,seen:0,last:0,act:0,clear:{},first:{},rift:1,riftMax:0,opt:{salv:0}};
       const m=mk(k,5,1);S.party.push(m);innate(m);for(const c2 of ['weapon','coat','hair','shoes']){const L=DRS&&DRS.cats[c2];const d2=L&&L.length?pick(L):{id:'001',n:CKO[c2]};S.eq[c2]={id:uid(),c:c2,d:d2.id,n:d2.n,g:0,lv:1,o:[[c2==='weapon'?'atk':'hp',3]],en:0}}start(o)};g.appendChild(c)});
   const ct=o.querySelector('#cont');if(ct)ct.onclick=()=>{S=sv;start(o)};o.querySelector('#fan').onclick=credPanel}
-function start(o){o.remove();GSC=null;for(const m of S.party)m.mine=1;for(const m of S.box)m.mine=1;buildMe();updFol();enter(0);updHud();updParty();if(S.opt.auto)setAuto(true);
+function start(o){setTimeout(attSync,2500);o.remove();GSC=null;for(const m of S.party)m.mine=1;for(const m of S.box)m.mine=1;buildMe();updFol();enter(0);updHud();updParty();if(S.opt.auto)setAuto(true);
   if(!S.tip){S.tip=1;setTimeout(()=>toast('「자동」을 누르면 알아서 사냥해요 · 오른쪽 문으로 나가면 1막이에요'),700)}save()}
-addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+// ---------- 출결 연결: 등원 · 하원을 누를 때마다 보상 (키오스크 앱이 pokeRank/att-연결표 에 날짜만 남겨요 · 연결표는 키오스크 포켓몬 QR을 한 번 찍으면 이 기기에 저장돼요) ----------
+const ATTCODE='JD1-anVuZ2RvLWF0dGVuZC1jMmYwNnxBSXphU3lDY2hOMUlzNk16dUp5RHlsRTU2Sy1pZDNjQmxqVUVBeUV8anVuZ2RvLWF0dGVuZC1jMmYwNi5maXJlYmFzZXN0b3JhZ2UuYXBw';
+const attTok=()=>{try{const t=localStorage.getItem('jd-att-tok')||'';return /^[0-9A-Z]{11}$/.test(t)?t:''}catch(e){return ''}};
+const attOff=()=>navigator.webdriver||/^(localhost|127\.)/.test(location.hostname)||location.protocol==='file:';
+function attRw(st){const lv=topLv(),bonus=1+Math.min(1,(st|0)*.05);const r={gold:Math.round((500+lv*200)*bonus),scroll:R()<.5?1:0,cube:R()<.05?3:R()<.35?1:0};return r}
+function attGive(L,st){if(!L.length)return;S.attC=S.attC||[];let g=0,sc=0,cu=0;for(const k of L){const r=attRw(st);giveRw(r);g+=r.gold;sc+=r.scroll;cu+=r.cube;S.attC.push(k)}if(S.attC.length>120)S.attC=S.attC.slice(-120);S.attN=(S.attN|0)+L.length;
+  const io=L.map(k=>k.slice(4,6)*1+'/'+k.slice(6,8)*1+' '+(k.endsWith('I')?'등원':'하원')).join(' · ');SFX.leg();toast('<b>출석 보상</b> ('+io+') 골드 +'+g.toLocaleString()+(sc?' · 주문서 +'+sc:'')+(cu?' · <b style="color:#a35ae8">큐브 +'+cu+'</b>':'')+(st>1?' · 연속 '+st+'일 보너스':''));updHud();checkAch();save()}
+let ATTT=0;async function attSync(){if(!S||attOff())return;const tok=attTok();if(!tok||Date.now()-ATTT<60000)return;ATTT=Date.now();try{const [pj,key]=atob(ATTCODE.slice(4).replace(/-/g,'+').replace(/_/g,'/')).split('|');
+  const r=await fetch('https://firestore.googleapis.com/v1/projects/'+pj+'/databases/(default)/documents/pokeRank/att-'+tok+'?key='+key);if(!r.ok)return;const f=(await r.json()).fields||{};const E=((f.e&&f.e.arrayValue&&f.e.arrayValue.values)||[]).map(v=>v.stringValue).filter(k=>/^\d{8}[IO]$/.test(k));
+  const d=new Date(Date.now()-14*864e5),min=''+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');const got=new Set(S.attC||[]);attGive([...new Set(E)].filter(k=>k.slice(0,8)>=min&&!got.has(k)).sort(),+(f.st&&f.st.integerValue)||0)}catch(e){}}
+setInterval(attSync,5*60000);
+addEventListener('visibilitychange',()=>{if(document.hidden)save();else attSync()});
 function loop(now){let dt=Math.min(.05,(now-last)/1000);last=now;try{if(S&&curZ){if(STOP>0){STOP-=dt;dt=0}if(SLOW>0){SLOW-=dt;dt*=.3}if(dt>0)step(dt)}draw()}catch(e){console.error(e)}requestAnimationFrame(loop)}
 (async function boot(){try{DEX=await (await fetch('dex.json')).json();try{DRS=await (await fetch(PK+'dressup/dress.json')).json()}catch(e){DRS=null}}catch(e){document.body.insertAdjacentHTML('beforeend','<div class="title"><h1>불러오기 실패</h1><div class="sub">인터넷을 확인하고 다시 열어 주세요</div></div>');return}
   DEXN=Object.keys(DEX).filter(k=>(DEX[k][8]|0)!==1).length;title();requestAnimationFrame(loop)})();
