@@ -249,7 +249,7 @@ function cube(it){if(!it||S.cube<=0)return null;S.cube--;let up=false;if(R()*100
 // 장비 그림 (어드벤처 드레스업 묶음)
 function dimg(src){return img(PK+'dressup/'+src)}
 function ditem(c,id){return DRS?(DRS.cats[c]||[]).find(o=>o.id===id):null}
-function icon(it,sz){const c=document.createElement('canvas');c.width=c.height=sz||48;const d=ditem(it.c,it.d);if(!d)return c;const v=d.v.walk_f||d.v.walk_r;const im=dimg(d.s);const go=()=>{const g=c.getContext('2d');g.imageSmoothingEnabled=false;const f=v[4][0],k=Math.min(c.width/v[2],c.height/v[3])*.92;g.drawImage(im,f[0],f[1],v[2],v[3],(c.width-v[2]*k)/2,(c.height-v[3]*k)/2,v[2]*k,v[3]*k)};if(ok(im))go();else im.addEventListener('load',go);return c}
+function icon(it,sz){const c=document.createElement('canvas');c.width=c.height=sz||48;const d=ditem(it.c,it.d);if(!d)return c;const v=d.v.walk_f||d.v.walk_r||Object.values(d.v||{})[0];if(!v||!v[4])return c;const im=dimg(d.s);const go=()=>{const g=c.getContext('2d');g.imageSmoothingEnabled=false;const f=v[4][0],k=Math.min(c.width/v[2],c.height/v[3])*.92;g.drawImage(im,f[0],f[1],v[2],v[3],(c.width-v[2]*k)/2,(c.height-v[3]*k)/2,v[2]*k,v[3]*k)};if(ok(im))go();else im.addEventListener('load',go);return c}
 let MEF=null,MEK='';
 function buildMe(){if(!DRS||!S)return;const key=CATS.map(c=>S.eq[c]?S.eq[c].d:'').join(',');if(key===MEK)return;MEK=key;const base=dimg('base.webp');const its=[];for(const c of CATS){const e=S.eq[c];if(!e)continue;const d=ditem(c,e.d);if(d)its.push({cat:c,v:d.v,img:dimg(d.s),mask:d.e?dimg(d.e):null})}
   const all=[base,...its.map(x=>x.img),...its.map(x=>x.mask).filter(Boolean)];const go=()=>{if(key!==MEK)return;const pk=DRS,bw=pk.base.box[2],bh=pk.base.box[3],F={};
