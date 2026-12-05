@@ -21,6 +21,7 @@ This is an unofficial, non-commercial fan project made for the students of a tae
 - **지도 타일 (오픈월드 초기판)**: Ninja Adventure Asset Pack — Pixel-boy, CC0
 - **움직이는 효과 그림 일부** (`world/fx/`): Leira PixelFX (https://leira.studio) 모음에서 가져옴
   - Leira Studio (Ariel Janiuk) 오리지널 효과 — 제작자가 "모든 효과는 무료이며 어떤 프로젝트에도 쓸 수 있다"고 밝힘 (© Leira Studio)
+  - pixelfx (https://github.com/patch-gg/pixelfx) — 기술 · 처치 · 빛기둥 효과 30종을 이 라이브러리의 시트 내보내기로 뽑아 씀, **MIT**
   - pixelfx.io 효과 — **MIT**, © 2026 Patch, © 2026 Hugo Duprez / Sprite Fusion (`world/fx/LICENSE-pixelfx.txt`)
   - OpenGameArt 효과 — **CC0**: ansimuz (Luis Zuno), CodeManu, Emcee Flesher, tbbk
 - **글꼴**: Galmuri (SIL Open Font License 1.1)

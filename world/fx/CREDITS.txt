@@ -6,3 +6,5 @@ pixelfx.io - MIT, (c) 2026 Patch, (c) 2026 Hugo Duprez / Sprite Fusion (see LICE
   implode, meteor, healaoe, brazier, flies, leaves (flies/leaves: background keyed out)
 OpenGameArt - CC0:
   boom (ansimuz / Luis Zuno, Explosion 4), bolt, dark (ansimuz, Magic Pack 9), elec, ring, spark (CodeManu, Pixel FX), ice (Emcee Flesher, Simple FX), slash (tbbk, Sword slash)
+
+p_*.webp - rendered with the pixelfx library's own sheet tool (https://github.com/patch-gg/pixelfx, MIT, (c) 2026 Patch, (c) 2026 Hugo Duprez), then cropped, resampled to 12 frames and packed as strips.
