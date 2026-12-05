@@ -122,4 +122,19 @@ chPost=async function(m){const b=chBase();if(!b||!navigator.onLine)return false;
 .chfrs{margin-top:10px;border-top:2px dashed #c9b48a;padding-top:8px}.chfrs h4{margin:0 0 6px;font-size:14px}.chfrs h4 small{display:block;font-size:11px;font-weight:500;opacity:.75}
 .chfl{display:flex;flex-wrap:wrap;gap:6px}.chfl button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px;border:2px solid #c9b48a;border-radius:8px;background:#fff;cursor:pointer;min-width:66px}.chfl button small{font-size:10px;max-width:70px;line-height:1.2}
 .chfl button.on{border-color:#e0a800;background:#ffe88a;box-shadow:0 0 0 2px #e0a800}`;document.head.appendChild(st)}
+
+// ===== 타입 엠블럼 18종 (12/5) — 관장님이 그린 타입 엠블럼 · 그 타입 포켓몬을 도감에 많이 잡으면 받아요
+// 장착하면 내 포켓몬 모두 +3% · 그 타입 포켓몬은 공격 · 특공 +20% 더 (한 타입 팀에 좋아요)
+(function tyEmb(){if(!window.EMB||typeof META==='undefined'||typeof BYDEX==='undefined'){setTimeout(tyEmb,1500);return}
+  if(EMB.some(e=>e.id==='t_FIRE'))return;
+  const L=[['NORMAL','노말',1],['FIRE','불꽃',2],['WATER','물',3],['GRASS','풀',4],['ELECTRIC','전기',5],['ICE','얼음',6],['FIGHTING','격투',7],['POISON','독',8],['FLYING','비행',9],['PSYCHIC','에스퍼',10],['BUG','벌레',11],['ROCK','바위',12],['GHOST','고스트',13],['GROUND','땅',14],['DRAGON','드래곤',16],['STEEL','강철',17],['FAIRY','페어리',19],['DARK','악',20]];
+  const tot={};let need={};
+  const cnt=t=>{let n=0;const c=(G&&G.dex&&G.dex.c)||{};for(const d in c){if(!c[d])continue;const k=BYDEX[d],M=k&&META[k];if(M&&M.types&&M.types.includes(t))n++}return n};
+  const calc=()=>{if(Object.keys(need).length||Object.keys(BYDEX).length<500)return;for(const d in BYDEX){const n=+d;if(!(n>0&&n<=1025))continue;const M=META[BYDEX[d]];if(M&&M.types)for(const t of M.types)tot[t]=(tot[t]|0)+1}
+    for(const [t] of L)need[t]=Math.max(8,Math.min(30,Math.round((tot[t]|0)*.25)))};
+  for(const [t,nm,i] of L){const id='t_'+t;EMB.push({id,n:nm+' 타입 엠블럼',img:'ui/gm/emblem_type/emblem_type_'+String(i).padStart(2,'0')+'.webp',src:'',all:3,ty:t,tyb:20,xd:nm+' 타입 공격·특공 +20% 더',
+    ach:()=>{calc();return need[t]>0&&cnt(t)>=need[t]},get srcX(){calc();return '업적: '+nm+' 타입 포켓몬 '+(need[t]||'여러')+'종 잡기 (지금 '+(G?cnt(t):0)+'종)'}})}
+  // 「얻는 곳」 글자는 그때그때 (지금 몇 종인지)
+  for(const e of EMB)if(e.id.startsWith('t_'))Object.defineProperty(e,'src',{get(){return this.srcX},configurable:true});
+  setInterval(()=>{try{window.embAch&&embAch()}catch(e){}},20000);setTimeout(()=>{try{window.embAch&&embAch()}catch(e){}},4000)})();
 }catch(e){console.warn('캐릭터 액자',e)}})();
