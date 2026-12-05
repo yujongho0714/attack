@@ -5211,13 +5211,15 @@ function spBadge(){const h=HUB.find(x=>x.k==='season');if(h){}}
 // 시즌 한정 접두사권 쓰기
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.panel [data-it="spxsc"]');if(!b)return;e.stopImmediatePropagation();e.preventDefault();
   itemInfo('spxsc',()=>{const L=[...G.party,...G.box].filter(m=>m.px!==SPXI());itPick(L.slice(0,40),ITEMS.spxsc,m=>{itAsk(nm(m)+'에게 「'+SPXN()+'」(+'+SPXV()+'%)을 붙일까요?','지금 접두사는 사라져요.',()=>{if(!(G.bag.spxsc>0))return;G.bag.spxsc--;m.px=SPXI();save();sfx('badge');toast(nm(m)+' · 시즌 한정 접두사!')})})})},true);
+// 12/6 사과 보상: 11/25~12/6 시즌 패스 창이 스피릿 창으로 잘못 열려 보상을 못 받았어요 → 기록마다 한 번 시즌 점수 +1000 (10단계)
+setInterval(()=>{try{if(!G||!G.flags||G.flags.spFix1206)return;if(typeof SCENE!=='undefined'&&SCENE!=='over')return;G.flags.spFix1206=1;spS().xp+=1000;save();toast('시즌 패스가 안 열리던 문제를 고쳤어요 · 사과 보상으로 시즌 점수 +1000 (10단계)!')}catch(e){}},7000);
 // 점수 모으기
 setInterval(()=>{try{if(!G)return;const s=spS(),dk=dayKey();if(s.day!==dk){s.day=dk;spAdd(20,'접속')}}catch(e){}},5000);
 {const _b=battle;battle=async function(o){const r=await _b.apply(this,arguments);try{if(BS.wbPr)return r;if(o&&r==='win'){if(o.wb)spAdd(20);else if(o.gym||o.league||/관장|챔피언|사천왕/.test(o.trainer||''))spAdd(30);else if(o.trainer)spAdd(6);else spAdd(2)}else if(r==='caught')spAdd(6);if(o&&o.wb&&r!=='win')spAdd(20)}catch(e){}return r}}
 {const _g=psGive;psGive=function(){const r=_g.apply(this,arguments);if(r)spAdd(3);return r}}
 {const _h=hpEnter;hpEnter=async function(){const r=await _h.apply(this,arguments);try{if(BS.lastRes==='win')spAdd(10)}catch(e){}return r}}
 {const _e=eggHatch;eggHatch=async function(){const r=await _e.apply(this,arguments);spAdd(15);return r}}
-try{HUB.unshift({k:'season',n:'시즌 패스 (매달 새 시즌)',d:'한 달 동안 놀면서 점수를 모아 30단계 보상을 받아요. 5단계마다 큰 보상, 30단계는 시즌 한정 접두사 「시즌 챔피언」!',st:()=>spLv()+'/'+SP_LV+'단계'+([...Array(SP_LV)].some((_,i)=>i+1<=spLv()&&!spS().got[i+1])?' · 받을 보상 있음!':''),go:[['시즌 패스 열기',()=>spOpen()]]})}catch(e){}
+try{HUB.unshift({k:'season',n:'시즌 패스 (매달 새 시즌)',d:'한 달 동안 놀면서 점수를 모아 30단계 보상을 받아요. 5단계마다 큰 보상, 30단계는 그 달의 시즌 한정 접두사!',st:()=>spLv()+'/'+SP_LV+'단계'+([...Array(SP_LV)].some((_,i)=>i+1<=spLv()&&!spS().got[i+1])?' · 받을 보상 있음!':''),go:[['시즌 패스 열기',()=>spOpen()]]})}catch(e){}
 (function(){const c=document.createElement('style');c.textContent=`
 .sph{display:flex;flex-direction:column;gap:6px;margin:6px 4px;padding:10px 12px;background:linear-gradient(#2c3a80,#1c2550);color:#fff;box-shadow:0 0 0 3px #ffd23f}.sph b{font-size:20px;color:#ffd23f}.sph small{display:block;font-size:12px;opacity:.9}.sph u{display:block;height:10px;background:#ffffff30}.sph u em{display:block;height:100%;background:linear-gradient(90deg,#ffd23f,#ff8a1a)}
 .spg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:8px 4px}
@@ -8803,7 +8805,7 @@ awOpen=function(){if(!G)return;const sl=awSlots(),adm=awAdmin();
     p.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{sfx('tap');awPreview(all[+b.dataset.p])});
     p.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{awSet(all[+b.dataset.u],awOf(all[+b.dataset.u])+1);awRefresh()});
     p.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{awSet(all[+b.dataset.d],awOf(all[+b.dataset.d])-1);awRefresh()});
-    const r=p.querySelector('[data-rbi]');if(r)r.onclick=()=>{sfx('tap');rbInfoOpen()};const sb=p.querySelector('[data-spi]');if(sb)sb.onclick=()=>{sfx('tap');spOpen()}})};
+    const r=p.querySelector('[data-rbi]');if(r)r.onclick=()=>{sfx('tap');rbInfoOpen()};const sb=p.querySelector('[data-spi]');if(sb)sb.onclick=()=>{sfx('tap');spiritOpen()}})};
 
 // 포켓몬 한 마리 각성 창
 async function awOne(m){const started=awOf(m);
@@ -9747,6 +9749,7 @@ try{HUB.unshift({k:'dskin',n:'💥 데미지 스킨',d:'때릴 때 나오는 숫
 // ---------- 📢 업데이트 소식 ----------
 // 새 업데이트마다 맨 위에 하나씩 추가 (v를 올리면 다음에 켤 때 한 번 자동으로 보여 줘요)
 const NEWS=[
+{v:2026120607,date:'12월 6일',t:'시즌 패스가 다시 열려요',items:[{img:'',h:'시즌 패스 창이 스피릿 창으로 열리던 문제',p:['11월 25일에 스피릿 기능을 넣으면서 <b>시즌 패스 열기</b>를 눌러도 스피릿 창이 나왔어요. 그래서 점수는 쌓이는데 보상을 하나도 받을 수 없었어요. 이제 제대로 열려요.','죄송한 마음으로 모든 기록에 <b>시즌 점수 +1000 (10단계)</b>을 한 번 드려요. 컨텐츠 → 시즌 패스에서 받아 가세요.']}]},
 {v:2026120606,date:'12월 6일',t:'출결과 오픈월드가 이어져요',items:[{img:'',h:'등원 · 하원 보상',p:['출석 키오스크에서 <b>포켓몬 QR</b>을 한 번 찍어 두면, 그 뒤로는 등원 · 하원을 누를 때마다 <b>오픈월드 게임</b>에 골드 · 강화 주문서가 들어오고 가끔 큐브도 나와요.','키오스크 앱이 새 버전으로 바뀐 뒤부터 돼요.']}]},
  {v:2026120605,date:'12월 6일',t:'명계 지도가 너무 까맣던 문제',items:[{img:'',h:'명계 마을 · 길이 다시 보여요',p:['명계에서는 지도에 어두운 색이 너무 세게 들어가서 <b>화면이 거의 까맣게</b> 나왔어요 (무쇠시티에 아무것도 없는 것처럼 보였어요).','건물 · 체육관 · 포켓몬센터 · 길이 보이도록 밝기를 올렸어요. 명계 분위기(푸르스름하고 어두운 색)는 그대로예요.']}]},
  {v:2026120604,date:'12월 6일',t:'저작권 · 감사 인사',items:[{img:'',h:'이 게임은 비공식 팬게임이에요',p:['<b>상업적 목적이 전혀 없는 팬게임</b>이에요. 포켓몬 · 디지몬 · 포켓몬 레조넌스 · 디지털 테이머즈 등의 권리는 <b>각 원저작권자</b>에게 있어요.','처음 화면 맨 아래 <b>저작권 · 감사 인사</b>를 누르면 가져온 것과 만든 분들을 볼 수 있어요. 원작자와 팬게임 제작자분들께 감사드려요.']}]},
@@ -12028,13 +12031,13 @@ async function spAsk(m){const N=needOf(m),F=fod(m).length,S=Math.floor(soulN()/1
   const v=await ovBox('🔥 스피릿',body,[...opts,{t:'취소',v:0}]);
   if(!v)return;
   if(spDo(m,v[0],v[1])){try{sfx('badge')}catch(e){}toast('🔥 '+nm(m)+' 스피릿 유일이 됐어요!')}else toast('재료가 모자라요');
-  spOpen()}
-window.spOpen=function(){if(!G)return;const L=cands().slice(0,60),S=soulN();
+  spiritOpen()}
+window.spiritOpen=function(){if(!G)return;const L=cands().slice(0,60),S=soulN();
   const rows=L.map((m,i)=>{const N=needOf(m),F=fod(m).length,r=rarB(m),ok=F+Math.floor(S/10)>=N,a=awOf(m);
     return `<div class="hrow"><img src="${THUMB[lkOf(m)]||''}" style="width:48px;height:48px;object-fit:contain"><span style="flex:1;min-width:0"><b>${nm(m)} <small style="color:${RARC[r]}">[${RAR[r]} → 스피릿 유일]</small></b><div>${awStars(m)}</div><small>지금 각성 +${window.awBirth.pct(m,a)}%${a?' (그대로 이어져요)':''} · 스피릿 15각 +66%</small><small>필요: 유일 ${N}마리 (유일 영혼 ${N*10}개) · 내 유일 포켓몬 ${F}마리 · 유일 영혼 ${S}개</small><div class="awbt"><button class="${ok?'main':''}" data-s="${i}">스피릿</button></div></span></div>`}).join('')||'<p class="hhint">스피릿할 수 있는 포켓몬이 없어요.<br>초월로 <b>유일 이상</b>까지 올린, 원래 태생이 유일보다 낮은 포켓몬만 할 수 있어요.</p>';
   openPanel('🔥 스피릿',`<div class="awx-c"><b class="t">🔥 스피릿</b>유일 포켓몬을 바치면 각성 태생이 <b style="color:#1fbf6a">스피릿 유일</b>이 돼요. 필요한 수는 <b>환상 1 · 신화 2 · 전설 3 · 영웅 4 · 희귀 5 · 일반 6마리</b>예요 (유일 영혼 10개 = 1마리). 1~10번째 각성은 일반 그대로, 11~15번째가 스피릿 (초록별)이고 15각이면 유일 10각과 같은 +66%예요.</div>${rows}`,null,p=>{
     p.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{sfx('tap');spAsk(L[+b.dataset.s])})})};
-try{HUB.push({k:'spirit',n:'스피릿',d:'초월로 유일 이상까지 올린 포켓몬에게 유일 포켓몬(유일 영혼 10개 = 1마리)을 바치면 각성 태생이 「스피릿 유일」이 돼요. 필요한 수는 환상 1 · 신화 2 · 전설 3 · 영웅 4 · 희귀 5 · 일반 6마리. 1~10번째 각성은 일반 각성 그대로이고 11~15번째가 스피릿(초록별)이에요. 15각이면 유일 10각과 같은 +66%예요. 이미 한 각성 효과는 그대로 이어져요.',st:()=>'가능 '+cands().length+'마리',go:[['스피릿 하기',()=>spOpen()]]})}catch(e){}
+try{HUB.push({k:'spirit',n:'스피릿',d:'초월로 유일 이상까지 올린 포켓몬에게 유일 포켓몬(유일 영혼 10개 = 1마리)을 바치면 각성 태생이 「스피릿 유일」이 돼요. 필요한 수는 환상 1 · 신화 2 · 전설 3 · 영웅 4 · 희귀 5 · 일반 6마리. 1~10번째 각성은 일반 각성 그대로이고 11~15번째가 스피릿(초록별)이에요. 15각이면 유일 10각과 같은 +66%예요. 이미 한 각성 효과는 그대로 이어져요.',st:()=>'가능 '+cands().length+'마리',go:[['스피릿 하기',()=>spiritOpen()]]})}catch(e){}
 }catch(e){console.warn('pk-spirit',e)}})();
 </script>
 
