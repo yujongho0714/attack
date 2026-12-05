@@ -9738,6 +9738,7 @@ try{HUB.unshift({k:'dskin',n:'💥 데미지 스킨',d:'때릴 때 나오는 숫
 // ---------- 📢 업데이트 소식 ----------
 // 새 업데이트마다 맨 위에 하나씩 추가 (v를 올리면 다음에 켤 때 한 번 자동으로 보여 줘요)
 const NEWS=[
+ {v:2026120602,date:'12월 6일',t:'「방어력 무시가 모자라요」 영상',items:[{img:'',h:'큐브 돌리라는 영상이 계속 뜨던 문제',p:['방무가 모자라면 전투 전에 뜨던 <b>큐브 안내 영상</b>이 20분마다 다시 뜨고, 13.5초 동안 넘길 수 없었어요. 자동 사냥 중이면 거기서 멈췄어요.','이제 <b>기록마다 딱 한 번만</b> 보여 주고, <b>건너뛰기</b>를 바로 누를 수 있어요. 자동 사냥 · 자동 전투 중에는 아예 안 떠요.','방무 · 데미지 정보는 전투 시작할 때 위쪽 줄에 계속 보여요.']}]},
  {v:2026120601,date:'12월 6일',t:'하계부터 보스전이 세졌어요',items:[{img:'',h:'관장 · 사천왕 · 챔피언만 세게',p:['하계 · 명계 · 디지털 월드의 <b>관장 · 사천왕 · 챔피언</b>이 세졌어요. 관장은 체력 3배 · 공격 2.5배, 사천왕은 3.5배 · 2.8배, 챔피언은 4배 · 3배예요 (명계부터 체력 조금 더).','<b>야생 포켓몬 · 일반 트레이너 · 수련생은 그대로</b>예요. 사냥은 편하게, 보스전만 긴장감 있게요.','같은 보스에게 지면 <b>질 때마다 15%씩 약해져요</b> (4번까지). 이기면 원래대로 돌아가요. 그래서 막혀서 못 가는 일은 없어요.']}]},
  {v:2026120517,date:'12월 5일 밤',t:'기록 백업',items:[{img:'',h:'기록을 여러 벌 보관해요',p:['예전에는 기록을 <b>한 벌만</b> 덮어써서, 뭔가 잘못 바뀌면 되살릴 방법이 없었어요.','이제 폰 안에 따로 <b>10분마다 한 벌(최근 1시간)</b>, <b>날마다 한 벌(최근 7일)</b>을 보관해요. 문제가 생기면 그때 기록으로 되돌릴 수 있어요.']}]},
  {v:2026120516,date:'12월 5일 밤',t:'교육 · 연습이 계속 뜨던 문제',items:[{img:'',h:'천계 교육 · 구르기 연습이 더는 안 막아요',p:['천계 교육이 <b>큐브 7종을 다 써야만</b> 끝나서, 골드가 없으면 못 끝내고 2초마다 계속 다시 떴어요 (명계까지 간 친구에게도 떴어요).','이제 <b>저절로는 안 떠요</b>. 전투의 <b>구르기 연습</b>도 건너뛰기가 생겼고, 자동 전투면 저절로 넘어가요. 선물(견습 엠블럼 · 연습용 아티팩트 · 큐브 7종 · 명장의 큐브 10개)은 그대로 받아요.','교육 중에 막혀 있던 친구는 끝난 걸로 해 주고 명장의 큐브 10개를 넣어 줬어요. 다시 보고 싶으면 <b>하는 방법 → 방어력 무시</b>에서 볼 수 있어요.','오른쪽 위 <b>도전 조건</b> 알림은 접어 두면 다음에 켜도 접힌 채로 있어요.']}]},
@@ -12641,8 +12642,8 @@ function cubeDemo(b){return new Promise(done=>{const fr=b.fr,bf=b.bf,i0=b.M.ign,
   d.innerHTML=`<div class="cdw"><div class="cdh"><b>방어력 무시가 모자라요!</b><small>상대 방어율 ${Math.round(fr*100)}% · 내 방무 ${Math.round(i0)}% → 데미지 <i>${Math.round(dmgK(fr,i0)*100)}%</i></small></div>
    <div class="cdst"><div class="cdbox"><img class="cdcube" src="ui/cube2.webp" alt=""><div class="cditem g0"><span class="cdg">레어</span><ul><li>체력 +6%</li><li>방어력 +5%</li><li>크리티컬 데미지 +8%</li></ul></div><em class="cdup"></em></div>
     <div class="cdcmp">${st.map((x,i)=>`<div class="cdr r${i}"><b>${x.n}</b><span><i style="--w:${Math.min(100,x.k/st[2].k*100)}%"></i></span><em>한 방 ${fmt(HIT*x.k)}</em></div>`).join('')}</div></div>
-   <p class="cdtx">무기 · 방패 · 엠블럼을 큐브로 돌려서 등급을 올려요…</p><div class="cdbt"><span class="cdwait">영상이 끝나면 넘어갈 수 있어요</span><button class="main" id="cdOk" style="display:none">큐브 돌리러 가기 · 계속 싸우기</button></div></div>`;
-  document.body.appendChild(d);const it=d.querySelector('.cditem'),tx=d.querySelector('.cdtx'),up=d.querySelector('.cdup'),cube=d.querySelector('.cdcube');
+   <p class="cdtx">무기 · 방패 · 엠블럼을 큐브로 돌려서 등급을 올려요…</p><div class="cdbt"><button id="cdSkip">건너뛰기</button><button class="main" id="cdOk" style="display:none">알겠어요 · 계속 싸우기</button></div></div>`;
+  document.body.appendChild(d);let fin=0;const close=()=>{if(fin)return;fin=1;try{sfx('tap')}catch(e){}d.classList.add('out');setTimeout(()=>{d.remove();done()},300)};d.querySelector('#cdSkip').onclick=close;setTimeout(close,30000);const it=d.querySelector('.cditem'),tx=d.querySelector('.cdtx'),up=d.querySelector('.cdup'),cube=d.querySelector('.cdcube');
   const set=(g,gn,L)=>{it.className='cditem g'+g;it.querySelector('.cdg').textContent=gn;it.querySelector('ul').innerHTML=L.map(x=>`<li class="${/방어력 무시|보스 공격력/.test(x)?'pr':''}">${x}</li>`).join('');it.classList.remove('pop');void it.offsetWidth;it.classList.add('pop')};
   const spin=()=>{cube.classList.remove('spin');void cube.offsetWidth;cube.classList.add('spin')};
   const flash=t=>{up.textContent=t;up.classList.remove('on');void up.offsetWidth;up.classList.add('on');try{sfx('badge')}catch(e){}};
@@ -12653,14 +12654,16 @@ function cubeDemo(b){return new Promise(done=>{const fr=b.fr,bf=b.bf,i0=b.M.ign,
    [6400,()=>{show(1);tx.innerHTML='유니크 · 방무 +8% · 보공 +15% → 한 방 <b>'+fmt(HIT*st[1].k)+'</b> (×'+(st[1].k/st[0].k).toFixed(2)+')'}],
    [8800,()=>{spin();tx.innerHTML='더 돌려서 <b>레전드리</b>까지! 무기 · 방패 · 엠블럼에 한 줄씩 모아요'}],[9600,()=>{set(3,'레전드리',['방어력 무시 +12%','보스 공격력 +25%','공격력 +12%']);flash('GRADE UP! 레전드리')}],
    [10800,()=>{show(2);tx.innerHTML='레전드리 무기 + 엠블럼 · 방무 +22% · 보공 +45% → 한 방 <b>'+fmt(HIT*st[2].k)+'</b> (지금보다 <b>×'+(st[2].k/st[0].k).toFixed(1)+'배</b>)'}],
-   [13500,()=>{d.querySelector('.cdwait').style.display='none';const ok=d.querySelector('#cdOk');ok.style.display='';ok.onclick=()=>{try{sfx('tap')}catch(e){}d.classList.add('out');setTimeout(()=>{d.remove();done()},300)}}]];
+   [13500,()=>{try{d.querySelector('#cdSkip').style.display='none'}catch(e){}const ok=d.querySelector('#cdOk');ok.style.display='';ok.onclick=close}]];
   T.forEach(([t,f])=>setTimeout(()=>{try{f()}catch(e){}},t))})}
 window.cubeDemo=cubeDemo;
 function autoCube(){const t=bestTgt();if(!t){ignGuide();return}const c=bestCube();if(!(G.bag[c]>0)){askShop();return}
   toast('방무가 모자라요! '+(t.startsWith('emb')?'엠블럼':t==='eq:weapon'?'무기':'방패')+'을(를) 큐브로 돌려서 유니크 이상 · 방무 · 보공을 노려요');hubOpen2(c,t)}
 window.autoCube=autoCube;
 let lowAt=0;
-{const _b=battle;battle=async function(o){let b=null;try{if(o&&!o.pvp){const b0=bar(o);if(b0&&b0.low&&!window.__tutRun&&Date.now()-demoAt>20*60e3){demoAt=Date.now();await cubeDemo(b0)}b=showBar(o)}}catch(e){}const r=await _b.apply(this,arguments);
+{const _b=battle;battle=async function(o){let b=null;try{if(o&&!o.pvp){const b0=bar(o);const au=(()=>{try{return !!((typeof AUTO!=='undefined'&&AUTO.on)||G.autoBattle)}catch(e){return false}})();G.flags=G.flags||{};
+    // 12/6: 예전엔 20분마다 다시 뜨고 13.5초 동안 못 넘겼어요 (자동 사냥이 여기서 멈춤) → 기록마다 딱 한 번 · 자동 중에는 안 띄움 · 바로 건너뛰기
+    if(b0&&b0.low&&!window.__tutRun&&!G.flags.cubeDemoSeen&&!au){G.flags.cubeDemoSeen=1;demoAt=Date.now();try{save()}catch(e){}await cubeDemo(b0)}b=showBar(o)}}catch(e){}const r=await _b.apply(this,arguments);
   try{if(b&&b.low&&Date.now()-lowAt>3*60e3){lowAt=Date.now();setTimeout(()=>{try{if(!PANEL&&SCENE==='over')autoCube()}catch(e){}},700)}}catch(e){}return r}}
 function ignGuide(o0){if(!G)return;const M=myOff(o0||{}),d=DIFF();
   const rows=CLS.map(([k,n,o])=>{const fr=window.dfrOf(o),cr=window.crrOf(o),kk=dmgK(fr,M.ign);return `<tr class="${kk<.6?'lw':''}"><td>${n}</td><td>${Math.round(fr*100)}%</td><td>${needIgn(fr,.5)}%</td><td>${needIgn(fr,.8)}%</td><td><b>${Math.round(kk*100)}%</b></td><td>${Math.round(cr*100)}%</td></tr>`}).join('');
@@ -12930,7 +12933,7 @@ const css=document.createElement('style');css.textContent=`
 #cubeDemo .cdcmp{display:flex;flex-direction:column;justify-content:center;gap:10px}#cubeDemo .cdr{display:grid;grid-template-columns:64px 1fr 92px;align-items:center;gap:6px;opacity:.15;transition:opacity .4s}#cubeDemo .cdr.on{opacity:1}
 #cubeDemo .cdr span{height:16px;background:#fff1;border:1px solid #fff4}#cubeDemo .cdr i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd23f,#ff7a3a);transition:width 1.2s}#cubeDemo .cdr.on i{width:var(--w)}#cubeDemo .cdr em{font-style:normal;color:#ffd23f;font-size:12px;text-align:right}
 #cubeDemo .cdr.r2 i{background:linear-gradient(90deg,#3ad66a,#ffd23f)}#cubeDemo .cdtx{min-height:42px;margin:6px 0;color:#e8ecff}#cubeDemo .cdtx b{color:#ffd23f}
-#cubeDemo .cdbt{display:flex;justify-content:center}#cubeDemo .cdwait{opacity:.6;font-size:12px}#cubeDemo #cdOk{padding:10px 18px!important;border:3px solid #0b0f24;background:#ffd23f!important;color:#1c2550;font:900 14px 'Galmuri11',monospace;box-shadow:0 3px 0 #0b0f24;border-radius:0!important}
+#cubeDemo .cdbt{display:flex;justify-content:center}#cubeDemo #cdSkip{padding:9px 16px;border:3px solid #0b0f24;background:#e8e2d0;color:#1c2550;font:900 13px 'Galmuri11',system-ui,sans-serif;box-shadow:0 3px 0 #0b0f24;cursor:pointer}#cubeDemo #cdOk{padding:10px 18px!important;border:3px solid #0b0f24;background:#ffd23f!important;color:#1c2550;font:900 14px 'Galmuri11',monospace;box-shadow:0 3px 0 #0b0f24;border-radius:0!important}
 #dfrBar{position:fixed;left:50%;top:calc(58px + env(safe-area-inset-top));transform:translateX(-50%);z-index:100001;max-width:min(92vw,620px);padding:7px 12px;background:#0c1430ee;border:3px solid #ffd23f;color:#fff;font:800 12.5px/1.45 'Galmuri11',system-ui,sans-serif;box-shadow:0 4px 0 #0008;pointer-events:none;transition:opacity .5s}
 #dfrBar.out{opacity:0}#dfrBar.low{border-color:#ff5a4a}#dfrBar div{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center}#dfrBar b{color:#ffd23f}#dfrBar small{opacity:.7;margin-left:3px}#dfrBar.low .dk{color:#ff7a6a}
 #dfrBar .dr3{margin-top:4px;padding-top:4px;border-top:1px dashed #fff5;color:#ffb0a8}
