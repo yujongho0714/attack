@@ -8578,7 +8578,7 @@ let RLB={};window.regLoad=async function(){for(const rg of ['h','s','u','g']){if
 regLoad();
 // 지도 그림: 지금 지방 글자(m/h)로
 {const _ri=resImg;resImg=function(a,k){if(REGCUR==='m')return _ri(a,k);const key=REGCUR+a+k;if(!RIMG[key]){const _RL=REGCUR==='d'?'s':REGCUR;const src='maps/'+_RL+String(UMAP[a]??a).padStart(2,'0')+'_'+k+'.webp';const i=new Image();i.decoding='async';
-  const _tt=(UTINT[a]||'')+(REGCUR==='u'?' hue-rotate(40deg) saturate(.7) brightness(.62) contrast(1.15)':REGCUR==='d'?' grayscale(.85) hue-rotate(190deg) brightness(.32) contrast(1.3)':'');
+  const _tt=(UTINT[a]||'')+(REGCUR==='u'?' hue-rotate(40deg) saturate(.7) brightness(.62) contrast(1.15)':REGCUR==='d'?' grayscale(.55) hue-rotate(205deg) saturate(.85) brightness(.66) contrast(1.12)':'');   // 12/6 명계가 너무 까매서(밝기 .32) 건물 · 길이 안 보였어요 → .66
   if(_tt){const o=new Image();o.onload=()=>{try{const c=document.createElement('canvas');c.width=o.naturalWidth;c.height=o.naturalHeight;const g=c.getContext('2d');g.filter=_tt;g.drawImage(o,0,0);c.toBlob(b=>{i.src=URL.createObjectURL(b)},'image/webp',.9)}catch(e){i.src=src}};o.src=src}else i.src=src;RIMG[key]=i}return RIMG[key]}}
 {const _ga=genArea;genArea=function(a){try{regSync()}catch(e){}const A=_ga(a);if(G&&G._regFix&&a===G.a&&A){delete G._regFix;fixPos()}return A}}
 // 야생 포켓몬: 호연에선 호연 도감(252~386번) 포켓몬이 주로 나와요
@@ -9746,6 +9746,7 @@ try{HUB.unshift({k:'dskin',n:'💥 데미지 스킨',d:'때릴 때 나오는 숫
 // ---------- 📢 업데이트 소식 ----------
 // 새 업데이트마다 맨 위에 하나씩 추가 (v를 올리면 다음에 켤 때 한 번 자동으로 보여 줘요)
 const NEWS=[
+ {v:2026120605,date:'12월 6일',t:'명계 지도가 너무 까맣던 문제',items:[{img:'',h:'명계 마을 · 길이 다시 보여요',p:['명계에서는 지도에 어두운 색이 너무 세게 들어가서 <b>화면이 거의 까맣게</b> 나왔어요 (무쇠시티에 아무것도 없는 것처럼 보였어요).','건물 · 체육관 · 포켓몬센터 · 길이 보이도록 밝기를 올렸어요. 명계 분위기(푸르스름하고 어두운 색)는 그대로예요.']}]},
  {v:2026120604,date:'12월 6일',t:'저작권 · 감사 인사',items:[{img:'',h:'이 게임은 비공식 팬게임이에요',p:['<b>상업적 목적이 전혀 없는 팬게임</b>이에요. 포켓몬 · 디지몬 · 포켓몬 레조넌스 · 디지털 테이머즈 등의 권리는 <b>각 원저작권자</b>에게 있어요.','처음 화면 맨 아래 <b>저작권 · 감사 인사</b>를 누르면 가져온 것과 만든 분들을 볼 수 있어요. 원작자와 팬게임 제작자분들께 감사드려요.']}]},
  {v:2026120603,date:'12월 6일',t:'하계부터 골드 1.5배',items:[{img:'',h:'높은 난이도 골드가 늘었어요',p:['<b>하계 · 명계 · 디지털 월드</b>에서 얻는 골드(야생 · 트레이너 · 상금)가 <b>1.5배</b>가 됐어요.','천상계까지는 그대로예요.']}]},
  {v:2026120602,date:'12월 6일',t:'「방어력 무시가 모자라요」 영상',items:[{img:'',h:'큐브 돌리라는 영상이 계속 뜨던 문제',p:['방무가 모자라면 전투 전에 뜨던 <b>큐브 안내 영상</b>이 20분마다 다시 뜨고, 13.5초 동안 넘길 수 없었어요. 자동 사냥 중이면 거기서 멈췄어요.','이제 <b>기록마다 딱 한 번만</b> 보여 주고, <b>건너뛰기</b>를 바로 누를 수 있어요. 자동 사냥 · 자동 전투 중에는 아예 안 떠요.','방무 · 데미지 정보는 전투 시작할 때 위쪽 줄에 계속 보여요.']}]},
