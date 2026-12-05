@@ -28,6 +28,7 @@
   const _save=window.save;if(typeof _save==='function'){window.save=function(){const r=_save.apply(this,arguments);if(!tmr)tmr=setTimeout(()=>{tmr=0;snap()},1500);return r}}
   const _start=window.start;if(typeof _start==='function'){window.start=function(){const r=_start.apply(this,arguments);
     setTimeout(bestEq,3000);
+    setTimeout(payBack,4500);
     try{logLoad('start');let out=restore(read());
       idbGet(K()).then(s=>{try{if(!s)return;const x=JSON.parse(s),more=restore(x);mergeH(read(),x);if(more.length){out=out.concat(more);done()}}catch(e){}});
       function done(){if(!out.length)return;try{_save()}catch(e){}snap();setTimeout(()=>{try{toast('예전 기록으로 돌아가 있던 잠재옵션을 되살렸어요: '+[...new Set(out)].join(', '))}catch(e){}},1500)}
@@ -44,6 +45,16 @@
     const L=(()=>{try{return JSON.parse(localStorage.getItem('pka-svlog')||'[]')}catch(e){return []}})().filter(x=>x.eg&&x.n===nm());const first=L[0];G.flags.eqUndo1205=1;if(!first){try{_save()}catch(e){}return}
     const own=new Set(G.me.own||[]),out=[];for(const c in first.eg){const k=String(first.eg[c]).split('/')[0];if(!k||G.me.eq[c]===k||!own.has(k))continue;const cur=G.me.eq[c];const gc=(((G.gear||{})[cur]||{}).g|0),gk=(((G.gear||{})[k]||{}).g|0);if(gc<=gk)continue;G.me.eq[c]=k;out.push(c)}
     if(out.length){try{MEFK=''}catch(e){}try{meBuild()}catch(e){}setTimeout(()=>{try{toast('원래 끼던 장비로 되돌렸어요: '+out.map(c=>(typeof ME_KO!=='undefined'&&ME_KO[c])||c).join(', '))}catch(e){}},2500)}try{_save()}catch(e){}}catch(e){}}
+  // 12/5 배상: 잠깐 들어갔던 「채팅 공지 보고 장비 옵션 새로 주기」로 옵션이 바뀐 장비 하나당 카오스 큐브 100개 (한 번만)
+  //  찾는 법: 게임을 켤 때 남긴 기록(pka-svlog)에서 그 장비가 레전드리보다 낮았는데, 지금은 레전드리이고 공지 표시(annSeen)가 붙은 장비
+  function payBack(){try{if(typeof G==='undefined'||!G||!G.gear)return;G.flags=G.flags||{};if(G.flags.cubeComp1205)return;
+    const L=(()=>{try{return JSON.parse(localStorage.getItem('pka-svlog')||'[]')}catch(e){return []}})().filter(x=>x.eg&&x.n===nm());
+    if(!G.flags.potChat2||!L.length){G.flags.cubeComp1205=1;try{_save()}catch(e){}return}
+    const low=new Set();for(const x of L)for(const c in x.eg){const [k,g]=String(x.eg[c]).split('/');if(k&&(+g)<3)low.add(k)}
+    let n=0;for(const k of low){const P=G.gear[k];if(P&&P.g>=3&&G.annSeen&&G.annSeen['eq:'+k])n++}
+    G.flags.cubeComp1205=1;if(n){const q=n*100;G.bag=G.bag||{};G.bag.cube3=(G.bag.cube3||0)+q;G.flags.cubeCompN=q;setTimeout(()=>{try{toast('장비 옵션이 잘못 바뀐 것에 대한 배상: 카오스 큐브 '+q+'개를 가방에 넣었어요 (장비 '+n+'개 × 100)')}catch(e){}},4000)}
+    try{_save()}catch(e){}}catch(e){}}
+  setTimeout(payBack,9000);
   setTimeout(bestEq,8000);
   // 다른 아이들도: 채팅 서버에 남은 「○○ 님의 ○○ 엠블럼 잠재옵션이 레전드리!」 공지(그 아이 계정 번호로 남아요)를 찾아서,
   // 지금 그 엠블럼이 레전드리보다 낮으면 레전드리로 되살려요 (다른 기기에서 만든 것도). 하루 한 번 · 인터넷 될 때만.
@@ -63,5 +74,5 @@
   // 전투 중이거나 인터넷이 없으면 1분 뒤 다시 (예전엔 한 번만 해서 놓치는 일이 있었어요)
   async function chatLoop(){let r='later';try{r=await chatFix()}catch(e){}if(r==='later'||!(typeof G!=='undefined'&&G&&G.flags&&G.flags.potChat2))setTimeout(chatLoop,60000)}
   setTimeout(chatLoop,20000);
-  window.PKGUARD={chatFix,snap,read,bestEq,restore,log:()=>{try{return JSON.parse(localStorage.getItem('pka-svlog')||'[]')}catch(e){return []}}};
+  window.PKGUARD={chatFix,snap,read,bestEq,restore,payBack,log:()=>{try{return JSON.parse(localStorage.getItem('pka-svlog')||'[]')}catch(e){return []}}};
 })();
