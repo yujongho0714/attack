@@ -4238,7 +4238,7 @@ function dimOff(){const d=document.getElementById('dragDim');if(d)d.remove()}
 // 강화(스타포스)는 부위마다 하나: 무기 하나를 12강 하면 다른 무기도 12강 · 25강까지 · 15강부터 파괴 가능 · 파괴되면 골드로 복구
 const GOPT=[{k:'atk',n:'공격력'},{k:'hp',n:'체력'},{k:'def',n:'방어력'},{k:'eva',n:'회피'},{k:'crt',n:'크리티컬 확률'},{k:'cdm',n:'크리티컬 데미지'},{k:'ign',n:'방어력 무시'},{k:'boss',n:'보스 공격력'}];
 const GWS=['weapon','shield'];   // 11월 27일: 방어력 무시 · 보스 공격력은 무기 · 방패에서만 (유니크 줄부터)
-const GRANGE={atk:[[3,6],[6,9],[9,12],[12,15]],hp:[[3,6],[6,9],[9,12],[12,15]],def:[[3,6],[6,9],[9,12],[12,15]],eva:[[1,3],[3,5],[5,7],[7,9]],crt:[[2,4],[4,6],[6,8],[8,10]],cdm:[[5,10],[10,15],[15,20],[20,25]],ign:[[0,0],[0,0],[5,10],[10,15]],boss:[[0,0],[0,0],[10,20],[20,30]]};
+const GRANGE={atk:[[3,6],[6,9],[9,12],[12,15]],hp:[[3,6],[6,9],[9,12],[12,15]],def:[[3,6],[6,9],[9,12],[12,15]],eva:[[1,3],[3,5],[5,7],[7,9]],crt:[[2,4],[4,6],[6,8],[8,10]],cdm:[[5,10],[10,15],[15,20],[20,25]],ign:[[0,0],[0,0],[7,12],[15,22]],boss:[[0,0],[0,0],[10,20],[20,30]]};   // 12/5 방무 상향 (유니크 7~12 · 레전드리 15~22 · 이탈 최대 31)
 const GGR=['레어','에픽','유니크','레전드리'],GGC=['#4aa4ff','#a35ae8','#f0b020','#3ad66a'],SFMAX=25,GFIX=30000;
 const goN=k=>GOPT.find(o=>o.k===k).n;
 function gRoll(g,n,cat){cat=cat||window.__gCat;const ws=GWS.includes(cat);n=Math.max(3,Math.min(5,n|0||3));const ks=GOPT.map(o=>o.k).filter(k=>ws||(k!=='ign'&&k!=='boss'));const o=[];for(let i=0;i<n;i++){const gg=Math.max(0,g-(i?(R()<.5?1:0):0));let k=ks[ri(0,ks.length-1)];const prem=x=>x==='atk'||x==='ign'||x==='boss';
@@ -9717,6 +9717,7 @@ try{HUB.unshift({k:'dskin',n:'💥 데미지 스킨',d:'때릴 때 나오는 숫
 // ---------- 📢 업데이트 소식 ----------
 // 새 업데이트마다 맨 위에 하나씩 추가 (v를 올리면 다음에 켤 때 한 번 자동으로 보여 줘요)
 const NEWS=[
+ {v:2026120508,date:'12월 5일',t:'방어력 무시 상향',items:[{img:'',h:'방어력 무시가 더 높게 나와요',p:['장비(무기 · 방패) · 엠블럼 · 아티팩트 잠재옵션의 <b>방어력 무시</b> 한 줄 수치가 올랐어요.','<b>유니크 7~12%</b> · <b>레전드리 15~22%</b> (엠블럼 유니크는 8~13%) · 앱솔루트 · 어메이징 큐브 이탈 옵션이 뜨면 <b>최대 31%</b>까지!','이미 있는 옵션은 그대로예요. 큐브를 다시 돌리면 새 수치로 나와요.']}]},
  {v:2026120507,date:'12월 5일',t:'캐릭터 액자',items:[{img:'ui/gm/frame_elem/frame_elem_01.webp',h:'내 캐릭터를 감싸는 액자 77종',p:['<b>찾는 곳</b>: 메뉴 → 키우기 → 엠블럼 · 액자틀 → <b>캐릭터 액자</b> 탭','「캐릭터 액자 상자」를 열면 77종 중 하나가 나와요. 일반 · 희귀 · 영웅 · 전설(3%) 등급이 있어요.','하나를 장착하면 <b>내 포켓몬 모두 능력치 +2~8%</b> (등급마다). 같은 액자가 또 나오면 +1 강화(최대 +5)돼요. 많이 모으면 모으기 보너스도 있어요.']},{img:'ui/gm/items/it_honor_box2.webp',h:'캐릭터 액자 상자 얻는 곳',p:['액자틀 상자를 받는 곳(월드보스 주간 순위 · 시즌 명예의 전당 · 변이 던전)에서 <b>같은 개수만큼 같이</b> 받아요.','강화 관장 10단계를 넘을 때마다 1개 · 처음 한 번 출시 기념 2개 선물!']},{img:'',h:'가방에서도 바로 장착',p:['<b>가방</b>을 열면 맨 위에 「장착」 줄이 있어요. 엠블럼 · 캐릭터 액자 그림을 누르면 바로 바뀌어요.','액자 상자를 누르면 여는 화면으로 가요. 포켓몬 액자틀은 「끼우러 가기」에서 포켓몬마다 끼워요.']},{img:'',h:'장비 창에도 「엠블럼 · 액자」 탭',p:['장비 창 탭 맨 끝 <b>「엠블럼 · 액자」</b>에서 엠블럼 · 캐릭터 액자를 눌러 바로 장착해요. 장비창 탭 아래에도 같은 줄이 있어요.']},{img:'',h:'채팅 초상화에 액자틀',p:['채팅할 때 내 이름 앞 초상화 둘레에 <b>액자틀</b>이 보여요. 친구들 화면에도 보여요.','<b>채팅 → 설정 → 초상화 액자틀</b>에서 골라요. 「자동」이면 초상화 포켓몬에 끼운 액자틀, 캐릭터 액자도 고를 수 있어요.']}]},
  {v:2026120506,date:'12월 5일',t:'신캐 뽑기 규칙 · 출석 뽑기 유일까지',items:[{img:'',h:'디지몬 · 듀얼리스트 어디서 나와요?',p:['<b>일반 · 희귀 · 영웅</b> 디지몬 · 듀얼리스트는 카드팩 · 합성 · 알에서 나와요.','<b>전설 · 신화 · 환상 · 유일</b>은 <b>한정뽑기에서만</b> 나와요. 등급마다 일주일에 한 마리씩 새로 출시돼요.','한정뽑기의 확률업이 아닌 칸에도 지금까지 출시된 같은 등급 디지몬 · 듀얼리스트가 섞여 나와요.']},{img:'',h:'출석 앱 뽑기도 유일까지',p:['출석 앱 포켓몬 뽑기에서 <b>환상(거다이맥스)</b>과 <b>유일(원시회귀 · 무한다이맥스)</b>도 나와요. 확률은 게임 카드팩과 같아요.','QR이나 선물 코드로 받으면 그 모습 그대로 들어와요.']}]},
  {v:2026120505,date:'12월 5일',t:'카드팩에서 디지몬 빼기',items:[{img:'',h:'카드팩 · 합성 · 알에서 디지몬이 안 나와요',p:['포켓몬 카드팩 · 합성 · 알에서 디지몬이 섞여 나오던 걸 뺐어요.','디지몬은 디지털 월드 야생과 한정뽑기에서 만나요.']}]},
@@ -11126,7 +11127,8 @@ const st=document.createElement('style');st.textContent='.gsell{background:#ffd2
 const AOPT=[
  {k:'boss',n:'보스 공격력',w:9},{k:'norm',n:'일반 공격력',w:14},{k:'tatk',n:'총공격력',w:11},{k:'tdmg',n:'총데미지',w:6},
  {k:'vamp',n:'흡혈',w:12},{k:'hp',n:'체력',w:14},{k:'def',n:'방어력',w:14},{k:'ign',n:'방어력 무시',w:6},{k:'elem',n:'모든속성 공격력',w:11}];
-const AGR=['레어','에픽','유니크','레전드리'],AGC=['#3da9ff','#b45cff','#ffd21f','#39ff6a'],ARNG=[[1,4],[3,8],[6,11],[10,15]];
+const AGR=['레어','에픽','유니크','레전드리'],AGC=['#3da9ff','#b45cff','#ffd21f','#39ff6a'],ARNG=[[1,4],[3,8],[6,11],[10,15]],AIGN=[[0,0],[0,0],[7,12],[15,22]];   // 12/5 아티팩트 방무만 따로 상향
+const aMx=(k,g)=>(k==='ign'?AIGN:ARNG)[Math.min(3,g)][1];
 const ANM=[['이브이의 털뭉치','파이리의 꼬리 불씨','꼬부기의 물방울','이상해씨의 새싹 잎','캐터피의 실타래','뿔충이의 독침 조각','모래두지의 모래 주머니','구구의 깃털','깨비참의 부리 조각','아보의 허물 껍질','식스테일의 꼬리털'],
  ['쥬피썬더의 전깃빛 바늘','에브이의 이마 붉은 보석','어니부기의 파도 꼬리','리자드의 불꽃 발톱','수륙챙이의 물 소용돌이','꼬마돌의 단단한 암석','피존투의 폭풍 깃털','고오스의 환영 유령','윤겔라의 염력 숟가락','이상해풀의 꽃봉오리','버터풀의 마비 가루'],
  ['리자몽의 불꽃 비늘','거북왕의 고압 포신','이상해꽃의 만개 꽃잎','강챙이의 투혼 벨트','니드킹의 맹독 뿔','코뿌리의 거대 드릴','팬텀의 그림자 핵','후딘의 염동력 스푼','괴력몬의 완력 완장','갸라도스의 분노 송곳니','윈디의 신성한 갈기'],
@@ -11145,7 +11147,7 @@ window.ARTCUBE={n:'cube4',c:'cube5'};
 window.artOn=()=>{try{return DIFF()>=6||opTest()}catch(e){return false}};
 const aSlots=m=>Math.min(2,Math.floor(awOf(m)/3));
 const APREM=['boss','tdmg','tatk','ign'];   // 11월 27일: 좋은 옵션은 한 줄은 나와도 두 줄 이상은 아주 드물게 (8%) · 방어력 무시는 유니크 줄부터
-function aRoll(g,n){n=Math.max(3,Math.min(5,n|0||3));const ex=[],o=[];for(let i=0;i<n;i++){const gg=Math.max(0,g-(i&&R()<.5?1:0)),pm=ex.some(k=>APREM.includes(k))&&R()>=.08,pool=AOPT.filter(x=>!ex.includes(x.k)&&(x.k!=='ign'||gg>=2)&&!(pm&&APREM.includes(x.k)));let r=R()*pool.reduce((s,x)=>s+x.w,0),pk=pool[0];for(const x of pool){r-=x.w;if(r<=0){pk=x;break}}ex.push(pk.k);const [a,b]=ARNG[gg];o.push([pk.k,ri(a,b)])}return o}
+function aRoll(g,n){n=Math.max(3,Math.min(5,n|0||3));const ex=[],o=[];for(let i=0;i<n;i++){const gg=Math.max(0,g-(i&&R()<.5?1:0)),pm=ex.some(k=>APREM.includes(k))&&R()>=.08,pool=AOPT.filter(x=>!ex.includes(x.k)&&(x.k!=='ign'||gg>=2)&&!(pm&&APREM.includes(x.k)));let r=R()*pool.reduce((s,x)=>s+x.w,0),pk=pool[0];for(const x of pool){r-=x.w;if(r<=0){pk=x;break}}ex.push(pk.k);const [a,b]=(pk.k==='ign'?AIGN:ARNG)[gg];o.push([pk.k,ri(a,b)])}return o}
 // 아티팩트는 가방(G.arts)에 아이템으로 들어 있고, 포켓몬 슬롯(m.art[i])에는 아이템 번호만 꽂아요 (0 = 비워 둠)
 const AI=()=>{G.arts=G.arts&&typeof G.arts==='object'?G.arts:{};G.artDex=G.artDex||{};return G.arts};
 function aNew(g,k){const A=AI();G.artN=(G.artN|0)+1;const id='a'+G.artN;k=k==null?ri(0,10):k;A[id]={k,g,o:aRoll(g)};G.artDex[g+'_'+k]=1;return id}
@@ -11169,10 +11171,10 @@ window.aBossNow=aBossNow;
 {const _dc=dmgCalc;dmgCalc=function(a,d,m,c){const r=_dc.apply(this,arguments);try{if((BS.wb||window._lgG)&&r&&r.d>0){if(G.party.includes(a)){const q=window.artStats(a);if(q){let k=(1+q.tatk/100)*(1+q.tdmg/100)*(1+q.elem/100)*(1+(q.aB||0)/100);if(q.ign)k/=(1-Math.min(.9,q.ign/100));r.d=Math.round(r.d*k);if(q.vamp&&a.hp>0){const mx=stOf(a)[0];a.hp=Math.min(mx,a.hp+Math.min(mx*.05,Math.round(r.d*q.vamp/100)))}}}else if(G.party.includes(d)){const q=window.artStats(d);if(q&&q.def)r.d=Math.round(r.d*(1-Math.min(.6,q.def/100)))}}}catch(e){}return r}}
 // ===== 어메이징 큐브: 이탈 옵션 · 이전/이후 비교 =====
 const AB_OUT=.04;
-function aRollX(g,n){const o=aRoll(g,lineN(n));for(let i=0;i<o.length;i++)if(R()<AB_OUT){const mx=ARNG[Math.min(3,g)][1];o[i][1]=ri(mx+1,Math.ceil(mx*1.4))}return o}
-const aIsOut=(v,g)=>v>ARNG[Math.min(3,g)][1];
-window.ART_API={aRoll,aRollX,aNew,AI,aName,aIc,AGR,AGC,ARNG,AOPT,aIsOut,aN};   // 11월 27일: 큐브 창 · 교육에서 아티팩트도 돌리기
-const aT2=(x,g,i)=>lnS(i)+aT(x)+(aIsOut(x[1],g)?' ✨이탈':'');
+function aRollX(g,n){const o=aRoll(g,lineN(n));for(let i=0;i<o.length;i++)if(R()<AB_OUT){const mx=aMx(o[i][0],g);o[i][1]=ri(mx+1,Math.ceil(mx*1.4))}return o}
+const aIsOut=(v,g,k)=>v>aMx(k,g);
+window.ART_API={aRoll,aRollX,aNew,AI,aName,aIc,AGR,AGC,ARNG,AOPT,aIsOut,aN,aMx};   // 11월 27일: 큐브 창 · 교육에서 아티팩트도 돌리기
+const aT2=(x,g,i)=>lnS(i)+aT(x)+(aIsOut(x[1],g,x[0])?' ✨이탈':'');
 // 이 아티팩트의 옵션을 o 로 바꿨다고 치고, 그 포켓몬이 낀 아티팩트 합계 (안 낀 아티팩트면 혼자 값)
 function aSumWith(id,o){const A=AI(),a=A[id],ow=aOwner(id),L=ow?aEns(ow.m):[a],t={boss:0,norm:0,tatk:0,tdmg:0,vamp:0,hp:0,def:0,ign:0,elem:0};
   for(const x of L)for(const [k,v] of (x===a?o:x.o))if(k in t)t[k]+=v;return t}
@@ -11209,7 +11211,7 @@ async function aAuto(id){const a=AI()[id];if(AXB||!a||!window.cubeAuto)return;AX
 async function aCube(kind,id){const a=AI()[id];if(AXB||!a||!(G.bag[kind]>0))return;
   AXB=1;try{G.bag[kind]--;const og=a.g,ok0=a.k,oo=a.o.map(x=>x.slice()),old=a.o.map((x,i)=>aT2(x,og,i)),rt=kind==='cube7'?[.14,.07,.04,0]:kind==='cube5'?[.13,.06,.03,0]:[.12,.05,.02,0];const up=R()<rt[a.g];if(up){a.g=Math.min(3,a.g+1);a.k=ri(0,10)}a.o=kind==='cube7'?aRollX(a.g,oo.length):aRoll(a.g,oo.length);if(kind!=='cube7')G.artDex[a.g+'_'+a.k]=1;save();await aFx(null,0,kind,a,up,og,old);
     if(kind==='cube7'){// 한 번에 하나씩 · 이전 / 이후 고르기 (둘 다 무료) · 얼마나 세지는지 같이 보여 줘요
-      const hh=(g,o,k)=>'<b style="color:'+AGC[g]+'">'+AGR[g]+'</b> <small>'+((ANM[g]||ANM[0])[k|0]||'')+'</small><ul style="margin:4px 0;padding-left:18px">'+o.map((x,i)=>'<li'+lnSt(i)+'>'+(aIsOut(x[1],g)?'<b style="color:#ff7ad9">'+aT2(x,g,i)+'</b>':aT2(x,g,i))+'</li>').join('')+'</ul>';
+      const hh=(g,o,k)=>'<b style="color:'+AGC[g]+'">'+AGR[g]+'</b> <small>'+((ANM[g]||ANM[0])[k|0]||'')+'</small><ul style="margin:4px 0;padding-left:18px">'+o.map((x,i)=>'<li'+lnSt(i)+'>'+(aIsOut(x[1],g,x[0])?'<b style="color:#ff7ad9">'+aT2(x,g,i)+'</b>':aT2(x,g,i))+'</li>').join('')+'</ul>';
       const ch=await ovBox('어느 옵션을 쓸래요?','<div style="display:flex;gap:12px"><div style="flex:1"><small>이전</small><br>'+hh(og,oo,ok0)+'</div><div style="flex:1"><small>이후</small><br>'+hh(a.g,a.o,a.k)+'</div></div>'+(a.o.length>oo.length?'<p style="margin:6px 0;color:#ffd21f"><b>✨ 능력치 줄이 하나 늘었어요! ('+oo.length+'줄 → '+a.o.length+'줄)</b></p>':'')+aCmp(id,oo),[{t:'이전 옵션 유지',v:'old'},{t:'이후 옵션 선택',main:1,v:'new'}]);
       if(ch==='old'){a.g=og;a.k=ok0;a.o=oo;save();toast('이전 옵션으로 되돌렸어요')}else{G.artDex[a.g+'_'+a.k]=1;save();if(a.o.length>oo.length)toast('✨ 능력치 줄이 하나 늘었어요! ('+a.o.length+'줄)')}}}finally{AXB=0}
   aRe()}
@@ -12556,7 +12558,7 @@ const css=document.createElement('style');css.textContent=`
 const $=id=>document.getElementById(id);
 // 옵션: [키, 이름, 뽑힐 비율, 등급별 범위(레어 · 에픽 · 유니크 · 레전드리)]
 const EOPT=[['atk','공격력',8,[[3,5],[5,8],[8,11],[11,14]]],['boss','보스 공격력',6,[[5,10],[10,15],[15,25],[25,35]]],['norm','일반 공격력',10,[[5,10],[10,15],[15,25],[25,35]]],
- ['tdmg','총데미지',5,[[2,4],[4,7],[7,10],[10,13]]],['ign','방어력 무시',4,[[0,0],[0,0],[6,9],[9,12]]],['crt','크리티컬 확률',12,[[2,4],[4,6],[6,8],[8,10]]],
+ ['tdmg','총데미지',5,[[2,4],[4,7],[7,10],[10,13]]],['ign','방어력 무시',4,[[0,0],[0,0],[8,13],[15,22]]],['crt','크리티컬 확률',12,[[2,4],[4,6],[6,8],[8,10]]],
  ['cdm','크리티컬 데미지',12,[[5,10],[10,15],[15,20],[20,25]]],['hp','체력',14,[[3,6],[6,9],[9,12],[12,15]]],['def','방어력',14,[[3,6],[6,9],[9,12],[12,15]]]];
 const PREM=['atk','boss','tdmg','ign'];   // 좋은 옵션은 두 줄째부터 아주 드물게(8%) · 방어력 무시는 유니크 줄부터
 const GR=['레어','에픽','유니크','레전드리'],GC=['#4aa4ff','#a35ae8','#f0b020','#3ad66a'];
@@ -12638,9 +12640,9 @@ function ignGuide(o0){if(!G)return;const M=myOff(o0||{}),d=DIFF();
    <div class="igs"><h4>상대마다 필요한 방무</h4><p>데미지 = 1 − 방어율 × (1 − 내 방무). 방무가 모자라면 데미지가 반토막 나거나 거의 안 들어가요 (최소 5%).</p>
     <table class="igt"><tr><th>상대</th><th>방어율</th><th>데미지 50%</th><th>데미지 80%</th><th>지금 내 데미지</th><th>크리 저항</th></tr>${rows}</table></div>
    <div class="igs"><h4>방어력 무시 올리는 방법</h4><ol>
-    <li><b>엠블럼 잠재옵션</b> · 메뉴 → 엠블럼 → 장착한 엠블럼의 잠재옵션을 <b>명장의 큐브</b>로 돌려서 <b>유니크</b>까지 올려요. 유니크 줄부터 방무가 나와요 (유니크 6~9% · 레전드리 9~12%).</li>
-    <li><b>무기 · 방패 잠재</b> · 장비 → 큐브에서 <b>무기 · 방패</b>를 <b>유니크</b>까지 올리면 <b>방어력 무시</b>(유니크 5~10% · 레전드리 10~15%)와 <b>보스 공격력</b>(유니크 10~20% · 레전드리 20~30%)이 나와요. 다른 부위(갑옷 · 망토 · 옷 · 머리 · 투구 · 신발)에서는 안 나와요.</li>
-    <li><b>아티팩트</b> · 각성 ★3 포켓몬부터 끼워요. 성유물 · 천공의 큐브로 <b>유니크</b>까지 올리면 방무가 나와요 (6~15%).</li>
+    <li><b>엠블럼 잠재옵션</b> · 메뉴 → 엠블럼 → 장착한 엠블럼의 잠재옵션을 <b>명장의 큐브</b>로 돌려서 <b>유니크</b>까지 올려요. 유니크 줄부터 방무가 나와요 (유니크 8~13% · 레전드리 15~22%).</li>
+    <li><b>무기 · 방패 잠재</b> · 장비 → 큐브에서 <b>무기 · 방패</b>를 <b>유니크</b>까지 올리면 <b>방어력 무시</b>(유니크 7~12% · 레전드리 15~22%)와 <b>보스 공격력</b>(유니크 10~20% · 레전드리 20~30%)이 나와요. 다른 부위(갑옷 · 망토 · 옷 · 머리 · 투구 · 신발)에서는 안 나와요.</li>
+    <li><b>아티팩트</b> · 각성 ★3 포켓몬부터 끼워요. 성유물 · 천공의 큐브로 <b>유니크</b>까지 올리면 방무가 나와요 (유니크 7~12% · 레전드리 15~22%).</li>
     <li>방무 · 보스 공격력 · 총데미지 · 공격력은 <b>한 줄은 잘 나와도 두 줄은 아주 드물어요</b>. 여러 곳에서 한 줄씩 모으는 게 빨라요.</li>
     <li><b>사냥용과 트레이너전용이 달라요</b> · 야생엔 일반 공격력, 트레이너 · 관장 · 월드보스엔 보스 공격력이 들어가요.</li></ol></div>
    <div class="igs"><h4>스위칭 템 (상황마다 바꿔 끼우기)</h4><ol><li><b>사냥할 때</b> · 일반 공격력 잠재 엠블럼 · 아티팩트를 끼워요. 사냥터는 방어율이 절반이라 방무가 조금만 있어도 돼요.</li><li><b>트레이너 · 관장 · 챔피언 · 월드보스</b> · 보스 공격력 + 방어력 무시 잠재 엠블럼으로 바꿔 끼워요. 크리티컬 저항이 높아서 크리티컬 확률도 더 필요해요.</li><li>엠블럼마다 잠재옵션이 따로라, <b>사냥용 · 보스용 엠블럼을 하나씩</b> 돌려 두면 끼우기만 하면 돼요.</li></ol></div>
@@ -12662,7 +12664,7 @@ const AP=()=>window.ART_API||null;
 const hTgt=k=>{if(!k)return null;const i=k.indexOf(':'),ty=k.slice(0,i),id=k.slice(i+1);
   if(ty==='eq'){const key=G.me&&G.me.eq&&G.me.eq[id];if(!key)return null;const it=gItem(key);return{k,ty,id,key,g:it.g,o:it.o,set:(g,o)=>{it.g=g;it.o=o},nm:gNm(key),html:1,sub:ME_KO[id]+(GWS.includes(id)?' · 방무·보공':''),ic:gTh(key,48,60),nmO:goN,mx:(kk,g)=>GRANGE[kk]?GRANGE[kk][Math.min(3,g)][1]:99}}
   if(ty==='emb'){const e=(window.EMB||[]).find(x=>x.id===id);if(!e||!(G.emb&&G.emb[id]))return null;const P=pot(id);return{k,ty,id,g:P.g,o:P.o,set:(g,o)=>{P.g=g;P.o=o},nm:e.n,sub:G.embEq===id?'장착 중':'엠블럼',ic:`<img src="${e.img}" alt="">`,nmO:eN,mx:(kk,g)=>{const x=EOPT.find(y=>y[0]===kk);return x?x[3][Math.min(3,g)][1]:99}}}
-  if(ty==='art'){const A=AP();if(!A)return null;const a=A.AI()[id];if(!a)return null;return{k,ty,id,g:a.g,o:a.o,set:(g,o)=>{if(g!==a.g){a.k=ri(0,10);G.artDex=G.artDex||{};G.artDex[g+'_'+a.k]=1}a.g=g;a.o=o},nm:A.aName(a),sub:'아티팩트',ic:`<img src="${A.aIc(a)}" alt="">`,nmO:A.aN,mx:(kk,g)=>A.ARNG[Math.min(3,g)][1]}}return null};
+  if(ty==='art'){const A=AP();if(!A)return null;const a=A.AI()[id];if(!a)return null;return{k,ty,id,g:a.g,o:a.o,set:(g,o)=>{if(g!==a.g){a.k=ri(0,10);G.artDex=G.artDex||{};G.artDex[g+'_'+a.k]=1}a.g=g;a.o=o},nm:A.aName(a),sub:'아티팩트',ic:`<img src="${A.aIc(a)}" alt="">`,nmO:A.aN,mx:(kk,g)=>A.aMx?A.aMx(kk,g):A.ARNG[Math.min(3,g)][1]}}return null};
 const cubeOf=t=>HC.find(x=>x[0]===t)||HC[1];
 const hIc=(t,cls)=>{const c=cubeOf(t);return `<img class="${cls||'hcic'}" src="${c[5]}" style="${c[6]?'filter:'+c[6]:''}" alt="">`};
 const hOpts=(o,T,g)=>`<ul class="hcop">${o.map(([k,v])=>{const out=T&&v>T.mx(k,g);return `<li class="${['ign','boss','tdmg','atk','tatk'].includes(k)?'pr':''}${out?' out':''}"><span>${T?T.nmO(k):k}${out?' <em>이탈</em>':''}</span><b>+${v}%</b></li>`}).join('')}</ul>`;
@@ -12684,7 +12686,7 @@ function hProb(){const C=cubeOf(CB.t);const rows=GRN.map((g,i)=>`<tr><td style="
   const er=EOPT.map(x=>`<tr><td>${x[1]}${PREM.includes(x[0])?' *':''}</td>${x[3].map(r=>`<td>${r[1]?r[0]+'~'+r[1]:'-'}</td>`).join('')}</tr>`).join('');
   ovBox(C[1]+' · 확률',`<div class="hcpb"><b>등급 UP 확률 (한 번 돌릴 때)</b><table><tr><th>지금</th><th>오르면</th><th>확률</th></tr>${rows}</table>${C[4]<3?'<p>수상한 큐브는 에픽까지만 올라가요.</p>':''}${C[8]?'<p><b>이전 / 이후 옵션 중에 골라요.</b> 줄마다 4% 확률로 등급 최대치를 넘는 <b style="color:#ff7ad9">이탈 옵션</b>이 나와요 (최대치의 1.4배까지).</p>':''}
    <p>${C[7]==='art'?'아티팩트 전용 큐브예요.':'장비 · 엠블럼 잠재옵션에 써요.'}</p>
-   <b>엠블럼 잠재옵션 수치 (레어 · 에픽 · 유니크 · 레전드리)</b><table><tr><th>옵션</th>${GRN.map((g,i)=>`<th style="color:${GRC[i]}">${g}</th>`).join('')}</tr>${er}</table><p>* 좋은 옵션(공격력 · 보스 공격력 · 총데미지 · 방어력 무시)은 두 줄째부터 8%만 나와요. 방어력 무시는 유니크 줄부터. 장비는 <b>무기 · 방패</b>에서만 방어력 무시(유니크 5~10% · 레전드리 10~15%)와 보스 공격력(유니크 10~20% · 레전드리 20~30%)이 나와요.</p></div>`,[{t:'닫기',main:1,v:1}])}
+   <b>엠블럼 잠재옵션 수치 (레어 · 에픽 · 유니크 · 레전드리)</b><table><tr><th>옵션</th>${GRN.map((g,i)=>`<th style="color:${GRC[i]}">${g}</th>`).join('')}</tr>${er}</table><p>* 좋은 옵션(공격력 · 보스 공격력 · 총데미지 · 방어력 무시)은 두 줄째부터 8%만 나와요. 방어력 무시는 유니크 줄부터. 장비는 <b>무기 · 방패</b>에서만 방어력 무시(유니크 7~12% · 레전드리 15~22%)와 보스 공격력(유니크 10~20% · 레전드리 20~30%)이 나와요.</p></div>`,[{t:'닫기',main:1,v:1}])}
 function hSlot(){const T=hTgt(CB.pick);if(!T||!fitT(CB.t,T))return `<div class="hcemp">아래에서 <b>${cubeOf(CB.t)[7]==='art'?'아티팩트':'장비 · 엠블럼'}</b>을 눌러<br>큐브 박스에 넣어요</div>`;
   let h=`<div class="hccard" style="--gc:${GRC[T.g]}"><div class="hcci">${T.ic}</div><div><small style="color:${GRC[T.g]}">${GRN[T.g]}</small><b>${T.html?T.nm:esc(T.nm)}</b><i>${T.sub}</i></div></div>`;
   if(CB.pend){const P=CB.pend;h+=`<div class="hccmp"><div><h5>이전</h5><small style="color:${GRC[P.og]}">${GRN[P.og]}</small>${hOpts(P.oo,T,P.og)}</div><div class="nw"><h5>이후${P.up?' <u>UP!</u>':''}</h5><small style="color:${GRC[P.ng]}">${GRN[P.ng]}</small>${hOpts(P.no,T,P.ng)}</div></div><div class="hcpk"><button id="hcKeep">이전 옵션 유지</button><button class="pri" id="hcTake">이후 옵션 선택</button></div>`}
