@@ -2124,7 +2124,9 @@ function tutStart(){W.tut={n:0};const o=document.createElement('div');o.style.cs
    '<div style="background:rgba(10,13,24,.88);border:4px solid #ffd23f;box-shadow:0 5px 0 #000;padding:10px 18px;text-align:center;color:#fff;font:900 16px Galmuri11,sans-serif;max-width:86vw"><div style="color:#ffd23f;font-size:20px;margin-bottom:4px">💨 구르기 연습</div>화면 아무 데나 손가락으로 <b style="color:#7dff8a">쓱!</b> 밀면 그 방향으로 굴러요<br><small style="opacity:.85">구르는 순간엔 공격을 피할 수 있어요 · 전투 전에 꼭 연습해요</small>'+
    '<div class="tutc" style="margin-top:6px;font-size:22px;color:#ffd23f">0 / '+TUTN+'</div></div>'+
    '<div style="position:relative;width:200px;height:70px;margin-top:10px"><div style="position:absolute;left:50%;top:6px;margin-left:-26px;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffe9a8);border:4px solid #1c2550;box-shadow:0 0 18px #ffd23f;animation:tutsw 1.2s ease-in-out infinite"></div></div>';
-  W.root.appendChild(o);W.tutEl=o}
+  W.root.appendChild(o);W.tutEl=o;
+  // 12/5: 건너뛰기 버튼 · 자동 전투면 4초 뒤 저절로 넘어가요 (예전엔 자동이 구르지 않아서 여기서 멈췄어요) · 직접 할 때도 25초 지나면 넘어가요
+  try{const sk=document.createElement('button');sk.textContent='건너뛰기';sk.style.cssText='pointer-events:auto;margin-top:8px;padding:8px 18px;border:3px solid #0b0f24;background:#e8e2d0;color:#1c2550;font:900 14px Galmuri11,sans-serif;box-shadow:0 3px 0 #0b0f24';const end=()=>{try{if(W&&W.tut&&W.tutEl===o){W.tut.n=TUTN-1;tutRoll()}}catch(e){}};sk.onclick=e=>{e.stopPropagation();end()};sk.addEventListener('pointerdown',e=>e.stopPropagation());o.appendChild(sk);setTimeout(()=>{try{if(W&&W.autoOn)end()}catch(e){}},4000);setTimeout(end,25000)}catch(e){}}
 function tutRoll(){if(!W.tut)return;W.tut.n++;const c=W.tutEl&&W.tutEl.querySelector('.tutc');if(c){c.textContent=W.tut.n+' / '+TUTN;c.style.animation='none';void c.offsetWidth;c.style.animation='tutpop .3s'}
   try{C.sfx&&C.sfx('tap')}catch(e){}
   if(W.tut.n>=TUTN){const el=W.tutEl;W.tut=null;if(c)c.innerHTML='완벽해요! 이제 싸워요! ⚔';try{C.sfx&&C.sfx('badge')}catch(e){}try{C.onRollTut&&C.onRollTut()}catch(e){}setTimeout(()=>{try{el.remove()}catch(e){}},1300)}}
