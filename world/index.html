@@ -182,9 +182,18 @@ function popMons(){for(const z of ZONES){if(z.town)continue;const area=(z.x1-z.x
 // ---------- 전투 ----------
 function dmg(a,d,mv){const A=stat(a),D=stat(d),phys=mv[3]===0;const at=phys?A[1]:A[3],df=phys?D[2]:D[4];const e=eff(mv[1],DEX[d.k][2]),stab=DEX[a.k][2].includes(mv[1])?1.5:1;
   const base=((2*a.lv/5+2)*mv[2]*at/Math.max(1,df))/50+2;return{d:Math.max(1,Math.floor(base*stab*e*(.85+R()*.15))),e}}
+// 기술마다 쿨타임 (위력이 셀수록 길어요) · 준비된 기술 중 제일 센 것 · 위력 80 이상은 범위 공격
+const mvCd=mv=>1.2+mv[2]/45;
+function pickMv(f,d){f.mcd=f.mcd||{};const L=DEX[f.m.k][4].filter(mv=>mv[2]>1);if(!L.length)return['몸통박치기','NORMAL',40,0];let b=null,bs=-1;for(const mv of L){if((f.mcd[mv[0]]||0)>NOWT)continue;const s=mv[2]*eff(mv[1],DEX[d.k][2])*(DEX[f.m.k][2].includes(mv[1])?1.5:1);if(s>bs){bs=s;b=mv}}
+  if(!b){b=L.reduce((a,x)=>x[2]<a[2]?x:a,L[0]);return b.concat('weak')}return b}
 function bestMv(a,d){const L=DEX[a.k][4];let b=L[0],bs=-1;for(const mv of L){const s=mv[2]*eff(mv[1],DEX[d.k][2])*(DEX[a.k][2].includes(mv[1])?1.5:1);if(s>bs){bs=s;b=mv}}return b}
 function fx(x,y,col,n,sp){for(let i=0;i<(n||8);i++){const a=R()*6.283,s=(sp||3)*(.4+R());FX.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1,life:.5+R()*.3,t:0,col,r:.08+R()*.08})}}
 function ftxt(x,y,t,col,big){TXT.push({x,y,t,col,big,life:big?1.4:.9,a:0})}
+function strike(f,e,mv,aoe){const col=TYC[mv[1]];FX.push({burst:1,x:e.x,y:e.y-.45,t:0,life:aoe?.55:.3,col,r:aoe?1.9:.7,ty:mv[1]});fx(e.x,e.y-.5,col,aoe?18:8,aoe?5:3);
+  if(mv[3]===0)FX.push({slash:1,x:e.x,y:e.y-.5,t:0,life:.25,col});
+  if(aoe){CAMSH=.18;for(const o of MON.slice())if(o!==e&&dist(o.x,o.y,e.x,e.y)<1.9){o.aggro=1;hitMon(f,o,[mv[0],mv[1],Math.round(mv[2]*.6),mv[3]],false)}}
+  hitMon(f,e,mv,false)}
+let CAMSH=0;
 function hitMon(att,tgt,mv,isWild){if(!tgt||tgt.m.hp<=0)return;const r=dmg(att.m,tgt.m,mv);tgt.m.hp=Math.max(0,tgt.m.hp-r.d);tgt.hit=.18;SFX.hit();fx(tgt.x,tgt.y-.5,TYC[mv[1]],7,3);
   ftxt(tgt.x,tgt.y-1.1,(r.e>1?'효과 굉장! ':r.e<1&&r.e>0?'':'')+'-'+r.d,isWild?'#ff8a8a':r.e>1?'#ffe14a':'#fff',r.e>1);
   if(tgt.m.hp<=0){if(isWild){fx(tgt.x,tgt.y-.4,'#fff',10,4);ftxt(tgt.x,tgt.y-1.5,nm(tgt.m)+' 쓰러짐','#ffb0b0')}else koWild(tgt,att)}}
@@ -270,7 +279,7 @@ function step(dt){NOWT+=dt;
   for(const e of MON){e.t-=dt;e.hit=Math.max(0,e.hit-dt);e.cd-=dt;if(e.catching)continue;const dp=dist(e.x,e.y,P.x,P.y);
     if(!e.aggro&&dp<3.6&&FOL.some(f=>f.m.hp>0))e.aggro=1;if(e.aggro&&dp>10)e.aggro=0;
     let tx=null,ty=null;
-    if(e.aggro){const tg=nearFol(e.x,e.y);if(tg){const d=dist(e.x,e.y,tg.x,tg.y);if(d>1.1){tx=tg.x;ty=tg.y}else if(e.cd<=0){e.cd=1.6+R()*.6;e.st='attack';e.at=.3;hitMon(e,tg,DEX[e.m.k][4][0],true);updParty()}}}
+    if(e.aggro){const tg=nearFol(e.x,e.y);if(tg){const d=dist(e.x,e.y,tg.x,tg.y);if(d>1.1){tx=tg.x;ty=tg.y}else if(e.cd<=0){e.cd=1.6+R()*.6;e.st='attack';e.at=.3;hitMon(e,tg,pickMv(e,tg.m).slice(0,4),true);updParty()}}}
     else if(e.t<=0){e.t=1.5+R()*2.5;if(R()<.6){e.wx=clamp(e.hx+(R()-.5)*8,1,W-2);e.wy=clamp(e.hy+(R()-.5)*8,2,H-3)}else e.wx=null}
     if(tx==null&&!e.aggro&&e.wx!=null){tx=e.wx;ty=e.wy;if(dist(e.x,e.y,tx,ty)<.2)e.wx=null}
     e.at=Math.max(0,(e.at||0)-dt);if(e.at<=0&&e.st==='attack')e.st='idle';
@@ -283,10 +292,11 @@ function step(dt){NOWT+=dt;
   FOL.forEach((f,i)=>{f.hit=Math.max(0,f.hit-dt);f.cd-=dt;f.at=Math.max(0,(f.at||0)-dt);const T=P.trail[Math.min(P.trail.length-1,11+i*11)]||[P.x,P.y,P.dir];
     let tx=T[0],ty=T[1];const alive=f.m.hp>0;
     const E=ENG&&MON.includes(ENG)?ENG:null;
-    if(alive&&E){const ENG=E;const mv=bestMv(f.m,ENG.m),far=mv[3]!==0;const want=far?3.2:1.0,d=dist(f.x,f.y,ENG.x,ENG.y);
+    if(alive&&E){const ENG=E;const mv=f.nmv&&f.nmv.e===ENG?f.nmv.mv:(f.nmv={e:ENG,mv:pickMv(f,ENG.m)}).mv,far=mv[3]!==0;const want=far?3.2:1.0,d=dist(f.x,f.y,ENG.x,ENG.y);
       if(d>want){const a=Math.atan2(f.y-ENG.y,f.x-ENG.x)+(i-1)*.7;tx=ENG.x+Math.cos(a)*want*.9;ty=ENG.y+Math.sin(a)*want*.9}else{tx=f.x;ty=f.y;f.dir=Math.abs(ENG.x-f.x)>Math.abs(ENG.y-f.y)?(ENG.x<f.x?1:2):(ENG.y<f.y?3:0)}
       if(d<=want+.3&&f.cd<=0&&!ENG.catching){const spd=stat(f.m)[5];f.cd=Math.max(.6,1.5-spd/250);f.st='attack';f.at=.3;
-        if(far){SHOT.push({x:f.x,y:f.y-.5,tx:ENG,col:TYC[mv[1]],mv,from:f,t:0})}else{hitMon(f,ENG,mv,false);FX.push({slash:1,x:ENG.x,y:ENG.y-.5,t:0,life:.25,col:TYC[mv[1]]})}}}
+        const weak=mv[4]==='weak';const m2=weak?[mv[0],mv[1],Math.round(mv[2]*.5),mv[3]]:mv;if(!weak){f.mcd[mv[0]]=NOWT+mvCd(mv);ftxt(f.x,f.y-1.3,mv[0],TYC[mv[1]],mv[2]>=80)}f.nmv=null;
+        if(far){SHOT.push({x:f.x,y:f.y-.5,tx:ENG,col:TYC[mv[1]],mv:m2,from:f,t:0,big:mv[2]>=80&&!weak,ty:mv[1]})}else{strike(f,ENG,m2,mv[2]>=80&&!weak)}}}
     const dx=tx-f.x,dy=ty-f.y,LL=Math.hypot(dx,dy);if(LL>.15){const s=Math.min(LL,(LL>3?7:4.8)*dt);f.x+=dx/LL*s;f.y+=dy/LL*s;if(!E||!alive)f.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?1:2):(dy<0?3:0);if(f.st!=='attack')f.st='walk'}else if(f.st!=='attack')f.st='idle';
     if(f.at<=0&&f.st==='attack')f.st='idle';
     if(LL>12){f.x=P.x;f.y=P.y}});
@@ -299,7 +309,7 @@ function step(dt){NOWT+=dt;
   // 모두 쓰러지면 센터로
   if(FOL.length&&FOL.every(f=>f.m.hp<=0)&&!BUSY){BUSY=true;setTimeout(()=>{const c=nearestCenter();const h=S.heal||(c?[c.door[0]+.5,c.door[1]+1.2]:[12,27]);P.x=h[0];P.y=h[1];P.path=null;for(const m of S.party)m.hp=Math.round(stat(m)[0]*.6);ENG=null;for(const e of MON)e.aggro=0;toast('모두 지쳐서 포켓몬센터로 돌아왔어요');BUSY=false;updParty();save()},1200)}
   // 투사체
-  for(const s of SHOT.slice()){s.t+=dt;const e=s.tx;if(!MON.includes(e)){SHOT.splice(SHOT.indexOf(s),1);continue}const dx=e.x-s.x,dy=e.y-.5-s.y,LL=Math.hypot(dx,dy);if(LL<.35){SHOT.splice(SHOT.indexOf(s),1);hitMon(s.from,e,s.mv,false);continue}const v=11*dt;s.x+=dx/LL*v;s.y+=dy/LL*v}
+  for(const s of SHOT.slice()){s.t+=dt;const e=s.tx;if(!MON.includes(e)){SHOT.splice(SHOT.indexOf(s),1);continue}const dx=e.x-s.x,dy=e.y-.5-s.y,LL=Math.hypot(dx,dy);if(LL<.35){SHOT.splice(SHOT.indexOf(s),1);strike(s.from,e,s.mv,s.big);continue}const v=(s.big?9:12)*dt;s.x+=dx/LL*v;s.y+=dy/LL*v;s.tr=s.tr||[];s.tr.unshift([s.x,s.y]);if(s.tr.length>(s.big?9:5))s.tr.pop()}
   for(const b of BALLS.slice()){b.t+=dt;if(b.t>=b.T){BALLS.splice(BALLS.indexOf(b),1);ballLand(b)}}
   for(const p of FX){p.t+=dt;if(p.vx!=null){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=6*dt}}FX=FX.filter(p=>p.t<p.life);
   for(const t of TXT){t.a+=dt}TXT=TXT.filter(t=>t.a<t.life);
@@ -312,7 +322,7 @@ function step(dt){NOWT+=dt;
 function nearFol(x,y){let b=null,bd=1e9;for(const f of FOL)if(f.m.hp>0){const d=dist(x,y,f.x,f.y);if(d<bd){bd=d;b=f}}return b}
 // ---------- 그리기 ----------
 function draw(){cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#1a120a';cx.fillRect(0,0,cv.width,cv.height);if(!MAPC)return;
-  CAM.x+=(P.x-CAM.x)*.18;CAM.y+=(P.y-CAM.y)*.18;const s=TS*Z*DPR;const ox=cv.width/2-CAM.x*s,oy=cv.height/2-CAM.y*s;
+  CAM.x+=(P.x-CAM.x)*.18;CAM.y+=(P.y-CAM.y)*.18;const s=TS*Z*DPR;CAMSH=Math.max(0,CAMSH-.016);const sh=CAMSH>0?(R()-.5)*CAMSH*30*DPR:0;const ox=cv.width/2-CAM.x*s+sh,oy=cv.height/2-CAM.y*s+sh;
   cx.imageSmoothingEnabled=false;cx.setTransform(Z*DPR,0,0,Z*DPR,ox,oy);cx.drawImage(MAPC,0,0);
   const vx0=CAM.x-VW/(2*TS*Z)-2,vx1=CAM.x+VW/(2*TS*Z)+2,vy0=CAM.y-VH/(2*TS*Z)-3,vy1=CAM.y+VH/(2*TS*Z)+3;const inV=(x,y)=>x>vx0&&x<vx1&&y>vy0&&y<vy1;
   // 떨어진 것 (빛)
@@ -334,8 +344,8 @@ function draw(){cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#1a120a';cx.fillRect(
   L.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
   // 볼 · 투사체 · 이펙트
   for(const b of BALLS){const u=b.t/b.T,e=b.e,x=(b.x+(e.x-b.x)*u)*TS,y=(b.y+(e.y-.5-b.y)*u)*TS-Math.sin(u*Math.PI)*20;const im=img(ITEM[b.k].img);if(im.complete)cx.drawImage(im,x-5,y-5,10,10)}
-  cx.save();cx.globalCompositeOperation='lighter';for(const s of SHOT){cx.fillStyle=s.col;cx.globalAlpha=.9;cx.beginPath();cx.arc(s.x*TS,s.y*TS,3.2,0,7);cx.fill();cx.globalAlpha=.35;cx.beginPath();cx.arc(s.x*TS,s.y*TS,6,0,7);cx.fill()}
-  for(const p of FX){const u=p.t/p.life;cx.globalAlpha=1-u;if(p.ring){cx.strokeStyle=p.col;cx.lineWidth=1.5;cx.beginPath();cx.ellipse(p.x*TS,p.y*TS,4+u*10,2+u*5,0,0,7);cx.stroke()}else if(p.slash){cx.strokeStyle=p.col;cx.lineWidth=3*(1-u);cx.beginPath();cx.arc(p.x*TS,p.y*TS,6+u*6,-2.4,-.6);cx.stroke()}else{cx.fillStyle=p.col;cx.fillRect(p.x*TS-1.5,p.y*TS-1.5,3,3)}}cx.restore();cx.globalAlpha=1;
+  cx.save();cx.globalCompositeOperation='lighter';for(const s of SHOT){const R0=s.big?5:3.2;(s.tr||[]).forEach((p,i,a)=>{cx.globalAlpha=.5*(1-i/a.length);cx.fillStyle=s.col;cx.beginPath();cx.arc(p[0]*TS,p[1]*TS,R0*(1-i/a.length*.6),0,7);cx.fill()});cx.fillStyle='#fff';cx.globalAlpha=.9;cx.beginPath();cx.arc(s.x*TS,s.y*TS,R0*.5,0,7);cx.fill();cx.fillStyle=s.col;cx.globalAlpha=.8;cx.beginPath();cx.arc(s.x*TS,s.y*TS,R0,0,7);cx.fill();cx.globalAlpha=.3;cx.beginPath();cx.arc(s.x*TS,s.y*TS,R0*2,0,7);cx.fill()}
+  for(const p of FX){const u=p.t/p.life;cx.globalAlpha=1-u;if(p.burst){const R1=p.r*TS*(.3+u*.9);cx.strokeStyle=p.col;cx.lineWidth=4*(1-u)+1;cx.beginPath();cx.ellipse(p.x*TS,p.y*TS+5,R1,R1*.5,0,0,7);cx.stroke();cx.globalAlpha=(1-u)*.45;cx.fillStyle=p.col;cx.beginPath();cx.ellipse(p.x*TS,p.y*TS+5,R1*.8,R1*.4,0,0,7);cx.fill()}else if(p.ring){cx.strokeStyle=p.col;cx.lineWidth=1.5;cx.beginPath();cx.ellipse(p.x*TS,p.y*TS,4+u*10,2+u*5,0,0,7);cx.stroke()}else if(p.slash){cx.strokeStyle=p.col;cx.lineWidth=3*(1-u);cx.beginPath();cx.arc(p.x*TS,p.y*TS,6+u*6,-2.4,-.6);cx.stroke()}else{cx.fillStyle=p.col;cx.fillRect(p.x*TS-1.5,p.y*TS-1.5,3,3)}}cx.restore();cx.globalAlpha=1;
   // 갈 곳
   if(P.path&&P.goal&&!P.auto){cx.strokeStyle='#ffe066';cx.globalAlpha=.5+.4*Math.sin(NOWT*6);cx.lineWidth=1.2;cx.beginPath();cx.ellipse(P.goal[0]*TS,P.goal[1]*TS,6,3,0,0,7);cx.stroke();cx.globalAlpha=1}
   // 떠오르는 글씨
