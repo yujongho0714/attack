@@ -28,17 +28,13 @@
   const _save=window.save;if(typeof _save==='function'){window.save=function(){const r=_save.apply(this,arguments);if(!tmr)tmr=setTimeout(()=>{tmr=0;snap()},1500);return r}}
   const _start=window.start;if(typeof _start==='function'){window.start=function(){const r=_start.apply(this,arguments);
     setTimeout(bestEq,3000);
+    setTimeout(askEq,12000);
     setTimeout(payBack,4500);
     try{logLoad('start');let out=restore(read());
       idbGet(K()).then(s=>{try{if(!s)return;const x=JSON.parse(s),more=restore(x);mergeH(read(),x);if(more.length){out=out.concat(more);done()}}catch(e){}});
       function done(){if(!out.length)return;try{_save()}catch(e){}snap();setTimeout(()=>{try{toast('예전 기록으로 돌아가 있던 잠재옵션을 되살렸어요: '+[...new Set(out)].join(', '))}catch(e){}},1500)}
       done()}catch(e){}
     return r}}
-  // 12/5 출결 앱 캐릭터를 다시 받아도 게임에서 끼던 장비(잠재옵션 높은 것)는 그대로 · 가진 옷은 합쳐요 (예전엔 통째로 바뀌어서 레전드리 장비가 빠졌어요)
-  if(typeof meApply==='function'){const _ma=meApply;meApply=async function(){const old=(typeof G!=='undefined'&&G&&G.me)?cp(G.me):null;const r=await _ma.apply(this,arguments);
-    try{if(r&&old&&G.me){const own=new Set([...(old.own||[]),...(G.me.own||[])]);G.me.own=[...own];const gr=k=>(((G.gear||{})[k]||{}).g|0);
-      for(const c in (old.eq||{})){const a=old.eq[c],b=G.me.eq[c];if(a&&(!b||gr(a)>gr(b)))G.me.eq[c]=a}try{MEFK=''}catch(e){}try{_save()}catch(e){}try{meBuild()}catch(e){}}}catch(e){}return r}}
-  // 한 번만: 부위마다 가진 장비 중 잠재옵션이 더 높은 게 있으면 그걸 끼워 줘요 (빠져 버린 레전드리 장비 되찾기)
   // 12/5 밤: 「더 높은 장비로 바꿔 끼우기」는 아이가 고른 장비를 바꿔 버려서 뺐어요 → 바뀐 것은 원래 끼던 장비로 되돌려요
   // (게임을 켤 때 남긴 기록(pka-svlog)의 eg = 그때 끼던 장비. 바꿔 끼우기 전에 남은 첫 기록을 써요)
   function bestEq(){try{if(typeof G==='undefined'||!G||!G.me||!G.me.eq)return;G.flags=G.flags||{};if(!G.flags.eqBest1205||G.flags.eqUndo1205)return;
@@ -55,6 +51,15 @@
     G.flags.cubeComp1205=1;if(n){const q=n*100;G.bag=G.bag||{};G.bag.cube3=(G.bag.cube3||0)+q;G.flags.cubeCompN=q;setTimeout(()=>{try{toast('장비 옵션이 잘못 바뀐 것에 대한 배상: 카오스 큐브 '+q+'개를 가방에 넣었어요 (장비 '+n+'개 × 100)')}catch(e){}},4000)}
     try{_save()}catch(e){}}catch(e){}}
   setTimeout(payBack,9000);
+  // 12/5 밤: 선물 링크 때문에 빠져 버린 레전드리 장비 → 아이에게 한 번만 물어보고 다시 끼워요 (멋대로 바꾸지 않아요)
+  //  후보: 예전에 「끼고 있을 때 레전드리 공지」가 났던 장비(annSeen)인데 지금은 가방에 있고, 그 부위에 낀 장비는 레전드리보다 낮을 때
+  function askEq(){try{if(typeof G==='undefined'||!G||!G.me||!G.me.eq||!G.gear||typeof itAsk!=='function')return;G.flags=G.flags||{};if(G.flags.eqAsk1205)return;
+    if((typeof SCENE!=='undefined'&&SCENE!=='over')||(typeof DLG!=='undefined'&&DLG.on)||document.querySelector('#gAsk,.panel.on,#svLock')){setTimeout(askEq,7000);return}
+    const T=new Set([...(G.gtrash||[]).map(x=>x.k),...(G.gsold||[])]),best={};
+    for(const k of (G.me.own||[])){if(T.has(k))continue;const P=G.gear[k];if(!P||P.g<3||!(G.annSeen&&G.annSeen['eq:'+k]))continue;const c=String(k).split(':')[0],cur=G.me.eq[c];if(cur===k)continue;if(cur&&(((G.gear[cur]||{}).g)|0)>=3)continue;if(!best[c])best[c]=k}
+    const cs=Object.keys(best);G.flags.eqAsk1205=1;try{_save()}catch(e){}if(!cs.length)return;const ko=c=>(typeof ME_KO!=='undefined'&&ME_KO[c])||c;
+    itAsk('예전에 끼던 <b>레전드리 장비</b>가 가방에 있어요<br>'+cs.map(ko).join(' · '),'선물 링크를 열 때 장비가 바뀌던 문제를 고쳤어요. 다시 끼울까요?',async()=>{for(const c of cs)G.me.eq[c]=best[c];try{MEFK=''}catch(e){}try{_save()}catch(e){}try{await meBuild()}catch(e){}try{toast('레전드리 장비를 다시 꼈어요: '+cs.map(ko).join(', '))}catch(e){}})}catch(e){}}
+  setTimeout(askEq,15000);
   setTimeout(bestEq,8000);
   // 다른 아이들도: 채팅 서버에 남은 「○○ 님의 ○○ 엠블럼 잠재옵션이 레전드리!」 공지(그 아이 계정 번호로 남아요)를 찾아서,
   // 지금 그 엠블럼이 레전드리보다 낮으면 레전드리로 되살려요 (다른 기기에서 만든 것도). 하루 한 번 · 인터넷 될 때만.
@@ -74,5 +79,5 @@
   // 전투 중이거나 인터넷이 없으면 1분 뒤 다시 (예전엔 한 번만 해서 놓치는 일이 있었어요)
   async function chatLoop(){let r='later';try{r=await chatFix()}catch(e){}if(r==='later'||!(typeof G!=='undefined'&&G&&G.flags&&G.flags.potChat2))setTimeout(chatLoop,60000)}
   setTimeout(chatLoop,20000);
-  window.PKGUARD={chatFix,snap,read,bestEq,restore,payBack,log:()=>{try{return JSON.parse(localStorage.getItem('pka-svlog')||'[]')}catch(e){return []}}};
+  window.PKGUARD={chatFix,snap,read,bestEq,restore,payBack,askEq,log:()=>{try{return JSON.parse(localStorage.getItem('pka-svlog')||'[]')}catch(e){return []}}};
 })();
