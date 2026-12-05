@@ -1992,7 +1992,14 @@ const isNight=()=>{const h=new Date().getHours();return h>=19||h<6};
 {const _b=battle;battle=async function(o){o=Object.assign({},o);if(o.gym)o.bg=GYMBG[o.gym-1];if(!o.bg||o.bg==='town')o.bg=o.trainer?'city':'meadow';if(!o.trainer&&isNight()&&(o.bg==='meadow'||o.bg==='forest'))o.bg='night';
   BS.wx=pickWx(o);BS.wxT=0;BS.wxP=[];
   // 상대 체력 (난이도·트레이너·관장일수록 튼튼)
-  const hx=DHX[DIFF()]*(o.gym?1.35:o.trainer?1.15:1);const dx=DDEF[DIFF()]*(o.gym?1.2:o.trainer?1.1:1);try{const fr=window.dfrOf(o),cr=window.crrOf(o);for(const f of o.foes||[]){f.dfr=fr;f.crr=cr}}catch(e){}if((hx>1||dx>1)&&!o.wb)for(const f of o.foes){f.hpx=(f.hpx||1)*hx;f.dfx=(f.dfx||1)*dx;f.hp=stOf(f)[0]}return _b(o)}}
+  const hx=DHX[DIFF()]*(o.gym?1.35:o.trainer?1.15:1);const dx=DDEF[DIFF()]*(o.gym?1.2:o.trainer?1.1:1);try{const fr=window.dfrOf(o),cr=window.crrOf(o);for(const f of o.foes||[]){f.dfr=fr;f.crr=cr}}catch(e){}// 12/6 하계부터 보스전만 세게 (관장 · 사천왕 · 챔피언) · 야생 · 일반 트레이너 · 수련생은 그대로
+  //  근거: 하계 권장 전투력의 2배 팀이 3번 관장을 자동으로 57초 · 피해 없이 이김 (써밋 팀 재현 시험) → 보스 체력 · 공격만 올려 긴장감
+  let bhx=1,bak=1;try{const d=DIFF();if(d>=8&&!o.wb){const t=String(o.trainer||'');const c=/수련생/.test(t)?'':/챔피언|기라티나|아르세우스/.test(t)?'champ':/사천왕/.test(t)||o.league?'elite':o.gym||/관장/.test(t)?'gym':'';const X=window.BOSSX[c];if(X){const up=d>=9?1.1:1;const key=d+'|'+t,ls=Math.min(4,((G.bossL||{})[key])|0),ez=1-.15*ls;   // 같은 보스에게 질 때마다 15%씩 풀려요 (최대 4번 · 이기면 원래대로)
+      bhx=Math.max(1,X[0]*up*ez);bak=Math.max(1,X[1]*ez);o.bossx=[bhx,bak];o._bk=key}}}catch(e){}
+  if((hx*bhx>1||dx>1||bak>1)&&!o.wb)for(const f of o.foes){f.hpx=(f.hpx||1)*hx*bhx;f.dfx=(f.dfx||1)*dx;if(bak>1)f.akx=(f.akx||1)*bak;f.hp=stOf(f)[0]}
+  if(o._bk){const r=_b(o);try{Promise.resolve(r).then(v=>{try{G.bossL=G.bossL||{};if(v==='lose'){G.bossL[o._bk]=((G.bossL[o._bk])|0)+1;if(G.bossL[o._bk]<=4)toast('다음에는 이 상대가 조금 약해져요 (질 때마다 15%)')}else if(v==='win')delete G.bossL[o._bk];save()}catch(e){}})}catch(e){}return r}
+  return _b(o)}}
+window.BOSSX={gym:[3,2.5],elite:[3.5,2.8],champ:[4,3]};   // [체력 배, 공격 배] · 명계부터 체력 ×1.1 더
 function wxDraw(dt){const w=BS.wx;if(!w||!BS.on)return;BS.wxT=(BS.wxT||0)+dt;const P=BS.wxP;cx.save();
   if(w==='rain'){cx.fillStyle='rgba(20,40,80,.08)';cx.fillRect(0,0,VW,VH);while(P.length<45)P.push({x:R()*VW*1.2,y:R()*VH,v:VH*(1.4+R())});cx.strokeStyle='rgba(190,215,255,.28)';cx.lineWidth=1.3;cx.beginPath();for(const p of P){p.y+=p.v*dt;p.x-=p.v*dt*.25;if(p.y>VH){p.y=-20;p.x=R()*VW*1.2}cx.moveTo(p.x,p.y);cx.lineTo(p.x+4,p.y-16)}cx.stroke()}
   else if(w==='snow'){cx.fillStyle='rgba(220,235,255,.05)';cx.fillRect(0,0,VW,VH);while(P.length<30)P.push({x:R()*VW,y:R()*VH,v:20+R()*40,r:1.5+R()*2.5,s:R()*6});cx.fillStyle='rgba(255,255,255,.5)';for(const p of P){p.y+=p.v*dt;p.x+=Math.sin(BS.wxT*1.5+p.s)*.4;if(p.y>VH){p.y=-5;p.x=R()*VW}cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill()}}
@@ -9731,6 +9738,7 @@ try{HUB.unshift({k:'dskin',n:'💥 데미지 스킨',d:'때릴 때 나오는 숫
 // ---------- 📢 업데이트 소식 ----------
 // 새 업데이트마다 맨 위에 하나씩 추가 (v를 올리면 다음에 켤 때 한 번 자동으로 보여 줘요)
 const NEWS=[
+ {v:2026120601,date:'12월 6일',t:'하계부터 보스전이 세졌어요',items:[{img:'',h:'관장 · 사천왕 · 챔피언만 세게',p:['하계 · 명계 · 디지털 월드의 <b>관장 · 사천왕 · 챔피언</b>이 세졌어요. 관장은 체력 3배 · 공격 2.5배, 사천왕은 3.5배 · 2.8배, 챔피언은 4배 · 3배예요 (명계부터 체력 조금 더).','<b>야생 포켓몬 · 일반 트레이너 · 수련생은 그대로</b>예요. 사냥은 편하게, 보스전만 긴장감 있게요.','같은 보스에게 지면 <b>질 때마다 15%씩 약해져요</b> (4번까지). 이기면 원래대로 돌아가요. 그래서 막혀서 못 가는 일은 없어요.']}]},
  {v:2026120517,date:'12월 5일 밤',t:'기록 백업',items:[{img:'',h:'기록을 여러 벌 보관해요',p:['예전에는 기록을 <b>한 벌만</b> 덮어써서, 뭔가 잘못 바뀌면 되살릴 방법이 없었어요.','이제 폰 안에 따로 <b>10분마다 한 벌(최근 1시간)</b>, <b>날마다 한 벌(최근 7일)</b>을 보관해요. 문제가 생기면 그때 기록으로 되돌릴 수 있어요.']}]},
  {v:2026120516,date:'12월 5일 밤',t:'교육 · 연습이 계속 뜨던 문제',items:[{img:'',h:'천계 교육 · 구르기 연습이 더는 안 막아요',p:['천계 교육이 <b>큐브 7종을 다 써야만</b> 끝나서, 골드가 없으면 못 끝내고 2초마다 계속 다시 떴어요 (명계까지 간 친구에게도 떴어요).','이제 <b>저절로는 안 떠요</b>. 전투의 <b>구르기 연습</b>도 건너뛰기가 생겼고, 자동 전투면 저절로 넘어가요. 선물(견습 엠블럼 · 연습용 아티팩트 · 큐브 7종 · 명장의 큐브 10개)은 그대로 받아요.','교육 중에 막혀 있던 친구는 끝난 걸로 해 주고 명장의 큐브 10개를 넣어 줬어요. 다시 보고 싶으면 <b>하는 방법 → 방어력 무시</b>에서 볼 수 있어요.','오른쪽 위 <b>도전 조건</b> 알림은 접어 두면 다음에 켜도 접힌 채로 있어요.']}]},
  {v:2026120515,date:'12월 5일 밤',t:'장비가 자꾸 바뀌던 문제 (진짜 원인)',items:[{img:'',h:'선물 링크를 열 때마다 장비가 바뀌었어요',p:['출결 앱에서 온 <b>선물 · 카드팩 링크</b>에는 내 캐릭터 정보가 같이 들어 있어요. 그래서 링크를 열 때마다 게임에서 끼던 장비가 <b>출결 앱 옷으로 통째로 바뀌었어요</b> (레전드리 장비가 빠진 것처럼 보였어요).','이제 처음 한 번만 그대로 입혀요. 그다음부터는 <b>새로 생긴 옷만 장비 가방에</b> 넣고, 끼던 장비는 안 바꿔요.','예전에 끼던 레전드리 장비가 가방에 있으면 <b>다시 끼울지 한 번 물어봐요</b>. 잠재옵션은 그대로 남아 있어요.']},{img:'',h:'도전 조건 알림',p:['조건을 거의 다 채웠는데도 「너무 낮아서 위험해요」라고 나오던 걸 고쳤어요. 90% 넘게 채웠으면 「거의 다 됐어요」라고 알려 줘요.']}]},
