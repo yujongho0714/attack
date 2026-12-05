@@ -9710,6 +9710,7 @@ try{HUB.unshift({k:'dskin',n:'💥 데미지 스킨',d:'때릴 때 나오는 숫
 // ---------- 📢 업데이트 소식 ----------
 // 새 업데이트마다 맨 위에 하나씩 추가 (v를 올리면 다음에 켤 때 한 번 자동으로 보여 줘요)
 const NEWS=[
+ {v:2026120505,date:'12월 5일',t:'카드팩에서 디지몬 빼기',items:[{img:'',h:'카드팩 · 합성 · 알에서 디지몬이 안 나와요',p:['포켓몬 카드팩 · 합성 · 알에서 디지몬이 섞여 나오던 걸 뺐어요.','디지몬은 디지털 월드 야생과 한정뽑기에서 만나요.']}]},
  {v:2026120504,date:'12월 5일',t:'기술 맞는 그림',items:[{img:'ui/fx2/dt_fire1.webp',h:'보통 기술도 디지털 테이머즈 이펙트',p:['위력 40 이상 기술이 맞으면 타입마다 디지털 테이머즈 폭발 그림이 나와요 (18타입 × 2종).','한 번에 6개까지만 나와서 렉이 안 걸려요.']}]},
  {v:2026120503,date:'12월 5일',t:'디지몬 선명하게 · 크기 맞추기',items:[{img:'',h:'디지몬 그림이 선명해졌어요',p:['디지몬 702마리의 서기 · 걷기 · 맞기 · 공격 그림을 원작 크기 그대로 다시 넣었어요. 예전엔 작게 줄였다가 키워서 도트가 깨져 보였어요.']},{img:'',h:'전투 크기',p:['포켓몬은 조금 작게(도트가 덜 깨지게), 듀얼리스트는 몸이 작아 보여서 크게 바꿨어요.']}]},
  {v:2026120502,date:'12월 5일',t:'디지몬 원작 공격 모션',items:[{img:'',h:'디지몬이 원작처럼 싸워요',p:['디지몬 642마리가 디지털 테이머즈 원작 공격 그림을 <b>원래 크기</b>로 써요.','<b>일격</b>: 몸이 날아가 상대를 꿰뚫고 돌아와요 · <b>비기 · 필살기</b>: 모은 덩어리(가이아 포스 같은)를 던져요.','일반~전설 디지몬은 일격 · 비기, 한정 디지몬은 필살기까지 (위력도 더 세요).']},{img:'stages/g_01.webp',h:'디지털 월드 전투 바닥',p:['위에서 내려다보는 그 구역의 땅으로 바뀌었어요.']}]},
@@ -11593,7 +11594,7 @@ const startMs=()=>{const m=/^(\d+)-(\d+)-(\d+)/.exec((SCH&&SCH.start)||'');retur
 const wkOff=()=>{try{return(typeof opAny==='function'&&opAny())?(+LS.get('nc-wk-off',0)||0):0}catch(e){return 0}};
 function ncWeek(){const s=startMs();if(isNaN(s))return -1;return Math.floor((Date.now()-s)/WEEK)+wkOff()}
 // 등급 뽑기(카드팩 · 합성)에 들어가도 되는 신캐: 출시 주가 지난 것만
-window.NCPK=d=>{if(d>=20000&&d<21000&&(RARP[d]|0)<=3)return true;const x=IDX[d];return !!x&&x.i<ncWeek()};   // 12/4 디지몬은 일반~전설까지 카드팩 · 합성 · 알에서 언제나 나와요 (신화 이상은 한정뽑기)
+window.NCPK=d=>{const x=IDX[d];return !!x&&x.i<ncWeek()};   // 12/5 디지몬은 카드팩 · 합성 · 알에 안 섞여요 (디지털 월드 야생 · 한정뽑기로만)
 window.NCREL=d=>{const x=IDX[d];return !!x&&x.i<=ncWeek()};window.NCINFO={sch:()=>SCH,week:ncWeek,start:startMs,idx:d=>IDX[d]};   // 11B 한정판 도감: 출시된(이번 주 포함) 신캐
 {const _r=rpoolInit;rpoolInit=function(){const w=ncWeek();if(!RPOOL.ok||RPOOL._ncw!==w){RPOOL.ok=0;RPOOL.P=RPOOL.P.map(()=>[]);RPOOL.M=RPOOL.M.map(()=>[])}const r=_r.apply(this,arguments);RPOOL._ncw=w;return r}}
 {const _l=loadPool;loadPool=async function(...a){const r=await _l.apply(this,a);try{await schLoad();RPOOL.ok=0;RPOOL.P=RPOOL.P.map(()=>[]);RPOOL.M=RPOOL.M.map(()=>[])}catch(e){}return r}}
