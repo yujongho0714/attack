@@ -8,28 +8,40 @@
   function idb(k,v){try{const r=indexedDB.open('pka-hw',1);r.onupgradeneeded=()=>{try{r.result.createObjectStore('s')}catch(e){}};r.onsuccess=()=>{try{const db=r.result,tx=db.transaction('s','readwrite');tx.objectStore('s').put(v,k);tx.oncomplete=()=>db.close()}catch(e){}}}catch(e){}}
   function idbGet(k){return new Promise(res=>{try{const r=indexedDB.open('pka-hw',1);r.onupgradeneeded=()=>{try{r.result.createObjectStore('s')}catch(e){}};r.onerror=()=>res(null);r.onsuccess=()=>{try{const db=r.result,q=db.transaction('s','readonly').objectStore('s').get(k);q.onsuccess=()=>{db.close();res(q.result||null)};q.onerror=()=>{db.close();res(null)}}catch(e){res(null)}}}catch(e){res(null)}})}
   const cp=o=>JSON.parse(JSON.stringify(o));
-  function read(){try{return JSON.parse(localStorage.getItem(K())||'null')||{e:{},a:{}}}catch(e){return {e:{},a:{}}}}
-  function mergeH(h,x){if(!x)return h;for(const t of ['e','a'])for(const id in (x[t]||{})){const v=x[t][id];if(!h[t][id]||v[0]>h[t][id][0])h[t][id]=v}return h}
+  function read(){try{const h=JSON.parse(localStorage.getItem(K())||'null')||{e:{},a:{}};h.g=h.g||{};return h}catch(e){return {e:{},a:{},g:{}}}}
+  function mergeH(h,x){if(!x)return h;for(const t of ['e','a','g'])for(const id in (x[t]||{})){h[t]=h[t]||{};const v=x[t][id];if(!h[t][id]||v[0]>h[t][id][0])h[t][id]=v}return h}
   // 지금 기록에서 높은 등급(에픽 이상)만 뽑아 「가장 높았던 것」과 합치기
   function snap(){if(typeof G==='undefined'||!G)return;const h=read();let ch=0;
     try{for(const id in (G.embPot||{})){const P=G.embPot[id];if(P&&P.g>=1&&(!h.e[id]||P.g>h.e[id][0]||(P.g===h.e[id][0]&&JSON.stringify(P.o)!==JSON.stringify(h.e[id][1])))){h.e[id]=[P.g,cp(P.o)];ch=1}}}catch(e){}
     try{const A=G.arts||{};for(const id in A){const a=A[id];if(a&&a.g>=1&&(!h.a[id]||a.g>h.a[id][0]||(a.g===h.a[id][0]&&JSON.stringify(a.o)!==JSON.stringify(h.a[id][1])))){h.a[id]=[a.g,cp(a.o),a.k];ch=1}}}catch(e){}
+    try{h.g=h.g||{};for(const key in (G.gear||{})){const P=G.gear[key];if(P&&P.g>=1&&P.o&&(!h.g[key]||P.g>h.g[key][0]||(P.g===h.g[key][0]&&JSON.stringify(P.o)!==JSON.stringify(h.g[key][1])))){h.g[key]=[P.g,cp(P.o)];ch=1}}}catch(e){}   // 12/5 장비 잠재옵션도
     if(!ch)return;const s=JSON.stringify(h);try{localStorage.setItem(K(),s)}catch(e){}idb(K(),s)}
   const GRN=['레어','에픽','유니크','레전드리'];
   function restore(h){if(typeof G==='undefined'||!G||!h)return 0;const out=[];
     try{for(const id in (h.e||{})){const [g,o]=h.e[id];if(!(G.emb&&G.emb[id]))continue;G.embPot=G.embPot||{};const P=G.embPot[id];if(!P||P.g<g){G.embPot[id]={g,o:cp(o)};const e=(window.EMB||[]).find(x=>x.id===id);out.push((e?e.n:'엠블럼')+' '+GRN[g]);if(g>=3){G.annSeen=G.annSeen||{};G.annSeen['em:'+id]=1}}}}catch(e){}
     try{const A=G.arts||{};for(const id in (h.a||{})){const [g,o,k]=h.a[id];const a=A[id];if(!a||a.g>=g)continue;a.g=g;a.o=cp(o);if(k!=null)a.k=k;out.push('아티팩트 '+GRN[g]);if(g>=3){G.annSeen=G.annSeen||{};G.annSeen['ar:'+id]=1}}}catch(e){}
+    try{const KO={weapon:'무기',shield:'방패',hat:'머리',hair:'머리',coat:'옷',top:'갑옷',shoes:'신발'};for(const key in (h.g||{})){const [g,o]=h.g[key];G.gear=G.gear||{};const P=G.gear[key];if(P&&P.g>=g)continue;if(!P&&!((G.me&&G.me.own)||[]).includes(key))continue;if((G.gsold||[]).includes(key))continue;G.gear[key]={g,o:cp(o)};const c=String(key).split(':')[0];out.push(((typeof ME_KO!=='undefined'&&ME_KO[c])||KO[c]||'장비')+' '+GRN[g]);if(g>=3){G.annSeen=G.annSeen||{};G.annSeen['eq:'+key]=1}}}catch(e){}
     return out}
   function logLoad(src){try{const L=JSON.parse(localStorage.getItem('pka-svlog')||'[]');const ep={};for(const id in (G.embPot||{}))ep[id]=G.embPot[id].g;
-    L.push({at:Date.now(),src,n:nm(),t:G.t||0,lb:G.lbN||0,ep});while(L.length>30)L.shift();localStorage.setItem('pka-svlog',JSON.stringify(L))}catch(e){}}
+    const eg={};try{for(const c in ((G.me&&G.me.eq)||{})){const k=G.me.eq[c];eg[c]=k+'/'+(((G.gear||{})[k]||{}).g|0)}}catch(e){}L.push({at:Date.now(),src,n:nm(),t:G.t||0,lb:G.lbN||0,ep,eg});while(L.length>30)L.shift();localStorage.setItem('pka-svlog',JSON.stringify(L))}catch(e){}}
   let tmr=0;
   const _save=window.save;if(typeof _save==='function'){window.save=function(){const r=_save.apply(this,arguments);if(!tmr)tmr=setTimeout(()=>{tmr=0;snap()},1500);return r}}
   const _start=window.start;if(typeof _start==='function'){window.start=function(){const r=_start.apply(this,arguments);
+    setTimeout(bestEq,3000);
     try{logLoad('start');let out=restore(read());
       idbGet(K()).then(s=>{try{if(!s)return;const x=JSON.parse(s),more=restore(x);mergeH(read(),x);if(more.length){out=out.concat(more);done()}}catch(e){}});
       function done(){if(!out.length)return;try{_save()}catch(e){}snap();setTimeout(()=>{try{toast('예전 기록으로 돌아가 있던 잠재옵션을 되살렸어요: '+[...new Set(out)].join(', '))}catch(e){}},1500)}
       done()}catch(e){}
     return r}}
+  // 12/5 출결 앱 캐릭터를 다시 받아도 게임에서 끼던 장비(잠재옵션 높은 것)는 그대로 · 가진 옷은 합쳐요 (예전엔 통째로 바뀌어서 레전드리 장비가 빠졌어요)
+  if(typeof meApply==='function'){const _ma=meApply;meApply=async function(){const old=(typeof G!=='undefined'&&G&&G.me)?cp(G.me):null;const r=await _ma.apply(this,arguments);
+    try{if(r&&old&&G.me){const own=new Set([...(old.own||[]),...(G.me.own||[])]);G.me.own=[...own];const gr=k=>(((G.gear||{})[k]||{}).g|0);
+      for(const c in (old.eq||{})){const a=old.eq[c],b=G.me.eq[c];if(a&&(!b||gr(a)>gr(b)))G.me.eq[c]=a}try{MEFK=''}catch(e){}try{_save()}catch(e){}try{meBuild()}catch(e){}}}catch(e){}return r}}
+  // 한 번만: 부위마다 가진 장비 중 잠재옵션이 더 높은 게 있으면 그걸 끼워 줘요 (빠져 버린 레전드리 장비 되찾기)
+  function bestEq(){try{if(typeof G==='undefined'||!G||!G.me||!G.me.eq||!G.gear)return;G.flags=G.flags||{};if(G.flags.eqBest1205)return;G.flags.eqBest1205=1;const out=[];const T=new Set([...(G.gtrash||[]).map(x=>x.k),...(G.gsold||[])]);
+    for(const k of (G.me.own||[])){if(T.has(k))continue;const P=G.gear[k];if(!P||P.g<2)continue;const c=String(k).split(':')[0],cur=G.me.eq[c],cg=cur?(((G.gear[cur]||{}).g)|0):-1;if(P.g>cg){G.me.eq[c]=k;out.push(c)}}
+    if(out.length){try{MEFK=''}catch(e){}try{_save()}catch(e){}try{meBuild()}catch(e){}snap();setTimeout(()=>{try{toast('잠재옵션이 더 높은 장비를 다시 끼웠어요: '+out.map(c=>(typeof ME_KO!=='undefined'&&ME_KO[c])||c).join(', '))}catch(e){}},2500)}else{try{_save()}catch(e){}}}catch(e){}}
+  setTimeout(bestEq,8000);
   // 다른 아이들도: 채팅 서버에 남은 「○○ 님의 ○○ 엠블럼 잠재옵션이 레전드리!」 공지(그 아이 계정 번호로 남아요)를 찾아서,
   // 지금 그 엠블럼이 레전드리보다 낮으면 레전드리로 되살려요 (다른 기기에서 만든 것도). 하루 한 번 · 인터넷 될 때만.
   async function chatFix(){try{if(typeof G==='undefined'||!G||!G.pid||!navigator.onLine||typeof chQuery!=='function')return;
@@ -44,5 +56,5 @@
     if(out.length){snap();try{_save()}catch(e){}try{toast('예전에 레전드리였던 엠블럼을 되살렸어요: '+[...new Set(out)].join(', '))}catch(e){}}else{try{_save()}catch(e){}}
   }catch(e){}}
   setTimeout(chatFix,60000);
-  window.PKGUARD={chatFix,snap,read,log:()=>{try{return JSON.parse(localStorage.getItem('pka-svlog')||'[]')}catch(e){return []}}};
+  window.PKGUARD={chatFix,snap,read,bestEq,restore,log:()=>{try{return JSON.parse(localStorage.getItem('pka-svlog')||'[]')}catch(e){return []}}};
 })();
