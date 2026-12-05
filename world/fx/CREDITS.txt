@@ -1,0 +1,8 @@
+Animated effect strips in this folder were taken from the Leira PixelFX library (https://leira.studio) and repacked as horizontal sprite strips.
+
+Leira Studio (Ariel Janiuk) originals - (c) Leira Studio, free to use in any project per the author:
+  crystal (Save crystal), glint (Treasure glint), gate (Warp gate ring), vent (Lava vent)
+pixelfx.io - MIT, (c) 2026 Patch, (c) 2026 Hugo Duprez / Sprite Fusion (see LICENSE-pixelfx.txt):
+  implode, meteor, healaoe, brazier, flies, leaves (flies/leaves: background keyed out)
+OpenGameArt - CC0:
+  boom (ansimuz / Luis Zuno, Explosion 4), bolt, dark (ansimuz, Magic Pack 9), elec, ring, spark (CodeManu, Pixel FX), ice (Emcee Flesher, Simple FX), slash (tbbk, Sword slash)

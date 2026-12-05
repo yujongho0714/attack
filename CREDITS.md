@@ -19,6 +19,10 @@ This is an unofficial, non-commercial fan project made for the students of a tae
 - **기술 효과음**: Pokémon Reborn Team (PRSFX) · pokemonbattlegrounds (비상업 팬 사용)
 - **지도 · 캐릭터 그림 일부**: Zeak6464, JohtoBlaziken, NikNaks93, Lucidious89 님 등 (레조넌스 CREDITS에 적힌 분들)
 - **지도 타일 (오픈월드 초기판)**: Ninja Adventure Asset Pack — Pixel-boy, CC0
+- **움직이는 효과 그림 일부** (`world/fx/`): Leira PixelFX (https://leira.studio) 모음에서 가져옴
+  - Leira Studio (Ariel Janiuk) 오리지널 효과 — 제작자가 "모든 효과는 무료이며 어떤 프로젝트에도 쓸 수 있다"고 밝힘 (© Leira Studio)
+  - pixelfx.io 효과 — **MIT**, © 2026 Patch, © 2026 Hugo Duprez / Sprite Fusion (`world/fx/LICENSE-pixelfx.txt`)
+  - OpenGameArt 효과 — **CC0**: ansimuz (Luis Zuno), CodeManu, Emcee Flesher, tbbk
 - **글꼴**: Galmuri (SIL Open Font License 1.1)
 - **개발 참고 문서** (`tools/gamedev-skills/`): awesome-gamedev-agent-skills — Apache-2.0
 
