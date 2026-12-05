@@ -79,5 +79,21 @@
   // 전투 중이거나 인터넷이 없으면 1분 뒤 다시 (예전엔 한 번만 해서 놓치는 일이 있었어요)
   async function chatLoop(){let r='later';try{r=await chatFix()}catch(e){}if(r==='later'||!(typeof G!=='undefined'&&G&&G.flags&&G.flags.potChat2))setTimeout(chatLoop,60000)}
   setTimeout(chatLoop,20000);
+  // ===== 12/5 밤: 기록 백업 여러 벌 (예전엔 한 벌만 덮어써서, 잘못 바뀌면 되살릴 수 없었어요) =====
+  //  10분마다 한 벌씩 돌려 쓰는 6칸(최근 1시간) + 날마다 한 벌씩 7칸(최근 7일) · 폰 안 따로 보관함(IndexedDB pka-bak) · 기록과 별개
+  function bdb(){return new Promise(res=>{try{const r=indexedDB.open('pka-bak',1);r.onupgradeneeded=()=>{try{r.result.createObjectStore('s')}catch(e){}};r.onerror=()=>res(null);r.onsuccess=()=>res(r.result)}catch(e){res(null)}})}
+  const sum=()=>{try{return{lv:Math.max(0,...(G.party||[]).map(m=>m.lv||0)),n:(G.party||[]).length+(G.box||[]).length,money:G.money||0,df:(G.opt&&G.opt.diff)||0,bd:G.badges||0,lb:G.lbN||0,gear:Object.keys(G.gear||{}).filter(k=>G.gear[k]&&G.gear[k].g>=3).length}}catch(e){return{}}};
+  let bakT=0;
+  async function bakPut(force){try{if(typeof G==='undefined'||!G||!G.party||!G.party.length)return;const now=Date.now();if(!force&&now-bakT<60000)return;bakT=now;let str;try{str=JSON.stringify(G)}catch(e){return}
+    const db=await bdb();if(!db)return;const tx=db.transaction('s','readwrite'),st=tx.objectStore('s'),v={t:now,n:nm(),sum:sum(),s:str};
+    st.put(v,nm()+'|m'+(Math.floor(now/600000)%6));st.put(v,nm()+'|d'+(Math.floor((now+9*3600000)/86400000)%7));tx.oncomplete=()=>db.close();tx.onerror=()=>{try{db.close()}catch(e){}}}catch(e){}}
+  async function bakList(){try{const db=await bdb();if(!db)return[];return await new Promise(res=>{const out=[],st=db.transaction('s','readonly').objectStore('s'),rq=st.openCursor();rq.onsuccess=()=>{const c=rq.result;if(!c){db.close();res(out.filter(x=>x.n===nm()).sort((a,b)=>b.t-a.t));return}const v=c.value||{};out.push({k:c.key,t:v.t,n:v.n,sum:v.sum||{},len:(v.s||'').length});c.continue()};rq.onerror=()=>{db.close();res([])}})}catch(e){return[]}}
+  async function bakGet(k){try{const db=await bdb();if(!db)return null;return await new Promise(res=>{const rq=db.transaction('s','readonly').objectStore('s').get(k);rq.onsuccess=()=>{db.close();try{res(rq.result?JSON.parse(rq.result.s):null)}catch(e){res(null)}};rq.onerror=()=>{db.close();res(null)}})}catch(e){return null}}
+  // 되돌리기: 지금 기록도 먼저 백업해 두고(|pre) 그때 기록으로 바꿔요
+  async function bakRestore(k){const g=await bakGet(k);if(!g||!g.party)return false;try{const db=await bdb();if(db){const tx=db.transaction('s','readwrite');tx.objectStore('s').put({t:Date.now(),n:nm(),sum:sum(),s:JSON.stringify(G)},nm()+'|pre');await new Promise(r=>{tx.oncomplete=r;tx.onerror=r});db.close()}}catch(e){}
+    try{localStorage.setItem('pka-save:'+(G.name||'처음 기록'),JSON.stringify(g))}catch(e){}try{if(typeof svIdb==='function')svIdb('pka-save:'+(G.name||'처음 기록'),JSON.stringify(g))}catch(e){}return true}
+  setInterval(()=>{try{if(typeof SCENE==='undefined'||SCENE==='over')bakPut()}catch(e){}},600000);setTimeout(()=>bakPut(),45000);
+  document.addEventListener('visibilitychange',()=>{try{if(document.hidden)bakPut()}catch(e){}});
+  window.PKBAK={put:bakPut,list:bakList,get:bakGet,restore:bakRestore};
   window.PKGUARD={chatFix,snap,read,bestEq,restore,payBack,askEq,log:()=>{try{return JSON.parse(localStorage.getItem('pka-svlog')||'[]')}catch(e){return []}}};
 })();
