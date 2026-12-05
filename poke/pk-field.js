@@ -5,7 +5,7 @@
 // 모드: 턴제 · 어드벤처 · 오픈월드 (메뉴 → 설정 · 기본 탭 맨 위 「모드 고르기」) · 오픈월드에서만 보이는 야생 포켓몬
 (function(){try{
 const ON=()=>!!(G&&G.mode==='open');   // 오픈월드 모드일 때만
-const RO={};let pick=null;
+const RO={};let pick=null;window.__fieldRO=RO;
 // --- 풀숲 갑자기 만남 끄기 (필드 켜면) ---
 {const _a=afterStep;afterStep=function(){window.__fStep=1;try{return _a.apply(this,arguments)}finally{window.__fStep=0}}}
 {const _w=wild;wild=async function(A,kind){if(ON()&&window.__fStep&&!pick&&kind==='g')return;return _w.apply(this,arguments)}}
