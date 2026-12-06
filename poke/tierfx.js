@@ -309,5 +309,5 @@ function extraFront(c,cx,cy,sw,sh,k,ms){const C=XC[k];if(!C)return;const t=ms/10
   else{c.globalAlpha=.6+.3*Math.sin(t*3);c.fillStyle=C[1];star(c,cx,hy-sh*.02,Math.max(4,sw*.1))}
   c.restore()}
 function front(eng,c,S,x,y,sc,r,ms){const k=KEY[r];if(!k||!S||!S.meta)return;if(_fn>10)return;const q=box(S,x,y,sc);eng.drawFrontKi(c,q[0],q[1],q[2],q[3],k,ms);if(!KC.lite)try{extraFront(c,q[0],q[1],q[2],q[3],k,ms)}catch(e){}}
-window.TFX={KC,KEY,KiAura,spr,back,front,recolor,eng:()=>new KiAura()};
+window.TFX={KC,KEY,KiAura,spr,back,front,recolor,box,eng:()=>new KiAura()};
 })();
