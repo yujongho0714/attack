@@ -4,6 +4,8 @@
    원본: poke/index.html 의 FX2 · VFX · MV · SKFX (poke 를 고치면 이 파일도 다시 떼어 와요) */
 (function(){
 'use strict';
+// 12/7 PKFX.host(el): 그림판을 화면 전체가 아니라 그 요소 안에 깔아요 (돌려서 보여 주는 게임용). 안 부르면 예전처럼 화면 전체
+let HOST=null;const PW=()=>HOST?HOST.clientWidth:window.innerWidth,PH=()=>HOST?HOST.clientHeight:window.innerHeight;
 const TCOL={NORMAL:'#c8c0a0',FIRE:'#ff7a30',WATER:'#4aa8ff',ELECTRIC:'#ffd23f',GRASS:'#5bd060',ICE:'#8ff0ff',FIGHTING:'#e05030',POISON:'#b050e0',GROUND:'#d8a850',FLYING:'#a8c0ff',PSYCHIC:'#ff60b0',BUG:'#a8c020',ROCK:'#c0a060',GHOST:'#8060c0',DRAGON:'#8050ff',DARK:'#705848',STEEL:'#b8c8d8',FAIRY:'#ffa0d8'};
 const FX2=(()=>{const P=[],E=[],T=[];let shake=0,shakeP=8,stop=0,flash={a:0,c:'#fff'},tint=null;const GL={};
   function glow(c){if(GL[c])return GL[c];const s=64,cv=document.createElement('canvas');cv.width=cv.height=s;const g=cv.getContext('2d'),r=g.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2);r.addColorStop(0,'#ffffff');r.addColorStop(.18,'#ffffff');r.addColorStop(.35,c);r.addColorStop(.7,c+'66');r.addColorStop(1,c+'00');g.fillStyle=r;g.fillRect(0,0,s,s);return GL[c]=cv}
@@ -302,15 +304,15 @@ const SKFX={
 const HB='https://yujongho0714.github.io/attack/poke/';
 try{VFX.setBase(HB+'vfx/');VFX.scorch=()=>{};VFX.crater=()=>{}}catch(e){}  // 바닥 자국은 게임 화면 위에 남아서 안 써요
 let CV=null,CX=null,raf=0,last=0,live=0,idle=0;
-function canvas(){if(CV&&CV.isConnected)return;CV=document.createElement('canvas');CV.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40';document.body.appendChild(CV);CX=CV.getContext('2d')}
-let FR=0,ERR='';function loop(t){raf=0;FR++;const dt=Math.min(.05,last?(t-last)/1000:.016);last=t;const W=innerWidth,H=innerHeight;if(CV.width!==W||CV.height!==H){CV.width=W;CV.height=H}
+function canvas(){if(CV&&CV.isConnected)return;CV=document.createElement('canvas');CV.style.cssText='position:'+(HOST?'absolute':'fixed')+';inset:0;width:100%;height:100%;pointer-events:none;z-index:40';(HOST||document.body).appendChild(CV);CX=CV.getContext('2d')}
+let FR=0,ERR='';function loop(t){raf=0;FR++;const dt=Math.min(.05,last?(t-last)/1000:.016);last=t;const W=PW(),H=PH();if(CV.width!==W||CV.height!==H){CV.width=W;CV.height=H}
   CX.setTransform(1,0,0,1,0,0);CX.clearRect(0,0,W,H);try{FX2.update(dt);VFX.update(dt)}catch(e){}try{VFX.draw(CX);FX2.draw(CX)}catch(e){ERR=String(e)}
   idle=live>0?0:idle+dt;if(idle<1.5)raf=requestAnimationFrame(loop);else{last=0;CX.clearRect(0,0,W,H);try{FX2.clear();VFX.clear()}catch(e){}}}
 function kick(){canvas();idle=0;if(!raf)raf=requestAnimationFrame(loop)}
 const act=(x,y)=>({ox:0,oy:0,lift:0,sq:1,trail:0,st:'idle',t:0,blink:0,vx:0,vy:0,m:null,S:null,ax:x,ay:y});
 /** 어드벤처와 같은 기술 연출 · 맞는 순간 o.onhit() (연출에 맞는 순간이 없으면 끝날 때) */
 function run(id,ax,ay,bx,by,o){o=o||{};kick();live++;
-  const S=o.size||Math.max(44,Math.min(110,Math.min(innerWidth,innerHeight)*.12))*(o.power>=110?1.2:1);let hit=0;const H=()=>{if(hit)return;hit=1;try{o.onhit&&o.onhit()}catch(e){}};
+  const S=o.size||Math.max(44,Math.min(110,Math.min(PW(),PH())*.12))*(o.power>=110?1.2:1);let hit=0;const H=()=>{if(hit)return;hit=1;try{o.onhit&&o.onhit()}catch(e){}};
   const x={A:act(ax,ay),B:act(bx,by),fa:{x:ax,y:ay},fb:{x:bx,y:by},S,d:bx>=ax?1:-1,a:{x:ax,y:ay-S*.3},b:{x:bx,y:by-S*.25},pose:()=>{},hit:H};
   const g={id,name:o.name||id,type:o.type||'NORMAL',pw:o.power||60};
   let p;try{const k=MV.pick(id,g.type);p=Promise.resolve(MV.R[k](x))}catch(e){ERR='run '+e;p=Promise.resolve()}
@@ -319,5 +321,5 @@ function run(id,ax,ay,bx,by,o){o=o||{};kick();live++;
 
 // 기술 그림을 미리 받아 둬요 (처음 쓰는 기술도 바로 보이게 · 전부 합쳐 약 0.5MB)
 setTimeout(()=>{try{const L=new Set(["dark/night_slash_sheet", "dragon/dragon_dance_buff", "electric/thunder_wave_sheet", "electric/volt_tackle_wrap", "fairy/dazzling_gleam_sheet", "fairy/fairy_hit_burst", "fairy/moonblast_sheet", "fighting/fighting_hit_burst", "fire/burn_dot_sparks", "fire/fire_hit_burst", "fire/heat_wave_sheet", "fire/willowisp_wisp_sheet", "flying/flying_hit_burst", "grass/energy_ball_sheet", "grass/grass_hit_burst", "ground/earth_power_sheet", "ground/earthquake_crack_sheet", "ice/ice_beam_sheet", "ice/ice_punch_sheet", "normal/double_edge_dash_sheet", "normal/extreme_speed_dash_sheet", "pa2d/aeroanillo", "pa2d/aurasphere", "pa2d/barrera", "pa2d/blastburn", "pa2d/blastburn_tramo", "pa2d/chorro", "pa2d/copos", "pa2d/cuchilla", "pa2d/electro", "pa2d/ember", "pa2d/espuma", "pa2d/estela", "pa2d/fireblast", "pa2d/fireblast_explosion", "pa2d/firespin", "pa2d/gotas", "pa2d/hojas", "pa2d/humo", "pa2d/impacto_agua", "pa2d/inferno", "pa2d/inferno_bola", "pa2d/llamitas", "pa2d/lodo", "pa2d/luz", "pa2d/onda", "pa2d/psico", "pa2d/puf", "pa2d/pulsoagua", "pa2d/roca", "pa2d/shadowball", "pa2d/shockwave", "pa2d/solar", "pa2d/thunderbolt", "pa2d/tornado", "pa2d/whirlwind", "poison/poison_hit_burst", "poison/poison_jab_sheet", "polished-20/aurasphere", "polished-20/closecombat", "polished-20/doubleedge", "polished-20/dracometeor", "polished-20/dragonclaw", "polished-20/flamethrower", "polished-20/hypnosis", "polished-20/ironhead", "polished-20/meteorimpact", "polished-20/moonblast", "polished-20/psychic", "polished-20/sleeppowder", "polished-20/swordsdance", "polished-20/volttackle", "psychic/hypnosis_wave_sheet", "refined-121/blizzard", "refined-121/blizzardimpact", "refined-121/bodyslam", "refined-121/cut", "refined-121/earthquake", "rock/rock_slide_sheet", "status/par_zap_sheet", "steel/bullet_punch_dash_sheet", "steel/steel_hit_burst", "water/surf_wave_sheet", "water/water_hit_burst", "water/waterfall_dash_sheet"]);(MV.FILES||[]).forEach(f=>L.add(String(f).trim()));L.forEach(f=>f&&VFX.img(f))}catch(e){}},400);
-window.PKFX={run,FX2,VFX,MV,get busy(){return live}};
+window.PKFX={run,FX2,VFX,MV,host(el){HOST=el||null;if(CV){try{CV.remove()}catch(e){}CV=null}},get busy(){return live}};
 })();
