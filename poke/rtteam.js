@@ -856,6 +856,8 @@ function render(){if(W.ctx&&W.ctx.isContextLost&&W.ctx.isContextLost()){try{cons
   W.cam=W.cam||{x:tx,y:ty};W.cam.x+=(tx-W.cam.x)*.12;W.cam.y+=(ty-W.cam.y)*.12;
   cx.setTransform(1,0,0,1,0,0);
   cx.fillStyle='#0b1220';cx.fillRect(0,0,Wd,Hd);
+  /* 12/7 까만 화면 지킴이: 폰이 그림판을 말없이 버리면(isContextLost 로는 안 잡히는 경우) 방금 칠한 바닥색이 안 찍혀요 → 2초마다 한 점을 읽어 보고, 비어 있으면 그림판을 새로 만들어요 */
+  W._wd=(W._wd||0)+1;if(W._wd%120===60){let dead=false;try{const pc=window.__rtProbe||(window.__rtProbe=Object.assign(document.createElement('canvas'),{width:1,height:1})),px=pc.__c||(pc.__c=pc.getContext('2d',{willReadFrequently:true}));px.clearRect(0,0,1,1);px.drawImage(cv,2,2,1,1,0,0,1,1);dead=px.getImageData(0,0,1,1).data[3]===0}catch(er){}if(dead){try{const n=W.cv.cloneNode(false);W.cv.replaceWith(n);W.cv=n;W.ctx=n.getContext('2d');W.rs&&W.rs();if(typeof PXC!=='undefined')for(const k in PXC)delete PXC[k];try{window.BEAMFX&&BEAMFX.clear()}catch(e2){}W.cvFix=(W.cvFix||0)+1;console.warn('rt canvas rebuilt (blank)')}catch(er){}return}}
   let shx=0,shy=0;if(fxOn()){try{const q=C.fxe.FX2.shakeXY();shx=q[0]*.5;shy=q[1]*.5}catch(er){}}
   if(W.shk>.3){shx+=(Math.random()-.5)*W.shk*sc*.6;shy+=(Math.random()-.5)*W.shk*sc*.6;W.shk*=.82}else W.shk=0;
   if(W.inv>0){cv.style.filter='invert(1) contrast(1.6)';W.inv--}else if(cv.style.filter)cv.style.filter='';
