@@ -904,6 +904,8 @@ function render(){if(W.ctx&&W.ctx.isContextLost&&W.ctx.isContextLost()){try{cons
     const st=e.anim;
     const VT=e.vt||e.tier,TR=e.eng&&VT>=6&&window.TFX&&!(C.tfxOff&&C.tfxOff())&&!e.capt&&!e.hidden&&e.hp>0,ty=e.y-(e.lift||0)-18,tms=performance.now();   // 9B 등급 기운
     if(TR){const a0=cx.globalAlpha;try{TFX.back(e.eng,cx,e.S,e.x,ty,e.sc,VT,tms)}catch(er){}cx.globalAlpha=a0}
+    // 12/6 각성 불꽃(별 수마다 색): 예전 턴제 전투에만 그려지고 실시간 전투에는 빠져 있었어요
+    try{if(e.mon&&e.hp>0&&!e.hidden&&!e.capt&&typeof awFlame==='function'){const aw=typeof awOf==='function'?awOf(e.mon):(e.mon.aw|0);if(aw>0){const a1=cx.globalAlpha,SS=(e.vis||110)*.95;awFlame(cx,e.x,ty-SS*.28,SS,aw,tms/1000,0);cx.globalAlpha=a1}}}catch(er){}
     if(e.tera){const vs=e.vis||110,gy=ty-vs*.2,k=(performance.now()%1600)/1600;cx.save();cx.globalAlpha=.6+.2*Math.sin(k*6.283);const g=cx.createRadialGradient(e.x,gy,6,e.x,gy,vs*.85);g.addColorStop(0,'#ffffff');g.addColorStop(.4,e.teraC||'#c8a0ff');g.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=g;cx.beginPath();cx.arc(e.x,gy,vs*.85,0,7);cx.fill();cx.restore()}   // 9BC 테라스탈 보석 빛
     try{C.drawPm(cx,TR?TFX.spr(e.S,VT):e.S,st,e.row,e.at,e.x,ty,e.sc,{loop:!(st==='attack'||st==='hurt'||st==='shoot'),white:e.flash>0,alpha:cx.globalAlpha})}catch(er){cx.fillStyle='#fff';cx.beginPath();cx.arc(e.x,e.y-30,30,0,7);cx.fill()}
     if(TR){try{TFX.front(e.eng,cx,e.S,e.x,ty,e.sc,VT,tms)}catch(er){}}

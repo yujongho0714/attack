@@ -273,17 +273,14 @@ const hx=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slic
 const lerp=(a,b,f)=>[0,1,2].map(k=>Math.round(a[k]+(b[k]-a[k])*f));
 const grad=(R,t)=>{t=Math.max(0,Math.min(1,t));const n=R.length-1,i=Math.min(n-1,Math.floor(t*n));return lerp(hx(R[i]),hx(R[i+1]),t*n-i)};
 const hsv=(h,s,v)=>{h=((h%1)+1)%1;const i=Math.floor(h*6),f=h*6-i,p=v*(1-s),q=v*(1-f*s),u=v*(1-(1-f)*s);const m=[[v,u,p],[q,v,p],[p,v,u],[p,q,v],[u,p,v],[v,p,q]][i%6];return m.map(x=>Math.round(x*255))};
-const EDGE={immortal:'#8fb4ff',primordial:'#fff0a0',emperor:'#ff2030'};
+const EDGE={immortal:'#fff2a8',primordial:'#b8fbff',emperor:'#ffd0d6'},EDGE2={immortal:'#ffb400',primordial:'#00c8ff',emperor:'#ff1030'};   // 기운 색과 맞춤: 불멸 금 · 태초 하늘 · 만제 붉음
 function recolor(src,tier){const w=src.naturalWidth||src.width,h=src.naturalHeight||src.height;const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(src,0,0);
   if(tier==='unique')return c;
-  const d=g.getImageData(0,0,w,h),p=d.data,out=new Uint8ClampedArray(p);const A=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&p[(y*w+x)*4+3]>10;const e=hx(EDGE[tier]);
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const o=(y*w+x)*4;
-    if(p[o+3]<10){if(A(x+1,y)||A(x-1,y)||A(x,y+1)||A(x,y-1)){out[o]=e[0];out[o+1]=e[1];out[o+2]=e[2];out[o+3]=255}continue}
-    const r=p[o],gg=p[o+1],b=p[o+2],L=(.299*r+.587*gg+.114*b)/255;let col;
-    if(tier==='immortal'){if(L<.13)col=hx('#05061c');else{col=grad(['#0a0c34','#3a1f9a','#2f6bff','#4fe6ff','#ffffff'],.12+L*.88);const band=Math.sin((x*.9+y*.6)*.35);if(band>.75)col=lerp(col,hsv(.55+.15*Math.sin(x*.3),.35,1),(band-.75)*3);col=lerp([r,gg,b],col,.85)}}
-    else if(tier==='primordial'){if(L<.13)col=hx('#3a2000');else{col=grad(['#3a1d00','#b06a00','#ffc22a','#fff0a8','#ffffff'],.1+L*.9);if(L>.55){col=lerp(col,hsv((x+y)*.04,.45,1),.35+.25*Math.sin((x-y)*.5))}col=lerp([r,gg,b],col,.88)}}
-    else{if(L<.13)col=[0,0,0];else{col=grad(['#06040a','#24182c','#55405a','#9a8296'],.15+L*.85);const v=Math.abs(Math.sin(x*.55+y*.31+Math.sin(y*.4)*2));if(v>.975)col=lerp(col,grad(['#ff3b1a','#ffb020','#fff2a0'],(v-.975)*40),.85)}}
-    out[o]=col[0];out[o+1]=col[1];out[o+2]=col[2]}
+  // 12/6: 몸 색을 통째로 바꾸던 것을 없앴어요 (원래 그림체가 망가진다는 의견) → 원래 색 그대로 + 등급 색 테두리 두 겹(안쪽 밝게 · 바깥 은은하게)
+  const d=g.getImageData(0,0,w,h),p=d.data,out=new Uint8ClampedArray(p);const A=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&p[(y*w+x)*4+3]>10;const e=hx(EDGE[tier]),e2=hx(EDGE2[tier]);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const o=(y*w+x)*4;if(p[o+3]>=10)continue;
+    if(A(x+1,y)||A(x-1,y)||A(x,y+1)||A(x,y-1)){out[o]=e[0];out[o+1]=e[1];out[o+2]=e[2];out[o+3]=255}
+    else if(A(x+2,y)||A(x-2,y)||A(x,y+2)||A(x,y-2)||A(x+1,y+1)||A(x-1,y-1)||A(x+1,y-1)||A(x-1,y+1)){out[o]=e2[0];out[o+1]=e2[1];out[o+2]=e2[2];out[o+3]=150}}
   g.putImageData(new ImageData(out,w,h),0,0);return c}
 // 등급 모습의 스프라이트(같은 meta · 다시 칠한 그림) — 그림이 아직 안 불러졌으면 원래 것
 function spr(S,r){const k=KEY[r];if(!S||!k||k==='unique')return S;S._t=S._t||{};if(S._t[k])return S._t[k];
@@ -295,7 +292,22 @@ function bbox(S){if(S._bb)return S._bb;const A=S.meta.anims.idle,im=S.img.idle;l
 function box(S,x,y,sc){const A=S.meta.anims.idle,b=bbox(S);return[x+(b.x+b.w/2-A.w/2)*sc,y+(b.y+b.h/2-A.h/2)*sc,b.w*sc,b.h*sc]}
 let _fb=-1,_fn=0;
 function budget(ms){const b=Math.floor(ms/12);if(b!==_fb){_fb=b;_fn=0}_fn++;KC.lite=_fn>3?1:0;return _fn<=10}   // 한 프레임 안에서 4번째부터 번짐 끔 · 11번째부터 생략
-function back(eng,c,S,x,y,sc,r,ms){const k=KEY[r];if(!k||!S||!S.meta)return;if(!budget(ms))return;const q=box(S,x,y,sc);eng.drawBackKi(c,q[0],q[1],q[2],q[3],k,ms)}
-function front(eng,c,S,x,y,sc,r,ms){const k=KEY[r];if(!k||!S||!S.meta)return;if(_fn>10)return;const q=box(S,x,y,sc);eng.drawFrontKi(c,q[0],q[1],q[2],q[3],k,ms)}
+function back(eng,c,S,x,y,sc,r,ms){const k=KEY[r];if(!k||!S||!S.meta)return;if(!budget(ms))return;const q=box(S,x,y,sc);eng.drawBackKi(c,q[0],q[1],q[2],q[3],k,ms);try{ringBack(c,q[0],q[1],q[2],q[3],k,ms)}catch(e){}}
+const XC={immortal:['#ffd700','#fff6c0'],primordial:['#00f0ff','#e8fdff'],emperor:['#ff1e42','#ffd0d8']};
+function star(c,x,y,r){c.beginPath();c.moveTo(x,y-r);c.lineTo(x+r*.28,y-r*.28);c.lineTo(x+r,y);c.lineTo(x+r*.28,y+r*.28);c.lineTo(x,y+r);c.lineTo(x-r*.28,y+r*.28);c.lineTo(x-r,y);c.lineTo(x-r*.28,y-r*.28);c.closePath();c.fill()}
+// 발밑 문양 고리 (몸 뒤): 불멸 1겹 · 태초 2겹 · 만제 2겹 + 룬 눈금
+function ringBack(c,cx,cy,sw,sh,k,ms){const C=XC[k];if(!C)return;const t=ms/1000,fy=cy+sh*.46,R=sw*.62;c.save();c.globalCompositeOperation='lighter';c.translate(cx,fy);c.scale(1,.34);
+  const n=k==='immortal'?1:2;for(let i=0;i<n;i++){const r=R*(1+i*.28),dir=i?-1:1;c.save();c.rotate(t*(.7+i*.3)*dir);c.strokeStyle=C[i?1:0];c.globalAlpha=.75-i*.25;c.lineWidth=Math.max(2,sw*.035);c.setLineDash([r*.5,r*.16]);c.beginPath();c.arc(0,0,r,0,6.283);c.stroke();c.setLineDash([]);
+    if(k==='emperor'||i===0){const m=k==='emperor'?8:6;c.fillStyle=C[1];c.globalAlpha=.9;for(let j=0;j<m;j++){const a=j/m*6.283;c.save();c.translate(Math.cos(a)*r,Math.sin(a)*r);c.rotate(a);c.fillRect(-sw*.02,-sw*.06,sw*.04,sw*.12);c.restore()}}c.restore()}
+  c.restore()}
+// 몸 앞: 도는 별빛 + 머리 위 (태초 = 빛 고리 · 만제 = 왕관 불꽃)
+function extraFront(c,cx,cy,sw,sh,k,ms){const C=XC[k];if(!C)return;const t=ms/1000,n=k==='immortal'?3:k==='primordial'?4:5;c.save();c.globalCompositeOperation='lighter';
+  for(let i=0;i<n;i++){const a=t*1.6+i/n*6.283,s=Math.sin(a);if(s<-.15)continue;const x=cx+Math.cos(a)*sw*.62,y=cy+sh*.08+s*sh*.16+Math.sin(t*2+i)*sh*.05;c.globalAlpha=.55+.45*s;c.fillStyle=i%2?C[1]:C[0];star(c,x,y,Math.max(3,sw*.07)*(0.7+.3*Math.sin(t*5+i)))}
+  const hy=cy-sh*.56;
+  if(k==='primordial'){c.globalAlpha=.85;c.strokeStyle=C[1];c.lineWidth=Math.max(2,sw*.035);c.beginPath();c.ellipse(cx,hy+Math.sin(t*2)*2,sw*.26,sw*.075,0,0,6.283);c.stroke();c.globalAlpha=.4;c.strokeStyle=C[0];c.lineWidth=Math.max(4,sw*.08);c.stroke()}
+  else if(k==='emperor'){const pu=.8+.2*Math.sin(t*4);for(let i=-2;i<=2;i++){const x=cx+i*sw*.11,hh=sw*(i===0?.3:Math.abs(i)===1?.22:.15)*pu;const g=c.createLinearGradient(0,hy,0,hy-hh);g.addColorStop(0,C[0]);g.addColorStop(1,'rgba(255,255,255,0)');c.globalAlpha=.9;c.fillStyle=g;c.beginPath();c.moveTo(x-sw*.05,hy);c.lineTo(x,hy-hh);c.lineTo(x+sw*.05,hy);c.closePath();c.fill()}c.globalAlpha=.9;c.fillStyle=C[1];c.fillRect(cx-sw*.27,hy-1,sw*.54,Math.max(2,sw*.03))}
+  else{c.globalAlpha=.6+.3*Math.sin(t*3);c.fillStyle=C[1];star(c,cx,hy-sh*.02,Math.max(4,sw*.1))}
+  c.restore()}
+function front(eng,c,S,x,y,sc,r,ms){const k=KEY[r];if(!k||!S||!S.meta)return;if(_fn>10)return;const q=box(S,x,y,sc);eng.drawFrontKi(c,q[0],q[1],q[2],q[3],k,ms);if(!KC.lite)try{extraFront(c,q[0],q[1],q[2],q[3],k,ms)}catch(e){}}
 window.TFX={KC,KEY,KiAura,spr,back,front,recolor,eng:()=>new KiAura()};
 })();
