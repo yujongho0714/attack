@@ -9750,6 +9750,7 @@ try{HUB.unshift({k:'dskin',n:'💥 데미지 스킨',d:'때릴 때 나오는 숫
 // ---------- 📢 업데이트 소식 ----------
 // 새 업데이트마다 맨 위에 하나씩 추가 (v를 올리면 다음에 켤 때 한 번 자동으로 보여 줘요)
 const NEWS=[
+{v:2026120703,date:'12월 7일',t:'자동이 멈추던 문제',items:[{img:'',h:'방어력 무시 안내 창 때문에 자동이 멈췄어요',p:['방어력 무시가 모자라면 전투가 끝날 때마다 <b>큐브 · 방무 안내 창이 저절로 열렸고</b>, 그 창이 열려 있는 동안 자동이 멈춰 있었어요 (무쇠시티 등 명계에서 「자동이 안 돼요」). 이제 창은 저절로 열리지 않고, 10분에 한 번 짧은 알림만 떠요.','각성 불꽃이 큰 포켓몬에서 화면을 덮던 것도 줄였어요.']}]},
 {v:2026120702,date:'12월 7일',t:'아티팩트 보관함 정리',items:[{img:'',h:'한눈에 보이게',p:['아티팩트마다 큰 큐브 버튼이 4개씩 붙어 있어서 한 화면에 2개밖에 안 보였어요. 이제 <b>왼쪽에 목록</b>(한 줄에 하나 · 등급 색 · 옵션 · 누가 끼고 있는지), <b>오른쪽에 고른 것의 옵션과 큐브 버튼</b>이 나와요. 등급 · 낀 것 / 안 낀 것으로 걸러 볼 수 있어요.']}]},
 {v:2026120701,date:'12월 7일',t:'옷 그림의 검은 머리카락',items:[{img:'',h:'머리카락이 삐져나오던 문제',p:['갑옷 · 겉옷 · 망토 · 무기 · 방패 · 신발 그림 안에 <b>기본 캐릭터의 검은 머리카락이 같이 그려져 있어서</b>, 다른 머리 모양을 해도 뒤통수와 옆으로 검은 머리가 삐져나왔어요. 그림 293장에서 그 머리카락을 지웠어요.']}]},
 {v:2026120608,date:'12월 6일',t:'불멸 · 태초 · 만제 모습 / 각성 불꽃',items:[{img:'',h:'원래 그림 그대로, 더 멋지게',p:['불멸 · 태초 · 만제가 되면 몸 색이 통째로 바뀌어서 <b>원래 그림이 망가져 보였어요.</b> 이제 원래 색은 그대로 두고, 등급 색 <b>빛 테두리 한 줄</b>과 발밑 <b>고리 한 줄</b>만 붙어요 (불멸 금 · 태초 하늘 · 만제 붉음). 깔끔하게 보이도록 다른 장식은 뺐어요.']},{img:'',h:'각성 불꽃이 실시간 전투에서도 보여요',p:['각성 별 수마다 색이 다른 불꽃이 예전 턴제 전투에서만 나오고 <b>지금 전투에서는 안 보였어요.</b> 이제 보여요 (1 보라 · 2 파랑 · 3 초록 · 4 금 · 5 빨강 · 6 무지개). 모양도 네모난 덩어리에서 <b>새로 그린 뾰족한 불꽃</b>으로 바꿨어요.']},{img:'',h:'각성과 등급이 확실히 달라요',p:['<b>불꽃 = 각성</b> (색 = 별 수). <b>빛 테두리 · 발밑 고리 = 등급</b> (불멸 · 태초 · 만제). 등급 포켓몬은 각성 전에는 불꽃이 없고, 각성하면 <b>번개 치는 큰 불꽃</b>이 타올라요.']}]},
@@ -12696,7 +12697,7 @@ let lowAt=0;
 {const _b=battle;battle=async function(o){let b=null;try{if(o&&!o.pvp){const b0=bar(o);const au=(()=>{try{return !!((typeof AUTO!=='undefined'&&AUTO.on)||G.autoBattle)}catch(e){return false}})();G.flags=G.flags||{};
     // 12/6: 예전엔 20분마다 다시 뜨고 13.5초 동안 못 넘겼어요 (자동 사냥이 여기서 멈춤) → 기록마다 딱 한 번 · 자동 중에는 안 띄움 · 바로 건너뛰기
     if(b0&&b0.low&&!window.__tutRun&&!G.flags.cubeDemoSeen&&!au){G.flags.cubeDemoSeen=1;demoAt=Date.now();try{save()}catch(e){}await cubeDemo(b0)}b=showBar(o)}}catch(e){}const r=await _b.apply(this,arguments);
-  try{if(b&&b.low&&Date.now()-lowAt>3*60e3){lowAt=Date.now();setTimeout(()=>{try{if(!PANEL&&SCENE==='over')autoCube()}catch(e){}},700)}}catch(e){}return r}}
+  /* 12/7 원인: 방무가 모자라면 전투가 끝날 때마다(3분 간격) 큐브 · 방무 안내 창을 저절로 열었어요 → 창이 열려 있는 동안 자동이 멈춰서 「자동이 안 돼요」가 됐어요. 이제 창은 절대 저절로 안 열고, 10분에 한 번 짧은 알림만 띄워요 */try{if(b&&b.low&&Date.now()-lowAt>10*60e3){lowAt=Date.now();toast('방어력 무시가 모자라요 · 왼쪽 「도전 조건」을 누르면 올리는 방법이 나와요')}}catch(e){}return r}}
 function ignGuide(o0){if(!G)return;const M=myOff(o0||{}),d=DIFF();
   const rows=CLS.map(([k,n,o])=>{const fr=window.dfrOf(o),cr=window.crrOf(o),kk=dmgK(fr,M.ign);return `<tr class="${kk<.6?'lw':''}"><td>${n}</td><td>${Math.round(fr*100)}%</td><td>${needIgn(fr,.5)}%</td><td>${needIgn(fr,.8)}%</td><td><b>${Math.round(kk*100)}%</b></td><td>${Math.round(cr*100)}%</td></tr>`}).join('');
   const hasEmb=!!(G.emb&&Object.keys(G.emb).length);
