@@ -1,0 +1,109 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>시안</title>
+<style>
+@font-face{font-family:'G';src:url(../poke/fonts/Galmuri11.woff2) format('woff2');font-weight:400}
+@font-face{font-family:'G';src:url(../poke/fonts/Galmuri11-Bold.woff2) format('woff2');font-weight:700 900}
+:root{--ui:url(../poke/ui/gm/ui/ui_panel_main.webp);--dk:url(../poke/ui/gm/ui/ui_panel_dark.webp);--orn:url(../poke/ui/gm/ui/ui_panel_ornate.webp);--btn:url(../poke/ui/gm/ui/ui_btn_main.webp);--btn2:url(../poke/ui/gm/ui/ui_btn_sub.webp);--gray:url(../poke/ui/gm/ui/ui_btn_gray.webp)}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#000;font-family:'G',monospace;color:#f6e7c4;overflow:hidden}
+.scr{position:absolute;inset:0;display:none;background-size:cover;background-position:center;image-rendering:pixelated}.scr.on{display:block}
+.bt{font:900 13px 'G';color:#fff;text-shadow:1px 1px 0 #000;border-style:solid;border-width:7px 12px;border-image:var(--btn2) 30 fill stretch;background:none;min-width:80px;padding:4px 2px;image-rendering:pixelated;text-align:center}
+.bt.main{border-image:var(--btn) 30 fill stretch}.bt.gray{border-image:var(--gray) 30 fill stretch}
+.pn{border-style:solid;border-width:18px;border-image:var(--dk) 110 fill stretch;image-rendering:pixelated}
+.top{position:absolute;left:8px;right:8px;top:6px;display:flex;gap:6px;align-items:center}
+.res{display:flex;align-items:center;gap:4px;padding:3px 9px;background:rgba(14,10,6,.86);border:2px solid #7a5a30;border-radius:5px;font-size:12px;font-weight:900}.res img{width:16px;height:16px}
+.who{display:flex;align-items:center;gap:6px;padding:2px 10px 2px 4px;background:rgba(14,10,6,.86);border:2px solid #c9a24a;border-radius:5px;font-size:12px;font-weight:900}.who small{color:#bfa77a;font-weight:400}
+h1{margin:0;font-size:17px;text-shadow:2px 2px 0 #000}
+canvas{image-rendering:pixelated}
+.card{position:relative;width:86px;height:114px;flex:none}.card .fr{position:absolute;inset:0;width:100%;height:100%}.card .in{position:absolute;inset:7px 7px 7px 7px;background:linear-gradient(#26324a,#0f1522)}.card canvas{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%)}
+.card .lv{position:absolute;left:9px;top:8px;font-size:10px;font-weight:900;text-shadow:1px 1px 0 #000}.card .nm{position:absolute;left:0;right:0;bottom:19px;text-align:center;font-size:10px;font-weight:900;text-shadow:1px 1px 0 #000;white-space:nowrap}.card .st{position:absolute;left:0;right:0;bottom:8px;text-align:center;height:11px}.card .st img{width:10px;height:10px}
+.card .ty{position:absolute;right:8px;top:8px;font-size:9px;font-weight:900;padding:0 4px;border-radius:3px;color:#fff;text-shadow:1px 1px 0 #0008}
+.card.sel{outline:3px solid #fff;outline-offset:1px}
+.tag{font-size:10px;font-weight:900;padding:1px 6px;border-radius:3px;color:#fff}
+.nav{position:fixed;left:50%;bottom:2px;transform:translateX(-50%);z-index:9;display:flex;gap:4px;opacity:.9}.nav button{font:11px 'G';padding:2px 8px}
+.hpb{height:6px;background:#3a1a10;border:1px solid #000;border-radius:2px;overflow:hidden}.hpb em{display:block;height:100%;background:#5bd060}.hpb.e em{background:#e8584a}
+.skb{position:relative;width:62px;height:62px;border-radius:50%;border:3px solid #c9a24a;background:#1a1410;display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:10px;font-weight:900;text-align:center;line-height:1.15;box-shadow:0 3px 0 #000}.skb.cd{filter:grayscale(1) brightness(.6)}.skb u{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:22px;text-decoration:none;color:#fff;text-shadow:2px 2px 0 #000}
+.node{position:absolute;transform:translate(-50%,-50%);text-align:center;font-size:10px;font-weight:900;text-shadow:1px 1px 0 #000}.node i{display:block;width:26px;height:26px;margin:0 auto 1px;border-radius:50%;border:3px solid #fff;background:#3a8a3a;box-shadow:0 2px 0 #000}.node.lock i{background:#555;border-color:#999}.node.cur i{background:#ffd23f;border-color:#fff;outline:3px solid #ffd23f66}
+</style></head><body>
+<div class="nav"><button data-s="lobby">로비</button><button data-s="map">모험 지도</button><button data-s="bat">전투(턴제)</button><button data-s="rt">전투(실시간)</button><button data-s="hero">영웅</button><button data-s="gacha">소환</button></div>
+
+<div class="scr" id="lobby" style="background-image:url(../poke/stages/city.webp)">
+ <div class="top"><div class="who"><canvas id="lw" width="30" height="30"></canvas><span>유종호 <small>Lv.27</small></span></div><div class="res"><img src="../poke/ui/ic_coin.webp">1,284,300</div><div class="res"><img src="../poke/ui/cube1.webp">소환석 2,450</div><div class="res"><img src="../poke/ui/ic_scroll.webp">열쇠 38/40</div><span style="flex:1"></span><div class="bt gray">우편</div><div class="bt gray">설정</div></div>
+ <div style="position:absolute;left:8px;top:48px;width:190px" class="pn"><b style="font-size:12px;color:#ffe08a">오늘 할 일 3 / 7</b><div style="font-size:11px;line-height:1.7;margin-top:2px">모험 5번 깨기 <span style="color:#7fffa0">완료</span><br>결투장 3번 <span style="color:#bfa77a">1 / 3</span><br>무한의 탑 1층 오르기 <span style="color:#bfa77a">0 / 1</span><br>오늘의 레이드 <span style="color:#bfa77a">0 / 1</span></div><div class="hpb" style="margin-top:4px"><em style="width:43%;background:#ffd23f"></em></div></div>
+ <div style="position:absolute;left:8px;top:196px;width:190px" class="pn"><b style="font-size:12px;color:#ffe08a">도장 출석 보상</b><div style="font-size:11px;line-height:1.6">오늘 등원 <span style="color:#7fffa0">소환석 +50 받음</span><br>하원을 찍으면 <b>소환권 1장</b></div></div>
+ <div id="lead" style="position:absolute;left:215px;right:215px;top:150px;height:230px"></div>
+ <div style="position:absolute;right:8px;top:48px;width:196px;display:flex;flex-direction:column;gap:6px">
+  <div class="bt main" style="font-size:17px;padding:10px 2px">모험<br><small style="font-size:10px">3지역 · 달빛 호수 3-4</small></div>
+  <div class="bt">결투장 <small>· 실버 2,140점</small></div><div class="bt">레이드 <small>· 오늘 남음 1</small></div><div class="bt">무한의 탑 <small>· 23층</small></div><div class="bt">요일 던전 <small>· 진화의 숲</small></div></div>
+ <div style="position:absolute;left:8px;right:8px;bottom:22px;display:flex;gap:6px;justify-content:center"><div class="bt">영웅</div><div class="bt">팀 짜기</div><div class="bt main">소환</div><div class="bt">장비</div><div class="bt">도감 214 / 1685</div><div class="bt">상점</div></div>
+</div>
+
+<div class="scr" id="map" style="background:#0b1a2a">
+ <img src="../poke/ui/worldmap.webp" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;image-rendering:auto">
+ <div class="top"><div class="bt gray" style="min-width:60px">뒤로</div><h1>모험 · 월드 지도</h1><span style="flex:1"></span><div class="bt main">일반</div><div class="bt">어려움</div><div class="bt gray">지옥 (어려움 다 깨면)</div></div>
+ <div id="nodes"></div>
+ <div class="pn" style="position:absolute;right:8px;bottom:24px;width:260px"><b style="color:#ffe08a;font-size:13px">3지역 · 달빛 호수</b><div style="font-size:11px;line-height:1.6">스테이지 4 / 10 · 별 9 / 30<br>여기서 나와요: 물 · 페어리 영웅 조각, 호수 세트 장비<br>지역 보스: 갸라도스</div><div class="hpb" style="margin:4px 0"><em style="width:40%;background:#6ab0ff"></em></div><div style="display:flex;gap:6px"><div class="bt main" style="flex:1">3-4 도전</div><div class="bt" style="flex:1">소탕 ×5</div></div></div>
+ <div class="pn" style="position:absolute;left:8px;bottom:24px;width:200px;font-size:11px;line-height:1.6"><b style="color:#ffe08a;font-size:12px">전체 진행</b><br>일반 3 / 30 지역<br>어려움 0 / 30 · 지옥 0 / 30<br>모은 별 71 / 2,700</div>
+</div>
+
+<div class="scr" id="bat" style="background-image:url(../poke/stages/d_temple.webp)">
+ <div class="top"><div class="res">3-4 달빛 호수 · 2 / 3 웨이브</div><span style="flex:1"></span><div id="ord" style="display:flex;gap:3px;align-items:center;padding:3px 8px;background:rgba(14,10,6,.86);border:2px solid #7a5a30;border-radius:5px;font-size:10px">다음 차례</div><span style="flex:1"></span><div class="bt main" style="min-width:64px">자동 켜짐</div><div class="bt" style="min-width:54px">2배속</div><div class="bt gray" style="min-width:54px">멈춤</div></div>
+ <div id="field" style="position:absolute;inset:0"></div>
+ <div style="position:absolute;left:8px;bottom:24px;display:flex;gap:5px" id="bteam"></div>
+ <div style="position:absolute;right:10px;bottom:26px;display:flex;gap:8px;align-items:flex-end"><div class="skb cd">용의 숨결<u>2</u></div><div class="skb">화염방사<small style="color:#ffb050">전체</small></div><div class="skb" style="width:76px;height:76px;border-color:#ff5a3a;background:#3a1208">필살기<br>블래스트번<small style="color:#ffd23f">준비 완료</small></div></div>
+ <div style="position:absolute;left:50%;top:150px;transform:translateX(-50%);font-size:11px;background:rgba(14,10,6,.8);padding:2px 10px;border-radius:4px">리자몽의 차례 · 기술을 고르고 적을 눌러요</div>
+</div>
+
+<div class="scr" id="rt" style="background-image:url(../poke/ui/wb_bg.webp)">
+ <div class="top"><div class="res">레이드 · 분노한 갸라도스 Lv.60</div><div style="flex:1;margin:0 8px"><div class="hpb e" style="height:12px"><em style="width:64%"></em></div></div><div class="res">남은 시간 1:42</div><div class="bt main" style="min-width:64px">자동 켜짐</div></div>
+ <div id="rfield" style="position:absolute;inset:0"></div>
+ <div style="position:absolute;left:50%;bottom:24px;transform:translateX(-50%);display:flex;gap:8px" id="rsk"></div>
+ <div style="position:absolute;left:10px;top:48px;font-size:11px;background:rgba(14,10,6,.8);padding:3px 10px;border-radius:4px;line-height:1.6">팀이 알아서 싸워요<br>기술이 차면 아래 버튼을 눌러요</div>
+</div>
+
+<div class="scr" id="hero" style="background:#14100c url(../poke/ui/sf_bg.webp) center/cover">
+ <div style="position:absolute;inset:0;background:#0a0806cc"></div>
+ <div class="top"><div class="bt gray" style="min-width:60px">뒤로</div><h1>영웅 <small style="font-size:11px;color:#bfa77a">가진 영웅 42 · 도감 214 / 1685</small></h1><span style="flex:1"></span><div class="bt main" style="min-width:50px">전체</div><div class="bt" style="min-width:50px">공격</div><div class="bt" style="min-width:50px">방어</div><div class="bt" style="min-width:50px">지원</div><div class="bt" style="min-width:60px">등급순</div></div>
+ <div id="hgrid" style="position:absolute;left:8px;top:48px;width:476px;bottom:24px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;overflow:hidden"></div>
+ <div class="pn" style="position:absolute;right:8px;top:46px;width:398px;bottom:22px;font-size:11px;line-height:1.55">
+  <div style="display:flex;gap:10px"><div id="hbig" style="width:120px;height:120px;background:url(../poke/ui/podium.webp) center/cover;border:2px solid #7a5a30;position:relative"></div>
+   <div style="flex:1"><b style="font-size:16px;color:#ffb050">리자몽</b> <span class="tag" style="background:#e8583a">불꽃</span> <span class="tag" style="background:#6a8ae8">비행</span><br><span style="color:#ffd23f">전설 등급</span> · 공격형 · Lv.48 / 60<br><b style="color:#ffe08a;font-size:13px">전투력 18,420</b><br>공격 2,140 · 체력 9,860<br>방어 1,020 · 속도 108<div class="hpb" style="margin-top:3px"><em style="width:62%;background:#6ab0ff"></em></div><span style="color:#bfa77a">조각 31 / 50 · 다음 별까지</span></div></div>
+  <hr style="border:0;border-top:1px solid #443">
+  <b style="color:#ffe08a">기술</b><br><span style="color:#9be8ff">화염방사</span> 적 전체에게 공격력 160% · 3턴마다<br><span style="color:#9be8ff">용의 숨결</span> 한 명에게 240% · 30% 확률로 마비 · 4턴마다<br><span style="color:#ff8a6a">필살기 블래스트번</span> 전체 300% + 화상 2턴 · 게이지가 차면<br><span style="color:#7fffa0">타고난 힘 맹화</span> 체력이 절반 아래면 공격력 +30%
+  <hr style="border:0;border-top:1px solid #443"><b style="color:#ffe08a">장비 4칸</b> 무기 +9 · 갑옷 +7 · 장신구 +5 · 빈칸 <span style="color:#3ad66a">[화룡 세트 2개: 공격 +20%]</span>
+  <div style="display:flex;gap:5px;margin-top:8px"><div class="bt main" style="flex:1">레벨 올리기</div><div class="bt" style="flex:1">별 올리기</div><div class="bt" style="flex:1">장비</div><div class="bt" style="flex:1">기술 강화</div></div></div>
+</div>
+
+<div class="scr" id="gacha" style="background-image:url(../poke/ui/sf_bg.webp)">
+ <div class="top"><div class="bt gray" style="min-width:60px">뒤로</div><h1>소환</h1><span style="flex:1"></span><div class="res"><img src="../poke/ui/cube1.webp">소환석 2,450</div><div class="res">소환권 3장</div></div>
+ <div style="position:absolute;left:0;right:0;top:60px;display:flex;justify-content:center;gap:10px" id="gres"></div>
+ <div class="pn" style="position:absolute;left:50%;transform:translateX(-50%);bottom:24px;width:560px;text-align:center;font-size:11px;line-height:1.6"><b style="color:#ffe08a;font-size:13px">이번 주 떠오르는 영웅 · 뮤츠</b><br>소환석은 모험 · 임무 · 출석으로만 모아요 (돈으로 사는 것 없음)<br>70번 안에 전설 등급 1명 확정 · 지금 41 / 70<div style="display:flex;gap:8px;justify-content:center;margin-top:6px"><div class="bt" style="min-width:150px">1번 소환 · 소환석 100</div><div class="bt main" style="min-width:170px">10번 소환 · 소환석 900</div></div></div>
+</div>
+<script>
+const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#d8b020',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#5ac8d8',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#4a3a3a',FAIRY:'#e88ac8',FLYING:'#6a8ae8',NORMAL:'#9a9a7a',ROCK:'#a8904a',GROUND:'#b8905a',POISON:'#9a4ab8',BUG:'#8aa82a'};
+const TYK={FIRE:'불꽃',WATER:'물',GRASS:'풀',ELECTRIC:'전기',PSYCHIC:'에스퍼',DRAGON:'드래곤',ICE:'얼음',FIGHTING:'격투',GHOST:'고스트',STEEL:'강철',DARK:'악',FAIRY:'페어리',FLYING:'비행',NORMAL:'노말',ROCK:'바위',GROUND:'땅',POISON:'독',BUG:'벌레'};
+let DEX;const IM={};const img=s=>IM[s]||(IM[s]=Object.assign(new Image(),{src:s}));
+function spr(k,an,row,sc,fr){const d=DEX[k],a=d[6][an]||d[6].idle;const c=document.createElement('canvas');c.width=a[1]*sc;c.height=a[2]*sc;const im=img('../poke/rz/'+k+'/'+a[0]+'-Anim.'+(d[7]||'png'));const go=()=>{const g=c.getContext('2d');g.imageSmoothingEnabled=false;const r=Math.min(row,Math.round(im.height/a[2])-1);g.drawImage(im,(fr||0)*a[1],r*a[2],a[1],a[2],0,0,c.width,c.height)};if(im.complete&&im.naturalWidth)go();else im.addEventListener('load',go);return c}
+function sprBox(k,box,row){const a=DEX[k][6].idle;return spr(k,'idle',row||0,Math.min(box/a[1],box/a[2],box/22))}
+function card(k,g,lv,st,sel){const d=DEX[k];const e=document.createElement('div');e.className='card'+(sel?' sel':'');e.innerHTML=`<div class="in"></div><img class="fr" src="../poke/cardpack/frame${g}.webp"><span class="lv">Lv.${lv}</span><span class="ty" style="background:${TYC[d[2][0]]||'#777'}">${TYK[d[2][0]]||''}</span><span class="nm">${d[1]}</span><span class="st">${'<img src="../poke/ui/star.webp">'.repeat(st)}</span>`;const c=sprBox(k,62);e.insertBefore(c,e.children[1]);return e}
+function unit(par,k,x,y,row,sc,hp,enemy,an,fr){const w=document.createElement('div');w.style.cssText=`position:absolute;left:${x}px;top:${y}px;transform:translate(-50%,-100%);text-align:center`;const sh=document.createElement('div');sh.style.cssText='position:absolute;left:50%;bottom:'+Math.round(DEX[k][6].idle[2]*sc*.2)+'px;width:'+Math.round(DEX[k][6].idle[1]*sc*.55)+'px;height:12px;transform:translateX(-50%);background:#0007;border-radius:50%';const c=spr(k,an||'idle',row,sc,fr);c.style.position='relative';w.appendChild(c);if(hp!=null){const b=document.createElement('div');b.className='hpb'+(enemy?' e':'');b.style.cssText='position:absolute;left:50%;top:0;transform:translateX(-50%);width:54px';b.innerHTML='<em style="width:'+hp+'%"></em>';w.appendChild(b)}par.appendChild(w);return w}
+(async()=>{DEX=await (await fetch('../world/dex.json')).json();const has=k=>DEX[k]&&DEX[k][6].idle;
+ const TEAM=['CHARIZARD','BLASTOISE','VENUSAUR','PIKACHU','LUCARIO'].filter(has),FOE=['ARCANINE','GENGAR','TYRANITAR','SCIZOR','ALAKAZAM'].filter(has);
+ // 로비
+ const L=document.getElementById('lead');TEAM.forEach((k,i)=>unit(L,k,50+i*95,i%2?170:215,0,2.6));
+ document.getElementById('lw').replaceWith(sprBox('PIKACHU',28));
+ // 지도 노드
+ const N=[[18,70,'1 시작의 숲',0],[30,58,'2 바람 언덕',0],[44,50,'3 달빛 호수',1],[56,38,'4 바위 협곡',2],[68,30,'5 눈꽃 봉우리',2],[80,44,'6 불의 산',2],[72,62,'7 폐허 도시',2],[58,72,'8 유령 늪',2],[40,80,'9 모래 바다',2],[88,70,'10 용의 둥지',2]];
+ document.getElementById('nodes').innerHTML=N.map(([x,y,n,s])=>`<div class="node ${s===1?'cur':s===2?'lock':''}" style="left:${x}%;top:${y}%"><i></i>${n}</div>`).join('')+'<div class="node lock" style="left:92%;top:22%"><i></i>… 30지역까지</div>';
+ // 턴제 전투
+ const F=document.getElementById('field');const PP=[[250,250],[250,350],[150,200],[150,300],[150,400]],EP=[[650,250],[650,350],[750,200],[750,300],[750,400]];
+ TEAM.forEach((k,i)=>unit(F,k,PP[i][0],PP[i][1],2,2,[100,72,88,40,95][i],0,i===0?'attack':'idle',i===0?5:0));FOE.forEach((k,i)=>unit(F,k,EP[i][0],EP[i][1],6,2,[55,100,80,0,90][i],1));
+ const O=document.getElementById('ord');['CHARIZARD','GENGAR','PIKACHU','ARCANINE','LUCARIO','TYRANITAR'].filter(has).forEach((k,i)=>{const c=sprBox(k,26);c.style.cssText='border:2px solid '+(['CHARIZARD','PIKACHU','LUCARIO'].includes(k)?'#5bd060':'#e8584a')+';background:#000'+(i?'':';outline:2px solid #fff');O.appendChild(c)});
+ const BT=document.getElementById('bteam');TEAM.forEach((k,i)=>{const d=document.createElement('div');d.style.cssText='width:64px;background:rgba(14,10,6,.86);border:2px solid '+(i?'#7a5a30':'#fff')+';border-radius:5px;padding:2px 3px;font-size:9px;font-weight:900;text-align:center';d.appendChild(sprBox(k,36));d.insertAdjacentHTML('beforeend','<div class="hpb"><em style="width:'+[100,72,88,40,95][i]+'%"></em></div><div class="hpb" style="margin-top:1px"><em style="width:'+[100,60,30,80,45][i]+'%;background:#ffb050"></em></div>');BT.appendChild(d)});
+ // 실시간
+ const RF=document.getElementById('rfield');TEAM.forEach((k,i)=>unit(RF,k,330+(i%2)*70,270+i*30,2,2,[90,70,85,60,95][i],0,i<2?'attack':'walk',i<2?6:1));unit(RF,'GYARADOS',640,400,6,2.6,null,1,'idle',0);
+ const RS=document.getElementById('rsk');TEAM.forEach((k,i)=>{const d=document.createElement('div');d.className='skb'+(i===1||i===3?' cd':'');d.appendChild(sprBox(k,40));d.insertAdjacentHTML('beforeend',i===1?'<u>4</u>':i===3?'<u>7</u>':'');if(i===0)d.style.cssText='border-color:#ff5a3a;box-shadow:0 0 0 3px #ffd23f,0 3px 0 #000';RS.appendChild(d)});
+ // 영웅
+ const HG=document.getElementById('hgrid');const HL=[['CHARIZARD',5,48,5],['MEWTWO',6,40,5],['LUCARIO',4,45,4],['BLASTOISE',4,44,4],['VENUSAUR',4,42,4],['GENGAR',3,38,4],['PIKACHU',3,50,3],['GYARADOS',3,36,3],['SCIZOR',2,30,3],['ALAKAZAM',2,28,3],['SNORLAX',2,27,3],['DRAGONITE',5,25,5],['EEVEE',1,20,2],['MAGIKARP',0,12,1],['RATTATA',0,10,1]].filter(x=>has(x[0]));HL.forEach((x,i)=>HG.appendChild(card(x[0],x[1],x[2],x[3],i===0)));
+ const hb=document.getElementById('hbig');const c=spr('CHARIZARD','idle',0,2.6);c.style.cssText='position:absolute;left:50%;top:46%;transform:translate(-50%,-50%)';hb.appendChild(c);
+ const GR=document.getElementById('gres');[['EEVEE',1,1,2],['SCIZOR',2,1,3],['RATTATA',0,1,1],['DRAGONITE',5,1,5],['MAGIKARP',0,1,1]].filter(x=>has(x[0])).forEach(x=>{const e=card(x[0],x[1],x[2],x[3]);e.style.transform='scale(1.5)';e.style.margin='40px 26px';GR.appendChild(e)});
+ const show=s=>{document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id===s))};document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>show(b.dataset.s));show(location.hash.slice(1)||'lobby')})();
+</script></body></html>
