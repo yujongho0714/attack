@@ -2464,10 +2464,10 @@ async function meBuild(){if(!G||!G.me)return;const k=JSON.stringify(G.me.eq||{})
   const bw=pk.base.box[2],bh=pk.base.box[3];const F={};
   for(const m in pk.base.v){F[m]=pk.base.v[m].map((bf,fi)=>{const c=document.createElement('canvas');c.width=pk.W;c.height=pk.H;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
     const at=(it,cb)=>{const v=it.v[m];if(!v||!it.img)return;const f=v[4][Math.min(fi,v[4].length-1)];cb(v,f)};
-    its.filter(it=>it.cat==='cape').forEach(it=>at(it,(v,f)=>g.drawImage(it.img,f[0],f[1],v[2],v[3],v[0],v[1],v[2],v[3])));
+    /* 12/7 겹치는 순서: 무기 · 방패는 옷 위에(앞 · 옆), 뒷모습은 무기 · 방패가 몸 뒤 · 천 망토가 옷 위 (구름 · 용 같은 큰 오라 망토는 늘 몸 뒤) */const bk=m.slice(-1)==='b',big=it=>it.cat==='cape'&&it.v[m]&&it.v[m][2]>110;const put=cat=>its.filter(it=>it.cat===cat&&!(bk&&big(it))).forEach(it=>at(it,(v,f)=>g.drawImage(it.img,f[0],f[1],v[2],v[3],v[0],v[1],v[2],v[3])));if(bk)its.filter(big).forEach(it=>at(it,(v,f)=>g.drawImage(it.img,f[0],f[1],v[2],v[3],v[0],v[1],v[2],v[3])));(bk?['weapon','shield']:['cape']).forEach(put);
     const bc=document.createElement('canvas');bc.width=pk.W;bc.height=pk.H;const bg=bc.getContext('2d');bg.imageSmoothingEnabled=false;bg.drawImage(base,bf[0],bf[1],bw,bh,0,0,bw,bh);bg.globalCompositeOperation='destination-out';
     its.filter(it=>it.mask&&it.cat!=='cape').forEach(it=>at(it,(v,f)=>bg.drawImage(it.mask,f[0],f[1],v[2],v[3],v[0],v[1],v[2],v[3])));g.drawImage(bc,0,0);
-    ['shoes','weapon','shield','armor','coat','hair','helmet'].forEach(cat=>its.filter(it=>it.cat===cat).forEach(it=>at(it,(v,f)=>g.drawImage(it.img,f[0],f[1],v[2],v[3],v[0],v[1],v[2],v[3]))));return c})}
+    (bk?['shoes','armor','coat','cape','hair','helmet']:['shoes','armor','coat','hair','helmet','shield','weapon']).forEach(put);return c})}
   if(JSON.stringify(G.me.eq||{})===MEFK)MEF=F}
 let MEATK=0;
 // 주인공 그리기: 내 캐릭터가 있으면 그것, 없으면 원래 도트 사람
@@ -9751,6 +9751,7 @@ try{HUB.unshift({k:'dskin',n:'💥 데미지 스킨',d:'때릴 때 나오는 숫
 // ---------- 📢 업데이트 소식 ----------
 // 새 업데이트마다 맨 위에 하나씩 추가 (v를 올리면 다음에 켤 때 한 번 자동으로 보여 줘요)
 const NEWS=[
+{v:2026120706,date:'12월 7일',t:'내 캐릭터 장비 겹치는 순서',items:[{img:'',h:'무기 · 방패 · 망토',p:['무기와 방패가 옷 밑에 깔려 보이던 것을 고쳤어요. 앞 · 옆모습은 무기 · 방패가 옷 위에, 뒷모습은 몸 뒤에 그려요.','뒷모습에서 천 망토는 옷 위에 걸쳐요. 구름 · 용 같은 큰 오라 망토는 늘 몸 뒤에 있어요.']}]},
 {v:2026120705,date:'12월 7일',t:'잡기 의뢰가 0에서 안 오르던 문제',items:[{img:'',h:'「○○ 포켓몬 3마리 잡기」 의뢰',p:['명계 · 관동 · 디지털 월드에서는 아무리 잡아도 <b>0/3에서 안 올랐어요</b>. 신오 · 호연 · 성도 번호의 포켓몬만 세고 있었기 때문이에요. 이제 지금 있는 지방에서 잡은 야생 포켓몬은 모두 세요.','잡기 의뢰 중에 조건에 맞는 볼이 없으면 가진 볼을 던지고, 볼이 하나도 없으면 몬스터볼을 알아서 사요.']}]},
 {v:2026120704,date:'12월 7일',t:'명계에서 자동이 바로 꺼지던 문제',items:[{img:'',h:'진짜 원인을 찾았어요',p:['포켓몬 체력이 낮으면 자동은 먼저 회복하러 가요. 그런데 <b>명계 떡잎마을에는 「우리 집」 건물이 없어서</b> 갈 곳을 못 찾고, 아무 말 없이 자동이 꺼졌어요 (퀘스트 진행 · 자동 사냥 둘 다). 이제 가까운 포켓몬센터로 가고, 쉴 곳이 아예 없으면 그 자리에서 회복하고 계속 가요.']}]},
 {v:2026120703,date:'12월 7일',t:'자동이 멈추던 문제',items:[{img:'',h:'방어력 무시 안내 창 때문에 자동이 멈췄어요',p:['방어력 무시가 모자라면 전투가 끝날 때마다 <b>큐브 · 방무 안내 창이 저절로 열렸고</b>, 그 창이 열려 있는 동안 자동이 멈춰 있었어요 (무쇠시티 등 명계에서 「자동이 안 돼요」). 이제 창은 저절로 열리지 않고, 10분에 한 번 짧은 알림만 떠요.','각성 불꽃이 큰 포켓몬에서 화면을 덮던 것도 줄였어요.']}]},
