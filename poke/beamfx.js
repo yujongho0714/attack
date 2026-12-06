@@ -1851,7 +1851,7 @@ function sheetSeq(key, part){ const id = key + '#' + part; if (SPR.SEQ[id]) retu
   if (part === 'c') for (let i = 0; i < ph[0]; i++) L.push([i, .07]);
   else for (let i = Math.max(0, ph[1] + 1); i < n; i++) L.push([i, i === n - 1 ? .12 : .065]);
   SPR.SEQ[id] = { seq: L.length ? L : [[0, .01]], hit: 0, img: key }; return id; }
-const sprImg = n => { let im = SPR.img[n]; if (!im) { im = SPR.img[n] = new Image(); im.src = (SHEET.n[n] ? 'ui/fx2/' : 'ui/fx/') + n + '.webp'; } return im; };
+const sprImg = n => { let im = SPR.img[n]; if (!im) { im = SPR.img[n] = new Image(); im.src = (window.BEAMFX_BASE || '') + (SHEET.n[n] ? 'ui/fx2/' : 'ui/fx/') + n + '.webp';   /* 12/7 다른 폴더의 게임(knights)에서도 쓰게: BEAMFX_BASE='../poke/' */ } return im; };
 ['quake', 'thunder', 'rock', 'wave'].forEach(sprImg);   // 미리 불러 두기
 function sprDraw(ctx, n, f, x, y, w, alpha, flip, glow){
   const im = sprImg(n); if (!im.complete || !im.naturalWidth) return;
