@@ -292,7 +292,7 @@ function bbox(S){if(S._bb)return S._bb;const A=S.meta.anims.idle,im=S.img.idle;l
 function box(S,x,y,sc){const A=S.meta.anims.idle,b=bbox(S);return[x+(b.x+b.w/2-A.w/2)*sc,y+(b.y+b.h/2-A.h/2)*sc,b.w*sc,b.h*sc]}
 let _fb=-1,_fn=0;
 function budget(ms){const b=Math.floor(ms/12);if(b!==_fb){_fb=b;_fn=0}_fn++;KC.lite=_fn>3?1:0;return _fn<=10}   // 한 프레임 안에서 4번째부터 번짐 끔 · 11번째부터 생략
-function back(eng,c,S,x,y,sc,r,ms){const k=KEY[r];if(!k||!S||!S.meta)return;if(!budget(ms))return;const q=box(S,x,y,sc);eng.drawBackKi(c,q[0],q[1],q[2],q[3],k,ms);try{ringBack(c,q[0],q[1],q[2],q[3],k,ms)}catch(e){}}
+function back(eng,c,S,x,y,sc,r,ms){const k=KEY[r];if(!k||!S||!S.meta)return;if(!budget(ms))return;const q=box(S,x,y,sc);if(k==='unique')eng.drawBackKi(c,q[0],q[1],q[2],q[3],k,ms);else{/* 12/6 등급 불꽃을 없앴어요 → 불꽃은 각성만 */const C=XC[k],fy=q[1]+q[3]*.46;c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(q[0],fy,2,q[0],fy,q[2]*.9);g.addColorStop(0,C[0]);g.addColorStop(1,'rgba(0,0,0,0)');c.globalAlpha=.45;c.fillStyle=g;c.beginPath();c.ellipse(q[0],fy,q[2]*.9,q[2]*.3,0,0,7);c.fill();c.restore()}try{ringBack(c,q[0],q[1],q[2],q[3],k,ms)}catch(e){}}
 const XC={immortal:['#ffd700','#fff6c0'],primordial:['#00f0ff','#e8fdff'],emperor:['#ff1e42','#ffd0d8']};
 function star(c,x,y,r){c.beginPath();c.moveTo(x,y-r);c.lineTo(x+r*.28,y-r*.28);c.lineTo(x+r,y);c.lineTo(x+r*.28,y+r*.28);c.lineTo(x,y+r);c.lineTo(x-r*.28,y+r*.28);c.lineTo(x-r,y);c.lineTo(x-r*.28,y-r*.28);c.closePath();c.fill()}
 // 발밑 문양 고리 (몸 뒤): 불멸 1겹 · 태초 2겹 · 만제 2겹 + 룬 눈금
@@ -309,5 +309,26 @@ function extraFront(c,cx,cy,sw,sh,k,ms){const C=XC[k];if(!C)return;const t=ms/10
   else{c.globalAlpha=.6+.3*Math.sin(t*3);c.fillStyle=C[1];star(c,cx,hy-sh*.02,Math.max(4,sw*.1))}
   c.restore()}
 function front(eng,c,S,x,y,sc,r,ms){const k=KEY[r];if(!k||!S||!S.meta)return;if(_fn>10)return;const q=box(S,x,y,sc);eng.drawFrontKi(c,q[0],q[1],q[2],q[3],k,ms);if(!KC.lite)try{extraFront(c,q[0],q[1],q[2],q[3],k,ms)}catch(e){}}
-window.TFX={KC,KEY,KiAura,spr,back,front,recolor,box,eng:()=>new KiAura()};
+// ===== 각성 픽셀 불꽃 (12/6): 뾰족한 불꽃 혀가 색 띠 3겹(짙은 테두리 · 본색 · 밝은 속)으로 타올라요 · 작게 그려서 크게 늘려 픽셀이 또렷해요 =====
+const _pfC=document.createElement('canvas');_pfC.width=44;_pfC.height=56;const _pfG=_pfC.getContext('2d');
+const _h=(a,b)=>{const x=Math.sin(a*127.1+b*311.7)*43758.5453;return x-Math.floor(x)};
+const _rgb=c=>typeof c==='string'?hx(c):hsv(c,.85,1);const _mix=(a,b,f)=>[0,1,2].map(k=>Math.round(a[k]+(b[k]-a[k])*f));const _css=a=>'rgb('+a[0]+','+a[1]+','+a[2]+')';
+// col: '#rrggbb' 또는 0~1 색상값(무지개용) · o.edge: 바깥 띠 색(등급 색) · o.k: 크기 배율
+function pixFlameCode(c,cx,footY,bw,bh,col,t,o){o=o||{};const W=44,H=56,g=_pfG,st=Math.floor(t*11),base=_rgb(col);
+  const L=[[o.edge?_rgb(o.edge):_mix(base,[0,0,20],.5),1],[base,.84],[_mix(base,[255,255,255],.45),.62],[_mix(base,[255,255,255],.85),.4]];
+  g.clearRect(0,0,W,H);const N=7,hs=new Float32Array(W);
+  for(let li=0;li<L.length;li++){const sc=L[li][1];hs.fill(0);
+    for(let i=0;i<N;i++){const u=(i+.5)/N*2-1,env=Math.pow(Math.max(0,1-Math.pow(Math.abs(u),1.5)),.75),px=(u*.5+.5)*W+(_h(i,st)-.5)*3,ph=H*env*(.7+.3*_h(i+9,st+(i%3)))*(li?sc*(.9+.1*_h(i,li)):1),pw=W*(.13+.07*_h(i,7))*(.55+.45*sc);
+      for(let x=Math.max(0,Math.floor(px-pw));x<Math.min(W,Math.ceil(px+pw));x++){const hh=ph*(1-Math.abs(x+.5-px)/pw);if(hh>hs[x])hs[x]=hh}}
+    g.fillStyle=_css(L[li][0]);for(let x=0;x<W;x++){const u=Math.abs((x+.5)/W*2-1);const floor=H*.1*sc*Math.sqrt(Math.max(0,1-u*u/(sc*sc+.01)));const hh=Math.max(hs[x],u<sc?floor:0)|0;if(hh>0){const lift=Math.round((1-Math.sqrt(Math.max(0,1-u*u)))*H*.1);g.fillRect(x,H-hh-lift,1,hh)}}}
+  const k=o.k||1,dw=Math.max(bw,bh*.7)*1.75*k,dh=Math.max(bh,bw*.8)*2.2*k;c.save();c.imageSmoothingEnabled=false;c.drawImage(_pfC,cx-dw/2,footY+dh*.06-dh,dw,dh);c.restore()}
+// 12/6 그린 불꽃(제미나이 · fx/aw_flame.webp 7칸, 번개 있는 큰 불꽃 fx/aw_flame_x.webp 7칸)을 써요. 파란 원본의 색조만 각성 색으로 갈아 끼워요 (흰 번개는 그대로)
+const FLM={n:{src:'fx/aw_flame.webp',w:55,h:84,f:7},x:{src:'fx/aw_flame_x.webp',w:51,h:84,f:7}};for(const k in FLM){const im=new Image();im.src=FLM[k].src;FLM[k].im=im;FLM[k].c={}}
+function flmTint(F,hue,sat){const key=Math.round(hue*24)+'_'+(sat<.3?0:1);if(F.c[key])return F.c[key];const im=F.im;if(!im.complete||!im.naturalWidth)return null;try{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');g.drawImage(im,0,0);const d=g.getImageData(0,0,c.width,c.height),p=d.data;
+  for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;const r=p[i]/255,gg=p[i+1]/255,b=p[i+2]/255,mx=Math.max(r,gg,b),mn=Math.min(r,gg,b);let S=mx?(mx-mn)/mx:0;if(S<.12)continue;if(sat<.3)S*=.25;const o=hsv(hue,Math.min(1,S),mx);p[i]=o[0];p[i+1]=o[1];p[i+2]=o[2]}
+  g.putImageData(d,0,0);F.c[key]=c;return c}catch(e){return null}}
+// col: '#rrggbb' 또는 0~1 색상값(무지개) · o.x: 번개 있는 큰 불꽃(등급 포켓몬) · o.k: 크기 배율
+function pixFlame(c,cx,footY,bw,bh,col,t,o){o=o||{};const F=o.x?FLM.x:FLM.n;let hue,sat=1;if(typeof col==='string'){const q=hx(col),mx=Math.max(q[0],q[1],q[2]),mn=Math.min(q[0],q[1],q[2]),d=mx-mn;sat=mx?d/mx:0;hue=!d?0:mx===q[0]?((q[1]-q[2])/d+6)%6/6:mx===q[1]?((q[2]-q[0])/d+2)/6:((q[0]-q[1])/d+4)/6}else hue=col;
+  const im=flmTint(F,hue,sat);if(!im)return pixFlameCode(c,cx,footY,bw,bh,col,t,o);const k=o.k||1,dw=Math.max(bw,bh*.7)*1.5*k,dh=dw*F.h/F.w,fr=Math.floor(t*10)%F.f;c.save();c.imageSmoothingEnabled=false;c.drawImage(im,fr*F.w,0,F.w,F.h,cx-dw/2,footY+dh*.05-dh,dw,dh);c.restore()}
+window.TFX={pixFlame,KC,KEY,KiAura,spr,back,front,recolor,box,eng:()=>new KiAura()};
 })();

@@ -8353,7 +8353,7 @@ window.trOpen=function(sel){if(!G)return;const t=trm(),L=trListF();
   if(sel!=null&&L[sel])return trDetail(L,sel);
   const ladder=`<div class="tl9">${RAR.map((n,i)=>`<i style="background:${RARC[i]}">${n}</i>${i<9?`<u>${i<6?'▶':'▶'}</u>`:''}`).join('')}</div>`;
   const mat=`<div class="trmat">${[1,7,8,9].map(r=>{const X=TRX[r];return `<span style="--c:${RARC[r]}"><i>${X.ic}</i><b>${X.n}</b><em>${t[X.k]||0}</em></span>`}).join('')}</div>`;
-  const guide=`<div class="hcard"><b>✨ 초월이란?</b><p>포켓몬을 <b>한 단계 더 높은 등급</b>으로 만드는 거예요. 등급이 오르면 <b>몸에 등급 색 빛 테두리가 생기고</b>, 능력치와 기술 위력이 올라요. 불멸부터는 몸 뒤에서 기운이 타오르고 <b>특별한 능력</b>(부활 · 분신 · 파티 버프)이 생겨요.</p></div>
+  const guide=`<div class="hcard"><b>✨ 초월이란?</b><p>포켓몬을 <b>한 단계 더 높은 등급</b>으로 만드는 거예요. 등급이 오르면 <b>몸에 등급 색 빛 테두리가 생기고</b>, 능력치와 기술 위력이 올라요. 불멸부터는 발밑 문양과 머리 장식이 생기고 <b>특별한 능력</b>(부활 · 분신 · 파티 버프)이 생겨요.</p></div>
    <div class="tg9"><div><b>①</b>포켓몬 고르기</div><div><b>②</b>재료 모으기<br><small>결정 · 핵 · 숨결 · 인장</small></div><div><b>③</b>모습 미리 보고<br>초월하기!</div></div>${ladder}`;
   const S=L.map((m,i)=>[m,i,need(m)]).sort((a,b)=>(!!(b[2]&&b[2].ok))-(!!(a[2]&&a[2].ok)));
   const cards=S.map(([m,i,q])=>{const r=rarM(m);return `<div class="tc9${q&&q.ok?' ok':''}" data-ti="${i}">${q&&q.ok?'<span class="go9">가능!</span>':''}<img src="${THUMB[lkOf(m)]||''}"><b>${esc(nm(m))}</b><span class="rc" style="background:${RARC[r]}">${RAR[r]}</span>${q?` → <span class="rc" style="background:${RARC[q.nx]}">${RAR[q.nx]}</span><div class="pb9"><u style="width:${Math.min(100,q.have/q.X.need*100)}%"></u><em>${q.X.ic} ${q.have}/${q.X.need}</em></div>`:'<div><small style="color:#d4142e"><b>최고 등급!</b></small></div>'}</div>`}).join('');
@@ -8888,6 +8888,7 @@ try{const h=HUB.find(x=>x.k==='awake');if(h){h.d='한계돌파 ★가 늘면 포
 // ===== 각성 = 픽셀 불꽃 · 환생 = 오라 =====
 // 각성: 연기 리본을 없애고 픽셀 불꽃만 써요 (별 수마다 색 · 6개는 무지개)
 function awFlame(c,x,y,S,aw,T,emb){if(!aw||(G&&G.opt&&G.opt.aw===0))return;
+  if(window.TFX&&TFX.pixFlame){try{TFX.pixFlame(c,x,y+S*.45,S*.6,S*.75,aw>=6?(T*.3)%1:AWPAL[aw-1][0],T);return}catch(e){}}   // 12/6 뾰족한 픽셀 불꽃으로 통일
   const A=AWPAL[Math.min(aw,6)-1],h=(T*70)%360,P=aw>=6?['hsl('+h+',95%,62%)','hsl('+((h+50)%360)+',100%,86%)',A[2]]:A,R=S*.62;
   c.save();c.globalCompositeOperation='lighter';
   const g=c.createRadialGradient(x,y,R*.2,x,y,R*1.5);g.addColorStop(0,P[0]);g.addColorStop(1,'rgba(0,0,0,0)');c.globalAlpha=.2;c.fillStyle=g;c.fillRect(x-R*1.6,y-R*1.6,R*3.2,R*3.2);
@@ -9749,7 +9750,7 @@ try{HUB.unshift({k:'dskin',n:'💥 데미지 스킨',d:'때릴 때 나오는 숫
 // ---------- 📢 업데이트 소식 ----------
 // 새 업데이트마다 맨 위에 하나씩 추가 (v를 올리면 다음에 켤 때 한 번 자동으로 보여 줘요)
 const NEWS=[
-{v:2026120608,date:'12월 6일',t:'불멸 · 태초 · 만제 모습 / 각성 불꽃',items:[{img:'',h:'원래 그림 그대로, 더 멋지게',p:['불멸 · 태초 · 만제가 되면 몸 색이 통째로 바뀌어서 <b>원래 그림이 망가져 보였어요.</b> 이제 원래 색은 그대로 두고, 등급 색 <b>빛 테두리</b> · 발밑 <b>문양 고리</b> · 몸을 도는 <b>별빛</b>이 붙어요. 태초는 머리 위 빛 고리, 만제는 붉은 왕관이 생겨요.']},{img:'',h:'각성 불꽃이 실시간 전투에서도 보여요',p:['각성 별 수마다 색이 다른 불꽃이 예전 턴제 전투에서만 나오고 <b>지금 전투에서는 안 보였어요.</b> 이제 보여요 (1 보라 · 2 파랑 · 3 초록 · 4 금 · 5 빨강 · 6 무지개).']}]},
+{v:2026120608,date:'12월 6일',t:'불멸 · 태초 · 만제 모습 / 각성 불꽃',items:[{img:'',h:'원래 그림 그대로, 더 멋지게',p:['불멸 · 태초 · 만제가 되면 몸 색이 통째로 바뀌어서 <b>원래 그림이 망가져 보였어요.</b> 이제 원래 색은 그대로 두고, 등급 색 <b>빛 테두리</b> · 발밑 <b>문양 고리</b> · 몸을 도는 <b>별빛</b>이 붙어요. 태초는 머리 위 빛 고리, 만제는 붉은 왕관이 생겨요.']},{img:'',h:'각성 불꽃이 실시간 전투에서도 보여요',p:['각성 별 수마다 색이 다른 불꽃이 예전 턴제 전투에서만 나오고 <b>지금 전투에서는 안 보였어요.</b> 이제 보여요 (1 보라 · 2 파랑 · 3 초록 · 4 금 · 5 빨강 · 6 무지개). 모양도 네모난 덩어리에서 <b>새로 그린 뾰족한 불꽃</b>으로 바꿨어요.']},{img:'',h:'각성과 등급이 확실히 달라요',p:['<b>불꽃 = 각성</b> (색 = 별 수). <b>빛 테두리 · 발밑 문양 · 머리 장식 · 번개 = 등급</b> (불멸 · 태초 · 만제). 등급 포켓몬은 각성 전에는 불꽃이 없고, 각성하면 <b>번개 치는 큰 불꽃</b>이 타올라요.']}]},
 {v:2026120607,date:'12월 6일',t:'시즌 패스가 다시 열려요',items:[{img:'',h:'시즌 패스 창이 스피릿 창으로 열리던 문제',p:['11월 25일에 스피릿 기능을 넣으면서 <b>시즌 패스 열기</b>를 눌러도 스피릿 창이 나왔어요. 그래서 점수는 쌓이는데 보상을 하나도 받을 수 없었어요. 이제 제대로 열려요.','죄송한 마음으로 모든 기록에 <b>시즌 점수 +1000 (10단계)</b>을 한 번 드려요. 컨텐츠 → 시즌 패스에서 받아 가세요.']}]},
 {v:2026120606,date:'12월 6일',t:'출결과 오픈월드가 이어져요',items:[{img:'',h:'등원 · 하원 보상',p:['출석 키오스크에서 <b>포켓몬 QR</b>을 한 번 찍어 두면, 그 뒤로는 등원 · 하원을 누를 때마다 <b>오픈월드 게임</b>에 골드 · 강화 주문서가 들어오고 가끔 큐브도 나와요.','키오스크 앱이 새 버전으로 바뀐 뒤부터 돼요.']}]},
  {v:2026120605,date:'12월 6일',t:'명계 지도가 너무 까맣던 문제',items:[{img:'',h:'명계 마을 · 길이 다시 보여요',p:['명계에서는 지도에 어두운 색이 너무 세게 들어가서 <b>화면이 거의 까맣게</b> 나왔어요 (무쇠시티에 아무것도 없는 것처럼 보였어요).','건물 · 체육관 · 포켓몬센터 · 길이 보이도록 밝기를 올렸어요. 명계 분위기(푸르스름하고 어두운 색)는 그대로예요.']}]},
