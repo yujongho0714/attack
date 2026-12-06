@@ -279,8 +279,8 @@ function recolor(src,tier){const w=src.naturalWidth||src.width,h=src.naturalHeig
   // 12/6: 몸 색을 통째로 바꾸던 것을 없앴어요 (원래 그림체가 망가진다는 의견) → 원래 색 그대로 + 등급 색 테두리 두 겹(안쪽 밝게 · 바깥 은은하게)
   const d=g.getImageData(0,0,w,h),p=d.data,out=new Uint8ClampedArray(p);const A=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&p[(y*w+x)*4+3]>10;const e=hx(EDGE[tier]),e2=hx(EDGE2[tier]);
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const o=(y*w+x)*4;if(p[o+3]>=10)continue;
-    if(A(x+1,y)||A(x-1,y)||A(x,y+1)||A(x,y-1)){out[o]=e[0];out[o+1]=e[1];out[o+2]=e[2];out[o+3]=255}
-    else if(A(x+2,y)||A(x-2,y)||A(x,y+2)||A(x,y-2)||A(x+1,y+1)||A(x-1,y-1)||A(x+1,y-1)||A(x-1,y+1)){out[o]=e2[0];out[o+1]=e2[1];out[o+2]=e2[2];out[o+3]=150}}
+    if(A(x+1,y)||A(x-1,y)||A(x,y+1)||A(x,y-1)){out[o]=e2[0];out[o+1]=e2[1];out[o+2]=e2[2];out[o+3]=255}
+    }
   g.putImageData(new ImageData(out,w,h),0,0);return c}
 // 등급 모습의 스프라이트(같은 meta · 다시 칠한 그림) — 그림이 아직 안 불러졌으면 원래 것
 function spr(S,r){const k=KEY[r];if(!S||!k||k==='unique')return S;S._t=S._t||{};if(S._t[k])return S._t[k];
@@ -292,14 +292,11 @@ function bbox(S){if(S._bb)return S._bb;const A=S.meta.anims.idle,im=S.img.idle;l
 function box(S,x,y,sc){const A=S.meta.anims.idle,b=bbox(S);return[x+(b.x+b.w/2-A.w/2)*sc,y+(b.y+b.h/2-A.h/2)*sc,b.w*sc,b.h*sc]}
 let _fb=-1,_fn=0;
 function budget(ms){const b=Math.floor(ms/12);if(b!==_fb){_fb=b;_fn=0}_fn++;KC.lite=_fn>3?1:0;return _fn<=10}   // 한 프레임 안에서 4번째부터 번짐 끔 · 11번째부터 생략
-function back(eng,c,S,x,y,sc,r,ms){const k=KEY[r];if(!k||!S||!S.meta)return;if(!budget(ms))return;const q=box(S,x,y,sc);if(k==='unique')eng.drawBackKi(c,q[0],q[1],q[2],q[3],k,ms);else{/* 12/6 등급 불꽃을 없앴어요 → 불꽃은 각성만 */const C=XC[k],fy=q[1]+q[3]*.46;c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(q[0],fy,2,q[0],fy,q[2]*.9);g.addColorStop(0,C[0]);g.addColorStop(1,'rgba(0,0,0,0)');c.globalAlpha=.45;c.fillStyle=g;c.beginPath();c.ellipse(q[0],fy,q[2]*.9,q[2]*.3,0,0,7);c.fill();c.restore()}try{ringBack(c,q[0],q[1],q[2],q[3],k,ms)}catch(e){}}
+function back(eng,c,S,x,y,sc,r,ms){const k=KEY[r];if(!k||!S||!S.meta)return;if(!budget(ms))return;const q=box(S,x,y,sc);if(k==='unique')eng.drawBackKi(c,q[0],q[1],q[2],q[3],k,ms);else{/* 12/6 등급 불꽃을 없앴어요 → 불꽃은 각성만 */const C=XC[k],fy=q[1]+q[3]*.46;c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(q[0],fy,2,q[0],fy,q[2]*.9);g.addColorStop(0,C[0]);g.addColorStop(1,'rgba(0,0,0,0)');c.globalAlpha=.3;c.fillStyle=g;c.beginPath();c.ellipse(q[0],fy,q[2]*.9,q[2]*.3,0,0,7);c.fill();c.restore()}try{ringBack(c,q[0],q[1],q[2],q[3],k,ms)}catch(e){}}
 const XC={immortal:['#ffd700','#fff6c0'],primordial:['#00f0ff','#e8fdff'],emperor:['#ff1e42','#ffd0d8']};
 function star(c,x,y,r){c.beginPath();c.moveTo(x,y-r);c.lineTo(x+r*.28,y-r*.28);c.lineTo(x+r,y);c.lineTo(x+r*.28,y+r*.28);c.lineTo(x,y+r);c.lineTo(x-r*.28,y+r*.28);c.lineTo(x-r,y);c.lineTo(x-r*.28,y-r*.28);c.closePath();c.fill()}
 // 발밑 문양 고리 (몸 뒤): 불멸 1겹 · 태초 2겹 · 만제 2겹 + 룬 눈금
-function ringBack(c,cx,cy,sw,sh,k,ms){const C=XC[k];if(!C)return;const t=ms/1000,fy=cy+sh*.46,R=sw*.62;c.save();c.globalCompositeOperation='lighter';c.translate(cx,fy);c.scale(1,.34);
-  const n=k==='immortal'?1:2;for(let i=0;i<n;i++){const r=R*(1+i*.28),dir=i?-1:1;c.save();c.rotate(t*(.7+i*.3)*dir);c.strokeStyle=C[i?1:0];c.globalAlpha=.75-i*.25;c.lineWidth=Math.max(2,sw*.035);c.setLineDash([r*.5,r*.16]);c.beginPath();c.arc(0,0,r,0,6.283);c.stroke();c.setLineDash([]);
-    if(k==='emperor'||i===0){const m=k==='emperor'?8:6;c.fillStyle=C[1];c.globalAlpha=.9;for(let j=0;j<m;j++){const a=j/m*6.283;c.save();c.translate(Math.cos(a)*r,Math.sin(a)*r);c.rotate(a);c.fillRect(-sw*.02,-sw*.06,sw*.04,sw*.12);c.restore()}}c.restore()}
-  c.restore()}
+function ringBack(c,cx,cy,sw,sh,k,ms){const C=XC[k];if(!C)return;const t=ms/1000,fy=cy+sh*.46,R=sw*.66;c.save();c.translate(cx,fy);c.scale(1,.34);c.rotate(t*.6);c.strokeStyle=C[0];c.globalAlpha=.9;c.lineWidth=Math.max(2,sw*.04);c.setLineDash([R*.62,R*.17]);c.beginPath();c.arc(0,0,R,0,6.283);c.stroke();c.restore()}
 // 몸 앞: 도는 별빛 + 머리 위 (태초 = 빛 고리 · 만제 = 왕관 불꽃)
 function extraFront(c,cx,cy,sw,sh,k,ms){const C=XC[k];if(!C)return;const t=ms/1000,n=k==='immortal'?3:k==='primordial'?4:5;c.save();c.globalCompositeOperation='lighter';
   for(let i=0;i<n;i++){const a=t*1.6+i/n*6.283,s=Math.sin(a);if(s<-.15)continue;const x=cx+Math.cos(a)*sw*.62,y=cy+sh*.08+s*sh*.16+Math.sin(t*2+i)*sh*.05;c.globalAlpha=.55+.45*s;c.fillStyle=i%2?C[1]:C[0];star(c,x,y,Math.max(3,sw*.07)*(0.7+.3*Math.sin(t*5+i)))}
@@ -308,7 +305,7 @@ function extraFront(c,cx,cy,sw,sh,k,ms){const C=XC[k];if(!C)return;const t=ms/10
   else if(k==='emperor'){const pu=.8+.2*Math.sin(t*4);for(let i=-2;i<=2;i++){const x=cx+i*sw*.11,hh=sw*(i===0?.3:Math.abs(i)===1?.22:.15)*pu;const g=c.createLinearGradient(0,hy,0,hy-hh);g.addColorStop(0,C[0]);g.addColorStop(1,'rgba(255,255,255,0)');c.globalAlpha=.9;c.fillStyle=g;c.beginPath();c.moveTo(x-sw*.05,hy);c.lineTo(x,hy-hh);c.lineTo(x+sw*.05,hy);c.closePath();c.fill()}c.globalAlpha=.9;c.fillStyle=C[1];c.fillRect(cx-sw*.27,hy-1,sw*.54,Math.max(2,sw*.03))}
   else{c.globalAlpha=.6+.3*Math.sin(t*3);c.fillStyle=C[1];star(c,cx,hy-sh*.02,Math.max(4,sw*.1))}
   c.restore()}
-function front(eng,c,S,x,y,sc,r,ms){const k=KEY[r];if(!k||!S||!S.meta)return;if(_fn>10)return;const q=box(S,x,y,sc);eng.drawFrontKi(c,q[0],q[1],q[2],q[3],k,ms);if(!KC.lite)try{extraFront(c,q[0],q[1],q[2],q[3],k,ms)}catch(e){}}
+function front(eng,c,S,x,y,sc,r,ms){const k=KEY[r];if(!k||!S||!S.meta)return;if(_fn>10)return;const q=box(S,x,y,sc);if(k==='unique')eng.drawFrontKi(c,q[0],q[1],q[2],q[3],k,ms)}   // 12/6 지저분하다는 의견 → 앞쪽 장식(별빛 · 빛줄기 · 번개 · 머리 장식)을 모두 뺐어요
 // ===== 각성 픽셀 불꽃 (12/6): 뾰족한 불꽃 혀가 색 띠 3겹(짙은 테두리 · 본색 · 밝은 속)으로 타올라요 · 작게 그려서 크게 늘려 픽셀이 또렷해요 =====
 const _pfC=document.createElement('canvas');_pfC.width=44;_pfC.height=56;const _pfG=_pfC.getContext('2d');
 const _h=(a,b)=>{const x=Math.sin(a*127.1+b*311.7)*43758.5453;return x-Math.floor(x)};
