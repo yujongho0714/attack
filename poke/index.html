@@ -2835,7 +2835,7 @@ const BALLS=()=>['ball','great','hyper','master'].filter(k=>ITEMS[k]&&(G.bag[k]|
 // 자동일 때 볼 규칙 (기본: 자동은 볼 안 씀)
 const BR=()=>{G.opt.br=G.opt.br||{auto:1,great:2,hyper:3};if(!G.opt.acV){G.opt.acV=1;G.opt.br.auto=1;G.opt.catchNew=true}if(G.opt.acV<2){G.opt.acV=2;G.opt.br.great=Math.max(2,G.opt.br.great||0);G.opt.br.hyper=Math.max(3,G.opt.br.hyper||0)}return G.opt.br};// 슈퍼볼은 영웅부터 · 하이퍼볼은 전설부터
 function autoBallFor(f){const r=rarM(f),b=BR();if(!b.auto)return null;const can=k=>(G.bag[k]||0)>0;
-  if(can('hyper')&&r>=b.hyper)return'hyper';if(can('great')&&r>=b.great)return'great';if(can('ball'))return'ball';return null}
+  if(can('hyper')&&r>=b.hyper)return'hyper';if(can('great')&&r>=b.great)return'great';if(can('ball'))return'ball';try{if(mustCatch(f))return can('great')?'great':can('hyper')?'hyper':null}catch(e){}return null}
 function wantAsk(){const f=BS.foe&&BS.foe.m;if(!f||BS.trainer||BS.asked||f.hp<=0)return false;if(!BALLS().length)return false;if(f.hp/stOf(f)[0]>.35)return false;
   if(autoActive()&&!wantCatch(f))return false;return true}
 // ---------- 볼 고르기 + 타이밍 ----------
@@ -9477,7 +9477,7 @@ async function rtWild(o){
         loseTxt:reserve?'쓰러졌다! 다음 포켓몬!':'눈앞이 캄캄해졌다…',endHint:autoActive()?'자동으로 계속해요':'화면을 누르면 계속해요',
         // 7A: 자동전투 — 내 포켓몬도 AI(T4). 야생은 잡고 싶은 포켓몬이면 자동 볼(예전 자동 규칙 wantCatch·autoBallFor 그대로)
         autoMe:autoActive()?1:0,autoTier:'T4',rollTut:!G.rollTut,onRollTut:()=>{G.rollTut=1;save()},catchAt:()=>{try{const r=rarM(f);return r<=0?.35:r===1?.28:r===2?.22:.15}catch(e){return .25}},autoBall:()=>{try{return(!tr&&(autoActive()||(window.fieldBallOk&&fieldBallOk(f)))&&wantCatch(f)&&!capFull(f))?autoBallFor(f):null}catch(e){return null}}},
-        tr?{noQuit:0,maxTime:300,quitText:'배틀에서 나갈까요? (진 걸로 쳐요 · 돈은 안 잃고, 다시 도전할 수 있어요)'}:{noTimeLimit:1,quitText:'도망칠까요?',drawTxt:'시간이 다 됐다',balls,takeBall,catchP,saveFoe:()=>{try{return BALLS().length>0&&mustCatch(f)}catch(e){return false}},blockBall:()=>capFull(f)?'이미 '+MONCAP+'마리라서 못 잡아요':null}));
+        tr?{noQuit:0,maxTime:300,quitText:'배틀에서 나갈까요? (진 걸로 쳐요 · 돈은 안 잃고, 다시 도전할 수 있어요)'}:{noTimeLimit:1,quitText:'도망칠까요?',drawTxt:'시간이 다 됐다',balls,takeBall,catchP,saveFoe:()=>{try{return BALLS().length>0&&mustCatch(f)&&(!autoActive()||!!autoBallFor(f))}catch(e){return false}},blockBall:()=>capFull(f)?'이미 '+MONCAP+'마리라서 못 잡아요':null}));
       const L=window.RTB.last||{};
       // 6F-4b: 교대로 여러 마리가 싸웠을 수 있음 → 체력은 uid별로 저장, 마지막에 싸운 포켓몬이 cur
       if(L.hpBy){for(const q of G.party){const hb=L.hpBy[q.uid];if(hb!=null)q.hp=hb>0?Math.max(1,Math.round(hb)):0}}
@@ -9751,6 +9751,7 @@ try{HUB.unshift({k:'dskin',n:'💥 데미지 스킨',d:'때릴 때 나오는 숫
 // ---------- 📢 업데이트 소식 ----------
 // 새 업데이트마다 맨 위에 하나씩 추가 (v를 올리면 다음에 켤 때 한 번 자동으로 보여 줘요)
 const NEWS=[
+{v:2026120705,date:'12월 7일',t:'잡기 의뢰가 0에서 안 오르던 문제',items:[{img:'',h:'「○○ 포켓몬 3마리 잡기」 의뢰',p:['명계 · 관동 · 디지털 월드에서는 아무리 잡아도 <b>0/3에서 안 올랐어요</b>. 신오 · 호연 · 성도 번호의 포켓몬만 세고 있었기 때문이에요. 이제 지금 있는 지방에서 잡은 야생 포켓몬은 모두 세요.','잡기 의뢰 중에 조건에 맞는 볼이 없으면 가진 볼을 던지고, 볼이 하나도 없으면 몬스터볼을 알아서 사요.']}]},
 {v:2026120704,date:'12월 7일',t:'명계에서 자동이 바로 꺼지던 문제',items:[{img:'',h:'진짜 원인을 찾았어요',p:['포켓몬 체력이 낮으면 자동은 먼저 회복하러 가요. 그런데 <b>명계 떡잎마을에는 「우리 집」 건물이 없어서</b> 갈 곳을 못 찾고, 아무 말 없이 자동이 꺼졌어요 (퀘스트 진행 · 자동 사냥 둘 다). 이제 가까운 포켓몬센터로 가고, 쉴 곳이 아예 없으면 그 자리에서 회복하고 계속 가요.']}]},
 {v:2026120703,date:'12월 7일',t:'자동이 멈추던 문제',items:[{img:'',h:'방어력 무시 안내 창 때문에 자동이 멈췄어요',p:['방어력 무시가 모자라면 전투가 끝날 때마다 <b>큐브 · 방무 안내 창이 저절로 열렸고</b>, 그 창이 열려 있는 동안 자동이 멈춰 있었어요 (무쇠시티 등 명계에서 「자동이 안 돼요」). 이제 창은 저절로 열리지 않고, 10분에 한 번 짧은 알림만 떠요.','각성 불꽃이 큰 포켓몬에서 화면을 덮던 것도 줄였어요.']}]},
 {v:2026120702,date:'12월 7일',t:'아티팩트 보관함 정리',items:[{img:'',h:'한눈에 보이게',p:['아티팩트마다 큰 큐브 버튼이 4개씩 붙어 있어서 한 화면에 2개밖에 안 보였어요. 이제 <b>왼쪽에 목록</b>(한 줄에 하나 · 등급 색 · 옵션 · 누가 끼고 있는지), <b>오른쪽에 고른 것의 옵션과 큐브 버튼</b>이 나와요. 등급 · 낀 것 / 안 낀 것으로 걸러 볼 수 있어요.']}]},
@@ -10556,14 +10557,14 @@ const css=document.createElement('style');css.textContent=`.nxc{margin:0 0 8px;p
 // ---------- 이벤트 (의뢰 진행) ----------
 const EV={};const ev=(k,n)=>{try{(EV[k]||[]).forEach(f=>f(n||1))}catch(e){}};window.nxEv=ev;
 {const _b=battle;battle=async function(o){const r=await _b.apply(this,arguments);try{if(o){
-  if(r==='caught'){ev('catch');try{const f=o.foes&&o.foes[0];const d=f&&META[f.n]&&META[f.n].dex;if(d&&REGCUR==='s'&&d>=387&&d<=493||d&&REGCUR==='h'&&d>=252&&d<=386||d&&REGCUR==='u'&&d>=152&&d<=251)ev('catchR')}catch(e){}}
+  if(r==='caught'){ev('catch');try{const f=o.foes&&o.foes[0];const d=f&&META[f.n]&&META[f.n].dex;ev('catchR')/* 12/7 원인: 신오·호연·성도 번호일 때만 세서 명계·관동·디지털 월드에서는 영원히 0이었어요 → 지금 지방에서 잡은 야생은 모두 그 지방 포켓몬으로 세요 */}catch(e){}}
   if(r==='win'){if(o.wb){}else if(/관장/.test(o.trainer||''))ev('gym');else if(o.trainer)ev('trainer');else ev('wild')}
   if(o.wb&&!BS.wbPr)ev('wb')}}catch(e){}return r}}
 {const _s=sfTry;sfTry=async function(){const r=await _s.apply(this,arguments);try{ev('sf')}catch(e){}return r}}
 {const _a=awGo;awGo=async function(){const n0=(arguments[0]&&arguments[0].aw)|0;const r=await _a.apply(this,arguments);try{if(((arguments[0]&&arguments[0].aw)|0)>n0)ev('aw')}catch(e){}return r}}
 // ========== ① 일일 천계 의뢰 ==========
 const DQP=[['catch','포켓몬 {n}마리 잡기',5],['wild','야생 포켓몬 {n}번 이기기',15],['trainer','트레이너 {n}명 이기기',5],['catchR','{R} 포켓몬 {n}마리 잡기',3]];   // 자동으로 갈 수 있는 의뢰만 (전설 레이드·월드보스·강화·탑·관장은 길을 몰라 막혀서 뺐어요)
-const RN=()=>REGCUR==='g'?'디지털 월드':REGCUR==='s'?'신오':REGCUR==='h'?'호연':REGCUR==='u'?'성도':'관동';
+const RN=()=>REGCUR==='d'?'명계':REGCUR==='g'?'디지털 월드':REGCUR==='s'?'신오':REGCUR==='h'?'호연':REGCUR==='u'?'성도':'관동';
 function dqS(){const day=dayKey();if(!G.dq||G.dq.day!==day){let h=7;for(const ch of day+(G.pid||''))h=(h*31+ch.charCodeAt(0))>>>0;const L=DQP.slice();const pick=[];while(pick.length<3&&L.length){h=(h*1103515245+12345)>>>0;pick.push(L.splice(h%L.length,1)[0])}
   G.dq={day,L:pick.map(p=>({id:p[0],t:p[1],n:p[2],c:0,got:0})),all:0};save()}
   try{const ok=DQP.map(p=>p[0]);const D=G.dq;if(D.L.some(q=>!ok.includes(q.id))){const have=D.L.filter(q=>ok.includes(q.id));const rest=DQP.filter(p=>!have.some(q=>q.id===p[0]));D.L=D.L.map(q=>{if(ok.includes(q.id))return q;const p=rest.shift();return p?{id:p[0],t:p[1],n:p[2],c:0,got:0}:null}).filter(Boolean);save()}}catch(e){}
@@ -10679,7 +10680,7 @@ async function dqAuto(id){try{if(!G)return;if(!reach(6)){toast('천계에 가면
 // 대상: 야생 이기기 · 포켓몬 잡기 · {지방} 포켓몬 잡기 · 트레이너 이기기 (나머지 의뢰는 「바로 하기」로 직접)
 const DQAUTO_K=['wild','catch','catchR','trainer'];
 const dqOn=()=>{try{return !!(G&&G.party&&G.party.length&&G.autoQuest&&AUTO.on&&!AUTO.guide&&!AUTO.huntOnly&&reach(6))}catch(e){return false}};
-function dqNext(){try{if(!dqOn())return null;return dqS().L.find(q=>!q.got&&q.c<q.n&&DQAUTO_K.includes(q.id))||null}catch(e){return null}}
+function dqNext(){try{if(!dqOn())return null;const q=dqS().L.find(q=>!q.got&&q.c<q.n&&DQAUTO_K.includes(q.id))||null;if(q&&(q.id==='catch'||q.id==='catchR')&&!['ball','great','hyper'].some(k=>(G.bag[k]||0)>0)){let n=0;while(n<10&&G.money-ITEMS.ball.p>=600){G.money-=ITEMS.ball.p;addItem('ball',1);n++}if(n){toast('잡기 의뢰에 쓸 몬스터볼 '+n+'개를 샀어요');try{save()}catch(e){}}else return dqS().L.find(x=>!x.got&&x.c<x.n&&DQAUTO_K.includes(x.id)&&x.id!=='catch'&&x.id!=='catchR')||null}return q}catch(e){return null}}
 window.__dqNext=dqNext;
 // 풀숲이 있고 갈 수 있는 길 중 지금 위치에서 가장 가까운 곳 (같으면 더 높은 길)
 const DQAC={k:'',a:-1};
