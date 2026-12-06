@@ -2103,7 +2103,7 @@ function autoThink(){if(SCENE!=='over'||P.busy||EVB.n||DLG.on||PANEL)return;if(K
     const tiles=[];for(let y=0;y<A.H;y++)for(let x=0;x<A.W;x++)if(water?A.M[y][x]===T_.WATER:A.M[y][x]===T_.TG)tiles.push([x,y]);if(!tiles.length){AUTO.on=0;hud();toast('여기는 풀숲이 없어요');return}
     // 가까운 풀숲 안에서 왔다 갔다
     const near=tiles.filter(([x,y])=>Math.abs(x-P.x)+Math.abs(y-P.y)<=6);const T=pick(near.length>3?near:tiles);const p=bfs(A,P.x,P.y,(x,y)=>x===T[0]&&y===T[1],P.mode==='fly'?'walk':P.mode);if(p&&p.length){if(P.mode==='fly')P.mode='walk',refreshSpr();P.queue=p}else{AUTO.stuck++;if(AUTO.stuck>20){AUTO.stuck=0;tryStep(ri(0,3))}}return}
-  if(g){if(G.a!==g.a){navArea(g.a);return}const A=curA();const b=A.bld.find(b=>b.kind===g.door);if(!b){AUTO.on=0;hud();return}const p=bfs(A,P.x,P.y,(x,y)=>x===b.door.x&&y===b.door.y,P.mode==='fly'?'fly':'walk');if(p){P.queue=p}else{AUTO.stuck++;if(AUTO.stuck>5){toast('길을 못 찾았어요');AUTO.on=0;hud()}}}}
+  if(g){if(G.a!==g.a){navArea(g.a);return}const A=curA();const b=A.bld.find(b=>b.kind===g.door);if(!b){/* 12/7 원인: 명계 떡잎마을에는 '우리 집' 건물이 없어서, 체력이 낮을 때 회복하러 갈 곳을 못 찾고 자동이 말없이 꺼졌어요 → 쉴 곳이 없으면 그 자리에서 쉬고 계속 가요. 다른 이유로 못 갈 때도 이유를 알려 줘요 */if(g.door==='home'||g.door==='center'){healAll();AUTO.healGo=0;try{save()}catch(e){}toast('쉴 곳이 없어서 여기서 쉬었어요 · 체력을 모두 회복했어요');hud();return}AUTO.on=0;hud();toast('자동이 멈췄어요 · 이 마을에서 갈 곳('+g.door+')을 못 찾았어요');return}const p=bfs(A,P.x,P.y,(x,y)=>x===b.door.x&&y===b.door.y,P.mode==='fly'?'fly':'walk');if(p){P.queue=p}else{AUTO.stuck++;if(AUTO.stuck>5){toast('길을 못 찾았어요');AUTO.on=0;hud()}}}}
 function navArea(a){if(canFly()){const T=[];for(const k in G.visit)T.push(+k);const best=T.filter(t=>Math.abs(t-a)<Math.abs(G.a-a)-1).sort((p,q)=>Math.abs(p-a)-Math.abs(q-a))[0];if(best!=null&&Math.abs(G.a-a)>2){flyTo(best);return}}
   const A=curA(),up=a>G.a;
   if(A.res){const e=up?A.exN:A.exP;if(!e){AUTO.on=0;hud();return}const onE=e.cells.some(([x,y])=>x===P.x&&y===P.y);
@@ -3847,6 +3847,7 @@ window.CREDHTML=`<p><b>이 게임은 비공식 팬게임입니다.</b> 용인대
 async function shipTo(a){P.busy=1;toast('배를 타고 '+areaName(a)+'(으)로 가요');sfx('get');await fade(1);const A=genArea(a);const b=A.bld.find(b=>b.kind==='center');place(a,b?b.out.x:A.spawn.x,b?b.out.y:A.spawn.y,0);await fade(0);P.busy=0;save()}
 {const _n=navArea;navArea=function(a){if(a>=UP0&&G.a<UP0){if(!G.champ){toast('상위 지역은 챔피언이 되면 갈 수 있어요');return}const v=Object.keys(G.visit||{}).map(Number).filter(x=>x>=UP0&&x<=a);shipTo(v.length?Math.max(...v):20);return}
   if(a<UP0&&G.a>=UP0){const v=Object.keys(G.visit||{}).map(Number).filter(x=>x<18);if(canFly()&&v.length){flyTo(v.sort((p,q)=>Math.abs(p-a)-Math.abs(q-a))[0]);return}shipTo(6);return}return _n(a)}}
+{const _h0=healGoal;healGoal=function(){const g=_h0();try{const has=(a,k)=>genArea(a).bld.some(b=>b.kind===k);if(has(g.a,g.door))return g;/* 지금 있는 마을에 쉴 곳이 없으면(명계 떡잎마을) 낮은 체력으로 멀리 가지 않고 그 자리에서 쉬어요 */if(g.a===G.a||(isTown(G.a)&&!has(G.a,'center')&&!has(G.a,'home')))return{a:G.a,door:'home'};let best=null;for(let a=0;a<18;a+=2){if(a/2>G.badges+1)continue;const k=has(a,'center')?'center':has(a,'home')?'home':null;if(!k)continue;const d=Math.abs(a-G.a);if(!best||d<best.d)best={a,door:k,d}}if(best)return{a:best.a,door:best.door}}catch(e){}return g}}
 {const _h=healGoal;healGoal=function(){if(G&&G.a>=UP0){let best=20;for(let a=20;a<=26;a+=2)if(areaOpen(a)&&Math.abs(a-G.a)<Math.abs(best-G.a))best=a;return{a:best,door:'center'}}return _h()}}
 // 퀘스트: 챔피언 다음엔 상위 체육관
 {const _o=objective;objective=function(){const o=_o();try{if(!G||!G.champ||o.nav||/치료/.test(o.t||''))return o;const ub=G.ub||0;
@@ -9750,6 +9751,7 @@ try{HUB.unshift({k:'dskin',n:'💥 데미지 스킨',d:'때릴 때 나오는 숫
 // ---------- 📢 업데이트 소식 ----------
 // 새 업데이트마다 맨 위에 하나씩 추가 (v를 올리면 다음에 켤 때 한 번 자동으로 보여 줘요)
 const NEWS=[
+{v:2026120704,date:'12월 7일',t:'명계에서 자동이 바로 꺼지던 문제',items:[{img:'',h:'진짜 원인을 찾았어요',p:['포켓몬 체력이 낮으면 자동은 먼저 회복하러 가요. 그런데 <b>명계 떡잎마을에는 「우리 집」 건물이 없어서</b> 갈 곳을 못 찾고, 아무 말 없이 자동이 꺼졌어요 (퀘스트 진행 · 자동 사냥 둘 다). 이제 가까운 포켓몬센터로 가고, 쉴 곳이 아예 없으면 그 자리에서 회복하고 계속 가요.']}]},
 {v:2026120703,date:'12월 7일',t:'자동이 멈추던 문제',items:[{img:'',h:'방어력 무시 안내 창 때문에 자동이 멈췄어요',p:['방어력 무시가 모자라면 전투가 끝날 때마다 <b>큐브 · 방무 안내 창이 저절로 열렸고</b>, 그 창이 열려 있는 동안 자동이 멈춰 있었어요 (무쇠시티 등 명계에서 「자동이 안 돼요」). 이제 창은 저절로 열리지 않고, 10분에 한 번 짧은 알림만 떠요.','각성 불꽃이 큰 포켓몬에서 화면을 덮던 것도 줄였어요.']}]},
 {v:2026120702,date:'12월 7일',t:'아티팩트 보관함 정리',items:[{img:'',h:'한눈에 보이게',p:['아티팩트마다 큰 큐브 버튼이 4개씩 붙어 있어서 한 화면에 2개밖에 안 보였어요. 이제 <b>왼쪽에 목록</b>(한 줄에 하나 · 등급 색 · 옵션 · 누가 끼고 있는지), <b>오른쪽에 고른 것의 옵션과 큐브 버튼</b>이 나와요. 등급 · 낀 것 / 안 낀 것으로 걸러 볼 수 있어요.']}]},
 {v:2026120701,date:'12월 7일',t:'옷 그림의 검은 머리카락',items:[{img:'',h:'머리카락이 삐져나오던 문제',p:['갑옷 · 겉옷 · 망토 · 무기 · 방패 · 신발 그림 안에 <b>기본 캐릭터의 검은 머리카락이 같이 그려져 있어서</b>, 다른 머리 모양을 해도 뒤통수와 옆으로 검은 머리가 삐져나왔어요. 그림 293장에서 그 머리카락을 지웠어요.']}]},
