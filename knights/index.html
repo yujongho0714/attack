@@ -125,7 +125,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120797;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120798;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -1820,6 +1820,23 @@ const P0=prepOpen;prepOpen=function(df,slot){const r=P0.apply(this,arguments);if
  bt.insertBefore(b,bt.firstChild);
  if(on){const n=zzCand(getDeck(df)).length;o.querySelector('.ppVs').insertAdjacentHTML('afterend','<div style="text-align:center;font-size:12px;color:#ffd23f;margin-bottom:4px">쫄작 중 · 뒤 2칸이 만렙이 되면 다이아를 받고 다음 영웅으로 바뀌어요 · 남은 쫄 '+n+'명</div>')}
 }catch(e){console.warn(e)}return r};
+})();
+</script>
+<script>
+/* 반복 전투 결과표: 반복이 끝나면 몇 판 했는지 · 얻은 골드 · 경험치 · 다이아 · 소환권 · 장비 · 카드 · 레벨이 오른 영웅을 한눈에 */
+(function(){let RL=null;
+const snap=()=>({rep:REP,t:Date.now(),wins:0,gold:S.gold,exp:S.exp,stone:S.stone,tk:S.ticket|0,lv:new Map(S.heroes.map(h=>[h.id,h.lv])),items:new Set(S.items.map(i=>i.id)),heroes:new Set(S.heroes.map(h=>h.id)),df:B&&B.df});
+const R0=reward;reward=function(df){const o=R0.apply(this,arguments);try{if(REP&&RL&&RL.rep===REP&&repKey(df)===REP.key)RL.wins++}catch(e){}return o};
+function show(){const r=RL;RL=null;const df=r.df,gold=S.gold-r.gold,stone=S.stone-r.stone,tk=(S.ticket|0)-r.tk,its=S.items.filter(i=>!r.items.has(i.id)),cards=S.heroes.filter(h=>!r.heroes.has(h.id)),ups=S.heroes.filter(h=>r.lv.has(h.id)&&h.lv>r.lv.get(h.id)).sort((a,b)=>(b.lv-r.lv.get(b.id))-(a.lv-r.lv.get(a.id)));
+ const mins=Math.max(1,Math.round((Date.now()-r.t)/60000));const box=(n,v,c)=>'<div class="rlB"><span>'+n+'</span><b style="color:'+(c||'#fff')+'">'+v+'</b></div>';
+ modal('<div style="text-align:center"><b class="k" style="font-size:19px">반복 전투 결과</b><br><span class="mut">'+(df?LAPN[df.lap]+' '+(df.r+1)+'-'+(df.s+1)+' · ':'')+r.wins+'번 이겼어요 · 약 '+mins+'분</span></div>'+
+  '<div class="rlG">'+box('골드','+'+nf(gold),'#ffd23f')+box('경험치 (쌓임)','+'+nf(r.wins*((df&&df.exp)|0)),'#9be8ff')+box('다이아',(stone>=0?'+':'')+nf(stone),'#9be8ff')+box('소환권','+'+tk)+box('장비',its.length+'개')+box('카드',cards.length+'장')+'</div>'+
+  (ups.length?'<b class="k">레벨이 오른 영웅 '+ups.length+'명</b><div class="rlU">'+ups.slice(0,10).map(h=>'<div>'+nmOf(h.k)+' <b style="color:#7ee08a">Lv.'+r.lv.get(h.id)+' → '+h.lv+'</b>'+(h.lv>=lvCap(h)?' <span style="color:#ffd23f">만렙</span>':'')+'</div>').join('')+(ups.length>10?'<div class="mut">외 '+(ups.length-10)+'명</div>':'')+'</div>':'<div class="mut" style="margin-top:6px">이번에는 레벨이 오른 영웅이 없어요 · 경험치가 더 많은 스테이지를 돌거나 「쫄작」을 켜 봐요</div>')+
+  (its.length?'<div style="margin-top:6px;font-size:12px"><b class="k">얻은 장비</b> '+its.slice(0,8).map(i=>'<span style="color:#ffd23f">'+'★'.repeat(i.star)+'</span> '+SLN2[i.sl]).join(' · ')+(its.length>8?' 외 '+(its.length-8)+'개':'')+'</div>':'')+
+  '<div style="display:flex;gap:6px;justify-content:center;margin-top:10px">'+(df?'<span class="bt main" id="rlAg">다시 반복하기</span>':'')+'<span class="bt" id="rlH">영웅 보기</span><span class="bt gray" id="rlX">닫기</span></div>',o=>{
+  const a=o.querySelector('#rlAg');if(a)a.onclick=()=>{try{SFX.tap()}catch(_){}repAsk(df)};o.querySelector('#rlH').onclick=()=>{closeModal();B=null;show('hero')};o.querySelector('#rlX').onclick=()=>{closeModal();if(B&&B.done){B=null;show('reg')}}})}
+const st=document.createElement('style');st.textContent='.rlG{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}.rlB{background:#2a1c0c;border:3px solid #5a4128;border-radius:8px;text-align:center;padding:4px;font-size:11px;color:#cdb68a}.rlB b{display:block;font-size:18px}.rlU{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;font-size:12px;margin-top:4px;max-height:110px;overflow:auto}';document.head.appendChild(st);
+setInterval(()=>{try{if(REP&&(!RL||RL.rep!==REP)){RL=snap();return}if(!REP&&RL){if(!RL.wins){RL=null;return}const fin=!B||B.done||CUR!=='bat';if(fin&&(!B||$('#modal').classList.contains('on')||CUR!=='bat'))setTimeout(()=>{if(RL&&!REP)show()},700)}}catch(e){}},500);
 })();
 </script>
 </body></html>
