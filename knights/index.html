@@ -125,7 +125,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120799;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120800;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -1861,6 +1861,31 @@ const st=document.createElement('style');st.textContent='#modal>.pn.dsW{max-widt
 /* 명예의 전당 · 상점에 단추 */
 const H0=hallOpen;hallOpen=function(){const r=H0.apply(this,arguments);try{const o=document.querySelector('#modal>.pn'),a=o&&o.querySelector('#hallAc');if(a&&!o.querySelector('#hallDs')){const b=document.createElement('span');b.className='bt';b.id='hallDs';b.style.flex='1';b.textContent='데미지 스킨';b.onclick=()=>{try{SFX.tap()}catch(_){}dskOpen()};a.after(b)}}catch(e){}return r};
 const K0=kshOpen;kshOpen=function(){const r=K0.apply(this,arguments);try{const o=document.querySelector('#modal>.pn.shW'),x=o&&o.querySelector('#shX');if(x&&!o.querySelector('#shDs')){const b=document.createElement('span');b.className='bt main';b.id='shDs';b.style.cssText='flex:none;min-width:0';b.textContent='데미지 스킨';b.onclick=()=>{try{SFX.tap()}catch(_){}dskOpen()};x.before(b)}}catch(e){}return r};
+})();
+</script>
+<script>
+/* 로비: 왼쪽 단추가 소환 건물을 가리지 않게 광장을 옮기고, 이름표는 단추 밖으로, 할 일 말풍선은 위쪽 빈 곳으로 */
+(function(){
+function cols(){return [...document.querySelectorAll('#lobby .lzCol')].map(e=>e.getBoundingClientRect()).filter(r=>r.width>0)}
+function lay(){try{
+ const L=$('#lobby'),P=$('#plz');if(!L||!P||!L.clientWidth)return;const lr=L.getBoundingClientRect(),W=L.clientWidth,w=P.offsetWidth;
+ const cs=cols(),lc=cs.filter(r=>r.left-lr.left<W/2).map(r=>r.right-lr.left)[0]||0;
+ const left=Math.min(0,(W-w)/2+lc);P.style.left=left+'px';
+ P.querySelectorAll('.bt.sg').forEach(e=>{if(e.dataset.x==null)e.dataset.x=e.style.left;e.style.left=e.dataset.x;
+  const r=e.getBoundingClientRect(),pr=P.getBoundingClientRect();let dx=0;
+  for(const c of cs){if(r.bottom<c.top||r.top>c.bottom)continue;
+   if(c.left-lr.left<W/2){if(r.left<c.right+6)dx=Math.max(dx,c.right+6-r.left)}else if(r.right>c.left-6)dx=Math.min(dx,c.left-6-r.right)}
+  if(r.left+dx<lr.left+4)dx=lr.left+4-r.left;if(r.right+dx>lr.right-4)dx=lr.right-4-r.right;
+  if(dx)e.style.left=(r.left+r.width/2+dx-pr.left)+'px'});
+ const b=document.getElementById('lzBub');if(b&&b.style.display!=='none'){const T=[...document.querySelectorAll('#lobby .lzTop>*')].map(e=>e.getBoundingClientRect()).filter(r=>r.width>0).sort((a,c)=>a.left-c.left);
+  let g0=lr.left+lc+10,g1=lr.right-10,gy=T[0]?T[0].top:lr.top+6;let bg=-1;for(let i=0;i+1<T.length;i++){const a=T[i].right+12,c=T[i+1].left-12;if(c-a>bg){bg=c-a;g0=a;g1=c}}
+  const z=parseFloat(getComputedStyle(b).zoom)||1;b.style.transform='none';b.style.maxWidth=Math.max(120,(g1-g0))/z+'px';b.style.fontSize='13px';b.style.padding='5px 12px';
+  b.style.top=(gy-lr.top)/z+'px';const bw=Math.min(b.offsetWidth*z,g1-g0);b.style.left=(g0-lr.left+(g1-g0-bw)/2)/z+'px'}
+}catch(e){window.__lzErr=String(e)}}
+window.__lzLay=lay;setInterval(()=>{if(CUR==='lobby')lay()},700);
+const f0=plzFit;plzFit=function(){const r=f0.apply(this,arguments);lay();return r};
+const r0=REN.lobby;REN.lobby=function(){const r=r0.apply(this,arguments);lay();return r};
+addEventListener('resize',()=>setTimeout(lay,60));setTimeout(lay,300);
 })();
 </script>
 </body></html>
