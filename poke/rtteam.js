@@ -376,8 +376,26 @@ function canCast(e,i){
   if(m&&m.ppMax>0&&e.pp&&e.pp[i]<=0)return false;   // PP 다 씀
   return m&&(m.chg?e.ch[i]>=1:e.cd[i]<=0)&&!e.cast&&e.stun<=0&&e.rollT<=0&&!(e.swapT>0)&&e.hp>0&&!e.ail.sleep&&!e.ail.freeze&&!W.over;
 }
+/* 12/7 필살기 연출 (포켓 나이츠처럼): 한정캐 필살기 · 신화 기술 · 위력 150 이상 기술을 쓰는 순간
+   시간이 느려지고 → 쓰는 아이에게 화면이 다가가고 → 위아래 띠 + 기술 이름 → 번쩍 하고 돌아와 기술이 나가요.
+   친구 대전(net · pvp) · 스킵 중에는 안 해요. 한 싸움에서 7초에 한 번까지만 (싸움 흐름이 끊기지 않게) */
+function cineTry(e,m){if(!window.__cineIm){const im=new Image();im.decoding='async';im.src=(window.BEAMFX_BASE||'')+'dt2/fx/Ultimate_FX.webp';window.__cineIm=im}if(!W||W.cine||W.skip||W.over||C.net||C.pvp||!m||!e)return;const id=String(m.id||'');
+  const big=/^sg_(dg|dl)\d+s$/.test(id)||/^sg_my_/.test(id)||(m.p|0)>=150;if(!big)return;
+  if(W.cineAt!=null&&W.time-W.cineAt<7)return;W.cineAt=W.time;
+  W.cine={e,t:0,life:W.fast?.55:.8,name:m.name||'',col:(C.TCOL&&C.TCOL[m.type])||'#ffd23f'};}
+function cineTick(raw){const c=W&&W.cine;if(!c)return;c.t+=raw/1000;try{if(c.e.sov)c.e.sov.t0+=raw*.9}catch(er){}
+  if(c.t>=c.life||W.over||c.e.hp<=0){W.cine=null;W.flashA=Math.max(W.flashA||0,1.7);W.flashC='#fff';W.shk=Math.max(W.shk||0,12)}}
+function cineDraw(cx,Wd,Hd,sc){const c=W.cine;if(!c)return;const p=Math.min(1,c.t/.16),q=Math.min(1,c.t/c.life),bar=Math.round(Hd*.11*p);
+  cx.save();cx.setTransform(1,0,0,1,0,0);
+  const sx=Wd/2+(c.e.x-W.cam.x)*sc,sy=Hd/2+(c.e.y-40-W.cam.y)*sc,im=window.__cineIm;
+  cx.globalAlpha=.16*p;cx.fillStyle=c.col;cx.fillRect(0,0,Wd,Hd);
+  if(im&&im.complete&&im.naturalWidth){const fi=Math.min(7,Math.floor(q*8)),k=sc*1.9;cx.globalAlpha=.95;cx.imageSmoothingEnabled=false;cx.drawImage(im,fi*146,0,146,150,sx-73*k,sy-95*k,146*k,150*k)}
+  cx.globalAlpha=1;cx.fillStyle='#05070d';cx.fillRect(0,0,Wd,bar);cx.fillRect(0,Hd-bar,Wd,bar);
+  cx.fillStyle=c.col;cx.fillRect(0,bar-2,Wd,2);cx.fillRect(0,Hd-bar,Wd,2);
+  if(p>=1&&c.name){const fs=Math.max(15,Math.round(Hd*.058));cx.font='bold '+fs+'px "Galmuri11",sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.lineWidth=4;cx.strokeStyle='#000';cx.strokeText(c.name,Wd/2,Hd-bar/2);cx.fillStyle='#fff';cx.fillText(c.name,Wd/2,Hd-bar/2)}
+  cx.restore()}
 function startCast(e,i,aimDir,dist){
-  const m=e.moves[i];
+  const m=e.moves[i];try{cineTry(e,m)}catch(er){}
   const cast={mi:i,mv:m,phase:'startup',t:0,su:m.su,aim:Math.atan2(aimDir.y,aimDir.x),want:Math.atan2(aimDir.y,aimDir.x),dist:dist};
   e.cast=cast;
   if(m.chg){if(e.ch[i]>=m.chg.max)e.chT[i]=m.chg.per;e.ch[i]=Math.max(0,e.ch[i]-1);e.cd[i]=e.ch[i]>=1?0:e.chT[i]}
@@ -848,12 +866,13 @@ function render(){if(W.ctx&&W.ctx.isContextLost&&W.ctx.isContextLost()){try{cons
   const land=Wd>=Hd;
   let viewW=land?AW:Math.min(AW,Math.max(620,Wd/Hd*520));
   let sc=Wd/viewW; if(AH*sc>Hd&&land)sc=Hd/AH;
+  W.cz=W.cz||1;W.cz+=((W.cine?1.5:1)-W.cz)*.22;if(Math.abs(W.cz-1)>.004)sc*=W.cz;   // 12/7 필살기 연출: 다가가기
   const viewH=Hd/sc;
   const me=W.me,foe=W.foe;
   let tx=(me.x*.6+foe.x*.4),ty=(me.y*.6+foe.y*.4);
   const vw=Wd/sc;
   tx=vw>=AW?AW/2:clamp(tx,vw/2,AW-vw/2);ty=viewH>=AH?AH/2:clamp(ty,viewH/2,AH-viewH/2);
-  W.cam=W.cam||{x:tx,y:ty};W.cam.x+=(tx-W.cam.x)*.12;W.cam.y+=(ty-W.cam.y)*.12;
+  if(W.cine){const ce=W.cine.e,vh0=Hd/sc,vw0=Wd/sc;tx=vw0>=AW?AW/2:Math.max(vw0/2,Math.min(AW-vw0/2,ce.x));ty=vh0>=AH?AH/2:Math.max(vh0/2,Math.min(AH-vh0/2,ce.y-40))}W.cam=W.cam||{x:tx,y:ty};if(W.cine){W.cam.x+=(tx-W.cam.x)*.2;W.cam.y+=(ty-W.cam.y)*.2}W.cam.x+=(tx-W.cam.x)*.12;W.cam.y+=(ty-W.cam.y)*.12;
   cx.setTransform(1,0,0,1,0,0);
   cx.fillStyle='#0b1220';cx.fillRect(0,0,Wd,Hd);
   /* 12/7 까만 화면 지킴이: 폰이 그림판을 말없이 버리면(isContextLost 로는 안 잡히는 경우) 방금 칠한 바닥색이 안 찍혀요 → 2초마다 한 점을 읽어 보고, 비어 있으면 그림판을 새로 만들어요 */
@@ -946,6 +965,7 @@ function render(){if(W.ctx&&W.ctx.isContextLost&&W.ctx.isContextLost()){try{cons
     cx.restore()}
   // ---- 화면 고정 HUD ----
   cx.setTransform(1,0,0,1,0,0);
+  try{cineDraw(cx,Wd,Hd,sc)}catch(er){}
   if(W.flashA>.01){cx.save();cx.globalAlpha=W.flashA*.3;cx.fillStyle=W.flashC||'#fff';cx.fillRect(0,0,Wd,Hd);cx.restore();W.flashA*=.82}
   hud(cx,Wd,Hd);
 }
@@ -1306,7 +1326,7 @@ async function start(ctx){
     W.res=res;let last=performance.now(),acc=0;
     const loop0=now=>{
       if(!W||W.stopped)return;
-      let dt=Math.min(.1,(now-last)/1000);last=now;acc+=dt*(W.fast?2:1);let n=0;   // 9O: 2배속
+      let dt=Math.min(.1,(now-last)/1000);last=now;acc+=dt*(W.fast?2:1)*(W.cine?.08:1);try{cineTick(dt*1000)}catch(er){}let n=0;   // 9O: 2배속
       if(W.paused){acc=0}else while(acc>=TICK&&n<(W.fast?10:5)){try{update()}catch(er){rtErr(er)}acc-=TICK;n++;if(W.over)W.overT+=TICK}
       if(n>=(W.fast?10:5))acc=0;
       if(C.autoMe){if(W.over&&W.overT>1.6&&!W.pp&&!W.ip){stop(W.over);return}
