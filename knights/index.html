@@ -124,7 +124,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120787;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120788;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -1269,7 +1269,7 @@ const st=document.createElement('style');st.textContent=`
 #lobby .top{display:none!important}
 #lobby .bt.sg small{display:none}
 #lobby .bt.sg.lzLock{filter:grayscale(1) brightness(.75)}
-#lobby #lobL{left:calc(84px + var(--sl,0px))!important;top:50px!important;z-index:32!important;width:250px!important;font-size:12px!important}
+#lobby #lobL{left:calc(84px + var(--sl,0px))!important;top:50px!important;z-index:32!important;width:250px!important;font-size:12px!important;max-height:calc(100% - 60px);overflow-y:auto}
 #lobby #lobL .pn{box-shadow:0 6px 0 rgba(0,0,0,.45)}
 .lzTop{position:absolute;left:0;right:0;top:0;display:flex;gap:6px;padding:6px calc(10px + var(--sr,0px)) 0 calc(10px + var(--sl,0px));z-index:30;align-items:center;pointer-events:none}
 .lzTop>*{pointer-events:auto}
@@ -1650,9 +1650,19 @@ dexOpen=function(g){g=g==null?(DXG!=null?DXG:4):g;if(!BYG){BYG=GN.map(()=>[]);PO
 /* 오늘 할 일: 아직 못 한 일 옆에 「가기」 단추 (모험 · 소환 · 영웅 · 지역 보스) */
 (function(){
 const box=document.getElementById('dayBox');if(!box)return;
-const GO={adv:()=>{const a=$('#bAdv');if(a)a.click()},sum:()=>show('sum'),lvup:()=>show('hero'),boss:()=>{const a=$('#bAdv');if(a)a.click();setTimeout(()=>toast('지역의 마지막 칸(보스)을 눌러 도전해요'),400)}};
+const GO={adv:()=>{const a=$('#bAdv');if(a)a.click()},sum:()=>show('sum'),lvup:()=>show('hero'),boss:()=>{const a=$('#bAdv');if(a)a.click();setTimeout(()=>toast('지역의 마지막 칸(보스)을 눌러 도전해요'),400)},dun:()=>show('raid'),ar:()=>arenaOpen(),wb:()=>wbOpen()};
 const fix=()=>{const rows=[...box.children].filter(e=>e.tagName==='DIV');rows.forEach((r,i)=>{const t=DAYT[i];if(!t||r.querySelector('.dGo'))return;const m=r.querySelector('.mut');if(!m)return;const b=document.createElement('span');b.className='bt dGo';b.style.cssText='min-width:0;font-size:10px;border-width:4px 8px;margin-left:4px;flex:none';b.textContent='가기';b.onclick=ev=>{ev.stopPropagation();try{SFX.tap()}catch(_){}const L=$('#lobL');if(L)L.style.display='none';GO[t[0]]&&GO[t[0]]()};r.appendChild(b)})};
 new MutationObserver(()=>{try{fix()}catch(e){}}).observe(box,{childList:true,subtree:true});try{fix()}catch(e){}
 })();
 </script>
-</body></html>
+<script>
+/* 오늘 할 일에 횟수가 정해진 곳 더하기: 던전 · 레이드 / 결투장 / 월드보스 (열린 곳만) */
+(function(){
+const EX=[['dun','던전 · 레이드 3번 깨기',3,40,()=>cleared(0,0,9)],['ar','결투장 3번 하기',3,40,()=>cleared(0,0,4)],['wb','월드보스 2번 도전',2,50,()=>cleared(0,0,9)]];
+const add=()=>{let ch=0;EX.forEach(e=>{if(!DAYT.some(t=>t[0]===e[0])&&e[4]()){DAYT.push(e.slice(0,4));ch=1}});if(ch&&CUR==='lobby'&&REN.lobby)REN.lobby()};
+const D0=dunReward;dunReward=function(df){const r=D0.apply(this,arguments);try{bump('dun')}catch(e){}return r};
+const A0=arenaEnd;arenaEnd=function(){try{bump('ar')}catch(e){}return A0.apply(this,arguments)};
+const W0=wbEnd;wbEnd=function(){try{bump('wb')}catch(e){}return W0.apply(this,arguments)};
+setInterval(()=>{try{add()}catch(e){}},1500);try{add()}catch(e){}
+})();
+</script></body></html>
