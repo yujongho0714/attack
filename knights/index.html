@@ -125,7 +125,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120796;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120797;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -1800,4 +1800,26 @@ setInterval(()=>{try{const h=$('#bHall');if(!h)return;let d=h.querySelector('.ac
  addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,300));fit();
  /* 넓은 화면에서 건물 이름표가 오른쪽 · 왼쪽 끝에 잘리면 안으로 당겨요 */
  const clampL=()=>{if(CUR!=='lobby')return;document.querySelectorAll('#plz .bt.sg').forEach(e=>{e.style.marginLeft='0px';const r=e.getBoundingClientRect(),R=innerWidth-8;if(r.right>R)e.style.marginLeft=(R-r.right)+'px';else if(r.left<8)e.style.marginLeft=(8-r.left)+'px'})};setInterval(()=>{try{clampL()}catch(e){}},800)})();
-</script></body></html>
+</script><script>
+/* 1) 이긴 창에 편성 영웅 레벨 변화 보여 주기  2) 쫄작: 앞 3칸은 강한 영웅 그대로, 뒤 2칸은 만렙이 안 된 영웅을 저절로 넣고 만렙이 되면 다음 영웅으로 바꿔요 */
+(function(){
+let LAST=null;
+const R0=reward;reward=function(df,stars,sweep){let before=null;try{if(!df.dun&&!df.tw&&!df.ar&&!df.wb)before=deckH(df).map(h=>h?{h,lv:h.lv}:null)}catch(e){}
+ const o=R0.apply(this,arguments);
+ try{if(before){LAST={t:Date.now(),L:before.filter(Boolean).map(b=>({n:nmOf(b.h.k),a:b.lv,b:b.h.lv,cap:lvCap(b.h)})),exp:df.exp|0};if(S.zz&&S.zz[deckKey(df)])zzFill(df,1)}}catch(e){console.warn(e)}return o};
+const M0=modal;modal=function(html,bind){return M0.call(this,html,function(o){try{if(bind)bind(o)}finally{try{if(LAST&&Date.now()-LAST.t<4000&&o.querySelector('#eCards')&&!o.querySelector('.dkLv')){o.querySelector('#eCards').insertAdjacentHTML('beforebegin','<div class="dkLv" style="margin-top:6px;font-size:12px;line-height:1.6"><b style="color:#9be8ff">편성 영웅 경험치 +'+nf(LAST.exp)+'</b><br>'+LAST.L.map(x=>x.n+' <b style="color:'+(x.b>x.a?'#7ee08a':'#cdb68a')+'">Lv.'+x.a+(x.b>x.a?' → '+x.b:'')+'</b>'+(x.b>=x.cap?' <span style="color:#ffd23f">만렙</span>':'')).join(' · ')+'</div>')}}catch(e){}}})};
+function zzCand(d){const used=new Set(d.filter(Boolean));return S.heroes.filter(h=>!used.has(h.id)&&h.lv<lvCap(h)&&(h.capd|0)<lvCap(h)).sort((a,b)=>expTo(a.lv,lvCap(a))-expTo(b.lv,lvCap(b)))}
+window.zzFill=function(df,quiet){const d=getDeck(df);let ch=[];for(const i of [3,4]){const h=S.heroes.find(x=>x.id===d[i]);if(!h||h.lv>=lvCap(h)){const c=zzCand(d)[0];if(c){d[i]=c.id;ch.push(nmOf(c.k))}}}save();if(ch.length&&quiet)setTimeout(()=>toast('쫄작 교체 · '+ch.join(' · ')+' 들어왔어요'),1600);return ch};
+function zzOn(df){const d=getDeck(df);S.zz=S.zz||{};const k=deckKey(df);
+ const ids=new Set();const strong=d.slice(0,3).filter(id=>S.heroes.some(h=>h.id===id));
+ if(strong.length<3){const top=S.heroes.slice().sort((a,b)=>hst(b).cp-hst(a).cp).map(h=>h.id).filter(id=>!strong.includes(id));while(strong.length<3&&top.length)strong.push(top.shift())}
+ for(let i=0;i<3;i++)d[i]=strong[i]||null;d[3]=null;d[4]=null;S.zz[k]=1;zzFill(df);save()}
+const P0=prepOpen;prepOpen=function(df,slot){const r=P0.apply(this,arguments);if(slot!=null)return r;try{if(df.dun||df.tw||df.ar||df.wb)return r;const o=document.querySelector('#modal>.pn');const bt=o&&o.querySelector('.ppBt');if(!bt||o.querySelector('#zzB'))return r;S.zz=S.zz||{};const on=!!S.zz[deckKey(df)];
+ const b=document.createElement('span');b.id='zzB';b.className='bt'+(on?' main':'');b.style.flex='none';b.innerHTML=on?'쫄작 켜짐<small>뒤 2칸 자동</small>':'쫄작<small>다이아 모으기</small>';
+ b.onclick=()=>{try{SFX.tap()}catch(_){}if(S.zz[deckKey(df)]){delete S.zz[deckKey(df)];save();toast('쫄작을 껐어요')}else{zzOn(df);toast('쫄작 켜짐 · 앞 3칸은 강한 영웅, 뒤 2칸은 만렙이 되면 저절로 바뀌어요')}prepOpen(df)};
+ bt.insertBefore(b,bt.firstChild);
+ if(on){const n=zzCand(getDeck(df)).length;o.querySelector('.ppVs').insertAdjacentHTML('afterend','<div style="text-align:center;font-size:12px;color:#ffd23f;margin-bottom:4px">쫄작 중 · 뒤 2칸이 만렙이 되면 다이아를 받고 다음 영웅으로 바뀌어요 · 남은 쫄 '+n+'명</div>')}
+}catch(e){console.warn(e)}return r};
+})();
+</script>
+</body></html>
