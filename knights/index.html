@@ -124,7 +124,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120784;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120785;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -1619,6 +1619,29 @@ bagOpen=function(){const base=EQF.sl?S.items.filter(x=>x.sl===EQF.sl):S.items.sl
   if(MORE){const M=o.querySelector('#bgM');const pf=[['','접두사 전체']].concat(Object.keys(PFX).filter(k=>base.some(x=>x.pf===k)).map(k=>[k,k,PFX[k][1]]));if(base.some(x=>x.px))pf.push(['*','특성 붙은 것','#b070ff']);if(pf.length>1)M.appendChild(chips(pf,EQF.pf,v=>{EQF.pf=v;bagOpen()}));const tys=[...new Set(base.map(itTy).filter(Boolean))];if(tys.length)M.appendChild(chips([['','속성 전체']].concat(tys.map(t=>[t,TYK[t],TYC[t]])),EQF.ty,v=>{EQF.ty=v;bagOpen()}))}
   const G=o.querySelector('#bgG');if(!S.items.length){G.style.display='block';G.innerHTML='<div class="itr mut">장비가 없어요 · 레이드에서 얻어요</div>';return}if(!L.length){G.style.display='block';G.innerHTML='<div class="itr mut">고른 조건에 맞는 장비가 없어요</div>';return}
   L.forEach(it=>{const w=wearer(it),d=document.createElement('div');d.className='bgC'+(w?' on':'');d.appendChild(itIcon(it,38));d.insertAdjacentHTML('beforeend','<span class="s">'+'★'.repeat(it.star)+'</span><span class="m">'+OPT[it.main[0]][0]+' +'+mainV(it)+OPT[it.main[0]][1]+'</span>'+(w?'<span class="w">'+nmOf(w.k)+'</span>':'')+(it.lv?'<span class="lv">+'+it.lv+'</span>':''));d.onclick=()=>itemAct(it);G.appendChild(d)})})};
+})();
+</script>
+<script>
+/* 도감 정리: 위 큰 칸(영웅 · 기술 써 보기 · 도감 효과) · 왼쪽 등급 칸과 모은 막대 · 넓은 영웅 칸 */
+(function(){
+const st=document.createElement('style');st.textContent=`
+#modal>.pn.dxW{max-width:920px;display:flex;flex-direction:column;overflow:hidden}
+.dxT{display:flex;gap:6px;flex:1;max-width:440px}.dxT div{flex:1;text-align:center;padding:6px 0;border:3px solid #6b5332;border-radius:8px;background:#3a2914;color:#cdb68a;font-weight:900;font-size:15px;cursor:pointer;white-space:nowrap}.dxT div.on{background:#c9a24a;color:#2a1c0c;border-color:#ffe08a}
+.dxG{display:flex;flex-direction:column;gap:5px;flex:none;width:150px;overflow-y:auto}
+.dxG div{border:3px solid #6b5332;border-radius:8px;background:#3a2914;padding:3px 8px;font-weight:900;font-size:13px;cursor:pointer}
+.dxG div.on{border-color:#ffe08a;background:#5a4128}
+.dxG i{display:block;height:6px;background:#1a1208;border-radius:3px;margin-top:2px;overflow:hidden}.dxG i b{display:block;height:100%;background:#ffd23f}
+.dxL{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:4px;flex:1;align-content:start;overflow-y:auto;min-height:0;padding-right:2px}
+.dxL .card{zoom:.78}@media (max-height:380px){.dxG{gap:3px;width:130px}.dxG div{padding:1px 6px;font-size:12px}.dxG i{height:4px;margin-top:1px}.dxL .card{zoom:.7}}
+`;document.head.appendChild(st);
+dexOpen=function(g){g=g==null?(DXG!=null?DXG:4):g;if(!BYG){BYG=GN.map(()=>[]);POOL.forEach(k=>BYG[GRD[k]].push(k))}const own=new Set(S.heroes.map(h=>h.r));let lim=60;DXG=g;
+ const L=BYG[g].slice().sort((a,b)=>(own.has(b)?1:0)-(own.has(a)?1:0));
+ modal('<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;flex:none"><b class="k" style="font-size:17px">도감</b><div class="dxT"><div class="on">영웅</div><div id="dxSk">기술 써 보기</div><div id="dxFx">도감 효과</div></div><span style="flex:1"></span><span class="mut">모은 영웅 '+own.size+' / '+POOL.length+'</span><span class="bt gray" id="dxX" style="flex:none">닫기</span></div>'+
+  '<div style="display:flex;gap:10px;flex:1;min-height:0"><div class="dxG">'+GN.map((n,i)=>{const h=BYG[i].filter(k=>own.has(k)).length,t=BYG[i].length;return '<div data-g="'+i+'" class="'+(i===g?'on':'')+'"><span style="color:'+GC[i]+'">'+n+'</span> <span style="color:#fff;font-size:11px">'+h+'/'+t+'</span><i><b style="width:'+Math.max(2,t?h/t*100:0)+'%"></b></i></div>'}).join('')+'</div><div class="dxL" id="dxg"></div></div>',o=>{
+  o.classList.add('dxW');o.style.height='100%';
+  const G=o.querySelector('#dxg');const add=()=>{L.slice(G.children.length,lim).forEach(k=>{const e=card(k,{off:!own.has(k)});e.onclick=()=>heroDetail(S.heroes.find(h=>h.r===k)||null,k);G.appendChild(e)})};add();
+  G.onscroll=()=>{if(lim<L.length&&G.scrollTop+G.clientHeight>G.scrollHeight-120){lim+=60;add()}};
+  o.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{SFX.tap();dexOpen(+b.dataset.g)});o.querySelector('#dxSk').onclick=()=>{SFX.tap();skDex()};o.querySelector('#dxFx').onclick=()=>{SFX.tap();dxOpen()};o.querySelector('#dxX').onclick=closeModal})};
 })();
 </script>
 </body></html>
