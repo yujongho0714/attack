@@ -124,7 +124,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120778;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120779;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -1454,6 +1454,37 @@ kshOpen=function(){const sh=kshS();
  '<div class="sh6">'+KSH.map(it=>{const left=it.lim-(sh.b[it.id]|0),can=left>0&&S.stone>=it.p;return '<div class="shC'+(left?'':' out')+'"><div class="ic"><img src="'+PK+'ui/'+(IC[it.id]||'ic_shop')+'.webp" alt=""></div><b>'+it.n+'</b><small>'+(SD[it.id]||'')+'</small><span class="lf">'+(left?'이번 주 '+left+'개 남음':'이번 주 다 샀어요')+'</span><span class="bt '+(can?'main':'gray')+'" data-buy="'+it.id+'">'+dia+' '+nf(it.p)+'</span></div>'}).join('')+'</div>',o=>{
   o.classList.add('shW');o.querySelector('#shX').onclick=closeModal;
   o.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const it=KSH.find(x=>x.id===b.dataset.buy);if(!it)return;const left=it.lim-(sh.b[it.id]|0);if(it.id==='mt'&&left>0&&S.stone>=it.p){try{SFX.tap()}catch(_){}matPick(it)}else kshBuy(it,1)})})};
+})();
+</script>
+<script>
+/* 소환 정리: 오른쪽 세로 큰 단추 · 전설 확정 막대 · 설명 글 빼기 */
+(function(){
+const st=document.createElement('style');st.textContent=`
+#sum .suOld{display:none!important}
+#sum #gres{margin-right:calc(290px + var(--sr,0px))}
+.suSide{position:absolute;right:calc(18px + var(--sr,0px));top:56px;bottom:calc(14px + var(--sb,0px));width:260px;display:flex;flex-direction:column;gap:10px;z-index:5}
+.suSide .bt{font-size:22px;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;margin:0}
+.suSide .bt small{font-size:13px}
+.suSide #sT{flex:.75;font-size:18px}
+
+.suBar{position:relative;height:26px;border:3px solid #3a2914;border-radius:14px;background:#2a1c0c;overflow:hidden;flex:none}
+.suBar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#ffd86a,#d49a1b)}
+.suBar span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;color:#fff;text-shadow:1px 1px 0 #000}
+.suSide .rt{flex:none;text-align:right}
+.suSide #sRate{display:inline-block;flex:none;width:auto;font-size:12px;min-width:0}
+@media (max-height:380px){.suSide .bt{font-size:18px}.suSide{top:50px;gap:7px}}
+`;document.head.appendChild(st);
+const sum=document.getElementById('sum');if(!sum)return;
+const s1=$('#s1'),s10=$('#s10'),sT=$('#sT'),sR=$('#sRate');const pn=s1.closest('.pn');const wrap=pn.parentNode;
+sum.insertAdjacentHTML('beforeend','<div class="suSide"><div class="suBar"><i id="suI"></i><span id="suTx"></span></div><div class="rt"></div></div>');
+const side=sum.querySelector('.suSide');side.insertBefore(s10,side.querySelector('.rt'));side.insertBefore(s1,side.querySelector('.rt'));side.insertBefore(sT,side.querySelector('.rt'));side.querySelector('.rt').appendChild(sR);
+wrap.classList.add('suOld');
+s10.innerHTML='10번 소환<small>다이아 900 · 100 아껴요</small>';sT.innerHTML='소환권<small id="sTn" style="display:none"></small>';s1.innerHTML='1번 소환<small>다이아 100</small>';
+const R0=REN.sum;REN.sum=function(keep){const r=R0.apply(this,arguments);try{
+ const g=$('#gres');if(!keep&&g)g.innerHTML='';
+ const p=Math.min(70,S.pity|0);$('#suI').style.width=(p/70*100)+'%';$('#suTx').textContent='전설 확정까지 '+(70-p)+'번 · '+p+' / 70';
+ sT.innerHTML='소환권 '+(S.ticket|0)+'장<small>'+(S.ticket?'눌러서 쓰기':'출석 · 상점에서 받아요')+'</small><small id="sTn" style="display:none"></small>';sT.classList.toggle('gray',!S.ticket);
+}catch(e){}return r};
 })();
 </script>
 </body></html>
