@@ -124,7 +124,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120788;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120789;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -1665,4 +1665,33 @@ const A0=arenaEnd;arenaEnd=function(){try{bump('ar')}catch(e){}return A0.apply(t
 const W0=wbEnd;wbEnd=function(){try{bump('wb')}catch(e){}return W0.apply(this,arguments)};
 setInterval(()=>{try{add()}catch(e){}},1500);try{add()}catch(e){}
 })();
-</script></body></html>
+</script><script>
+/* 시즌 패스 정리: 30단계 길 · 받을 보상 크게 · 다음 큰 보상 · 점수 얻는 법은 단추로 */
+(function(){
+const st=document.createElement('style');st.textContent=`
+#modal>.pn.spW{max-width:880px}
+.spD{display:flex;align-items:center;margin:10px 4px}
+.spD i{flex:1;height:6px;background:#3a2914}.spD i.on{background:#ffd23f}
+.spD b{width:22px;height:22px;border-radius:11px;border:3px solid #6b5332;background:#2a1c0c;flex:none;font-size:9px;display:flex;align-items:center;justify-content:center;color:#cdb68a;cursor:pointer}
+.spD b.on{background:#ffd23f;border-color:#ffe08a;color:#2a1c0c}.spD b.big{width:30px;height:30px;border-radius:15px;border-color:#c08af0}.spD b.can{box-shadow:0 0 0 3px #ff8a3a}
+.spD i{min-width:2px}@media (max-width:800px){.spD b{width:15px;height:15px;border-width:2px;font-size:8px}.spD b.big{width:24px;height:24px;border-width:3px}}
+.spB{background:#2a1c0c;border:3px solid #5a4128;border-radius:12px;padding:10px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.spB .ic{display:flex;gap:8px}.spB .ic img{width:44px!important;height:44px!important;image-rendering:pixelated}
+`;document.head.appendChild(st);
+const rules='<b class="k" style="font-size:16px">점수 얻는 법</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;font-size:13px">'+[['하루 한 번 들어오기','20'],['스테이지 이기기 (반복 전투도)','2'],['지역 보스 이기기','10'],['레이드 · 던전','5'],['결투장 (져도 2)','5'],['월드보스','20'],['무한의 탑 한 층','3'],['100점마다','1단계']].map(r=>'<div class="itr" style="margin:0;display:flex"><span style="flex:1">'+r[0]+'</span><b style="color:#ffd23f">'+r[1]+'</b></div>').join('')+'</div><div style="text-align:right;margin-top:8px"><span class="bt gray" id="spBk" style="flex:none">돌아가기</span></div>';
+kspOpen=function(){const s=kspS(),lv=kspLv(),d=new Date(Date.now()+9*36e5),last=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate(),left=last-d.getUTCDate()+1,can=[...Array(KSP_LV)].map((_,i)=>i+1).filter(l=>l<=lv&&!s.got[l]);
+ const nx=lv<KSP_LV?lv+1:0,big=[...Array(KSP_LV)].map((_,i)=>i+1).find(l=>l>lv&&(l%5===0))||0,ic=l=>kspRew(l).map(r=>kspIc(r[0])).join(''),nm=l=>kspRew(l).map(kspNm).join(' · ');
+ const first=can[0];
+ modal('<div style="display:flex;align-items:center;gap:10px"><b class="k" style="font-size:18px">시즌 패스</b><span class="mut">'+(d.getUTCMonth()+1)+'월 · '+left+'일 남음 · <b style="color:#fff">'+lv+' / '+KSP_LV+' 단계</b>'+(lv<KSP_LV?' · 다음까지 '+(KSP_XP-s.xp%KSP_XP)+'점':'')+'</span><span style="flex:1"></span><span class="bt" id="spRu" style="flex:none">점수 얻는 법</span><span class="bt gray" id="kspX" style="flex:none">닫기</span></div>'+
+  '<div class="spD">'+[...Array(KSP_LV)].map((_,i)=>{const l=i+1;return (i?'<i class="'+(l<=lv?'on':'')+'"></i>':'')+'<b data-l="'+l+'" class="'+(l<=lv?'on':'')+(l%5===0?' big':'')+(l<=lv&&!s.got[l]?' can':'')+'">'+(l%5===0?l:'')+'</b>'}).join('')+'</div>'+
+  '<div style="display:flex;gap:12px;align-items:stretch">'+
+  (first?'<div class="spB" style="flex:none;width:260px;border-color:#ffd23f"><b style="color:#ffd23f;font-size:16px">받을 보상 '+can.length+'개</b><span class="ic">'+ic(first)+'</span><span style="color:#fff">'+first+'단계 · '+nm(first)+(can.length>1?' 외 '+(can.length-1)+'개':'')+'</span><span class="bt main" id="kspAll" style="width:100%;font-size:20px">모두 받기</span></div>'
+   :'<div class="spB" style="flex:none;width:260px"><b style="color:#cdb68a;font-size:15px">'+(nx?'다음 보상 · '+nx+'단계':'모두 받았어요!')+'</b>'+(nx?'<span class="ic">'+ic(nx)+'</span><span style="color:#fff">'+nm(nx)+'</span><span class="mut">'+(KSP_XP-s.xp%KSP_XP)+'점 더 모으면 받아요</span>':'<span class="mut">다음 달 1일에 새 시즌</span>')+'</div>')+
+  '<div class="spB" style="flex:1"><b style="color:#cdb68a">'+(big?'다음 큰 보상 · '+big+'단계':'큰 보상을 다 모았어요')+'</b>'+(big?'<span class="ic">'+ic(big)+'</span><span style="color:#fff;font-size:14px">'+nm(big)+'</span>':'')+'<span class="mut">30단계에 소환권 10장 + 액자틀 상자</span></div></div>',o=>{
+  o.classList.add('spW');o.querySelector('#kspX').onclick=closeModal;
+  o.querySelector('#spRu').onclick=()=>{SFX.tap();modal(rules,q=>{q.querySelector('#spBk').onclick=()=>kspOpen()})};
+  const all=o.querySelector('#kspAll');if(all)all.onclick=()=>{let n=0;for(const l of can)n+=kspGive(l);if(n){SFX.up();toast('보상 '+n+'개를 받았어요');kspOpen();kspChip()}};
+  o.querySelectorAll('.spD b').forEach(b=>b.onclick=()=>{const l=+b.dataset.l;toast(l+'단계 · '+nm(l)+(s.got[l]?' (받음)':l<=lv?' (받을 수 있어요)':''))})})};
+})();
+</script>
+</body></html>
