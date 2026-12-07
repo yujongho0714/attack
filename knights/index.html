@@ -124,7 +124,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120774;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120775;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -1261,4 +1261,61 @@ let ROT=false;function fit(){const a=$('#app');ROT=innerHeight>innerWidth;if(ROT
   $('#bOpt').onclick=()=>modal('<b class="k">설정</b><div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button class="bt" id="oM">소리 '+(S.opt.mute?'꺼짐':'켜짐')+'</button><button class="bt" id="oC">기술 컷인 '+(S.opt.nocut?'끔':'켬')+'</button><button class="bt" id="oS">이야기 처음부터 다시 보기</button><button class="bt" id="oI">앱으로 설치</button><button class="bt gray" onclick="closeModal()">닫기</button></div>',o=>{o.querySelector('#oI').onclick=()=>pwaInstall();o.querySelector('#oM').onclick=()=>{S.opt.mute=S.opt.mute?0:1;save();closeModal()};o.querySelector('#oC').onclick=()=>{S.opt.nocut=S.opt.nocut?0:1;save();closeModal()};o.querySelector('#oS').onclick=()=>{closeModal();say(INTRO)}});
   $('#bcv').addEventListener('pointerdown',batTap);addEventListener('resize',fit);fit=fit;(function(){const a=$('#app');ROT=innerHeight>innerWidth;if(ROT){a.style.width=innerHeight+'px';a.style.height=innerWidth+'px';a.style.transformOrigin='top left';a.style.transform='rotate(90deg) translateY(-100%)'}})();
   requestAnimationFrame(liveLoop);requestAnimationFrame(batLoop);show('lobby');storyOnce('intro',INTRO);attSync();setInterval(attSync,5*60000);addEventListener('visibilitychange',()=>{if(!document.hidden)attSync()})})();
-</script></body></html>
+</script>
+<script>
+/* 로비 정리: 양옆 그림 아이콘 + 길잡이 말풍선 */
+(function(){
+const st=document.createElement('style');st.textContent=`
+#lobby .top{display:none!important}
+#lobby .bt.sg small{display:none}
+#lobby .bt.sg.lzLock{filter:grayscale(1) brightness(.75)}
+.lzTop{position:absolute;left:0;right:0;top:0;display:flex;gap:6px;padding:6px calc(10px + var(--sr,0px)) 0 calc(10px + var(--sl,0px));z-index:30;align-items:center;pointer-events:none}
+.lzTop>*{pointer-events:auto}
+.lzC{display:flex;align-items:center;gap:5px;background:rgba(20,14,8,.88);border:2px solid #6b5332;border-radius:6px;padding:3px 10px;color:#fff;font-weight:700;font-size:15px}
+.lzC img{width:20px;height:20px}
+.lzCol{position:absolute;top:50px;z-index:30;display:flex;flex-direction:column;gap:8px}
+.lzI{position:relative;width:62px;height:58px;background:linear-gradient(#5a4128,#3a2914);border:3px solid #c9a24a;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#ffe9b0;font-weight:700;font-size:11px;box-shadow:0 3px 0 #1d1208;cursor:pointer}
+.lzI:active{transform:translateY(2px);box-shadow:0 1px 0 #1d1208}
+.lzI img{width:30px;height:30px;image-rendering:pixelated}
+.lzDot{position:absolute;right:-7px;top:-7px;min-width:20px;height:20px;padding:0 4px;border-radius:10px;background:#e8452c;border:2px solid #fff;color:#fff;font-size:11px;font-weight:700;display:none;align-items:center;justify-content:center}
+.lzI.on .lzDot{display:flex}
+.lzBub{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);z-index:29;background:#fff8e2;border:3px solid #3a2914;border-radius:10px;padding:8px 14px;color:#2a1c0c;font-weight:700;font-size:15px;box-shadow:0 4px 0 rgba(0,0,0,.35);cursor:pointer;max-width:46%;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lzBub b{color:#c2410c}
+.lzArr{position:absolute;z-index:31;width:0;height:0;border-top:16px solid transparent;border-bottom:16px solid transparent;border-right:24px solid #ffd23a;filter:drop-shadow(0 3px 0 #3a2914);display:none;animation:lzA .7s ease-in-out infinite alternate;pointer-events:none}
+.lzArr.r{border-right:0;border-left:24px solid #ffd23a;animation-name:lzB}
+@keyframes lzA{from{margin-left:0}to{margin-left:10px}}
+@keyframes lzB{from{margin-left:0}to{margin-left:-10px}}
+.lzGo{position:absolute;right:calc(8px + var(--sr,0px));bottom:8px;z-index:30;background:linear-gradient(#ff8a3a,#d4471b);border:4px solid #ffe08a;border-radius:12px;color:#fff;font-weight:900;font-size:22px;padding:6px 20px;text-shadow:0 2px 0 #6a1d05;box-shadow:0 5px 0 #6a1d05;cursor:pointer;text-align:center;line-height:1.15}
+.lzGo:active{transform:translateY(3px);box-shadow:0 2px 0 #6a1d05}
+.lzGo small{display:block;font-size:12px;font-weight:700}
+`;document.head.appendChild(st);
+const L=document.getElementById('lobby');if(!L)return;
+const I=(id,img,t,tg)=>`<div class="lzI" id="lz_${id}" data-t="${tg}"><img src="../poke/ui/${img}.webp" alt="">${t}<span class="lzDot"></span></div>`;
+L.insertAdjacentHTML('beforeend',`<div class="lzTop"><div class="lzC" id="lzCP"></div><div class="lzC"><img src="../poke/ui/cube1.webp" alt=""><span id="lzDia"></span></div><div class="lzC"><img src="../poke/ui/ic_coin.webp" alt=""><span id="lzGold"></span></div><span style="flex:1"></span><div class="bt gray" id="lzOpt">설정</div></div>
+<div class="lzCol" style="left:calc(8px + var(--sl,0px))">${I('at','ic_gift','출석','atChip')}${I('day','ic_quest','할 일','dayChip')}${I('sp','ic_season','시즌','spChip')}${I('sh','ic_shop','상점','shChip')}</div>
+<div class="lzCol" style="right:calc(8px + var(--sr,0px))">${I('rk','ic_rank','랭킹','rkChip')}${I('mk','ic_money','거래소','mkChip')}${I('ch','ic_scroll','채팅','chChip')}</div>
+<div class="lzBub" id="lzBub"></div><div class="lzArr" id="lzArr"></div>
+<div class="lzGo" id="lzGo">모험 출발<small id="lzGoS"></small></div>`);
+const $i=id=>document.getElementById(id);
+L.querySelectorAll('.lzI').forEach(e=>e.onclick=()=>{const c=$i(e.dataset.t);if(c)c.click()});
+$i('lzOpt').onclick=()=>{const o=$i('bOpt');if(o)o.click()};
+$i('lzBub').onclick=()=>{const t=$i('tip');if(t)t.click()};
+$i('lzGo').onclick=()=>{const a=$i('bAdv');if(a)a.click()};
+const tw=$i('bTower');if(tw){tw.style.left='89%';tw.style.top='70%'}
+const tx=id=>{const e=$i(id);return e?e.textContent:''};
+const num=(s,re)=>{const m=s.match(re);return m?m[1]:''};
+function tick(){if(CUR!=='lobby')return;
+ $i('lzCP').textContent='전투력 '+num(tx('rName'),/전투력\s*([\d,]+)/);
+ $i('lzDia').textContent=tx('rStone');$i('lzGold').textContent=tx('rGold');
+ const dots={at:/받기/.test(tx('atChip'))?'1':'',day:num(tx('dayChip'),/받을 것\s*(\d+)/),sp:num(tx('spChip'),/받기\s*(\d+)/),mk:num(tx('mkChip'),/교환\s*(\d+)/)};
+ L.querySelectorAll('.lzI').forEach(e=>{const k=e.id.slice(3),v=dots[k]||'';e.classList.toggle('on',!!v);e.querySelector('.lzDot').textContent=v});
+ const t=tx('tip').replace(/^\s*다음 할 일\s*/,'').replace(/[›>]\s*$/,'').trim();const b=$i('lzBub');b.style.display=t?'':'none';b.innerHTML='오늘 할 일: <b></b>';b.querySelector('b').textContent=t;
+ const tgt=dots.at?'at':dots.day?'day':dots.sp?'sp':dots.mk?'mk':'';const ar=$i('lzArr');
+ if(tgt){const ic=$i('lz_'+tgt).getBoundingClientRect(),lr=L.getBoundingClientRect(),right=tgt==='mk';ar.className='lzArr'+(right?' r':'');ar.style.display='block';ar.style.top=(ic.top-lr.top+ic.height/2-16)+'px';ar.style.left=right?(ic.left-lr.left-34)+'px':(ic.right-lr.left+8)+'px'}else ar.style.display='none';
+ $i('lzGoS').textContent=tx('advSub');
+ document.querySelectorAll('#lobby .bt.sg').forEach(e=>{const s=e.querySelector('small');e.classList.toggle('lzLock',!!(s&&/열려요/.test(s.textContent)))});
+}
+setInterval(()=>{try{tick()}catch(e){}},600);setTimeout(()=>{try{tick()}catch(e){}},50);
+})();
+</script>
+</body></html>
