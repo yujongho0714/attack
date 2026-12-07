@@ -124,7 +124,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120786;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120787;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -1644,6 +1644,15 @@ dexOpen=function(g){g=g==null?(DXG!=null?DXG:4):g;if(!BYG){BYG=GN.map(()=>[]);PO
   const G=o.querySelector('#dxg');const add=()=>{L.slice(G.children.length,lim).forEach(k=>{const e=card(k,{off:!own.has(k)});e.onclick=()=>heroDetail(S.heroes.find(h=>h.r===k)||null,k);G.appendChild(e)})};add();
   G.onscroll=()=>{if(lim<L.length&&G.scrollTop+G.clientHeight>G.scrollHeight-120){lim+=60;add()}};
   o.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{SFX.tap();dexOpen(+b.dataset.g)});o.querySelector('#dxSk').onclick=()=>{SFX.tap();skDex()};o.querySelector('#dxFx').onclick=()=>{SFX.tap();dxOpen()};o.querySelector('#dxX').onclick=closeModal})};
+})();
+</script>
+<script>
+/* 오늘 할 일: 아직 못 한 일 옆에 「가기」 단추 (모험 · 소환 · 영웅 · 지역 보스) */
+(function(){
+const box=document.getElementById('dayBox');if(!box)return;
+const GO={adv:()=>{const a=$('#bAdv');if(a)a.click()},sum:()=>show('sum'),lvup:()=>show('hero'),boss:()=>{const a=$('#bAdv');if(a)a.click();setTimeout(()=>toast('지역의 마지막 칸(보스)을 눌러 도전해요'),400)}};
+const fix=()=>{const rows=[...box.children].filter(e=>e.tagName==='DIV');rows.forEach((r,i)=>{const t=DAYT[i];if(!t||r.querySelector('.dGo'))return;const m=r.querySelector('.mut');if(!m)return;const b=document.createElement('span');b.className='bt dGo';b.style.cssText='min-width:0;font-size:10px;border-width:4px 8px;margin-left:4px;flex:none';b.textContent='가기';b.onclick=ev=>{ev.stopPropagation();try{SFX.tap()}catch(_){}const L=$('#lobL');if(L)L.style.display='none';GO[t[0]]&&GO[t[0]]()};r.appendChild(b)})};
+new MutationObserver(()=>{try{fix()}catch(e){}}).observe(box,{childList:true,subtree:true});try{fix()}catch(e){}
 })();
 </script>
 </body></html>
