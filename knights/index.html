@@ -124,7 +124,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120783;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120784;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -1588,6 +1588,37 @@ wbOpen=function(){if(!cleared(0,0,9)){toast('월드보스는 모험 1지역 보�
   o.querySelector('#wbRk').onclick=()=>{SFX.tap();modal('<b class="k" style="font-size:16px">순위 보상</b><div class="mut">새 보스가 나올 때 이 보스에게 준 피해 순위대로 받아요</div>'+kwbRwTxt()+back(),q=>{q.querySelector('#wbBk').onclick=()=>wbOpen()})};
   o.querySelector('#wbGr').onclick=()=>{SFX.tap();modal('<b class="k" style="font-size:16px">한 판 등급 보상</b><div class="mut">한 판은 '+WBT+'차례 · 그동안 준 피해로 등급이 정해져요 · 처음 달성하면 더 받아요</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px">'+WBR.map((r,i)=>'<div class="itr" style="display:block;margin-top:0'+(i<=S.wb.rk?';border-color:#ffd23f':'')+'"><b style="color:#ffd23f;font-size:15px">'+r[1]+'</b> <span class="mut">'+nf(r[0])+' 이상</span><br>다이아 '+r[2]+(r[3]?' · 소환권 '+r[3]:'')+'<br><span class="'+(i<=S.wb.rk?'up':'mut')+'" style="font-size:10px">처음 달성 +'+(150*(i+1))+(i<=S.wb.rk?' 받음':'')+'</span></div>').join('')+'</div>'+back(),q=>{q.querySelector('#wbBk').onclick=()=>wbOpen()})};
  })};
+})();
+</script>
+<script>
+/* 장비 가방 정리: 위 종류 칸 · 별 고르기 한 줄 · 그림 카드 · 한꺼번에 팔기는 따로 창 */
+(function(){
+const st=document.createElement('style');st.textContent=`
+#modal>.pn.bgW{max-width:900px}
+.bgK{display:flex;gap:6px}.bgK div{flex:1;text-align:center;padding:6px 0;border:3px solid #6b5332;border-radius:8px;background:#3a2914;color:#cdb68a;font-weight:900;font-size:15px;cursor:pointer}
+.bgK div.on{background:#c9a24a;color:#2a1c0c;border-color:#ffe08a}
+.bgS{display:flex;gap:5px;margin:6px 0;align-items:center;flex-wrap:wrap}
+.bgG{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.bgC{position:relative;background:#2a1c0c;border:3px solid #5a4128;border-radius:8px;padding:5px 2px 4px;display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center;cursor:pointer;min-width:0}
+.bgC.on{border-color:#2f9d3a}
+.bgC .s{color:#ffd23f;font-size:10px;letter-spacing:-1px;line-height:1.2}.bgC .m{color:#9fe08a;font-size:10px;line-height:1.2}
+.bgC .w{position:absolute;left:2px;top:2px;background:#2f7d32;color:#fff;font-size:9px;padding:0 4px;border-radius:4px}
+.bgC .lv{position:absolute;right:3px;top:2px;color:#fff;font-size:10px;font-weight:900;text-shadow:1px 1px 0 #000}
+@media (max-width:800px){.bgG{grid-template-columns:repeat(6,1fr)}}
+`;document.head.appendChild(st);
+let MORE=0;
+const sellAll=()=>modal('<b class="k" style="font-size:16px">한꺼번에 팔기</b><div class="mut">영웅이 끼고 있는 장비는 팔지 않아요</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px">'+[1,2,3].map(s=>{const L=S.items.filter(it=>it.star<=s&&!wearer(it));return '<button class="bt main" data-sa="'+s+'" style="min-height:52px;font-size:16px">★'+s+' 이하 팔기<small>'+L.length+'개 · 골드 '+nf(L.reduce((a,it)=>a+sellP(it),0))+'</small></button>'}).join('')+'</div><div style="text-align:right;margin-top:8px"><span class="bt gray" id="bgBk" style="flex:none">돌아가기</span></div>',o=>{o.querySelector('#bgBk').onclick=()=>bagOpen();o.querySelectorAll('[data-sa]').forEach(b=>b.onclick=()=>{const s=+b.dataset.sa;let g=0,n=0;S.items=S.items.filter(it=>{if(it.star<=s&&!wearer(it)){g+=sellP(it);n++;return false}return true});if(n){S.gold+=g;SFX.coin();toast(n+'개를 팔았어요 · 골드 +'+nf(g));save()}else toast('팔 장비가 없어요');bagOpen()})});
+bagOpen=function(){const base=EQF.sl?S.items.filter(x=>x.sl===EQF.sl):S.items.slice();
+ const L=base.filter(x=>(!EQF.st||x.star===EQF.st)&&(!EQF.pf||(EQF.pf==='*'?!!x.px:x.pf===EQF.pf))&&(!EQF.ty||itTy(x)===EQF.ty)).sort((a,b)=>b.star-a.star||SLK.indexOf(a.sl)-SLK.indexOf(b.sl)||(b.lv|0)-(a.lv|0)).slice(0,160);
+ modal('<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><b class="k" style="font-size:17px">장비 가방</b><span class="mut">'+S.items.length+'개 · 누르면 끼기 · 강화 · 팔기</span><span style="flex:1"></span><span class="bt" id="bgSell" style="flex:none">한꺼번에 팔기</span><span class="bt gray" id="bgX" style="flex:none">닫기</span></div>'+
+  '<div class="bgK">'+[['','전체']].concat(SLK.map(k=>[k,SLN2[k]])).map(([k,n])=>'<div data-k="'+k+'" class="'+((EQF.sl||'')===k?'on':'')+'">'+n+'</div>').join('')+'</div><div class="bgS" id="bgS"></div><div id="bgM"></div><div class="bgG" id="bgG"></div>',o=>{
+  o.classList.add('bgW');o.querySelector('#bgX').onclick=closeModal;o.querySelector('#bgSell').onclick=()=>{SFX.tap();sellAll()};
+  o.querySelectorAll('.bgK [data-k]').forEach(d=>d.onclick=()=>{EQF.sl=d.dataset.k;EQF.st=0;SFX.tap();bagOpen()});
+  const S1=o.querySelector('#bgS');S1.appendChild(chips([[0,'별 전체']].concat([6,5,4,3,2,1].filter(n=>base.some(x=>x.star===n)).map(n=>[n,'★'+n])),EQF.st,v=>{EQF.st=v;bagOpen()}));
+  const mb=document.createElement('span');mb.className='chip'+(MORE||EQF.pf||EQF.ty?' on':'');mb.textContent=MORE?'접두사 · 속성 닫기':'접두사 · 속성으로 거르기';mb.style.marginLeft='auto';mb.onclick=()=>{MORE=!MORE;if(!MORE){EQF.pf='';EQF.ty=''}bagOpen()};S1.appendChild(mb);
+  if(MORE){const M=o.querySelector('#bgM');const pf=[['','접두사 전체']].concat(Object.keys(PFX).filter(k=>base.some(x=>x.pf===k)).map(k=>[k,k,PFX[k][1]]));if(base.some(x=>x.px))pf.push(['*','특성 붙은 것','#b070ff']);if(pf.length>1)M.appendChild(chips(pf,EQF.pf,v=>{EQF.pf=v;bagOpen()}));const tys=[...new Set(base.map(itTy).filter(Boolean))];if(tys.length)M.appendChild(chips([['','속성 전체']].concat(tys.map(t=>[t,TYK[t],TYC[t]])),EQF.ty,v=>{EQF.ty=v;bagOpen()}))}
+  const G=o.querySelector('#bgG');if(!S.items.length){G.style.display='block';G.innerHTML='<div class="itr mut">장비가 없어요 · 레이드에서 얻어요</div>';return}if(!L.length){G.style.display='block';G.innerHTML='<div class="itr mut">고른 조건에 맞는 장비가 없어요</div>';return}
+  L.forEach(it=>{const w=wearer(it),d=document.createElement('div');d.className='bgC'+(w?' on':'');d.appendChild(itIcon(it,38));d.insertAdjacentHTML('beforeend','<span class="s">'+'★'.repeat(it.star)+'</span><span class="m">'+OPT[it.main[0]][0]+' +'+mainV(it)+OPT[it.main[0]][1]+'</span>'+(w?'<span class="w">'+nmOf(w.k)+'</span>':'')+(it.lv?'<span class="lv">+'+it.lv+'</span>':''));d.onclick=()=>itemAct(it);G.appendChild(d)})})};
 })();
 </script>
 </body></html>
