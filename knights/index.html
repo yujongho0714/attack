@@ -124,7 +124,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120781;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120782;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -1536,6 +1536,32 @@ function fixRaid(){const L=document.getElementById('raidL');if(!L)return;const r
   e.classList.add('rz2');if(raidTop(dn.k)<d)e.classList.add('nx');
   if(tx){tx.className='tx';tx.style.cssText='';tx.innerHTML='<span class="vsJ '+j[0]+'">'+j[1]+'</span><small>'+dunRwTxt(df)+'</small>'}});
  if(lock)L.insertAdjacentHTML('beforeend','<div class="rzLk">'+first+'단계부터는 '+(first-1)+'단계를 깨면 열려요 · 모두 '+RMAX+'단계</div>')}
+})();
+</script>
+<script>
+/* 결투장 정리: 왼쪽 내 등급판 · 오른쪽 상대 3줄 (쉬움 · 보통 · 어려움) */
+(function(){
+const st=document.createElement('style');st.textContent=`
+#modal>.pn.anW{max-width:860px}
+.anL{flex:none;width:220px;background:#2a1c0c;border:3px solid #c9a24a;border-radius:12px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center}
+.anBar{position:relative;width:100%;height:22px;border:3px solid #3a2914;border-radius:12px;background:#1a1208;overflow:hidden}
+.anBar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#ffd86a,#d49a1b)}
+.anBar span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:12px;color:#fff;text-shadow:1px 1px 0 #000}
+.anR{display:flex;align-items:center;gap:10px;background:#2a1c0c;border:3px solid #5a4128;border-radius:10px;padding:6px 10px;cursor:pointer}
+.anR .sp{display:flex;gap:2px;flex:1;justify-content:center;flex-wrap:wrap}.anR .sp canvas{transform:scale(1.2);margin:0 3px}
+.anR .bt{flex:none;font-size:17px;min-width:84px}
+.anT{display:inline-block;padding:1px 10px;border-radius:12px;font-weight:900;font-size:13px}
+`;document.head.appendChild(st);
+arenaOpen=function(){if(!cleared(0,0,4)){toast('결투장은 모험 1-5를 깨면 열려요');return}const A=arS(),d=dayS(),t=arTier(A.pt),T=ARN[t],nx=ARN[t+1],F=arenaFoes();
+ const lo=T[1],hi=nx?nx[1]:A.pt,pc=nx?Math.max(0,Math.min(100,(A.pt-lo)/(hi-lo)*100)):100;
+ modal('<div style="display:flex;gap:12px;align-items:stretch"><div class="anL"><b class="k" style="font-size:18px">결투장</b>'+arEmb(t,64)+'<span class="tag" style="background:'+T[2]+';color:#111;font-size:15px;padding:2px 12px">'+T[0]+'</span><b style="color:#fff;font-size:22px">'+nf(A.pt)+'점</b><div class="anBar"><i style="width:'+pc+'%"></i><span>'+(nx?nx[0]+'까지 '+nf(nx[1]-A.pt)+'점':'가장 높은 등급')+'</span></div><span class="mut" style="font-size:11px">'+A.win+'승 '+A.lose+'패 · 최고 '+nf(A.best)+'점</span><span style="color:#ffd23f;font-weight:900">오늘 남은 결투 '+d.ar+' / 5</span>'+(d.arG?'<span class="bt gray" style="width:100%">오늘 보상 받았어요<small>내일 또 받아요</small></span>':'<span class="bt main" id="arG" style="width:100%">오늘 보상 받기<small>다이아 '+T[3]+'</small></span>')+'</div>'+
+  '<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px"><div id="arL" style="display:flex;flex-direction:column;gap:8px"></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:auto"><span class="bt" id="arR" style="flex:none">다른 상대 찾기</span><span class="bt gray" id="arX" style="flex:none">닫기</span></div></div></div>',o=>{
+  o.classList.add('anW');o.querySelector('#arX').onclick=closeModal;
+  const g=o.querySelector('#arG');if(g)g.onclick=()=>{d.arG=1;S.stone+=T[3];SFX.up();toast('다이아 +'+T[3]);save();arenaOpen()};o.querySelector('#arR').onclick=()=>{d.arR=(d.arR||0)+1;SFX.tap();save();arenaOpen()};
+  const L=o.querySelector('#arL');if(!F.length)L.innerHTML='<div class="itr mut">팀에 영웅을 먼저 넣어요</div>';
+  F.forEach(df=>{const ra=df.ar.ra,lv=ra<1?['#2f7d32','#fff','쉬움']:ra>1.1?['#c0392b','#fff','어려움']:['#c9a020','#2a1c0c','보통'];const e=document.createElement('div');e.className='anR';
+   e.innerHTML='<div style="width:130px;flex:none"><span class="anT" style="background:'+lv[0]+';color:'+lv[1]+'">'+lv[2]+'</span><div style="color:#fff;font-weight:900;font-size:13px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+df.ar.n+'</div><div style="font-size:11px"><span class="mut">'+nf(df.pt)+'점</span> · <b class="up">이기면 +'+df.ar.pts+'</b></div></div><div class="sp"></div><span class="bt main">결투</span>';
+   df.waves[0].forEach(u=>e.querySelector('.sp').appendChild(sprEl(u.k,30,0,1.3)));e.onclick=()=>{if(d.ar<=0){SFX.no();toast('오늘 결투를 다 했어요 · 내일 다시 5번');return}prepOpen(df)};L.appendChild(e)})})};
 })();
 </script>
 </body></html>
