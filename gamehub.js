@@ -8,7 +8,8 @@
   const GAMES={
     poke:{n:'포켓몬 어드벤처',s:'포켓몬을 잡고 배지 8개 · 챔피언까지',p:'poke/',ic:'poke/icon-192.png'},
     knights:{n:'포켓 나이츠',s:'영웅을 모아 스테이지 · 결투장 · 탑',p:'knights/',ic:(window.__ghIcon&&__ghIcon.knights)||'poke/icon-192.png'},
-    world:{n:'포켓몬 오픈월드',s:'넓은 세상을 돌아다니며 아이템 줍기',p:'world/',ic:(window.__ghIcon&&__ghIcon.world)||'poke/icon-192.png'}};
+    world:{n:'포켓몬 오픈월드',s:'넓은 세상을 돌아다니며 아이템 줍기',p:'world/',ic:(window.__ghIcon&&__ghIcon.world)||'poke/icon-192.png'},
+    act1:{n:'오픈월드 1장',s:'마을에서 동굴까지 · 헤엄치고 날기',p:'world/act1.html',ic:'world/ow/egg.webp'}};
   const LSg=k=>{try{return localStorage.getItem(k)}catch(e){return null}},LSs=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
   let EV=null,saver=null;
   const standalone=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
