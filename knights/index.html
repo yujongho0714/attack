@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>포켓 나이츠</title>
-<meta name="theme-color" content="#14100c"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="../poke/icon-192.png"><meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#14100c"><link rel="manifest" href="manifest.json"><script src="../gamehub.js?v=2026120715" data-game="knights" defer></script><link rel="apple-touch-icon" href="../poke/icon-192.png"><meta name="mobile-web-app-capable" content="yes">
 <style>
 @font-face{font-family:'G';src:url(../poke/fonts/Galmuri11.woff2) format('woff2');font-weight:400}
 @font-face{font-family:'G';src:url(../poke/fonts/Galmuri11-Bold.woff2) format('woff2');font-weight:700 900}
@@ -124,7 +124,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120746;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120747;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -410,9 +410,9 @@ function skDex(){const X=skIndex(),own=new Set(S.heroes.map(h=>h.r)),L=X.filter(
 function skUsers(e){const own=new Set(S.heroes.map(h=>h.r));modal('<span class="tag" style="background:'+TYC[e.t]+'">'+TYK[e.t]+'</span> <b class="k" style="font-size:15px">'+(e.ult?'필살기 · ':'')+e.n+'</b><br><span class="mut">'+e.d+'</span><hr><b style="font-size:12px">이 기술을 쓰는 영웅</b> <span class="mut">누르면 모습을 보고 바로 써 볼 수 있어요</span><div class="grid" id="suG" style="margin-top:6px"></div><div style="display:flex;gap:6px;justify-content:center;margin-top:8px"><button class="bt main" id="suT">'+nmOf(e.us[0])+'(으)로 써 보기</button><button class="bt gray" id="suX">돌아가기</button></div>',o=>{
     e.us.slice(0,24).forEach(k=>{const c=card(k,{off:!own.has(k)});c.onclick=()=>heroDetail(S.heroes.find(h=>h.r===k)||null,k);o.querySelector('#suG').appendChild(c)});o.querySelector('#suX').onclick=()=>skDex();o.querySelector('#suT').onclick=()=>{SFX.tap();demoOpen(e.us[0])}})}
 /* 12/7 앱으로 설치 (어드벤처처럼): 설정 → 「앱으로 설치」. 홈 화면에 아이콘이 생기고 전체 화면으로 열려요 */
-let PWA=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();PWA=e});window.addEventListener('appinstalled',()=>{PWA=null;toast('포켓 나이츠를 설치했어요 · 홈 화면에서 열어요')});
+addEventListener('load',()=>{try{GameHub.setSaver(()=>save())}catch(e){}});let PWA=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();PWA=e});window.addEventListener('appinstalled',()=>{PWA=null;toast('포켓 나이츠를 설치했어요 · 홈 화면에서 열어요')});
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-function pwaInstall(){const alone=window.matchMedia&&matchMedia('(display-mode: fullscreen),(display-mode: standalone)').matches;if(alone){toast('이미 앱으로 열려 있어요');return}
+function pwaInstall(){if(window.GameHub)return GameHub.install();const alone=window.matchMedia&&matchMedia('(display-mode: fullscreen),(display-mode: standalone)').matches;if(alone){toast('이미 앱으로 열려 있어요');return}
   if(PWA){PWA.prompt();PWA.userChoice.then(()=>{PWA=null}).catch(()=>{});return}
   modal('<b class="k" style="font-size:15px">앱으로 설치</b><br><span class="mut">이 기기는 설치 창을 바로 띄울 수 없어요. 아래처럼 하면 홈 화면에 아이콘이 생겨요.</span><hr><b>안드로이드 크롬</b> · 오른쪽 위 점 세 개 → 「앱 설치」 또는 「홈 화면에 추가」<br><b>아이폰 사파리</b> · 아래 공유 단추 → 「홈 화면에 추가」<br><b>PC 크롬</b> · 주소창 오른쪽 설치 그림<div style="text-align:right;margin-top:8px"><button class="bt gray" onclick="closeModal()">닫기</button></div>')}
 /* 12/7 랭킹: 어드벤처와 같은 순위 서버(pokeRank)를 써요. 판 이름만 kn-* 로 달라요. 이름표(문서)에는 이름 · 기록 · 대표 영웅 번호만 올라가요.
