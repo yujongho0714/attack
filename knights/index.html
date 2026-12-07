@@ -124,7 +124,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120785;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120786;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -1269,6 +1269,8 @@ const st=document.createElement('style');st.textContent=`
 #lobby .top{display:none!important}
 #lobby .bt.sg small{display:none}
 #lobby .bt.sg.lzLock{filter:grayscale(1) brightness(.75)}
+#lobby #lobL{left:calc(84px + var(--sl,0px))!important;top:50px!important;z-index:32!important;width:250px!important;font-size:12px!important}
+#lobby #lobL .pn{box-shadow:0 6px 0 rgba(0,0,0,.45)}
 .lzTop{position:absolute;left:0;right:0;top:0;display:flex;gap:6px;padding:6px calc(10px + var(--sr,0px)) 0 calc(10px + var(--sl,0px));z-index:30;align-items:center;pointer-events:none}
 .lzTop>*{pointer-events:auto}
 .lzC{display:flex;align-items:center;gap:5px;background:rgba(20,14,8,.88);border:2px solid #6b5332;border-radius:6px;padding:3px 10px;color:#fff;font-weight:700;font-size:15px}
@@ -1309,7 +1311,7 @@ function tick(){if(CUR!=='lobby')return;
  $i('lzDia').textContent=tx('rStone');$i('lzGold').textContent=tx('rGold');
  const dots={at:/받기/.test(tx('atChip'))?'1':'',day:num(tx('dayChip'),/받을 것\s*(\d+)/),sp:num(tx('spChip'),/받기\s*(\d+)/),mk:num(tx('mkChip'),/교환\s*(\d+)/)};
  L.querySelectorAll('.lzI').forEach(e=>{const k=e.id.slice(3),v=dots[k]||'';e.classList.toggle('on',!!v);e.querySelector('.lzDot').textContent=v});
- const t=tx('tip').replace(/^\s*다음 할 일\s*/,'').replace(/[›>]\s*$/,'').trim();const b=$i('lzBub');b.style.display=t?'':'none';b.innerHTML='오늘 할 일: <b></b>';b.querySelector('b').textContent=t;
+ const t=tx('tip').replace(/^\s*다음 할 일\s*/,'').replace(/[›>]\s*$/,'').trim();const b=$i('lzBub'),lo=$i('lobL'),lop=lo&&getComputedStyle(lo).display!=='none';b.style.display=t&&!lop?'':'none';b.innerHTML='오늘 할 일: <b></b>';b.querySelector('b').textContent=t;
  const tgt=dots.at?'at':dots.day?'day':dots.sp?'sp':dots.mk?'mk':'';const ar=$i('lzArr');
  if(tgt){const ic=$i('lz_'+tgt).getBoundingClientRect(),lr=L.getBoundingClientRect(),right=tgt==='mk';ar.className='lzArr'+(right?' r':'');ar.style.display='block';ar.style.top=(ic.top-lr.top+ic.height/2-16)+'px';ar.style.left=right?(ic.left-lr.left-34)+'px':(ic.right-lr.left+8)+'px'}else ar.style.display='none';
  $i('lzGoS').textContent=tx('advSub');
