@@ -124,7 +124,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120775;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120776;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -1316,6 +1316,79 @@ function tick(){if(CUR!=='lobby')return;
  document.querySelectorAll('#lobby .bt.sg').forEach(e=>{const s=e.querySelector('small');e.classList.toggle('lzLock',!!(s&&/열려요/.test(s.textContent)))});
 }
 setInterval(()=>{try{tick()}catch(e){}},600);setTimeout(()=>{try{tick()}catch(e){}},50);
+})();
+</script>
+<script>
+/* 영웅 창 정리: 왼쪽 큰 그림 · 오른쪽 키우기 / 장비 / 기술 탭 (기존 단추와 동작은 그대로 옮겨요) */
+(function(){
+const st=document.createElement('style');st.textContent=`
+#modal>.pn.hdW{max-width:740px}
+.hdL{display:flex;gap:14px;align-items:flex-start}
+.hdP{flex:none;width:168px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
+.hdP #dBig{width:156px!important;height:156px!important}
+.hdP #dBig canvas{transform:translate(-50%,-50%) scale(1.4)!important}
+.hdN{font-size:19px;font-weight:900}
+.hdS{color:#ffd23f;font-size:17px;letter-spacing:1px;line-height:1}
+.hdCP{background:#2a1c0c;border:2px solid #c9a24a;border-radius:6px;padding:2px 10px;color:#ffd23f;font-weight:900;font-size:15px;margin-top:2px}
+.hdR{flex:1;min-width:0}
+.hdTabs{display:flex;gap:6px;margin-bottom:8px;align-items:center}
+.hdT{flex:1;text-align:center;padding:6px 0;border:3px solid #6b5332;border-radius:8px;background:#3a2914;color:#cdb68a;font-weight:900;font-size:16px;cursor:pointer}
+.hdT.on{background:#c9a24a;color:#2a1c0c;border-color:#ffe08a}
+.hdTabs #dX{flex:none;min-width:0;font-size:13px}
+.hdPane{display:none}.hdPane.on{display:block}
+.hdSt{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+.hdSt div{background:#2a1c0c;border:2px solid #5a4128;border-radius:6px;text-align:center;padding:3px 0;color:#cdb68a;font-size:12px;line-height:1.2}
+.hdSt b{display:block;color:#fff;font-size:17px}
+.hdSt i{font-style:normal;color:#7ee08a;font-size:11px}
+.hdG{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hdG .bt{font-size:17px;min-height:54px;width:100%;margin:0}
+.hdG .bt small{font-size:11px}
+.hdM{display:flex;gap:6px;margin-top:8px;align-items:center;flex-wrap:wrap}
+.hdM .bt{flex:none;font-size:11px;min-width:0;border-width:4px 9px}
+.hdM .mut{flex:1;min-width:120px}
+`;document.head.appendChild(st);
+let TAB='grow';
+const H0=heroDetail;
+heroDetail=function(h,k0){const r=H0.apply(this,arguments);try{if(h&&document.querySelector('#modal #dLv'))lay(h)}catch(e){console.warn(e)}return r};
+function lay(h){const o=document.querySelector('#modal>.pn');if(!o)return;const q=s=>o.querySelector(s);
+ const k=h.k,g=hg(h),s=hst(h),cap=lvCap(h),nx=h.lv<cap?hst({...h,lv:h.lv+1}):null,ev=evoOf(h);
+ const big=q('#dBig');const top=big.parentNode;
+ const B={lv:q('#dLv'),lvm:q('#dLvM'),st:q('#dSt'),aw:q('#dAw'),tm:q('#dTm'),lock:q('#dLock'),rs:q('#dRs'),ae:q('#dAE'),off:q('#dOff'),eq:q('#dEq'),tr:q('#dTry'),x:q('#dX')};
+ // 원래 내용(기술 · 태생 보너스 등)은 기술 탭으로 모아요
+ const rest=document.createElement('div');
+ const kids=[...o.childNodes];
+ Object.values(B).forEach(e=>{if(e)e.remove()});
+ big.remove();
+ kids.forEach(n=>{if(n!==top)rest.appendChild(n)});
+ top.remove();
+ // 원래 맨 위 글(이름 · 능력치 줄)도 기술 탭 맨 위에 넣어요
+ const info=top.querySelector('div');if(info)rest.prepend(info);
+ // 비어 버린 줄과 제목은 정리해요
+ rest.querySelectorAll('div').forEach(d=>{if(!d.textContent.trim()&&!d.querySelector('canvas,img'))d.remove()});
+ [...rest.querySelectorAll('b.k')].forEach(b=>{if(/^(장비|성장)$/.test(b.textContent.trim())){let n=b.nextSibling;while(n&&n.nodeName!=='HR'&&n.nodeName!=='B'){const nn=n.nextSibling;n.remove();n=nn}b.remove()}});
+ o.classList.add('hdW');o.innerHTML='';
+ const L=document.createElement('div');L.className='hdL';o.appendChild(L);
+ const P=document.createElement('div');P.className='hdP';L.appendChild(P);P.appendChild(big);
+ P.insertAdjacentHTML('beforeend',`<div class="hdN" style="color:${GC[g]}">${nmOf(k)}</div><div>${tags(k)}${h.aw?' <span class="tag" style="background:#ff5a3a">각성</span>':''}</div><div class="hdS">${'★'.repeat(starsOf(h))}</div><div style="color:#fff;font-weight:700">Lv.${h.lv} / ${cap}</div><div class="hdCP">전투력 ${nf(s.cp)}</div>`);
+ const R=document.createElement('div');R.className='hdR';L.appendChild(R);
+ R.innerHTML=`<div class="hdTabs"><div class="hdT" data-t="grow">키우기</div><div class="hdT" data-t="eq">장비</div><div class="hdT" data-t="sk">기술</div></div>
+ <div class="hdPane" data-p="grow"><div class="hdSt">${[['공격','atk'],['체력','hp'],['방어','def'],['속도','spd']].map(([n,c])=>`<div>${n}<b>${nf(s[c])}</b>${nx&&nx[c]!==s[c]?'<i>다음 '+nf(nx[c])+'</i>':''}</div>`).join('')}</div><div class="hdG"></div><div class="hdM"><span class="mut"></span></div></div>
+ <div class="hdPane" data-p="eq"><div class="hdM" style="margin:0 0 6px"></div></div>
+ <div class="hdPane" data-p="sk"><div class="hdM" style="margin:0 0 6px"></div></div>`;
+ R.querySelector('.hdTabs').appendChild(B.x);B.x.textContent='닫기';
+ const G=R.querySelector('.hdG'),max=h.lv>=cap;
+ B.lv.innerHTML=max?'최대 레벨<small>별을 올리면 더 커요</small>':'레벨 올리기<small>경험치 '+nf(lvCost(h.lv))+'</small>';G.appendChild(B.lv);
+ B.lvm.innerHTML=max?'최대 레벨<small>Lv.'+cap+'</small>':'끝까지 올리기<small>Lv.'+cap+'까지</small>';G.appendChild(B.lvm);
+ if(B.st){B.st.classList.add('main');B.st.innerHTML='별 올리기<small>★'+(h.st+1)+' → ★'+(h.st+2)+' · 재료 '+Math.min(5,feedOf(h).length)+' / 5</small>';G.appendChild(B.st)}
+ else if(B.aw){B.aw.innerHTML='각성<small>더 강해져요</small>';G.appendChild(B.aw)}
+ else G.insertAdjacentHTML('beforeend','<div class="bt gray" style="opacity:.6">별 최대<small>★6</small></div>');
+ const inT=S.team.includes(h.id);B.tm.classList.toggle('main',!inT);B.tm.classList.toggle('gray',inT);B.tm.innerHTML=inT?'팀에서 빼기':'팀에 넣기';G.appendChild(B.tm);
+ const M=R.querySelector('[data-p=grow] .hdM');M.querySelector('.mut').innerHTML='가진 경험치 <b style="color:#fff">'+nf(S.exp)+'</b>'+(ev?' · Lv.'+ev.lv+'에 <b style="color:'+GC[GRD[ev.k]]+'">'+nmOf(ev.k)+'</b>(으)로 바뀌어요':'');M.appendChild(B.lock);if(B.rs)M.appendChild(B.rs);
+ const E=R.querySelector('[data-p=eq]');E.querySelector('.hdM').append(B.ae,B.off);E.querySelector('.hdM').insertAdjacentHTML('beforeend','<span class="mut">칸을 누르면 바꿀 수 있어요</span>');E.appendChild(B.eq);
+ const K=R.querySelector('[data-p=sk]');K.querySelector('.hdM').append(B.tr);K.querySelector('.hdM').insertAdjacentHTML('beforeend','<span class="mut">기술을 직접 써 봐요</span>');K.appendChild(rest);
+ const set=t=>{TAB=t;R.querySelectorAll('.hdT').forEach(e=>e.classList.toggle('on',e.dataset.t===t));R.querySelectorAll('.hdPane').forEach(e=>e.classList.toggle('on',e.dataset.p===t))};
+ R.querySelectorAll('.hdT').forEach(e=>e.onclick=()=>{try{SFX.tap()}catch(_){}set(e.dataset.t)});set(TAB);
+}
 })();
 </script>
 </body></html>
