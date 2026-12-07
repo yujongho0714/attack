@@ -382,7 +382,7 @@ function rtErr(er){try{window.__rtErr=String(er&&er.stack||er).slice(0,600);cons
   if(W.errN>=90){const live=(W.ents||[]).filter(e=>e.side===1&&e.hp>0).length;const fo=W.foe&&W.foe.hp<=0;if(!W.forceEnd)W.forceEnd=W.over||((W.ents&&!live)||fo?'win':'quit')}}catch(e2){}}
 async function start(ctx){
   if(W)return 'quit';
-  C=Object.assign({minSkip:120,maxTime:300,SC:1},ctx);
+  C=Object.assign({minSkip:30,maxTime:300,SC:1},ctx);
   const SA=await Promise.all(C.allies.map(m=>C.getSpr(C.sprKey(m)))),SB=await C.getSpr(C.sprKey(C.boss));
   W={tick:0,time:0,proj:[],tel:[],fx:[],delays:[],beams:[],_c:(()=>{try{if(window.BEAMFX){BEAMFX.clear();const E=BEAMFX.engine;if(E&&E.config){window._wbWS=E.config.widthScale;E.config.widthScale=.6}}}catch(er){}return 0})(),over:null,overT:0,paused:0,ff:0,touch:-99,dealt:0,bt:2.2,roar:CFG.bossRoarEvery,keys:{l:0,r:0,u:0,d:0},in:{x:0,y:0,dx:0,dy:0,fire:-1}};
   W.allies=C.allies.map((m,i)=>mkEnt(m,SA[i],0));

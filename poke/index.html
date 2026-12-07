@@ -9813,6 +9813,7 @@ try{HUB.unshift({k:'dskin',n:'💥 데미지 스킨',d:'때릴 때 나오는 숫
 // ---------- 📢 업데이트 소식 ----------
 // 새 업데이트마다 맨 위에 하나씩 추가 (v를 올리면 다음에 켤 때 한 번 자동으로 보여 줘요)
 const NEWS=[
+{v:2026120720,date:'12월 7일',t:'월드보스 건너뛰기 30초부터',items:[{img:'',h:'더 빨리 건너뛰기',p:['월드보스 싸움에서 <b>30초</b>가 지나면 건너뛰기를 누를 수 있어요 (전에는 2분).']}]},
 {v:2026120719,date:'12월 7일',t:'채팅 초상화에 액자틀',items:[{img:'ui/gm/frames/frame_02.webp',h:'내 액자틀이 채팅에 보여요',p:['채팅을 보내면 <b>대표 포켓몬(채팅 아바타)에 끼운 액자틀</b>이 내 초상화에 둘러져요. 친구들 화면에도 보여요.','포켓 나이츠 친구들도 같은 채팅방이라 나이츠에서 얻은 액자틀이 보여요.']}]},
 {v:2026120718,date:'12월 7일',t:'도감 효과가 다양해졌어요',items:[{img:'',h:'네 가지 도감 효과',p:['도감 → <b>도감 효과</b>에서 볼 수 있어요.','<b>타입별</b>: 같은 타입을 모으면 그 타입 포켓몬이 세져요. <b>등급별</b> · <b>지방별</b> · <b>테마 세트</b>(관동의 세 친구, 전설의 새, 이브이의 진화 …)는 내 모든 포켓몬이 세져요.','원래 있던 「25종마다 모든 능력치 +1%」도 그대로예요.']}]},
 {v:2026120715,date:'12월 7일',t:'다른 게임으로 바로 가기 · 홈 화면 설치',items:[{img:'',h:'포켓 나이츠 · 오픈월드',p:['처음 화면과 메뉴의 <b>기본</b> 탭에서 <b>포켓 나이츠</b>와 <b>포켓몬 오픈월드</b>로 바로 갈 수 있어요. 가기 전에 지금 게임을 저장해요.','세 게임 모두 홈 화면에 아이콘으로 설치할 수 있어요. 처음 열면 설치 안내가 저절로 떠요.']}]},
@@ -10413,7 +10414,7 @@ try{rzMovesLoad()}catch(e){}
 const WB_OPEN={n:1,c:1,e:0};
 window.WB_OPEN=WB_OPEN;window.WBOPEN=k=>!!WB_OPEN[k];
 // ▼▼ 떼전투 조정값 (건너뛰기 가능 시간 · 최대 시간 · 한 번에 나오는 수)
-const SW={minSkip:120,maxTime:300};
+const SW={minSkip:30,maxTime:300}   /* 12/7 건너뛰기 30초부터 */;
 window.WBSWCFG=SW;
 const css=document.createElement('style');
 css.textContent='.tri{height:1.2em;width:auto;vertical-align:-.22em;image-rendering:pixelated}.trmat .tri{height:26px}.trrow .tri{height:1.1em}body.wbsw #wbHud{display:none!important}';
