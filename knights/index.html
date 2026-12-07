@@ -124,7 +124,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120791;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120792;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -456,7 +456,7 @@ function pwaInstall(){if(window.GameHub)return GameHub.install();const alone=win
 const KNWB='JD1-anVuZ2RvLWF0dGVuZC1jMmYwNnxBSXphU3lDY2hOMUlzNk16dUp5RHlsRTU2Sy1pZDNjQmxqVUVBeUV8anVuZ2RvLWF0dGVuZC1jMmYwNi5maXJlYmFzZXN0b3JhZ2UuYXBw',RKBAD=['시발','씨발','시바','씨바','ㅅㅂ','ㅆㅂ','병신','븅신','ㅂㅅ','개새','개색','새끼','색끼','ㅅㄲ','좆','존나','졸라','ㅈㄴ','지랄','ㅈㄹ','닥쳐','꺼져','미친','ㅁㅊ','엿먹','섹스','야동','느금','니애미','애미','애비','니엄','등신','썅','뒤져','디져','죽어','죽을래','자살','호로','멍청','바보','찐따','fuck','shit','bitch','sex'];
 const RKB=[['kn-cp','전투력',()=>teamCP(),''],['kn-star','모험 별',()=>{let t=0;for(let l=0;l<3;l++)for(const k in S.prog[l])t+=S.prog[l][k];return t},'개'],['kn-ar','결투장',()=>S.arena?S.arena.best|0:0,'점'],['kn-wb','월드보스',()=>S.wb?S.wb.best|0:0,''],['kn-tw','무한의 탑',()=>S.tower|0,'층']];
 const RKD=[['금왕관','rk_crown1',1,1],['은왕관','rk_crown2',2,2],['동왕관','rk_crown3',3,3],['금훈장','rk_order1',4,5],['은훈장','rk_order2',6,7],['동훈장','rk_order3',8,10],['금메달','rk_med1',11,15],['은메달','rk_med2',16,20],['동메달','rk_med3',21,30]];
-const rkDeco=i=>i<0?-1:RKD.findIndex(d=>i+1>=d[2]&&i+1<=d[3]),rkIc=(d,sz)=>d<0?'':'<img src="'+(/order/.test(RKD[d][1])?'ui/'+RKD[d][1]+'.webp" onerror="this.onerror=null;this.src=\''+PK+'ui/rk_order.webp\'':PK+'ui/'+RKD[d][1]+'.webp')+'" title="'+RKD[d][0]+'" style="width:'+sz+'px;height:'+sz+'px;object-fit:contain;image-rendering:pixelated;vertical-align:middle">';
+const rkDeco=i=>i<0?-1:RKD.findIndex(d=>i+1>=d[2]&&i+1<=d[3]),rkIc=(d,sz)=>d<0?'':'<img src="ui/rk'+(d+1)+'.webp" title="'+RKD[d][0]+'" style="width:'+sz+'px;height:'+sz+'px;object-fit:contain;image-rendering:pixelated;vertical-align:middle">';
 function rkCfg(){try{if(!window.__rkTest&&(navigator.webdriver||/^(localhost|127\.)/.test(location.hostname)||location.protocol==='file:'))return null;const c=localStorage.getItem('pka-wbcode')||KNWB;if(!c.startsWith('JD1-'))return null;const [projectId,apiKey]=atob(c.slice(4).replace(/-/g,'+').replace(/_/g,'/')).split('|');return projectId&&apiKey?{u:'https://firestore.googleapis.com/v1/projects/'+projectId+'/databases/(default)/documents/pokeRank/',k:apiKey}:null}catch(e){return null}}
 const RKC={};
 async function rkList(b,force){const B=rkCfg();if(!B||!navigator.onLine)return null;const c=RKC[b];if(c&&Date.now()-c.t<(force?15000:90000))return c.L;try{const r=await fetch(B.u+b+'/players?pageSize=300&key='+B.k);if(!r.ok)throw 0;const j=await r.json(),L=(j.documents||[]).map(d=>({id:decodeURIComponent(d.name.split('/').pop()),name:(d.fields.name||{}).stringValue||'',v:+((d.fields.v||{}).integerValue||0),t:+((d.fields.t||{}).integerValue||0)})).filter(x=>x.v>0&&x.name).sort((a,b)=>b.v-a.v);RKC[b]={L,t:Date.now()};const me=L.findIndex(x=>x.id===S.pid);S.rk=S.rk||{};S.rk[b]={i:me,t:Date.now()};return L}catch(e){return null}}
@@ -1718,4 +1718,54 @@ katOpen=function(){const a=katS(),today=a.last===dayKey(),n=today?a.n:a.n+1,ic=d
   o.querySelectorAll('.atS b').forEach(e=>e.onclick=()=>{const d=+e.dataset.d;if(e.classList.contains('can')){go();return}toast(d+'일째 · '+nm(d)+(d<=a.n?' (받음)':''))})})};
 })();
 </script>
-</body></html>
+<script>
+/* 결투장 단계 줄 · 업적 18개 · 칭호 (명예의 전당) */
+(function(){
+const st=document.createElement('style');st.textContent=`
+.arTl{display:flex;gap:2px;margin-top:8px}.arTl div{flex:1;text-align:center;font-size:10px;color:#cdb68a;min-width:0}.arTl img{width:44px;height:44px;display:block;margin:0 auto;image-rendering:pixelated}.arTl div.on{color:#ffd23f;font-weight:900}.arTl div.on img{filter:drop-shadow(0 0 6px #ffd23f)}.arTl div.lk img{filter:grayscale(1) brightness(.55)}
+#modal>.pn.acW{max-width:900px}
+.acG{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.acG div{background:#2a1c0c;border:3px solid #5a4128;border-radius:8px;text-align:center;padding:3px 2px;font-size:11px;color:#fff;cursor:pointer;line-height:1.2}.acG img{width:40px;height:40px;display:block;margin:0 auto 1px;image-rendering:pixelated}.acG div.lk{opacity:.5}.acG div.lk img{filter:grayscale(1)}.acG div.on{border-color:#ffd23f}
+.acT{display:inline-flex;align-items:center;gap:4px;background:#3a2914;border:2px solid #c9a24a;border-radius:12px;padding:1px 10px 1px 4px;color:#ffd23f;font-weight:900;font-size:13px}.acT img{width:22px;height:22px}
+.acR{display:flex;align-items:center;gap:8px;background:#2a1c0c;border:3px solid #5a4128;border-radius:8px;padding:2px 8px;margin-top:5px;color:#fff;font-size:13px}.acR img{width:34px;height:34px}
+@media (max-height:380px){.acG img{width:32px;height:32px}.acG div{font-size:10px}}
+.acG div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media (max-width:800px){.acG div{font-size:10px;letter-spacing:-.5px}}
+#hallAll,#hallAc,#hallPf,#hallFr,#hallX{white-space:nowrap;font-size:12px}
+`;document.head.appendChild(st);
+/* 결투장 창에 브론즈~챔피언 단계 줄 */
+const A0=arenaOpen;arenaOpen=function(){const r=A0.apply(this,arguments);try{const o=document.querySelector('#modal>.pn.anW');if(o&&!o.querySelector('.arTl')){const t=arTier(arS().pt),L=o.querySelector('#arL');L.insertAdjacentHTML('afterend','<div class="arTl">'+ARN.map((a,i)=>'<div class="'+(i===t?'on':i>t?'lk':'')+'"><img src="ui/ar'+i+'.webp" alt="">'+a[0]+'</div>').join('')+'</div>')}}catch(e){}return r};
+const own=()=>new Set(S.heroes.map(h=>h.r)).size,ac=k=>'ui/ac_'+k+'.webp',ar=t=>'ui/ar'+t+'.webp';
+const KACH=[
+ ['hero10','영웅 10명',ac('hero10'),'서로 다른 영웅 10명 모으기',()=>own()>=10],
+ ['adv1','1지역 정복',ac('adv1'),'모험 1지역 보스 잡기',()=>cleared(0,0,9)],
+ ['adv5','5지역 정복',ac('adv5'),'모험 5지역 보스 잡기',()=>cleared(0,4,9)],
+ ['adv10','10지역 정복',ac('adv10'),'모험 10지역 보스 잡기',()=>cleared(0,9,9)],
+ ['star6','★6 영웅',ac('star6'),'영웅 하나를 ★6 으로',()=>S.heroes.some(h=>h.st>=5)],
+ ['lv50','Lv.50',ac('lv50'),'영웅 하나를 Lv.50 까지',()=>S.heroes.some(h=>h.lv>=50)],
+ ['tw10','탑 10층',ac('tw10'),'무한의 탑 10층',()=>(S.tower|0)>=10],
+ ['tw50','탑 50층',ac('tw50'),'무한의 탑 50층',()=>(S.tower|0)>=50],
+ ['arG','결투장 골드',ar(2),'결투장 골드 등급',()=>arTier(arS().best)>=2],
+ ['arD','결투장 다이아',ar(4),'결투장 다이아 등급',()=>arTier(arS().best)>=4],
+ ['arC','결투장 챔피언',ar(7),'결투장 챔피언 등급',()=>arTier(arS().best)>=7],
+ ['wbA','월드보스 A',ac('wbA'),'월드보스 한 판 A 등급',()=>!!(S.wb&&S.wb.rk>=3)],
+ ['dex50','도감 50',ac('dex50'),'도감 영웅 50명',()=>own()>=50],
+ ['dex200','도감 200',ac('dex200'),'도감 영웅 200명',()=>own()>=200],
+ ['att28','출석 28일',ac('att28'),'출석 도장판 28일 채우기',()=>!!(S.att&&(S.att.cyc>0||S.att.n>=28))],
+ ['item5','★5 장비',ac('item5'),'★5 장비 얻기',()=>S.items.some(it=>it.star>=5)],
+ ['leg5','전설 5명',ac('leg5'),'태생 전설 이상 영웅 5명',()=>new Set(S.heroes.filter(h=>hg(h)>=4).map(h=>h.r)).size>=5],
+ ['raid10','레이드 10단계',ac('raid10'),'레이드 하나를 10단계까지',()=>DUN.some(d=>d.cat==='raid'&&raidTop(d.k)>=RMAX)]];
+window.KACH=KACH;
+const acS=()=>{S.ach=S.ach||{};return S.ach};
+function acChk(){if(!S||!S.heroes)return;const a=acS();if(!S.achInit){KACH.forEach(k=>{try{if(k[4]())a[k[0]]=1}catch(e){}});S.achInit=1;save();return}let n=0;KACH.forEach(k=>{try{if(!a[k[0]]&&k[4]()){a[k[0]]=1;n++;toast('업적 달성! <b style="color:#ffd23f">'+k[1]+'</b> · 명예의 전당에서 칭호로 달 수 있어요')}}catch(e){}});if(n)save()}
+setInterval(()=>{try{acChk()}catch(e){}},3000);
+window.acTitle=()=>{const k=KACH.find(x=>x[0]===S.title&&acS()[x[0]]);return k?'<span class="acT"><img src="'+k[2]+'" alt="">'+k[1]+'</span>':''};
+window.achOpen=function(){acChk();const a=acS(),got=KACH.filter(k=>a[k[0]]).length;
+ modal('<div style="display:flex;gap:12px"><div style="flex:none;width:220px;display:flex;flex-direction:column"><div style="background:#2a1c0c;border:3px solid #c9a24a;border-radius:10px;padding:8px;text-align:center"><b class="k" style="font-size:17px">'+(S.name||'이름 없음')+'</b><br>'+(acTitle()||'<span class="mut">칭호 없음</span>')+'<div class="mut" style="margin-top:3px;font-size:11px">받은 업적을 누르면 칭호로 달아요</div></div><b class="k" style="margin-top:8px">결투장 순위</b><div id="acRk"><div class="mut" style="margin-top:4px">불러오는 중…</div></div></div>'+
+  '<div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><b class="k" style="font-size:17px">업적</b><span class="mut">'+got+' / '+KACH.length+'</span><span style="flex:1"></span><span class="bt gray" id="acX" style="flex:none">닫기</span></div><div class="acG">'+KACH.map(k=>'<div data-k="'+k[0]+'" class="'+(a[k[0]]?'':'lk')+(S.title===k[0]?' on':'')+'"><img src="'+k[2]+'" alt="">'+k[1]+'</div>').join('')+'</div></div></div>',o=>{
+  o.classList.add('acW');o.querySelector('#acX').onclick=closeModal;
+  o.querySelectorAll('.acG [data-k]').forEach(e=>e.onclick=()=>{const k=KACH.find(x=>x[0]===e.dataset.k);if(!a[k[0]]){try{SFX.no()}catch(_){}toast(k[1]+' · '+k[3]);return}S.title=S.title===k[0]?'':k[0];save();try{SFX.ok()}catch(_){}toast(S.title?'칭호를 달았어요 · '+k[1]:'칭호를 뗐어요');achOpen()});
+  (async()=>{const el=o.querySelector('#acRk');let L=null;try{L=await rkList('kn-ar')}catch(e){}if(!el.isConnected)return;if(!L||!L.length){el.innerHTML='<div class="mut" style="margin-top:4px">인터넷이 되면 1 · 2 · 3위가 보여요</div>';return}const me=L.findIndex(x=>x.id===S.pid);
+   el.innerHTML=L.slice(0,3).map((x,i)=>'<div class="acR">'+rkIc(i,34)+'<b style="color:'+['#ffd23f','#e0e8f0','#e0a060'][i]+'">'+(i+1)+'위</b> '+x.name+'<span class="mut" style="margin-left:auto">'+nf(x.v)+'</span></div>').join('')+(me>2?'<div class="acR">'+rkIc(rkDeco(me),34)+'<b>'+(me+1)+'위</b> 나<span class="mut" style="margin-left:auto">'+nf(L[me].v)+'</span></div>':'')})()})};
+/* 명예의 전당: 이름 옆 칭호 · 업적 단추 */
+const H0=hallOpen;hallOpen=function(){const r=H0.apply(this,arguments);try{const o=document.querySelector('#modal>.pn');const pf=o&&o.querySelector('#hallPf');if(pf&&!o.querySelector('#hallAc')){const b=document.createElement('span');b.className='bt main';b.id='hallAc';b.style.flex='1';b.textContent='업적 '+KACH.filter(k=>acS()[k[0]]).length+' / '+KACH.length;b.onclick=()=>{try{SFX.tap()}catch(_){}achOpen()};pf.before(b);const t=acTitle();if(t&&S.name){const nb=[...o.querySelectorAll('b')].find(x=>x.textContent===S.name);if(nb)nb.insertAdjacentHTML('afterend',' '+t)}}}catch(e){}return r};
+})();
+</script></body></html>
