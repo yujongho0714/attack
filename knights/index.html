@@ -124,7 +124,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120776;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120777;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -1388,6 +1388,43 @@ function lay(h){const o=document.querySelector('#modal>.pn');if(!o)return;const 
  const K=R.querySelector('[data-p=sk]');K.querySelector('.hdM').append(B.tr);K.querySelector('.hdM').insertAdjacentHTML('beforeend','<span class="mut">기술을 직접 써 봐요</span>');K.appendChild(rest);
  const set=t=>{TAB=t;R.querySelectorAll('.hdT').forEach(e=>e.classList.toggle('on',e.dataset.t===t));R.querySelectorAll('.hdPane').forEach(e=>e.classList.toggle('on',e.dataset.p===t))};
  R.querySelectorAll('.hdT').forEach(e=>e.onclick=()=>{try{SFX.tap()}catch(_){}set(e.dataset.t)});set(TAB);
+}
+})();
+</script>
+<script>
+/* 출전 준비 정리: 적 VS 우리 팀 · 어려운 숫자 설명 빼기 · 싸우기 크게 */
+(function(){
+const st=document.createElement('style');st.textContent=`
+#modal>.pn.ppW{max-width:760px}
+.ppVs{display:flex;align-items:stretch;gap:10px;margin:6px 0 8px}
+.ppB{flex:1;min-width:0;background:#2a1c0c;border:3px solid #5a4128;border-radius:10px;padding:6px 10px;display:flex;align-items:center;gap:10px}
+.ppB .t{font-size:12px;color:#cdb68a;white-space:nowrap}.ppB .n{font-size:22px;font-weight:900;color:#fff;line-height:1.1}
+.ppV{align-self:center;font-size:30px;font-weight:900;color:#ffd23f;text-shadow:0 3px 0 #6a1d05}
+.ppJ{display:inline-block;padding:2px 12px;border-radius:12px;font-weight:900;font-size:14px;white-space:nowrap}
+.ppJ.g{background:#2f7d32;color:#fff}.ppJ.y{background:#c9a020;color:#2a1c0c}.ppJ.r{background:#c0392b;color:#fff}
+.ppB #ppEn{flex-wrap:wrap;justify-content:center}
+.ppB #ppEn canvas{transform:scale(1.4);margin:4px 6px}
+.ppLn{font-size:13px;margin:2px 0 4px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ppBt{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:10px}
+.ppBt #ppGo{font-size:22px;min-width:170px;min-height:54px;flex:none}
+.ppBt #ppA,.ppBt #ppX{flex:none}
+`;document.head.appendChild(st);
+const P0=prepOpen;
+prepOpen=function(df,slot){const r=P0.apply(this,arguments);if(slot==null){try{lay(df)}catch(e){console.warn(e)}}return r};
+function lay(df){const o=document.querySelector('#modal>.pn');if(!o||!o.querySelector('#ppGo'))return;const q=s=>o.querySelector(s);
+ const en=q('#ppEn'),D=q('#ppD'),A=q('#ppA'),X=q('#ppX'),G=q('#ppGo'),M=q('#ppM');
+ const title=(q('b.k')||{}).textContent||'';const nm=title.replace(/^출전 준비\s*·\s*/,'');
+ const tags=[...o.querySelectorAll('.itr .tag')].map(t=>t.outerHTML).join(' ');
+ const me=deckH(df).reduce((a,h)=>a+(h?hst(h).cp:0),0);let rc=0;try{rc=recCP(df)}catch(e){}
+ const j=!rc||me>=rc?['g','이길 수 있어요!']:me>=rc*.8?['y','비슷해요 · 조심!']:['r','조금 약해요'];
+ const aura=(()=>{const got={},L=[];deckH(df).forEach(h=>{if(h)auraOf(h.r||h.k,hg(h)).forEach(a=>{if(!got[a[0]]){got[a[0]]=1;L.push(a)}})});return L.length?auraTxt(L):''})();
+ o.classList.add('ppW');o.innerHTML=`<b class="k" style="font-size:16px">${nm} · 출전 준비</b>
+ <div class="ppVs"><div class="ppB"><div><div class="t">적</div><div class="n">${rc?nf(rc):'?'}</div></div><div class="e" style="flex:1;display:flex;justify-content:center"></div></div><div class="ppV">VS</div><div class="ppB" style="border-color:${j[0]==='g'?'#2f9d3a':j[0]==='y'?'#c9a020':'#c0392b'}"><div><div class="t">우리 팀</div><div class="n">${nf(me)}</div></div><div style="flex:1;text-align:center"><span class="ppJ ${j[0]}">${j[1]}</span></div></div></div>
+ ${tags?`<div class="ppLn"><b>이 속성 영웅이 좋아요</b> ${tags}</div>`:''}${aura?`<div class="ppLn" style="font-size:11px"><b>팀 기운</b> ${aura}</div>`:''}
+ <div class="dk" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap"></div><div class="ppBt"></div>`;
+ o.querySelector('.e').appendChild(en);o.querySelector('.dk').append(...D.children);
+ A.textContent='추천 영웅으로';X.textContent='닫기';o.querySelector('.ppBt').append(A,G,X);
+ if(M)M.remove();
 }
 })();
 </script>
