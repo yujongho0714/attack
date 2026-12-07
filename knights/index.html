@@ -124,7 +124,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120789;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120790;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -1692,6 +1692,30 @@ kspOpen=function(){const s=kspS(),lv=kspLv(),d=new Date(Date.now()+9*36e5),last=
   o.querySelector('#spRu').onclick=()=>{SFX.tap();modal(rules,q=>{q.querySelector('#spBk').onclick=()=>kspOpen()})};
   const all=o.querySelector('#kspAll');if(all)all.onclick=()=>{let n=0;for(const l of can)n+=kspGive(l);if(n){SFX.up();toast('보상 '+n+'개를 받았어요');kspOpen();kspChip()}};
   o.querySelectorAll('.spD b').forEach(b=>b.onclick=()=>{const l=+b.dataset.l;toast(l+'단계 · '+nm(l)+(s.got[l]?' (받음)':l<=lv?' (받을 수 있어요)':''))})})};
+})();
+</script>
+<script>
+/* 출석 정리: 도장판 28칸 · 왼쪽 오늘 보상 크게 · 도장 찍기 */
+(function(){
+const st=document.createElement('style');st.textContent=`
+#modal>.pn.atW{max-width:880px}
+.atS{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.atS b{height:34px;border-radius:17px;border:3px solid #6b5332;background:#2a1c0c;display:flex;align-items:center;justify-content:center;color:#cdb68a;font-size:12px;cursor:pointer}
+.atS b.got{background:#c0392b;border-color:#ff8a6a;color:#fff}.atS b.can{border-color:#ffd23f;box-shadow:0 0 0 3px #ffd23f}.atS b.big{border-color:#c08af0;color:#e0c0ff}.atS b.big.got{color:#fff}
+.atT{flex:none;width:240px;background:#2a1c0c;border:3px solid #ffd23f;border-radius:12px;padding:10px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.atT .ic{display:flex;gap:6px}.atT .ic img{width:50px!important;height:50px!important;image-rendering:pixelated}
+@media (max-height:380px){.atS b{height:28px}.atS{gap:4px}}
+`;document.head.appendChild(st);
+katOpen=function(){const a=katS(),today=a.last===dayKey(),n=today?a.n:a.n+1,ic=d=>katRew(d).map(r=>kspIc(r[0])).join(''),nm=d=>d===KAT_N?'★6 전설 영웅 (3마리 중 골라요)':katRew(d).map(kspNm).join(' · ');
+ const nx=Math.min(KAT_N,a.n+1);
+ modal('<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><b class="k" style="font-size:18px">출석 도장판'+(a.cyc?' · '+(a.cyc+1)+'번째 판':'')+'</b><span class="mut">'+a.n+' / '+KAT_N+'일 · 빠진 날이 있어도 이어서</span><span style="flex:1"></span><span class="bt gray" id="katX" style="flex:none">닫기</span></div>'+
+  '<div style="display:flex;gap:12px">'+(today?'<div class="atT" style="border-color:#5a4128"><b style="color:#9fe08a;font-size:16px">오늘 도장 찍었어요!</b><span class="mut">내일 '+nx+'일째</span><span class="ic">'+(nx===KAT_N?'<b style="color:#ffd23f;font-size:24px">★6</b>':ic(nx))+'</span><span style="color:#fff">'+nm(nx)+'</span></div>'
+   :'<div class="atT"><b style="color:#ffd23f;font-size:16px">오늘 '+n+'일째</b><span class="ic">'+(n===KAT_N?'<b style="color:#ffd23f;font-size:28px">★6</b>':ic(n))+'</span><span style="color:#fff">'+nm(n)+'</span><span class="bt main" id="katGo" style="width:100%;font-size:20px">도장 찍기</span></div>')+
+  '<div style="flex:1;display:flex;flex-direction:column;gap:6px;justify-content:center"><div class="atS">'+[...Array(KAT_N)].map((_,i)=>{const d=i+1,s=d<=a.n?'got':(!today&&d===a.n+1)?'can':'';return '<b data-d="'+d+'" class="'+s+(d%7===0?' big':'')+'">'+(d%7===0?d+'일':d)+'</b>'}).join('')+'</div><div class="mut" style="text-align:center">7일마다 소환권 10장 · <b style="color:#ffd23f">28일째 ★6 전설 영웅</b> · 다 받으면 다시 1일부터</div></div></div>',o=>{
+  o.classList.add('atW');o.querySelector('#katX').onclick=closeModal;
+  const go=()=>{const d=katGive();if(d){SFX.up();try{mp3('twinkle',.5)}catch(e){}toast(d+'일째 출석! '+katRew(d).map(kspNm).join(' · '));katOpen()}};
+  const b=o.querySelector('#katGo');if(b)b.onclick=go;
+  o.querySelectorAll('.atS b').forEach(e=>e.onclick=()=>{const d=+e.dataset.d;if(e.classList.contains('can')){go();return}toast(d+'일째 · '+nm(d)+(d<=a.n?' (받음)':''))})})};
 })();
 </script>
 </body></html>
