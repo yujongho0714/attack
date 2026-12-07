@@ -124,7 +124,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120782;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120783;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -1562,6 +1562,32 @@ arenaOpen=function(){if(!cleared(0,0,4)){toast('결투장은 모험 1-5를 깨�
   F.forEach(df=>{const ra=df.ar.ra,lv=ra<1?['#2f7d32','#fff','쉬움']:ra>1.1?['#c0392b','#fff','어려움']:['#c9a020','#2a1c0c','보통'];const e=document.createElement('div');e.className='anR';
    e.innerHTML='<div style="width:130px;flex:none"><span class="anT" style="background:'+lv[0]+';color:'+lv[1]+'">'+lv[2]+'</span><div style="color:#fff;font-weight:900;font-size:13px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+df.ar.n+'</div><div style="font-size:11px"><span class="mut">'+nf(df.pt)+'점</span> · <b class="up">이기면 +'+df.ar.pts+'</b></div></div><div class="sp"></div><span class="bt main">결투</span>';
    df.waves[0].forEach(u=>e.querySelector('.sp').appendChild(sprEl(u.k,30,0,1.3)));e.onclick=()=>{if(d.ar<=0){SFX.no();toast('오늘 결투를 다 했어요 · 내일 다시 5번');return}prepOpen(df)};L.appendChild(e)})})};
+})();
+</script>
+<script>
+/* 월드보스 정리: 왼쪽 큰 보스 · 체력 막대 / 오른쪽 내 기록 · 큰 도전 · 보상표는 단추로 */
+(function(){
+const st=document.createElement('style');st.textContent=`
+#modal>.pn.wbW{max-width:860px}
+.wbL{flex:none;width:300px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.wbBig{width:100%;height:150px;display:flex;align-items:center;justify-content:center}.wbBig canvas{transform:scale(2);image-rendering:pixelated}
+.wbBx{flex:1;background:#2a1c0c;border:3px solid #5a4128;border-radius:10px;padding:5px 8px;text-align:center;color:#cdb68a;font-size:12px;min-width:0}
+.wbBx b{display:block;color:#fff;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#wbGo.big{font-size:26px;min-height:58px;width:100%}
+.wbW .kwbrw{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}
+`;document.head.appendChild(st);
+const back=()=>' <div style="text-align:right;margin-top:8px"><span class="bt gray" id="wbBk" style="flex:none">돌아가기</span></div>';
+wbOpen=function(){if(!cleared(0,0,9)){toast('월드보스는 모험 1지역 보스를 잡으면 열려요');return}const d=dayS();if(d.wb==null)d.wb=2;S.wb=S.wb||{best:0,rk:-1};const df=wbDef(),k=df.wb.k;
+ const rk=S.wb.rk>=0?WBR[S.wb.rk][1]:'-',nx=WBR[S.wb.rk+1];
+ modal('<div style="display:flex;gap:14px"><div class="wbL"><div><b class="k" style="font-size:17px">월드보스</b> <b style="color:#fff;font-size:17px">★5 전설 '+nmOf(k)+'</b></div><div>'+DEX[k][2].map(t=>'<span class="tag" style="background:'+TYC[t]+'">'+TYK[t]+'</span>').join(' ')+'</div><div class="wbBig" id="wbP"></div><div id="kwbHp" style="width:100%;text-align:left"></div></div>'+
+  '<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px"><div style="display:flex;gap:8px"><div class="wbBx">준 피해 합계<b>'+nf(kwbS().dmg)+'</b></div><div class="wbBx">내 최고 한 판<b>'+nf(S.wb.best)+(S.wb.rk>=0?' · '+rk:'')+'</b></div><div class="wbBx">오늘 도전<b style="color:#ffd23f">'+d.wb+' / 2</b></div></div>'+
+  '<div class="wbBx" style="flex:none;text-align:left;font-size:12px;color:#fff">'+(nx?'다음 등급 <b style="display:inline;font-size:13px;color:#ffd23f">'+nx[1]+'</b> · 한 판에 '+nf(nx[0])+' 넘기면 다이아 '+nx[2]+(nx[3]?' · 소환권 '+nx[3]:''):'가장 높은 등급이에요')+'<br><span style="color:#9fe08a">순위 1위는 다이아 2,000 · 소환권 10 · 액자틀 상자 3</span></div>'+
+  '<button class="bt main big" id="wbGo">도전</button><div style="display:flex;gap:8px"><button class="bt" id="wbRk" style="flex:1">순위 보상 보기</button><button class="bt" id="wbGr" style="flex:1">한 판 등급 보상</button><button class="bt gray" id="wbX" style="flex:none">닫기</button></div></div></div>',o=>{
+  o.classList.add('wbW');o.querySelector('#wbP').appendChild(sprEl(k,130,0,3));kwbHpFill(o.querySelector('#kwbHp'),k);
+  o.querySelector('#wbGo').onclick=()=>{if(d.wb<=0){SFX.no();toast('오늘 도전을 다 했어요 · 내일 다시 2번');return}prepOpen(df)};o.querySelector('#wbX').onclick=closeModal;
+  o.querySelector('#wbRk').onclick=()=>{SFX.tap();modal('<b class="k" style="font-size:16px">순위 보상</b><div class="mut">새 보스가 나올 때 이 보스에게 준 피해 순위대로 받아요</div>'+kwbRwTxt()+back(),q=>{q.querySelector('#wbBk').onclick=()=>wbOpen()})};
+  o.querySelector('#wbGr').onclick=()=>{SFX.tap();modal('<b class="k" style="font-size:16px">한 판 등급 보상</b><div class="mut">한 판은 '+WBT+'차례 · 그동안 준 피해로 등급이 정해져요 · 처음 달성하면 더 받아요</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px">'+WBR.map((r,i)=>'<div class="itr" style="display:block;margin-top:0'+(i<=S.wb.rk?';border-color:#ffd23f':'')+'"><b style="color:#ffd23f;font-size:15px">'+r[1]+'</b> <span class="mut">'+nf(r[0])+' 이상</span><br>다이아 '+r[2]+(r[3]?' · 소환권 '+r[3]:'')+'<br><span class="'+(i<=S.wb.rk?'up':'mut')+'" style="font-size:10px">처음 달성 +'+(150*(i+1))+(i<=S.wb.rk?' 받음':'')+'</span></div>').join('')+'</div>'+back(),q=>{q.querySelector('#wbBk').onclick=()=>wbOpen()})};
+ })};
 })();
 </script>
 </body></html>
