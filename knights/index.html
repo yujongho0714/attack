@@ -125,7 +125,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120916;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120917;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -2115,5 +2115,50 @@ const _a=act;act=function(u,sk,tg){try{if(sk&&!sk.ult&&sk.i>0&&window.dsxPlay&&!
 /* 12/9 새 초상화 테두리 — 등급마다 다른 테두리 (일반은 원래 테두리 그대로 · 고급 초록 · 희귀 파랑 · 영웅 보라 · 전설 불꽃 · 신화/유일 무지개 날개), 각성하면 불꽃 테두리 */
 (function(){const F=['fr_g1_stone','fr_g2_green','fr_g3_blue','fr_g4_epic','fr_g5_legend','fr_g6_myth','fr_g6_myth'];
 const _c=card;card=function(k,o){const e=_c.apply(this,arguments);try{o=o||{};const g=o.g!=null?o.g:GRD[k],f=e.querySelector('.fr');if(f&&(g>0||o.aw)){f.src='../ui_kit/'+(o.aw?'fr_awaken':(F[g]||F[0]))+'.webp';f.classList.add('nf')}}catch(er){}return e};})();
+</script>
+<style>
+#evM{position:fixed;inset:0;z-index:300;background:rgba(10,6,2,.82);display:flex;align-items:center;justify-content:center}
+#evM .pn2{position:relative;width:94vw;height:90vh;border-image:url(../ui_kit/pn_big.webp) 70 fill/26px stretch;padding:24px 34px;box-sizing:border-box;color:#f3e2c0}
+#evM h3{margin:0 0 4px;font-size:18px;color:#ffe08a;text-shadow:1px 1px 0 #000}#evM .mut{font-size:11px;color:#cbb58e}
+#evM .wrap{position:absolute;left:0;right:0;top:64px;bottom:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#evM .row{display:flex;align-items:center;justify-content:center;gap:2px}
+#evM .lbl{font-size:11px;color:#ffe08a;letter-spacing:1px;padding:1px 10px;border-bottom:1px solid #8a6a35;margin:4px 0 8px}
+#evM .nd{display:flex;flex-direction:column;align-items:center;width:92px;text-align:center}
+#evM .pic{position:relative;width:70px;height:70px}
+#evM .nfr{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:fill;image-rendering:pixelated;pointer-events:none;z-index:0}
+#evM .in{position:absolute;left:14%;top:14%;width:72%;height:72%;display:flex;align-items:center;justify-content:center;overflow:hidden;z-index:1}
+#evM .in>*{max-width:100%;max-height:100%}
+#evM .fxi{display:block;width:100%;height:100%;background-size:600% 100%;background-position:0 0;background-repeat:no-repeat}
+#evM .nd b{font-size:12px;margin-top:4px}#evM .nd small{font-size:10px;color:#cbb58e}
+#evM .lock{filter:grayscale(.85) brightness(.55)}
+#evM .next .pic{animation:evp 1s infinite alternate}@keyframes evp{from{filter:drop-shadow(0 0 2px #ffe08a)}to{filter:drop-shadow(0 0 9px #ffe08a)}}
+#evM .done .pic{filter:drop-shadow(0 0 4px #7fe07a)}
+#evM .ar{width:22px;height:14px;background:linear-gradient(90deg,#c9963a,#ffe08a);clip-path:polygon(0 30%,60% 30%,60% 0,100% 50%,60% 100%,60% 70%,0 70%);flex:none;margin:0 2px 26px}
+#evM .x{position:absolute;right:14px;top:10px;width:34px;height:34px;background:url(../ui_kit/sb_close.webp) center/contain no-repeat;cursor:pointer}
+@media (max-height:380px){#evM .pic{width:52px;height:52px}#evM .nd{width:86px}#evM .wrap{top:70px;bottom:20px}#evM .nd small{font-size:9px}}
+</style>
+<script>
+/* 12/9 성장 길 — 영웅 상세 창의 「성장 길」 단추: 윗줄 진화 · 아랫줄 각성과 돌파 (밝음 = 지난 단계 · 금빛 반짝 = 다음 단계 · 어두움 = 잠김) */
+(function(){
+function growthOpen(h,back){const k0=h.k,nx=k=>((DEX[k]||[])[5]||[]).filter(x=>DEX[x[0]]&&DEX[x[0]][6]&&DEX[x[0]][6].idle).map(x=>[x[0],Math.min(30,Math.max(10,(x[1]|0)||20))]);
+  const e1=nx(k0),e2=e1.length?nx(e1[0][0]):[],leg=typeof isLeg==='function'&&isLeg(h),lb=h.lb|0;
+  const node=(inner,lab,sub,st)=>`<div class="nd ${st}"><div class="pic"><img class="nfr" src="../ui_kit/sb_blank.webp"><div class="in">${inner}</div></div><b>${lab}</b><small>${sub}</small></div>`;
+  const spr=k=>`<span class="sp" data-k="${k}"></span>`,fx=id=>`<i class="fxi" style="background-image:url(../fx/skill/sk_${id}_proj.webp)"></i>`,ar='<i class="ar"></i>';
+  let nextSet=false;const st=done=>{if(done)return 'done';if(!nextSet){nextSet=true;return 'next'}return 'lock'};
+  const N=[node(spr(k0),nmOf(k0),'지금','done')];
+  e1.forEach(x=>N.push(node(spr(x[0]),nmOf(x[0]),'Lv.'+x[1]+'에 진화',st(false))));
+  e2.forEach(x=>N.push(node(spr(x[0]),nmOf(x[0]),'Lv.'+x[1]+'에 진화','lock')));
+  const G=[node(fx('awaken_aura'),'각성','Lv.60 · 각성석 '+AWN,st(!!h.aw)),
+    node(fx('lb_low'),'돌파 1~5',leg?'★6 · 같은 영웅':'전설만',leg?st(lb>=5):'lock'),
+    node(fx('lb_mid'),'돌파 6~11',leg?'빛 날개가 생겨요':'전설만',leg?st(lb>=11):'lock'),
+    node(fx('trans_gold'),'초월',leg?'12돌 완성':'전설만',leg?st(lb>=12):'lock')];
+  const m=document.createElement('div');m.id='evM';
+  m.innerHTML='<div class="pn2"><i class="x"></i><h3>'+nmOf(k0)+'의 성장 길</h3><div class="mut">위: 진화 · 아래: 각성과 돌파 · 금빛으로 반짝이는 칸이 다음 단계예요</div><div class="wrap"><div class="lbl">진화</div><div class="row">'+N.join(ar)+'</div><div class="lbl">각성 · 돌파</div><div class="row">'+G.join(ar)+'</div></div></div>';
+  document.body.appendChild(m);
+  m.querySelectorAll('.sp').forEach(s=>{try{s.replaceWith(sprEl(s.dataset.k,s.parentNode.clientWidth,0,4))}catch(e){s.remove()}});
+  const close=()=>{m.remove();try{SFX.tap()}catch(e){}};m.querySelector('.x').onclick=close;m.onclick=e=>{if(e.target===m)close()}}
+window.kGrowth=growthOpen;
+const _d=heroDetail;heroDetail=function(h){const r=_d.apply(this,arguments);try{if(h&&S.heroes.includes(h)){const o=document.querySelector('#modal>.pn'),G=o&&o.querySelector('.hdG');if(G&&!G.querySelector('#grB')){G.insertAdjacentHTML('beforeend','<div class="bt" id="grB">성장 길<small>진화 · 각성 · 돌파 한눈에</small></div>');G.querySelector('#grB').onclick=()=>{try{SFX.tap()}catch(e){}growthOpen(h)}}}}catch(e){}return r};
+})();
 </script>
 </body></html>
