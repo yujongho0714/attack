@@ -13,15 +13,16 @@ const SK={
  PIKACHU:[{n:'전기쇼크',k:'shot',c:.55,d:1.1,fx:'p_zap_hit',r:460},{n:'전광석화',k:'dash',c:2.4,d:1.6,fx:'p_zap_hit'},{n:'10만볼트',k:'beam',c:3.4,d:2.2,fx:'p_lightning_strike',r:480},{n:'번개',k:'strike',c:7,d:3.2,fx:'p_lightning_strike',r:440,big:1}],
  SQUIRTLE:[{n:'물대포',k:'shot',c:.55,d:1.1,fx:'p_geyser',r:460},{n:'거품',k:'spread',c:2,d:1,fx:'p_whirlpool',r:380},{n:'하이드로펌프',k:'beam',c:3.6,d:2.3,fx:'p_wave_crash',r:480},{n:'파도타기',k:'aoe',c:7,d:2.6,fx:'p_wave_crash',r:200,big:1}],
  PIDGEY:[{n:'바람일으키기',k:'shot',c:.55,d:1.1,fx:'p_tornado',r:460},{n:'전광석화',k:'dash',c:2.4,d:1.6,fx:'p_claw_swipe'},{n:'날개치기',k:'spread',c:2,d:1.1,fx:'p_claw_swipe',r:360},{n:'폭풍',k:'strike',c:7,d:3,fx:'p_tornado',r:440,big:1}]};
-const SKC=['y','b','g','r'];
+const SKC=['y','b','g','r'];const BALLN=['빨간 공','파란 공','금색 공','보라 공'];
 
 /* --- 상태 --- */
-const G={q:0,cnt:0,key:0,frag:0,mini:null,chest:{},t:0,paused:0,won:0,ctrl:-1,stam:1,boss:null,warned:{}};
+const G={q:0,cnt:0,key:0,frag:0,mini:null,balls:[0,0,0,0],xp:0,caught:{},stopT:{},chest:{},t:0,paused:0,won:0,ctrl:-1,stam:1,boss:null,warned:{}};
 const TR={x:0,y:0,dir:0,mv:0,at:0,tr:1,sx:0};
-let PARTY=[];
+let PARTY=[];const BOX=[];
 const EN=[],PRJ=[],FX=[],TXT=[],DEC=[],ITEMS=[],MARKS=[],NPC=[],CHESTS=[],TRAIL=[];
-const statsOf=(lv)=>({maxhp:Math.round(32+lv*7),atk:5+lv*1.7});
-function mkMon(key,lv){const m=Object.assign({key,lv,exp:0,x:TR.x,y:TR.y,dir:0,at:0,anim:'idle',an:0,cd:[0,0,0,0],flyH:0,flying:0,swim:0,mon:1,hit:0},statsOf(lv));m.hp=m.maxhp;m.swimA=!!MON[key].swim;m.flyA=!!MON[key].fly;return m}
+const statsOf=(lv,iv)=>{const k=1+((iv||1)-1)*.08;return{maxhp:Math.round((32+lv*7)*k),atk:(5+lv*1.7)*k}};
+const ivRoll=()=>{const r=R0();return r<.02?5:r<.1?4:r<.25?3:r<.5?2:1};
+function mkMon(key,lv,iv){iv=iv||2;const m=Object.assign({key,lv,iv,exp:0,x:TR.x,y:TR.y,dir:0,at:0,anim:'idle',an:0,cd:[0,0,0,0],flyH:0,flying:0,swim:0,mon:1,hit:0},statsOf(lv,iv));m.hp=m.maxhp;m.swimA=!!MON[key].swim;m.flyA=!!MON[key].fly;return m}
 const leader=()=>G.ctrl<0?TR:PARTY[G.ctrl];
 const alive=()=>PARTY.filter(m=>m.hp>0);
 
@@ -50,6 +51,7 @@ const FACE={};
 const QS=[
  {t:'연구소에 가서 박사님을 만나요',tg:()=>NPC[0]},
  {t:'수풀의 야생 포켓몬을 3마리 이겨요',sub:()=>G.cnt+' / 3',tg:()=>nearestWild(EN.filter(e=>e.zone==='m'))||{x:W(GEO.grass[0][0]),y:W(GEO.grass[0][1])}},
+ {t:'빨간 피가 된 야생 포켓몬에게 공을 던져 1마리 잡아요',tg:()=>nearestWild(EN.filter(e=>!e.boss&&!e.wat))||{x:W(GEO.grass[0][0]),y:W(GEO.grass[0][1])}},
  {t:'꼬부기로 호수를 헤엄쳐서 섬의 알을 가져와요',tg:()=>ITEMS.find(i=>i.k==='egg')},
  {t:'구구로 날아서 숲속 절벽 안 보물상자를 열어요',tg:()=>CHESTS.find(c=>c.q)},
  {t:'다리 건너 해변의 우두머리 깨비참을 이겨요',sub:()=>'열쇠 조각 '+G.frag+' / 3',tg:()=>G.mini},
@@ -63,8 +65,8 @@ function setQ(n){G.q=n;G.cnt=0;updQ();save();snd(660,.12,'triangle',.05,220)}
 function updQ(){const Q=QS[G.q];if(!Q)return;$('quest').innerHTML='<small>할 일 '+Math.min(G.q+1,QS.length)+' / '+QS.length+'</small>'+Q.t+(Q.sub?' <span class="n">'+Q.sub()+'</span>':'');$('trN').textContent=treasN()+' / 5'}
 
 /* --- 저장 --- */
-function save(){try{localStorage.setItem('ow-act1',JSON.stringify({v:2,frag:G.frag,q:G.q,cnt:G.cnt,key:G.key,ch:CHESTS.map(c=>c.open?1:0),eg:ITEMS.some(i=>i.k==='egg')?0:1,gate:GATE.open?1:0,won:G.won,
- p:PARTY.map(m=>({k:m.key,lv:m.lv,exp:m.exp,hp:m.hp})),x:Math.round(TR.x),y:Math.round(TR.y)}))}catch(e){}}
+function save(){try{localStorage.setItem('ow-act1',JSON.stringify({v:3,balls:G.balls,xp:G.xp,caught:G.caught,stopT:G.stopT,box:BOX.map(m=>({k:m.key,lv:m.lv,exp:m.exp,iv:m.iv})),frag:G.frag,q:G.q,cnt:G.cnt,key:G.key,ch:CHESTS.map(c=>c.open?1:0),eg:ITEMS.some(i=>i.k==='egg')?0:1,gate:GATE.open?1:0,won:G.won,
+ p:PARTY.map(m=>({k:m.key,lv:m.lv,exp:m.exp,hp:m.hp,iv:m.iv})),x:Math.round(TR.x),y:Math.round(TR.y)}))}catch(e){}}
 function load(){try{return JSON.parse(localStorage.getItem('ow-act1')||'null')}catch(e){return null}}
 
 /* --- 세계에 사람 · 포켓몬 · 보물 놓기 --- */
@@ -90,35 +92,35 @@ function setupWorld(sv){
  ZONES.push({z:'c',x:W(g.cave[0]),y:W(g.cave[1])+40,r:260,ks:['ZUBAT','GEODUDE'],lv:[8,10],n:3,cave:1});
  for(const Z of ZONES){Z.live=[];Z.cd=0}
  // 저장 불러오기
- if(sv){if(!sv.v){if(sv.q>=4)sv.q+=2;sv.frag=sv.q>=6?3:0}G.frag=sv.frag||0;G.q=sv.q||0;G.cnt=sv.cnt||0;G.key=sv.key||0;G.won=sv.won||0;
+ if(sv){if(sv.v===2&&sv.q>=2)sv.q+=1;if(!sv.v){if(sv.q>=2)sv.q+=1;if(sv.q>=4)sv.q+=2;sv.frag=sv.q>=7?3:0}G.balls=sv.balls||[sv.q>=2?10:0,0,0,0];G.xp=sv.xp||0;G.caught=sv.caught||{};G.stopT=sv.stopT||{};BOX.length=0;for(const b of(sv.box||[]))if(MON[b.k]){const m=mkMon(b.k,b.lv,b.iv);m.exp=b.exp||0;BOX.push(m)}G.frag=sv.frag||0;G.q=sv.q||0;G.cnt=sv.cnt||0;G.key=sv.key||0;G.won=sv.won||0;
   (sv.ch||[]).forEach((v,i)=>{if(CHESTS[i]&&v)CHESTS[i].open=1});
   if(sv.eg){const i=ITEMS.findIndex(i=>i.k==='egg');if(i>=0)ITEMS.splice(i,1)}
   if(sv.gate)openGate(1);
-  PARTY=(sv.p||[]).filter(p=>MON[p.k]).map(p=>{const m=mkMon(p.k,p.lv);m.exp=p.exp||0;m.hp=p.hp>0?Math.min(p.hp,m.maxhp):m.maxhp;return m});
+  PARTY=(sv.p||[]).filter(p=>MON[p.k]).map(p=>{const m=mkMon(p.k,p.lv,p.iv);m.exp=p.exp||0;m.hp=p.hp>0?Math.min(p.hp,m.maxhp):m.maxhp;return m});
   if(sv.x&&canStand(sv.x,sv.y,TR)){TR.x=sv.x;TR.y=sv.y}
   for(const m of PARTY){m.x=TR.x;m.y=TR.y+20}
-  if(G.q===7&&!G.won)spawnBoss();if(G.q===4||G.q===5)spawnMini()}
+  if(G.q===8&&!G.won)spawnBoss();if(G.q===5||G.q===6)spawnMini()}
 }
 function openGate(quiet){GATE.open=true;markRect(GATE.x-46,GATE.y-130,GATE.x+46,GATE.y,F_DOOR,1);if(!quiet){fx('p_holy_pillar',GATE.x,GATE.y-40,1.6,{d:.9});snd(520,.3,'triangle',.06,400)}}
 
 /* --- 야생 포켓몬 --- */
 function spawnIn(Z){for(let tries=0;tries<30;tries++){const a=rnd(0,6.28),r=rnd(0,Z.r),x=Z.x+Math.cos(a)*r,y=Z.y+Math.sin(a)*r;const k=pick(Z.ks);const e={key:k,x,y,hx:x,hy:y,dir:rnd(0,8)|0,at:0,anim:'idle',an:0,zone:Z.z,Z,wat:!!MON[k].wat,lv:Math.round(rnd(Z.lv[0],Z.lv[1])),cd:rnd(.5,1.5),wt:0,hit:0,aggro:0};
   if(!canStand(x,y,e))continue;if(Z.tg&&!(fAt(x,y)&F_TG))continue;
-  e.maxhp=e.hp=Math.round(16+e.lv*7);e.atk=3+e.lv*1.25;EN.push(e);Z.live.push(e);return e}}
-const MINI={4:{k:'SPEAROW',n:'깨비참',at:[170,118],hp:330,lv:8},5:{k:'GEODUDE',n:'꼬마돌',at:[156,64],hp:420,lv:10}};
+  e.iv=ivRoll();e.maxhp=e.hp=Math.round((16+e.lv*7)*(1+(e.iv-1)*.1));e.atk=(3+e.lv*1.25)*(1+(e.iv-1)*.08);EN.push(e);Z.live.push(e);return e}}
+const MINI={5:{k:'SPEAROW',n:'깨비참',at:[170,118],hp:330,lv:8},6:{k:'GEODUDE',n:'꼬마돌',at:[156,64],hp:420,lv:10}};
 function spawnMini(){const M=MINI[G.q];if(!M||(G.mini&&G.mini.hp>0&&!G.mini.dead))return;const x=W(M.at[0]),y=W(M.at[1]);const e={key:M.k,boss:1,mini:1,nm:M.n,x,y,hx:x,hy:y,dir:0,at:0,anim:'idle',an:0,zone:'b',lv:M.lv,cd:2,wt:0,hit:0,aggro:0,sc:3,sum:1};
  e.maxhp=e.hp=M.hp;e.atk=7+M.lv;if(!canStand(x,y,e)){const p=spotNear({x,y},e);if(p){e.x=e.hx=p.x;e.y=e.hy=p.y}}EN.push(e);G.mini=e}
 function miniDown(e){G.frag=Math.min(3,G.frag+1);fx('p_loot_beam',e.x,e.y-60,1.6,{d:.9});bigT('열쇠 조각 '+G.frag+' / 3',e.nm+' 우두머리를 이겼어요');snd(784,.25,'triangle',.06,200);G.mini=null;
- if(G.q===4)setTimeout(()=>talk([{who:'도움말',face:FACE.tr,t:'열쇠 조각을 얻었어요! 이제 2개예요.'},{t:'동쪽 언덕 위에 더 센 우두머리 꼬마돌이 있대요. 마지막 조각을 가지고 있어요!'}],()=>{setQ(5);spawnMini()}),1800);
- else if(G.q===5)setTimeout(()=>talk([{who:'도움말',face:FACE.tr,t:'조각 3개가 반짝이며 붙었어요. 황금 열쇠 완성!'},{t:'이제 동쪽 동굴 문을 열 수 있어요. 문 앞으로 가요!'}],()=>{G.key=1;setQ(6)}),1800)}
+ if(G.q===5)setTimeout(()=>talk([{who:'도움말',face:FACE.tr,t:'열쇠 조각을 얻었어요! 이제 2개예요.'},{t:'동쪽 언덕 위에 더 센 우두머리 꼬마돌이 있대요. 마지막 조각을 가지고 있어요!'}],()=>{setQ(6);spawnMini()}),1800);
+ else if(G.q===6)setTimeout(()=>talk([{who:'도움말',face:FACE.tr,t:'조각 3개가 반짝이며 붙었어요. 황금 열쇠 완성!'},{t:'이제 동쪽 동굴 문을 열 수 있어요. 문 앞으로 가요!'}],()=>{G.key=1;setQ(7)}),1800)}
 function spawnBoss(){if(G.boss&&G.boss.hp>0)return;const K=GEO.cave;const e={key:'ONIX',boss:1,x:W(K[0]),y:W(K[1])+20,hx:W(K[0]),hy:W(K[1])+20,dir:0,at:0,anim:'idle',an:0,zone:'b',lv:12,cd:2,wt:0,hit:0,aggro:0,sc:3.2,ph:0,sum:0};
  e.maxhp=e.hp=760;e.atk=20;EN.push(e);G.boss=e}
 
 /* --- 경험치 · 레벨 --- */
-function gainExp(n){for(const m of PARTY){if(m.hp<=0)continue;m.exp+=n;while(m.exp>=m.lv*14){m.exp-=m.lv*14;m.lv++;const s=statsOf(m.lv),dh=s.maxhp-m.maxhp;m.maxhp=s.maxhp;m.atk=s.atk;m.hp=Math.min(m.maxhp,m.hp+dh+Math.round(m.maxhp*.3));fx('p_sunburst',m.x,m.y-30,.9,{d:.7});txt(m.x,m.y-70,'레벨 업! Lv.'+m.lv,'#7fffa0',16);snd(880,.15,'triangle',.05,300)}}buildPortraits()}
+function gainExp(n){for(const m of PARTY){if(m.hp<=0)continue;m.exp+=n;while(m.exp>=m.lv*14){m.exp-=m.lv*14;m.lv++;const s=statsOf(m.lv,m.iv),dh=s.maxhp-m.maxhp;m.maxhp=s.maxhp;m.atk=s.atk;m.hp=Math.min(m.maxhp,m.hp+dh+Math.round(m.maxhp*.3));fx('p_sunburst',m.x,m.y-30,.9,{d:.7});txt(m.x,m.y-70,'레벨 업! Lv.'+m.lv,'#7fffa0',16);snd(880,.15,'triangle',.05,300)}}buildPortraits()}
 
 /* --- 맞기 --- */
-function hurt(t,dmg,from){if(t.hp<=0)return;
+function hurt(t,dmg,from){if(t.hp<=0||t.catching)return;
  if(t.flying&&t.flyH>.4){txt(t.x,t.y-80,'휙!','#bfe8ff',14);return}
  dmg=Math.max(1,Math.round(dmg));t.hp-=dmg;t.hit=.25;
  if(from){const a=Math.atan2(t.y-from.y,t.x-from.x),k=t.boss?2:10;moveE(t,Math.cos(a)*k,Math.sin(a)*k)}
@@ -128,6 +130,7 @@ function hurt(t,dmg,from){if(t.hp<=0)return;
 function die(e){fx('p_poof',e.x,e.y-20,e.boss?3:1.1,{d:.5});e.dead=1;
  if(e.Z){e.Z.live=e.Z.live.filter(x=>x!==e);e.Z.cd=10}
  gainExp(e.lv*(e.boss?20:5));
+ if(!e.boss&&!e.wat&&R0()<.5)ITEMS.push({k:'ball',t:R0()<.1?1:0,x:e.x+rnd(-20,20),y:e.y+rnd(-10,10),im:'ball0',strip:1});
  if(R0()<.28&&!e.wat)ITEMS.push({k:'berry',x:e.x,y:e.y,im:pick(['berry_r','berry_b']),t:0});
  if(G.q===1&&e.zone==='m'){G.cnt++;updQ();if(G.cnt>=3)setTimeout(qDone1,600)}
  if(e.mini)setTimeout(()=>miniDown(e),500);else if(e.boss)setTimeout(bossDown,700)}
@@ -168,10 +171,11 @@ function spotNear(L,f){for(let r=40;r<200;r+=20)for(let a=0;a<6.28;a+=.5){const 
 function followers(){const L=leader(),out=[];if(L!==TR)out.push(TR);for(const m of PARTY)if(m!==L&&m.hp>0)out.push(m);return out}
 
 /* --- 할 일 끝날 때 --- */
-function qDone1(){if(G.q!==1)return;talk([{t:'잘했어요! 이제 야생 포켓몬과 싸울 줄 아는군요.'},{t:'이 친구는 꼬부기예요. 꼬부기는 물에서 헤엄칠 수 있어요.'},{t:'호수 가운데 섬에서 알이 반짝여요. 꼬부기 얼굴을 눌러서 헤엄쳐 가 봐요!'}],()=>{addMon('SQUIRTLE',5);setQ(2);hintOn(PARTY.length-1,'눌러서 꼬부기로 바꿔요')})}
-function addMon(k,lv){const m=mkMon(k,lv);const L=leader();m.x=L.x+20;m.y=L.y+20;const p=spotNear(L,m);if(p){m.x=p.x;m.y=p.y}PARTY.push(m);fx('p_sunburst',m.x,m.y-30,1,{d:.7});buildPortraits();save()}
+function qDone1(){if(G.q!==1)return;talk([{t:'잘했어요! 이제 야생 포켓몬과 싸울 줄 아는군요.'},{t:'이번엔 포켓몬을 잡아 봐요. 공 10개를 줄게요!'},{t:'싸워서 피가 빨갛게 되면 오른쪽에 공 단추가 나와요. 피가 적을수록 잘 잡혀요.'}],()=>{G.balls[0]+=10;setQ(2)})}
+function qDone2(){if(G.q!==2)return;talk([{t:'잡았군요! 잡은 포켓몬은 위쪽 얼굴 줄에 들어가요. 7마리째부터는 상자로 가요.'},{t:'선물로 꼬부기를 줄게요. 꼬부기는 물에서 헤엄칠 수 있어요.'},{t:'호수 가운데 섬에서 알이 반짝여요. 꼬부기 얼굴을 눌러서 헤엄쳐 가 봐요!'}],()=>{addMon('SQUIRTLE',5);setQ(3);hintOn(PARTY.findIndex(m=>m.key==='SQUIRTLE'),'눌러서 꼬부기로 바꿔요')})}
+function addMon(k,lv,iv){const m=mkMon(k,lv,iv);G.caught[k]=1;if(PARTY.length>=6){BOX.push(m);toast(MON[k].n+'(은)는 상자로 갔어요');save();return}const L=leader();m.x=L.x+20;m.y=L.y+20;const p=spotNear(L,m);if(p){m.x=p.x;m.y=p.y}PARTY.push(m);fx('p_sunburst',m.x,m.y-30,1,{d:.7});buildPortraits();save()}
 function bossDown(){G.won=1;fx('p_holy_pillar',ALTAR.x,ALTAR.y-60,2,{d:1.2});bigT('1장 끝!','롱스톤을 이겼어요');snd(523,.2,'triangle',.06);setTimeout(()=>snd(659,.2,'triangle',.06),200);setTimeout(()=>snd(784,.4,'triangle',.06),400);
- setTimeout(()=>talk([{t:'대단해요! 동굴의 구슬이 다시 빛나기 시작했어요.'},{t:'세계 여기저기에 숨은 보물상자가 5개 있어요. 다 찾아볼래요?'}],()=>setQ(8)),2200);for(const m of PARTY)m.hp=m.maxhp;buildPortraits()}
+ setTimeout(()=>talk([{t:'대단해요! 동굴의 구슬이 다시 빛나기 시작했어요.'},{t:'세계 여기저기에 숨은 보물상자가 5개 있어요. 다 찾아볼래요?'}],()=>setQ(9)),2200);for(const m of PARTY)m.hp=m.maxhp;buildPortraits()}
 
 /* --- 힌트 말풍선 --- */
 let HINT=null;function hintOn(i,s){HINT={i,s,t:0};const h=$('hint');h.textContent=s;h.style.display='block';posHint()}
