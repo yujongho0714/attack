@@ -125,7 +125,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120803;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120804;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -1823,7 +1823,7 @@ window.zzAsk=function(df){let sel=zzSl(df).slice();const draw=o=>{o.querySelecto
   o.querySelectorAll('[data-zs]').forEach(b=>b.onclick=()=>{const i=+b.dataset.zs;try{SFX.tap()}catch(_){}if(sel.includes(i)){if(sel.length>1)sel=sel.filter(x=>x!==i)}else if(sel.length<3)sel.push(i);else toast('키울 자리는 3자리까지예요');sel.sort();draw(o)});
   o.querySelectorAll('[data-zn]').forEach(b=>b.onclick=()=>{try{SFX.tap()}catch(_){}zzOn(df,sel);if(!sel.some(i=>getDeck(df)[i])){delete S.zz[deckKey(df)];save();toast('키울 영웅이 없어요 · 모두 만렙이에요');prepOpen(df);return}const k=repKey(df);REP=k?{key:k,n:+b.dataset.zn,done:0}:null;S.opt.auto=1;save();closeModal();startBattle(df)})})};
 const P0=prepOpen;prepOpen=function(df,slot){const r=P0.apply(this,arguments);if(slot!=null)return r;try{if(df.dun||df.tw||df.ar||df.wb)return r;const o=document.querySelector('#modal>.pn');const bt=o&&o.querySelector('.ppBt');if(!bt||o.querySelector('#zzB'))return r;S.zz=S.zz||{};const on=!!S.zz[deckKey(df)];
- const b=document.createElement('span');b.id='zzB';b.className='bt'+(on?' main':'');b.style.flex='none';b.innerHTML=on?'키우기 켜짐<small>누르면 꺼요</small>':'약한 영웅 키우기<small>반복하며 레벨 올리기</small>';
+ const b=document.createElement('span');b.id='zzB';b.className='bt'+(on?' main':'');b.style.flex='none';b.innerHTML=on?'키우기 켜짐<small>누르면 꺼요</small>':'약한 영웅 키우기<small>다이아를 받을 수 있어요!</small>';
  b.onclick=()=>{try{SFX.tap()}catch(_){}if(S.zz[deckKey(df)]){delete S.zz[deckKey(df)];save();toast('약한 영웅 키우기를 껐어요');prepOpen(df)}else zzAsk(df)};
  bt.insertBefore(b,bt.firstChild);
  if(on){const n=zzCand(getDeck(df)).length;o.querySelector('.ppVs').insertAdjacentHTML('afterend','<div style="text-align:center;font-size:12px;color:#ffd23f;margin-bottom:4px">약한 영웅 키우기 중 · '+zzSl(df).map(i=>(i+1)+'번').join(' · ')+' 자리 영웅이 만렙이 되면 다음 영웅으로 바뀌어요 · 기다리는 영웅 '+n+'명</div>')}
