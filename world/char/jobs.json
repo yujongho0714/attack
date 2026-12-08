@@ -1,56 +1,26 @@
 [
  {
-  "name": "m_sword_front",
+  "name": "nj_base_s",
+  "ref": "nb_s",
+  "ar": "21:9",
+  "prompt": "Create an image. Pixel art game sprite sheet on a solid pure green (#00FF00) background. TOP of the attached image: OUR character (bald boy, white tank top, gray shorts, barefoot). Draw exactly OUR character: same bald head shape, same face, same body proportions, same skin color, same clothes. BOTTOM of the attached image: a POSE GUIDE of 6 frames from another game (use it ONLY for poses and pixel style, never copy its face, hair or body). Draw OUR character in ONE single horizontal row of EXACTLY 6 frames, all frames SIDE view facing LEFT, evenly spaced with big gaps, every frame the exact same size and scale, feet on the same baseline. Frames 1-4: a walk cycle copying the pose guide frames 1-4 (stand, step, stand, other step). Frame 5: ninja throw wind-up: the throwing arm pulled back high behind the head, body twisted, front foot forward. Frame 6: ninja throw release: the throwing arm whipped fully forward and extended, open hand, body leaning forward. Hands are empty: no weapon, no shuriken, no effects, no motion lines, no shadows, no text, no grid, no borders. Crisp classic Korean MMORPG pixel-art sprite style like the pose guide: 1-pixel dark outlines, flat cel shading with 2-3 tones, limited palette, no gradients, no blur, no glow, no anti-aliasing, no painterly or 3D look."
+ },
+ {
+  "name": "nj_base_f",
+  "ref": "nb_f",
+  "ar": "21:9",
+  "prompt": "Create an image. Pixel art game sprite sheet on a solid pure green (#00FF00) background. TOP of the attached image: OUR character (bald boy, white tank top, gray shorts, barefoot). Draw exactly OUR character: same bald head shape, same face, same body proportions, same skin color, same clothes. BOTTOM of the attached image: a POSE GUIDE of 6 frames from another game (use it ONLY for poses and pixel style, never copy its face, hair or body). Draw OUR character in ONE single horizontal row of EXACTLY 6 frames, all frames FRONT view facing the viewer, evenly spaced with big gaps, every frame the exact same size and scale, feet on the same baseline. Frames 1-4: a walk cycle copying the pose guide frames 1-4 (stand, step, stand, other step). Frame 5: ninja throw wind-up: the throwing arm pulled back high behind the head, body twisted, front foot forward. Frame 6: ninja throw release: the throwing arm whipped fully forward and extended, open hand, body leaning forward. Hands are empty: no weapon, no shuriken, no effects, no motion lines, no shadows, no text, no grid, no borders. Crisp classic Korean MMORPG pixel-art sprite style like the pose guide: 1-pixel dark outlines, flat cel shading with 2-3 tones, limited palette, no gradients, no blur, no glow, no anti-aliasing, no painterly or 3D look."
+ },
+ {
+  "name": "nj_base_b",
+  "ref": "nb_b",
+  "ar": "21:9",
+  "prompt": "Create an image. Pixel art game sprite sheet on a solid pure green (#00FF00) background. TOP of the attached image: OUR character (bald boy, white tank top, gray shorts, barefoot). Draw exactly OUR character: same bald head shape, same face, same body proportions, same skin color, same clothes. BOTTOM of the attached image: a POSE GUIDE of 6 frames from another game (use it ONLY for poses and pixel style, never copy its face, hair or body). Draw OUR character in ONE single horizontal row of EXACTLY 6 frames, all frames BACK view, seen from behind, evenly spaced with big gaps, every frame the exact same size and scale, feet on the same baseline. Frames 1-4: a walk cycle copying the pose guide frames 1-4 (stand, step, stand, other step). Frame 5: ninja throw wind-up: the throwing arm pulled back high behind the head, body twisted, front foot forward. Frame 6: ninja throw release: the throwing arm whipped fully forward and extended, open hand, body leaning forward. Hands are empty: no weapon, no shuriken, no effects, no motion lines, no shadows, no text, no grid, no borders. Crisp classic Korean MMORPG pixel-art sprite style like the pose guide: 1-pixel dark outlines, flat cel shading with 2-3 tones, limited palette, no gradients, no blur, no glow, no anti-aliasing, no painterly or 3D look."
+ },
+ {
+  "name": "nj_shuriken",
   "ref": "mbase",
-  "ar": "21:9",
-  "prompt": "Create an image. Pixel art. Draw the SAME bald character as the attached sheet (same pixel style, same body, same proportions, same skin, same outlines, same size per character). One single horizontal row of EXACTLY 5 frames, evenly spaced, no other frames. All 5 frames are the FRONT view, facing the viewer. The character holds EXACTLY ONE simple short steel sword, always in the right hand. There is only one sword per frame: no second sword, no sheath, no sword at the waist, no sword on the back. The left hand is empty. Frames 1-3: walking (step, stand, step) holding the sword. Frame 4: attack wind-up, sword raised high. Frame 5: attack strike, sword swung down toward the viewer, front foot stepping forward. Bald head, no hair, no eyes. Solid green #00FF00 background. No text, no grid lines, no shadows."
- },
- {
-  "name": "m_sword_side",
-  "ref": "mbase",
-  "ar": "21:9",
-  "prompt": "Create an image. Pixel art. Draw the SAME bald character as the attached sheet (same pixel style, same body, same proportions, same skin, same outlines, same size per character). One single horizontal row of EXACTLY 5 frames, evenly spaced, no other frames. All 5 frames are the SIDE view, facing LEFT (nose toward the left edge). The character holds EXACTLY ONE simple short steel sword, always in the right hand. There is only one sword per frame: no second sword, no sheath, no sword at the waist, no sword on the back. The left hand is empty. Frames 1-3: walking (step, stand, step) holding the sword. Frame 4: attack wind-up, sword raised high. Frame 5: attack strike, sword swung forward to the left in a big arc, front foot stepping forward. Bald head, no hair, no eyes. Solid green #00FF00 background. No text, no grid lines, no shadows."
- },
- {
-  "name": "m_sword_back",
-  "ref": "mbase",
-  "ar": "21:9",
-  "prompt": "Create an image. Pixel art. Draw the SAME bald character as the attached sheet (same pixel style, same body, same proportions, same skin, same outlines, same size per character). One single horizontal row of EXACTLY 5 frames, evenly spaced, no other frames. All 5 frames are the BACK view, we see the back of the head and back, no face. The character holds EXACTLY ONE simple short steel sword, always in the right hand. There is only one sword per frame: no second sword, no sheath, no sword at the waist, no sword on the back. The left hand is empty. Frames 1-3: walking (step, stand, step) holding the sword. Frame 4: attack wind-up, sword raised high. Frame 5: attack strike, sword swung forward away from the viewer, the sword ends up above and in front of the head. Bald head, no hair, no eyes. Solid green #00FF00 background. No text, no grid lines, no shadows."
- },
- {
-  "name": "f_gun_front",
-  "ref": "fbase",
-  "ar": "21:9",
-  "prompt": "Create an image. Pixel art. Draw the SAME bald character as the attached sheet (same pixel style, same body, same proportions, same skin, same outlines, same size per character). One single horizontal row of EXACTLY 5 frames, evenly spaced, no other frames. All 5 frames are the FRONT view, facing the viewer. The character holds EXACTLY ONE simple black handgun, always in the right hand. Only one gun per frame, no holster, no second gun. Frames 1-3: walking (step, stand, step) holding the gun lowered at the side. Frame 4: aiming, both hands on the gun, arms stretched straight toward the viewer. Frame 5: firing, the same aim with a small recoil, arms slightly bent back. No bullets, no muzzle flash. Bald head, no hair, no eyes. Solid green #00FF00 background. No text, no grid lines, no shadows."
- },
- {
-  "name": "f_gun_side",
-  "ref": "fbase",
-  "ar": "21:9",
-  "prompt": "Create an image. Pixel art. Draw the SAME bald character as the attached sheet (same pixel style, same body, same proportions, same skin, same outlines, same size per character). One single horizontal row of EXACTLY 5 frames, evenly spaced, no other frames. All 5 frames are the SIDE view, facing LEFT (nose toward the left edge). The character holds EXACTLY ONE simple black handgun, always in the right hand. Only one gun per frame, no holster, no second gun. Frames 1-3: walking (step, stand, step) holding the gun lowered at the side. Frame 4: aiming, both hands on the gun, arms stretched straight forward to the left. Frame 5: firing, the same aim with a small recoil, arms slightly bent back. No bullets, no muzzle flash. Bald head, no hair, no eyes. Solid green #00FF00 background. No text, no grid lines, no shadows."
- },
- {
-  "name": "f_gun_back",
-  "ref": "fbase",
-  "ar": "21:9",
-  "prompt": "Create an image. Pixel art. Draw the SAME bald character as the attached sheet (same pixel style, same body, same proportions, same skin, same outlines, same size per character). One single horizontal row of EXACTLY 5 frames, evenly spaced, no other frames. All 5 frames are the BACK view, we see the back of the head and back, no face. The character holds EXACTLY ONE simple black handgun, always in the right hand. Only one gun per frame, no holster, no second gun. Frames 1-3: walking (step, stand, step) holding the gun lowered at the side. Frame 4: aiming, both hands on the gun, arms stretched straight forward away from the viewer. Frame 5: firing, the same aim with a small recoil, arms slightly bent back. No bullets, no muzzle flash. Bald head, no hair, no eyes. Solid green #00FF00 background. No text, no grid lines, no shadows."
- },
- {
-  "name": "m_gun_front",
-  "ref": "mbase",
-  "ar": "21:9",
-  "prompt": "Create an image. Pixel art. Draw the SAME bald character as the attached sheet (same pixel style, same body, same proportions, same skin, same outlines, same size per character). One single horizontal row of EXACTLY 5 frames, evenly spaced, no other frames. All 5 frames are the FRONT view, facing the viewer. The character holds EXACTLY ONE simple black handgun, always in the right hand. Only one gun per frame, no holster, no second gun. Frames 1-3: walking (step, stand, step) holding the gun lowered at the side. Frame 4: aiming, both hands on the gun, arms stretched straight toward the viewer. Frame 5: firing, the same aim with a small recoil, arms slightly bent back. No bullets, no muzzle flash. Bald head, no hair, no eyes. Solid green #00FF00 background. No text, no grid lines, no shadows."
- },
- {
-  "name": "m_gun_side",
-  "ref": "mbase",
-  "ar": "21:9",
-  "prompt": "Create an image. Pixel art. Draw the SAME bald character as the attached sheet (same pixel style, same body, same proportions, same skin, same outlines, same size per character). One single horizontal row of EXACTLY 5 frames, evenly spaced, no other frames. All 5 frames are the SIDE view, facing LEFT (nose toward the left edge). The character holds EXACTLY ONE simple black handgun, always in the right hand. Only one gun per frame, no holster, no second gun. Frames 1-3: walking (step, stand, step) holding the gun lowered at the side. Frame 4: aiming, both hands on the gun, arms stretched straight forward to the left. Frame 5: firing, the same aim with a small recoil, arms slightly bent back. No bullets, no muzzle flash. Bald head, no hair, no eyes. Solid green #00FF00 background. No text, no grid lines, no shadows."
- },
- {
-  "name": "m_gun_back",
-  "ref": "mbase",
-  "ar": "21:9",
-  "prompt": "Create an image. Pixel art. Draw the SAME bald character as the attached sheet (same pixel style, same body, same proportions, same skin, same outlines, same size per character). One single horizontal row of EXACTLY 5 frames, evenly spaced, no other frames. All 5 frames are the BACK view, we see the back of the head and back, no face. The character holds EXACTLY ONE simple black handgun, always in the right hand. Only one gun per frame, no holster, no second gun. Frames 1-3: walking (step, stand, step) holding the gun lowered at the side. Frame 4: aiming, both hands on the gun, arms stretched straight forward away from the viewer. Frame 5: firing, the same aim with a small recoil, arms slightly bent back. No bullets, no muzzle flash. Bald head, no hair, no eyes. Solid green #00FF00 background. No text, no grid lines, no shadows."
+  "ar": "16:9",
+  "prompt": "Create an image. Ignore the attached character completely; it only shows the pixel size. Pixel art game weapon sprite sheet on a solid pure green (#00FF00) background, same chunky pixel scale as the attached image. Design ONE very cool ninja shuriken weapon: a large four-bladed steel throwing star with a dark crimson center, engraved runes, sharp silver edges with a thin purple shadow-energy rim. Arrange in a clean grid with big gaps, every item separate and not touching: Row 1: the shuriken flat, large (item icon). Row 2: 4 frames of the shuriken spinning in flight (rotated 0, 22, 45, 67 degrees), each with a short purple shadow motion trail behind it on the left. Row 3: 4 frames of an impact effect when it hits: purple-crimson star burst with sharp shards, growing then fading. Row 4: 3 frames of a throwing slash effect: a thin curved purple shadow arc. Crisp classic Korean MMORPG pixel art: 1-pixel dark outlines, flat shading, limited palette, no blur, no soft glow gradients, no text, no labels, no grid lines."
  }
 ]
