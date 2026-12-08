@@ -125,7 +125,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120802;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120803;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -1097,7 +1097,7 @@ function batTap(e){if(!B)return;const r=$('#bcv').getBoundingClientRect(),x=ROT?
   if(B.wait){const t=near(alive(1));if(t){const u=B.cur,w=B.wait;B.wait=null;w({sk:u.sk[B.sel],tg:t});return}const a=near(alive(0));if(a)unitInfo(a);return}const t=near(alive(0).concat(alive(1)));if(t)unitInfo(t)}
 // 전투 중 정보: 별 · 레벨 · 태생 등급 · 능력치 · 걸린 효과 · 기술 (보는 동안 싸움은 멈춰요)
 function unitRow(u){const tg=[];if(u.adv)tg.push('속성 유리');if(u.shield>0)tg.push('보호막 '+nf(u.shield));if(u.taunt>0)tg.push('도발 '+u.taunt+'턴');if(u.stun)tg.push('기절');if(u.cc)for(const k in CCN)if(u.cc[k])tg.push(CCN[k][0]+(k==='frz'?'':' '+u.cc[k]+'턴'));for(const d of u.dots)tg.push(d.n+' '+d.t+'턴');if(u.bf.atk)tg.push(u.bf.atk.m>1?'공격력 ↑':'공격력 ↓');if(u.bf.def)tg.push('방어력 ↓');if(u.revive)tg.push('한 번 버팀');
-  return '<b style="color:'+(u.side?'#ff9a8a':'#9be8ff')+'">'+(u.boss?'보스 ':'')+u.name+'</b> <b style="color:#ffd23f">'+'★'.repeat(u.st+1)+'</b> Lv.'+u.lv+' <span class="tag" style="background:'+GC[u.gr]+';color:#111">태생 '+GN[u.gr]+'</span> '+u.ty.map(t=>'<span class="tag" style="background:'+TYC[t]+'">'+TYK[t]+'</span>').join(' ')+' <span class="tag" style="background:'+RNC[ROLE[u.k]]+'">'+RN[ROLE[u.k]]+'</span>'+(u.aw?' <span class="tag" style="background:#ff5a3a">각성</span>':'')+'<br>체력 <b>'+nf(u.hp)+'</b> / '+nf(u.mhp)+' · 공격 '+nf(u.atk)+' · 방어 '+nf(u.def)+' · 속도 '+u.spd+' · 치명타 '+Math.round(u.crt)+'%'+(tg.length?'<br><span class="k">'+tg.join(' · ')+'</span>':'')}
+  return '<b style="color:'+(u.side?'#ff9a8a':'#9be8ff')+'">'+(u.boss?'보스 ':'')+u.name+'</b> <b style="color:#ffd23f">'+'★'.repeat(u.st+1)+'</b> Lv.'+u.lv+' <span class="tag" style="background:'+GC[u.gr]+';color:#111">태생 '+GN[u.gr]+'</span> '+u.ty.map(t=>'<span class="tag" style="background:'+TYC[t]+'">'+TYK[t]+'</span>').join(' ')+' <span class="tag" style="background:'+RNC[ROLE[u.k]]+'">'+RN[ROLE[u.k]]+'</span> '+(window.trTags?trTags(u.k):'')+(u.aw?' <span class="tag" style="background:#ff5a3a">각성</span>':'')+'<br>체력 <b>'+nf(u.hp)+'</b> / '+nf(u.mhp)+' · 공격 '+nf(u.atk)+' · 방어 '+nf(u.def)+' · 속도 '+u.spd+' · 치명타 '+Math.round(u.crt)+'%'+(tg.length?'<br><span class="k">'+tg.join(' · ')+'</span>':'')}
 function unitInfo(u){if(!B||B.done)return;B.pause=1;const one=!!u,L=u?[u]:B.units.filter(x=>!x.dead);modal('<b class="k" style="font-size:15px">'+(one?'영웅 정보':'전투 정보 · 모두 보기')+'</b> <span class="mut">보는 동안 싸움은 멈춰 있어요</span>'+(one?'':'<div class="mut" style="margin-top:4px">우리 편</div>')+'<div id="uiL"></div><div style="display:flex;gap:6px;justify-content:flex-end;margin-top:8px">'+(one?'<button class="bt" id="uiA">모두 보기</button>':'')+'<button class="bt main" id="uiX">싸움으로</button></div>',o=>{const E=o.querySelector('#uiL');let sep=0;L.forEach(x=>{if(!one&&x.side&&!sep){sep=1;E.insertAdjacentHTML('beforeend','<div class="mut" style="margin-top:6px">적</div>')}const d=document.createElement('div');d.className='itr';d.style.alignItems='flex-start';d.appendChild(sprEl(x.k,40,0,1.6));d.insertAdjacentHTML('beforeend','<div style="flex:1;min-width:0">'+unitRow(x)+(one?'<hr>'+x.sk.map((k,i)=>'<span style="color:'+(k.ult?'#ff8a6a':'#9be8ff')+'">'+(i===0?'기본':k.ult?'필살기':'기술')+' · '+k.n+'</span> <span class="tag" style="background:'+TYC[k.t]+'">'+TYK[k.t]+'</span> '+k.d+(k.cd?' <b class="'+(x.cds[i]>0?'dn':'up')+'">'+(x.cds[i]>0?x.cds[i]+'턴 뒤':'준비됨')+'</b>':'')).join('<br>'):'')+'</div>');if(!one)d.onclick=()=>unitInfo(x);E.appendChild(d)});
     const close=()=>{closeModal();if(B)B.pause=0};o.querySelector('#uiX').onclick=close;const a=o.querySelector('#uiA');if(a)a.onclick=()=>unitInfo(null);$('#modal').onclick=e=>{if(e.target===$('#modal'))close()}})}
 // ───── 장비 (별 1~6개 · 붙는 옵션은 무작위)
@@ -1375,7 +1375,7 @@ function lay(h){const o=document.querySelector('#modal>.pn');if(!o)return;const 
  o.classList.add('hdW');o.innerHTML='';
  const L=document.createElement('div');L.className='hdL';o.appendChild(L);
  const P=document.createElement('div');P.className='hdP';L.appendChild(P);P.appendChild(big);
- P.insertAdjacentHTML('beforeend',`<div class="hdN" style="color:${GC[g]}">${nmOf(k)}</div><div>${tags(k)}${h.aw?' <span class="tag" style="background:#ff5a3a">각성</span>':''}${h.bnd?' <span class="tag" style="background:#7a4ab0">귀속</span>':''}</div><div style="margin-top:3px"><span class="tag" style="background:${RNC[ROLE[k]]};font-size:12px">${RN[ROLE[k]]}</span></div><div class="hdS">${'★'.repeat(starsOf(h))}</div><div style="color:#fff;font-weight:700">Lv.${h.lv} / ${cap}</div><div class="hdCP">전투력 ${nf(s.cp)}</div>`);
+ P.insertAdjacentHTML('beforeend',`<div class="hdN" style="color:${GC[g]}">${nmOf(k)}</div><div>${tags(k)}${h.aw?' <span class="tag" style="background:#ff5a3a">각성</span>':''}${h.bnd?' <span class="tag" style="background:#7a4ab0">귀속</span>':''}</div><div style="margin-top:3px"><span class="tag" style="background:${RNC[ROLE[k]]};font-size:12px">${RN[ROLE[k]]}</span></div><div style="margin-top:3px;line-height:1.7">${window.trTags?trTags(k):''}</div><div class="hdS">${'★'.repeat(starsOf(h))}</div><div style="color:#fff;font-weight:700">Lv.${h.lv} / ${cap}</div><div class="hdCP">전투력 ${nf(s.cp)}</div>`);
  const R=document.createElement('div');R.className='hdR';L.appendChild(R);
  R.innerHTML=`<div class="hdTabs"><div class="hdT" data-t="grow">키우기</div><div class="hdT" data-t="eq">장비</div><div class="hdT" data-t="sk">기술</div></div>
  <div class="hdPane" data-p="grow"><div class="hdSt">${[['공격','atk'],['체력','hp'],['방어','def'],['속도','spd']].map(([n,c])=>`<div>${n}<b>${nf(s[c])}</b>${nx&&nx[c]!==s[c]?'<i>다음 '+nf(nx[c])+'</i>':''}</div>`).join('')}</div><div class="hdG"></div><div class="hdM"><span class="mut"></span></div></div>
@@ -1810,16 +1810,23 @@ const R0=reward;reward=function(df,stars,sweep){let before=null;try{if(!df.dun&&
  try{if(before){LAST={t:Date.now(),L:before.filter(Boolean).map(b=>({n:nmOf(b.h.k),a:b.lv,b:b.h.lv,cap:lvCap(b.h)})),exp:df.exp|0};if(S.zz&&S.zz[deckKey(df)])zzFill(df,1)}}catch(e){console.warn(e)}return o};
 const M0=modal;modal=function(html,bind){return M0.call(this,html,function(o){try{if(bind)bind(o)}finally{try{if(LAST&&Date.now()-LAST.t<4000&&o.querySelector('#eCards')&&!o.querySelector('.dkLv')){o.querySelector('#eCards').insertAdjacentHTML('beforebegin','<div class="dkLv" style="margin-top:6px;font-size:12px;line-height:1.6"><b style="color:#9be8ff">편성 영웅 경험치 +'+nf(LAST.exp)+'</b><br>'+LAST.L.map(x=>x.n+' <b style="color:'+(x.b>x.a?'#7ee08a':'#cdb68a')+'">Lv.'+x.a+(x.b>x.a?' → '+x.b:'')+'</b>'+(x.b>=x.cap?' <span style="color:#ffd23f">만렙</span>':'')).join(' · ')+'</div>')}}catch(e){}}})};
 function zzCand(d){const used=new Set(d.filter(Boolean));return S.heroes.filter(h=>!used.has(h.id)&&h.lv<lvCap(h)&&(h.capd|0)<lvCap(h)).sort((a,b)=>expTo(a.lv,lvCap(a))-expTo(b.lv,lvCap(b)))}
-window.zzFill=function(df,quiet){const d=getDeck(df);let ch=[];for(const i of [3,4]){const h=S.heroes.find(x=>x.id===d[i]);if(!h||h.lv>=lvCap(h)){const c=zzCand(d)[0];if(c){d[i]=c.id;ch.push(nmOf(c.k))}}}save();if(ch.length&&quiet)setTimeout(()=>toast('쫄작 교체 · '+ch.join(' · ')+' 들어왔어요'),1600);return ch};
-function zzOn(df){const d=getDeck(df);S.zz=S.zz||{};const k=deckKey(df);
- const ids=new Set();const strong=d.slice(0,3).filter(id=>S.heroes.some(h=>h.id===id));
- if(strong.length<3){const top=S.heroes.slice().sort((a,b)=>hst(b).cp-hst(a).cp).map(h=>h.id).filter(id=>!strong.includes(id));while(strong.length<3&&top.length)strong.push(top.shift())}
- for(let i=0;i<3;i++)d[i]=strong[i]||null;d[3]=null;d[4]=null;S.zz[k]=1;zzFill(df);save()}
+const zzSl=df=>{const v=S.zz&&S.zz[deckKey(df)];return Array.isArray(v)?v:[3,4]};
+window.zzFill=function(df,quiet){const d=getDeck(df);let ch=[];for(const i of zzSl(df)){const h=S.heroes.find(x=>x.id===d[i]);if(!h||h.lv>=lvCap(h)){const c=zzCand(d)[0];if(c){d[i]=c.id;ch.push(nmOf(c.k))}}}save();if(ch.length&&quiet)setTimeout(()=>toast('키우기 교체 · '+ch.join(' · ')+' 들어왔어요'),1600);return ch};
+function zzOn(df,sl){sl=sl&&sl.length?sl:[3,4];const d=getDeck(df);S.zz=S.zz||{};const k=deckKey(df);const keep=[0,1,2,3,4].filter(i=>!sl.includes(i));
+ const top=S.heroes.slice().sort((a,b)=>hst(b).cp-hst(a).cp).map(h=>h.id);const strong=[];for(const id of top){if(strong.length>=keep.length)break;strong.push(id)}
+ keep.forEach((i,j)=>d[i]=strong[j]||null);for(const i of sl)d[i]=null;S.zz[k]=sl.slice();zzFill(df);save()}
+window.zzAsk=function(df){let sel=zzSl(df).slice();const draw=o=>{o.querySelectorAll('[data-zs]').forEach(b=>{const i=+b.dataset.zs;b.className='bt '+(sel.includes(i)?'main':'')});const t=o.querySelector('#zzN');if(t)t.textContent=sel.length+'자리'};
+ modal('<div style="text-align:center"><b class="k" style="font-size:17px">약한 영웅 키우기</b><br><span class="mut">고른 자리엔 약한 영웅이 들어가 경험치를 받고, 나머지는 센 영웅이 싸워요 · 만렙이 되면 다음 영웅으로 바뀌어요</span>'+
+  '<div style="margin-top:10px;font-weight:700">1. 키울 자리를 눌러 골라요 <span style="color:#ffd23f" id="zzN"></span> <span class="mut">(1 ~ 3자리)</span></div><div style="display:flex;gap:6px;justify-content:center;margin-top:6px">'+[0,1,2,3,4].map(i=>'<span class="bt" data-zs="'+i+'" style="min-width:64px">'+(i+1)+'번<small>'+SLN[i]+'</small></span>').join('')+'</div>'+
+  '<div style="margin-top:10px;font-weight:700">2. 몇 번 싸울까요?</div><div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px">'+[[5,'5번'],[10,'10번'],[30,'30번'],[0,'계속']].map(([n,t])=>'<span class="bt '+(n===10?'main':'')+'" data-zn="'+n+'" style="min-width:62px">'+t+' 반복</span>').join('')+'</div><div style="margin-top:10px"><span class="bt gray" id="zzC">취소</span></div></div>',o=>{
+  draw(o);o.querySelector('#zzC').onclick=()=>prepOpen(df);
+  o.querySelectorAll('[data-zs]').forEach(b=>b.onclick=()=>{const i=+b.dataset.zs;try{SFX.tap()}catch(_){}if(sel.includes(i)){if(sel.length>1)sel=sel.filter(x=>x!==i)}else if(sel.length<3)sel.push(i);else toast('키울 자리는 3자리까지예요');sel.sort();draw(o)});
+  o.querySelectorAll('[data-zn]').forEach(b=>b.onclick=()=>{try{SFX.tap()}catch(_){}zzOn(df,sel);if(!sel.some(i=>getDeck(df)[i])){delete S.zz[deckKey(df)];save();toast('키울 영웅이 없어요 · 모두 만렙이에요');prepOpen(df);return}const k=repKey(df);REP=k?{key:k,n:+b.dataset.zn,done:0}:null;S.opt.auto=1;save();closeModal();startBattle(df)})})};
 const P0=prepOpen;prepOpen=function(df,slot){const r=P0.apply(this,arguments);if(slot!=null)return r;try{if(df.dun||df.tw||df.ar||df.wb)return r;const o=document.querySelector('#modal>.pn');const bt=o&&o.querySelector('.ppBt');if(!bt||o.querySelector('#zzB'))return r;S.zz=S.zz||{};const on=!!S.zz[deckKey(df)];
- const b=document.createElement('span');b.id='zzB';b.className='bt'+(on?' main':'');b.style.flex='none';b.innerHTML=on?'쫄작 켜짐<small>뒤 2칸 자동</small>':'쫄작<small>다이아 모으기</small>';
- b.onclick=()=>{try{SFX.tap()}catch(_){}if(S.zz[deckKey(df)]){delete S.zz[deckKey(df)];save();toast('쫄작을 껐어요')}else{zzOn(df);toast('쫄작 켜짐 · 앞 3칸은 강한 영웅, 뒤 2칸은 만렙이 되면 저절로 바뀌어요')}prepOpen(df)};
+ const b=document.createElement('span');b.id='zzB';b.className='bt'+(on?' main':'');b.style.flex='none';b.innerHTML=on?'키우기 켜짐<small>누르면 꺼요</small>':'약한 영웅 키우기<small>반복하며 레벨 올리기</small>';
+ b.onclick=()=>{try{SFX.tap()}catch(_){}if(S.zz[deckKey(df)]){delete S.zz[deckKey(df)];save();toast('약한 영웅 키우기를 껐어요');prepOpen(df)}else zzAsk(df)};
  bt.insertBefore(b,bt.firstChild);
- if(on){const n=zzCand(getDeck(df)).length;o.querySelector('.ppVs').insertAdjacentHTML('afterend','<div style="text-align:center;font-size:12px;color:#ffd23f;margin-bottom:4px">쫄작 중 · 뒤 2칸이 만렙이 되면 다이아를 받고 다음 영웅으로 바뀌어요 · 남은 쫄 '+n+'명</div>')}
+ if(on){const n=zzCand(getDeck(df)).length;o.querySelector('.ppVs').insertAdjacentHTML('afterend','<div style="text-align:center;font-size:12px;color:#ffd23f;margin-bottom:4px">약한 영웅 키우기 중 · '+zzSl(df).map(i=>(i+1)+'번').join(' · ')+' 자리 영웅이 만렙이 되면 다음 영웅으로 바뀌어요 · 기다리는 영웅 '+n+'명</div>')}
 }catch(e){console.warn(e)}return r};
 })();
 </script>
@@ -1936,5 +1943,17 @@ const L0=REN.lobby;REN.lobby=function(){const r=L0.apply(this,arguments);try{
  const ch=$('#dayChip');if(ch){const ex=(allDone()&&!d.allGot?1:0)+wkTodo();if(ex){const m=ch.innerHTML.match(/받을 것 (\d+)/);if(m)ch.innerHTML=ch.innerHTML.replace(/받을 것 \d+/,'받을 것 '+(+m[1]+ex));else ch.innerHTML+=' <b style="color:#ff8a6a">받을 것 '+ex+'</b>'}}
 }catch(e){}return r};
 })();
+</script>
+<script>
+/* 12/8 영웅 특징: CC(감전 · 기절 …) · 도트딜(화상 · 중독) · 폭딜 · 연타 · 약화 · 흡혈 */
+window.trTags=function(k){try{const sk=skills(k);const T=[];const F={};for(const s of sk){if(s.fx)F[s.fx]=1}
+ const cc={para:'감전',frz:'빙결',stun:'기절',seal:'봉인',blind:'암흑'},dot={burn:'화상',poison:'중독'},wk={defdn:'방어 깎기',atkdn:'공격 깎기'};
+ const c1=Object.keys(cc).filter(x=>F[x]).map(x=>cc[x]),d1=Object.keys(dot).filter(x=>F[x]).map(x=>dot[x]),w1=Object.keys(wk).filter(x=>F[x]).map(x=>wk[x]);
+ if(c1.length)T.push(['#c79a12','CC · '+c1.join(' · ')]);if(d1.length)T.push(['#8a3fb8','도트딜 · '+d1.join(' · ')]);
+ const big=sk.some(s=>s.ult&&s.kind==='one'&&(s.pw||0)>=2.8)||sk.some(s=>s.kind==='one'&&(s.pw||0)>=2.3&&!s.ult);if(big)T.push(['#c0392b','폭딜']);
+ if(sk.some(s=>(s.hits||1)>=3))T.push(['#d4762a','연타']);
+ if(w1.length)T.push(['#56697a','약화 · '+w1.join(' · ')]);if(F.leech)T.push(['#2f9a5e','흡혈']);
+ if(sk.some(s=>s.kind==='heal'))T.push(['#2f9a5e','회복']);if(sk.some(s=>s.kind==='guard'))T.push(['#3f6fc4','보호막']);
+ return T.map(([c,t])=>'<span class="tag" style="background:'+c+'">'+t+'</span>').join(' ')}catch(e){return ''}};
 </script>
 </body></html>
