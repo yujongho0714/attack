@@ -125,7 +125,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120915;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120916;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -2109,5 +2109,11 @@ const pick=(u,sk,tg)=>{const r=ROLE[u.k],ty=(DEX[u.k]||[])[2]||[];
 const _a=act;act=function(u,sk,tg){try{if(sk&&!sk.ult&&sk.i>0&&window.dsxPlay&&!(window.dsxOf&&dsxOf(u,sk))){const c=pick(u,sk,tg);let T=c.T;if(!T){T=tg&&!tg.dead&&tg.side!==u.side?[tg]:(typeof alive==='function'?alive(1-u.side).slice(0,1):[])}
   if(T&&T.length)dsxPlay(u,T,{id:c.id,hue:0,sz:.8,pat:'burst'}).catch(()=>{})}}catch(e){}return _a.apply(this,arguments)};
 })();
+</script>
+<style>.card .fr.nf{inset:-6%;width:112%;height:112%;object-fit:fill;image-rendering:pixelated}</style>
+<script>
+/* 12/9 새 초상화 테두리 — 등급마다 다른 테두리 (일반은 원래 테두리 그대로 · 고급 초록 · 희귀 파랑 · 영웅 보라 · 전설 불꽃 · 신화/유일 무지개 날개), 각성하면 불꽃 테두리 */
+(function(){const F=['fr_g1_stone','fr_g2_green','fr_g3_blue','fr_g4_epic','fr_g5_legend','fr_g6_myth','fr_g6_myth'];
+const _c=card;card=function(k,o){const e=_c.apply(this,arguments);try{o=o||{};const g=o.g!=null?o.g:GRD[k],f=e.querySelector('.fr');if(f&&(g>0||o.aw)){f.src='../ui_kit/'+(o.aw?'fr_awaken':(F[g]||F[0]))+'.webp';f.classList.add('nf')}}catch(er){}return e};})();
 </script>
 </body></html>
