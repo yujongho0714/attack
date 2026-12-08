@@ -1,20 +1,110 @@
 [
  {
-  "name": "nj3_s",
-  "ref": "be_s",
+  "name": "sfx_fire",
+  "ref": "fxref",
   "ar": "21:9",
-  "prompt": "Edit this image. It is a pixel-art sprite sheet of one character in 6 frames on a green background. Keep EVERYTHING exactly the same: the same tiny sprite size, the same pixel grid and pixel style, the same body, the same 6 poses, the same frame positions, the same facing direction, the same pure green background. ONLY change the look: make him a stylish modern fantasy-MMORPG ninja-assassin (NOT an old-fashioned all-black pajama ninja). Spiky silver-white hair kept visible; a sleek dark half mask over the mouth only; a short sleeveless deep-purple and black jacket with gold trim and a high collar; a long flowing crimson scarf; black fingerless gloves; slim dark pants with a gold-buckled belt and a small shuriken holster on the thigh; sleek dark boots with metal toe caps. Remove the sword and the slash effect: hands are empty. Remove all hearts, sparkles and effects. No text."
+  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style and scale as the attached reference effects (bright saturated colors, glowing cores, clean pixel clusters, no blur, no soft photo glow, no text). Theme: FIRE type attack for a Pokemon-style RPG. Make it look POWERFUL and satisfying to use. Layout: exactly 2 rows x 6 columns of frames, evenly spaced on a regular grid, each effect centered in its cell, nothing touching the cell borders or other cells. Row 1 (frames 1-6): the flying projectile animation, moving to the right: blazing orange-red fireball with a white-hot core and trailing embers; a looping animation where each frame differs slightly. Row 2 (frames 7-12): the impact/explosion animation in time order: tiny spark, rapid growth, biggest blast, then dissipating and fading out: huge fire explosion with flame tongues, shockwave ring and flying embers. Pure black background everywhere else. No characters, no ground, no UI, no labels, no frame borders."
  },
  {
-  "name": "nj3_f",
-  "ref": "be_f",
+  "name": "sfx_water",
+  "ref": "fxref",
   "ar": "21:9",
-  "prompt": "Edit this image. It is a pixel-art sprite sheet of one character in 6 frames on a green background. Keep EVERYTHING exactly the same: the same tiny sprite size, the same pixel grid and pixel style, the same body, the same 6 poses, the same frame positions, the same facing direction, the same pure green background. ONLY change the look: make him a stylish modern fantasy-MMORPG ninja-assassin (NOT an old-fashioned all-black pajama ninja). Spiky silver-white hair kept visible; a sleek dark half mask over the mouth only; a short sleeveless deep-purple and black jacket with gold trim and a high collar; a long flowing crimson scarf; black fingerless gloves; slim dark pants with a gold-buckled belt and a small shuriken holster on the thigh; sleek dark boots with metal toe caps. Remove the sword and the slash effect: hands are empty. Remove all hearts, sparkles and effects. No text."
+  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style and scale as the attached reference effects (bright saturated colors, glowing cores, clean pixel clusters, no blur, no soft photo glow, no text). Theme: WATER type attack for a Pokemon-style RPG. Make it look POWERFUL and satisfying to use. Layout: exactly 2 rows x 6 columns of frames, evenly spaced on a regular grid, each effect centered in its cell, nothing touching the cell borders or other cells. Row 1 (frames 1-6): the flying projectile animation, moving to the right: spinning water orb with a bright cyan core and spray droplets; a looping animation where each frame differs slightly. Row 2 (frames 7-12): the impact/explosion animation in time order: tiny spark, rapid growth, biggest blast, then dissipating and fading out: big water splash burst with crashing wave crown and droplets. Pure black background everywhere else. No characters, no ground, no UI, no labels, no frame borders."
  },
  {
-  "name": "nj3_b",
-  "ref": "be_b",
+  "name": "sfx_grass",
+  "ref": "fxref",
   "ar": "21:9",
-  "prompt": "Edit this image. It is a pixel-art sprite sheet of one character in 6 frames on a green background. Keep EVERYTHING exactly the same: the same tiny sprite size, the same pixel grid and pixel style, the same body, the same 6 poses, the same frame positions, the same facing direction, the same pure green background. ONLY change the look: make him a stylish modern fantasy-MMORPG ninja-assassin (NOT an old-fashioned all-black pajama ninja). Spiky silver-white hair kept visible; a sleek dark half mask over the mouth only; a short sleeveless deep-purple and black jacket with gold trim and a high collar; a long flowing crimson scarf; black fingerless gloves; slim dark pants with a gold-buckled belt and a small shuriken holster on the thigh; sleek dark boots with metal toe caps. Remove the sword and the slash effect: hands are empty. Remove all hearts, sparkles and effects. No text."
+  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style and scale as the attached reference effects (bright saturated colors, glowing cores, clean pixel clusters, no blur, no soft photo glow, no text). Theme: GRASS type attack for a Pokemon-style RPG. Make it look POWERFUL and satisfying to use. Layout: exactly 2 rows x 6 columns of frames, evenly spaced on a regular grid, each effect centered in its cell, nothing touching the cell borders or other cells. Row 1 (frames 1-6): the flying projectile animation, moving to the right: swirling bundle of sharp green leaves with light-green energy; a looping animation where each frame differs slightly. Row 2 (frames 7-12): the impact/explosion animation in time order: tiny spark, rapid growth, biggest blast, then dissipating and fading out: burst of razor leaves and blooming vine energy with petals. Pure black background everywhere else. No characters, no ground, no UI, no labels, no frame borders."
+ },
+ {
+  "name": "sfx_electric",
+  "ref": "fxref",
+  "ar": "21:9",
+  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style and scale as the attached reference effects (bright saturated colors, glowing cores, clean pixel clusters, no blur, no soft photo glow, no text). Theme: ELECTRIC type attack for a Pokemon-style RPG. Make it look POWERFUL and satisfying to use. Layout: exactly 2 rows x 6 columns of frames, evenly spaced on a regular grid, each effect centered in its cell, nothing touching the cell borders or other cells. Row 1 (frames 1-6): the flying projectile animation, moving to the right: crackling yellow lightning ball with jagged bolts; a looping animation where each frame differs slightly. Row 2 (frames 7-12): the impact/explosion animation in time order: tiny spark, rapid growth, biggest blast, then dissipating and fading out: violent lightning strike burst with branching bolts and white flash. Pure black background everywhere else. No characters, no ground, no UI, no labels, no frame borders."
+ },
+ {
+  "name": "sfx_ice",
+  "ref": "fxref",
+  "ar": "21:9",
+  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style and scale as the attached reference effects (bright saturated colors, glowing cores, clean pixel clusters, no blur, no soft photo glow, no text). Theme: ICE type attack for a Pokemon-style RPG. Make it look POWERFUL and satisfying to use. Layout: exactly 2 rows x 6 columns of frames, evenly spaced on a regular grid, each effect centered in its cell, nothing touching the cell borders or other cells. Row 1 (frames 1-6): the flying projectile animation, moving to the right: glowing ice shard spear with frost mist; a looping animation where each frame differs slightly. Row 2 (frames 7-12): the impact/explosion animation in time order: tiny spark, rapid growth, biggest blast, then dissipating and fading out: shattering ice crystal explosion with frozen shards and snow sparkles. Pure black background everywhere else. No characters, no ground, no UI, no labels, no frame borders."
+ },
+ {
+  "name": "sfx_fighting",
+  "ref": "fxref",
+  "ar": "21:9",
+  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style and scale as the attached reference effects (bright saturated colors, glowing cores, clean pixel clusters, no blur, no soft photo glow, no text). Theme: FIGHTING type attack for a Pokemon-style RPG. Make it look POWERFUL and satisfying to use. Layout: exactly 2 rows x 6 columns of frames, evenly spaced on a regular grid, each effect centered in its cell, nothing touching the cell borders or other cells. Row 1 (frames 1-6): the flying projectile animation, moving to the right: glowing orange-red fist shockwave with speed lines; a looping animation where each frame differs slightly. Row 2 (frames 7-12): the impact/explosion animation in time order: tiny spark, rapid growth, biggest blast, then dissipating and fading out: heavy impact punch shockwave with cracked ground ring and dust. Pure black background everywhere else. No characters, no ground, no UI, no labels, no frame borders."
+ },
+ {
+  "name": "sfx_poison",
+  "ref": "fxref",
+  "ar": "21:9",
+  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style and scale as the attached reference effects (bright saturated colors, glowing cores, clean pixel clusters, no blur, no soft photo glow, no text). Theme: POISON type attack for a Pokemon-style RPG. Make it look POWERFUL and satisfying to use. Layout: exactly 2 rows x 6 columns of frames, evenly spaced on a regular grid, each effect centered in its cell, nothing touching the cell borders or other cells. Row 1 (frames 1-6): the flying projectile animation, moving to the right: bubbling purple toxic orb with dripping sludge; a looping animation where each frame differs slightly. Row 2 (frames 7-12): the impact/explosion animation in time order: tiny spark, rapid growth, biggest blast, then dissipating and fading out: toxic purple splash with bubbles, acid drops and poison gas cloud. Pure black background everywhere else. No characters, no ground, no UI, no labels, no frame borders."
+ },
+ {
+  "name": "sfx_ground",
+  "ref": "fxref",
+  "ar": "21:9",
+  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style and scale as the attached reference effects (bright saturated colors, glowing cores, clean pixel clusters, no blur, no soft photo glow, no text). Theme: GROUND type attack for a Pokemon-style RPG. Make it look POWERFUL and satisfying to use. Layout: exactly 2 rows x 6 columns of frames, evenly spaced on a regular grid, each effect centered in its cell, nothing touching the cell borders or other cells. Row 1 (frames 1-6): the flying projectile animation, moving to the right: spinning rock-and-sand vortex; a looping animation where each frame differs slightly. Row 2 (frames 7-12): the impact/explosion animation in time order: tiny spark, rapid growth, biggest blast, then dissipating and fading out: ground eruption with rock spikes bursting up and dust cloud. Pure black background everywhere else. No characters, no ground, no UI, no labels, no frame borders."
+ },
+ {
+  "name": "sfx_flying",
+  "ref": "fxref",
+  "ar": "21:9",
+  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style and scale as the attached reference effects (bright saturated colors, glowing cores, clean pixel clusters, no blur, no soft photo glow, no text). Theme: FLYING type attack for a Pokemon-style RPG. Make it look POWERFUL and satisfying to use. Layout: exactly 2 rows x 6 columns of frames, evenly spaced on a regular grid, each effect centered in its cell, nothing touching the cell borders or other cells. Row 1 (frames 1-6): the flying projectile animation, moving to the right: sharp white-blue wind blade crescent with air streaks; a looping animation where each frame differs slightly. Row 2 (frames 7-12): the impact/explosion animation in time order: tiny spark, rapid growth, biggest blast, then dissipating and fading out: tornado gust burst with feathers and swirling wind rings. Pure black background everywhere else. No characters, no ground, no UI, no labels, no frame borders."
+ },
+ {
+  "name": "sfx_psychic",
+  "ref": "fxref",
+  "ar": "21:9",
+  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style and scale as the attached reference effects (bright saturated colors, glowing cores, clean pixel clusters, no blur, no soft photo glow, no text). Theme: PSYCHIC type attack for a Pokemon-style RPG. Make it look POWERFUL and satisfying to use. Layout: exactly 2 rows x 6 columns of frames, evenly spaced on a regular grid, each effect centered in its cell, nothing touching the cell borders or other cells. Row 1 (frames 1-6): the flying projectile animation, moving to the right: pink-magenta psychic energy sphere with rings; a looping animation where each frame differs slightly. Row 2 (frames 7-12): the impact/explosion animation in time order: tiny spark, rapid growth, biggest blast, then dissipating and fading out: psychic implosion-explosion with pink rings and distortion sparkles. Pure black background everywhere else. No characters, no ground, no UI, no labels, no frame borders."
+ },
+ {
+  "name": "sfx_bug",
+  "ref": "fxref",
+  "ar": "21:9",
+  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style and scale as the attached reference effects (bright saturated colors, glowing cores, clean pixel clusters, no blur, no soft photo glow, no text). Theme: BUG type attack for a Pokemon-style RPG. Make it look POWERFUL and satisfying to use. Layout: exactly 2 rows x 6 columns of frames, evenly spaced on a regular grid, each effect centered in its cell, nothing touching the cell borders or other cells. Row 1 (frames 1-6): the flying projectile animation, moving to the right: glowing green-yellow stinger barrage; a looping animation where each frame differs slightly. Row 2 (frames 7-12): the impact/explosion animation in time order: tiny spark, rapid growth, biggest blast, then dissipating and fading out: swarm burst with silk threads and glowing green spores. Pure black background everywhere else. No characters, no ground, no UI, no labels, no frame borders."
+ },
+ {
+  "name": "sfx_rock",
+  "ref": "fxref",
+  "ar": "21:9",
+  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style and scale as the attached reference effects (bright saturated colors, glowing cores, clean pixel clusters, no blur, no soft photo glow, no text). Theme: ROCK type attack for a Pokemon-style RPG. Make it look POWERFUL and satisfying to use. Layout: exactly 2 rows x 6 columns of frames, evenly spaced on a regular grid, each effect centered in its cell, nothing touching the cell borders or other cells. Row 1 (frames 1-6): the flying projectile animation, moving to the right: spinning boulder with stone fragments; a looping animation where each frame differs slightly. Row 2 (frames 7-12): the impact/explosion animation in time order: tiny spark, rapid growth, biggest blast, then dissipating and fading out: rock smash explosion with flying stone chunks and dust. Pure black background everywhere else. No characters, no ground, no UI, no labels, no frame borders."
+ },
+ {
+  "name": "sfx_ghost",
+  "ref": "fxref",
+  "ar": "21:9",
+  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style and scale as the attached reference effects (bright saturated colors, glowing cores, clean pixel clusters, no blur, no soft photo glow, no text). Theme: GHOST type attack for a Pokemon-style RPG. Make it look POWERFUL and satisfying to use. Layout: exactly 2 rows x 6 columns of frames, evenly spaced on a regular grid, each effect centered in its cell, nothing touching the cell borders or other cells. Row 1 (frames 1-6): the flying projectile animation, moving to the right: dark purple ghost flame skull wisp; a looping animation where each frame differs slightly. Row 2 (frames 7-12): the impact/explosion animation in time order: tiny spark, rapid growth, biggest blast, then dissipating and fading out: shadow explosion with ghostly purple flames and spirit wisps. Pure black background everywhere else. No characters, no ground, no UI, no labels, no frame borders."
+ },
+ {
+  "name": "sfx_dragon",
+  "ref": "fxref",
+  "ar": "21:9",
+  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style and scale as the attached reference effects (bright saturated colors, glowing cores, clean pixel clusters, no blur, no soft photo glow, no text). Theme: DRAGON type attack for a Pokemon-style RPG. Make it look POWERFUL and satisfying to use. Layout: exactly 2 rows x 6 columns of frames, evenly spaced on a regular grid, each effect centered in its cell, nothing touching the cell borders or other cells. Row 1 (frames 1-6): the flying projectile animation, moving to the right: blue-violet dragon energy beam head shaped like a dragon; a looping animation where each frame differs slightly. Row 2 (frames 7-12): the impact/explosion animation in time order: tiny spark, rapid growth, biggest blast, then dissipating and fading out: massive dragon energy explosion with violet-blue flames and scales of light. Pure black background everywhere else. No characters, no ground, no UI, no labels, no frame borders."
+ },
+ {
+  "name": "sfx_dark",
+  "ref": "fxref",
+  "ar": "21:9",
+  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style and scale as the attached reference effects (bright saturated colors, glowing cores, clean pixel clusters, no blur, no soft photo glow, no text). Theme: DARK type attack for a Pokemon-style RPG. Make it look POWERFUL and satisfying to use. Layout: exactly 2 rows x 6 columns of frames, evenly spaced on a regular grid, each effect centered in its cell, nothing touching the cell borders or other cells. Row 1 (frames 1-6): the flying projectile animation, moving to the right: black-red shadow claw slash; a looping animation where each frame differs slightly. Row 2 (frames 7-12): the impact/explosion animation in time order: tiny spark, rapid growth, biggest blast, then dissipating and fading out: dark void explosion with black-red tendrils and crimson sparks. Pure black background everywhere else. No characters, no ground, no UI, no labels, no frame borders."
+ },
+ {
+  "name": "sfx_steel",
+  "ref": "fxref",
+  "ar": "21:9",
+  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style and scale as the attached reference effects (bright saturated colors, glowing cores, clean pixel clusters, no blur, no soft photo glow, no text). Theme: STEEL type attack for a Pokemon-style RPG. Make it look POWERFUL and satisfying to use. Layout: exactly 2 rows x 6 columns of frames, evenly spaced on a regular grid, each effect centered in its cell, nothing touching the cell borders or other cells. Row 1 (frames 1-6): the flying projectile animation, moving to the right: spinning silver metal blade disk with sparks; a looping animation where each frame differs slightly. Row 2 (frames 7-12): the impact/explosion animation in time order: tiny spark, rapid growth, biggest blast, then dissipating and fading out: metallic clash burst with silver shards and bright sparks. Pure black background everywhere else. No characters, no ground, no UI, no labels, no frame borders."
+ },
+ {
+  "name": "sfx_fairy",
+  "ref": "fxref",
+  "ar": "21:9",
+  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style and scale as the attached reference effects (bright saturated colors, glowing cores, clean pixel clusters, no blur, no soft photo glow, no text). Theme: FAIRY type attack for a Pokemon-style RPG. Make it look POWERFUL and satisfying to use. Layout: exactly 2 rows x 6 columns of frames, evenly spaced on a regular grid, each effect centered in its cell, nothing touching the cell borders or other cells. Row 1 (frames 1-6): the flying projectile animation, moving to the right: sparkling pink fairy star with glitter trail; a looping animation where each frame differs slightly. Row 2 (frames 7-12): the impact/explosion animation in time order: tiny spark, rapid growth, biggest blast, then dissipating and fading out: dazzling pink-white starburst with hearts of light and glitter. Pure black background everywhere else. No characters, no ground, no UI, no labels, no frame borders."
+ },
+ {
+  "name": "sfx_normal",
+  "ref": "fxref",
+  "ar": "21:9",
+  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style and scale as the attached reference effects (bright saturated colors, glowing cores, clean pixel clusters, no blur, no soft photo glow, no text). Theme: NORMAL type attack for a Pokemon-style RPG. Make it look POWERFUL and satisfying to use. Layout: exactly 2 rows x 6 columns of frames, evenly spaced on a regular grid, each effect centered in its cell, nothing touching the cell borders or other cells. Row 1 (frames 1-6): the flying projectile animation, moving to the right: bright white energy orb with speed streaks; a looping animation where each frame differs slightly. Row 2 (frames 7-12): the impact/explosion animation in time order: tiny spark, rapid growth, biggest blast, then dissipating and fading out: strong white impact flash with star burst and shockwave ring. Pure black background everywhere else. No characters, no ground, no UI, no labels, no frame borders."
  }
 ]
