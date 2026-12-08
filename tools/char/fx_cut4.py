@@ -3,8 +3,10 @@ import numpy as np, sys
 from PIL import Image
 from scipy import ndimage
 def cut(src,names,out,white=False):
-    a=np.array(Image.open(src).convert('RGB')).astype(float);H,W=a.shape[:2];R=len(names)*2
-    if white or (a[:20,:20].mean()>200 and a[-20:,-20:].mean()>200):
+    im0=Image.open(src);a=np.array(im0.convert('RGB')).astype(float);H,W=a.shape[:2];R=len(names)*2
+    if im0.mode=='RGBA':
+        al=np.array(im0)[...,3].astype(float)/255;rgb=a.copy()
+    elif white or (a[:20,:20].mean()>200 and a[-20:,-20:].mean()>200):
         mx=a.max(2);mn=a.min(2);grey=((mx-mn)<28)&(mx>70);lab,n=ndimage.label(grey)
         edge=set(np.unique(np.concatenate([lab[0],lab[-1],lab[:,0],lab[:,-1]])))
         for r in range(R):

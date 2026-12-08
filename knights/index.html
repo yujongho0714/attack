@@ -125,7 +125,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120906;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120907;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -1991,21 +1991,18 @@ const _d=heroDetail;heroDetail=function(h,k0){const r=_d.apply(this,arguments);t
 })();
 </script>
 <script>
-/* 12/9 디지몬 필살기 효과 (공용 fx/skill 그림)
-   - 최고 등급 디지몬: 전용 필살기 2개 (궁극기 = 첫째, 세 번째 기술 = 둘째)
-   - 그 아래 등급: 전용 필살기 1개 (궁극기)
-   - 전설 디지몬: 화려한 필살기 30종 가운데 타입에 맞는 것을 색 · 크기를 바꿔서 (궁극기)
-   날아가는 그림 → 맞는 순간 터지는 그림 · 맞으면 화면이 흔들려요 */
+/* 12/9 디지몬 필살기 효과 (공용 fx/skill 그림) — 에버플래닛처럼 쏟아지고 · 연사하고 · 연달아 터져요
+   - 최고 등급: 전용 필살기 2개 (궁극기 = 하늘에서 쏟아지기, 세 번째 기술 = 부채꼴 연사)
+   - 그 아래 등급: 전용 필살기 1개 · 전설: 30종 가운데 타입에 맞는 것 (색 · 크기를 마리마다 다르게) */
 (function(){
 const BASE='../fx/skill/';let MAP=null;
-fetch(BASE+'digimap.json?v=1').then(r=>r.json()).then(d=>{MAP=d}).catch(()=>{});
+fetch(BASE+'digimap.json?v=2').then(r=>r.json()).then(d=>{MAP=d}).catch(()=>{});
 const IMC={};const im=src=>{if(!IMC[src]){const i=new Image();i.src=src;IMC[src]=i}return IMC[src]};
 const hs=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h};
-function dsxOf(u,sk){if(!MAP||!u||!sk)return null;const k=u.k,L=MAP.hero[k];
-  if(L){const id=sk.ult?L[0]:(sk.i===2&&L[1]?L[1]:null);return id?{id,hue:0,sz:1.15}:null}
-  if(!sk.ult||!/^NC_/.test(k)||!(GRD[k]>=4))return null;
-  const ty=DEX[k][2],C=MAP.arch.filter(a=>a[1].some(t=>ty.includes(t))),P=C.length?C:MAP.arch,h=hs(k),a=P[h%P.length];
-  return {id:a[0],hue:((h>>>5)%7-3)*20,sz:.95+((h>>>9)%4)*.06}}
+function dsxOf(u,sk){if(!MAP||!u||!sk)return null;const k=u.k,L=MAP.hero[k];let d=null;
+  if(L){const id=sk.ult?L[0]:(sk.i===2&&L[1]?L[1]:null);if(id)d={id,hue:0,sz:1.15}}
+  else if(sk.ult&&/^NC_/.test(k)&&GRD[k]>=4){const ty=DEX[k][2],C=MAP.arch.filter(a=>a[1].some(t=>ty.includes(t))),P=C.length?C:MAP.arch,h=hs(k),a=P[h%P.length];d={id:a[0],hue:((h>>>5)%7-3)*20,sz:.95+((h>>>9)%4)*.06}}
+  if(d)d.pat=(MAP.pat&&MAP.pat[d.id])||'burst';return d}
 window.dsxOf=dsxOf;
 let CV=null,G=null,RUN=[],raf=0;
 function cv(){const bat=document.getElementById('bat'),bc=document.getElementById('bcv');if(!bat||!bc)return null;
@@ -2013,26 +2010,35 @@ function cv(){const bat=document.getElementById('bat'),bc=document.getElementByI
   const r=bc.getBoundingClientRect(),pr=bat.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
   CV.style.left=(r.left-pr.left)+'px';CV.style.top=(r.top-pr.top)+'px';CV.style.width=r.width+'px';CV.style.height=r.height+'px';
   const w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);if(CV.width!==w||CV.height!==h){CV.width=w;CV.height=h}G.setTransform(dpr,0,0,dpr,0,0);return CV}
-function tick(){raf=0;if(!cv())return;G.clearRect(0,0,CV.width,CV.height);const now=performance.now(),spd=(S.opt&&S.opt.spd)||1;
-  RUN=RUN.filter(e=>{const p=(now-e.t0)*spd;const P=im(BASE+'sk_'+e.id+'_proj.webp'),H=im(BASE+'sk_'+e.id+'_hit.webp');const m=Math.min(B?B.W:600,B?B.H:400);
+const SPD=()=>(S.opt&&S.opt.spd)||1,MM=()=>Math.min(B?B.W:600,B?B.H:400);
+function tick(){raf=0;if(!cv())return;G.clearRect(0,0,CV.width,CV.height);const now=performance.now(),spd=SPD(),m=MM();
+  RUN=RUN.filter(e=>{const p=(now-e.t0)*spd;if(p<0)return true;const P=im(BASE+'sk_'+e.id+'_proj.webp'),H=im(BASE+'sk_'+e.id+'_hit.webp');
     G.save();G.filter=e.hue?'hue-rotate('+e.hue+'deg)':'none';
-    if(p<e.fly){const q=p/e.fly,x=e.ax+(e.bx-e.ax)*q,y=e.ay+(e.by-e.ay)*q-Math.sin(q*Math.PI)*m*.06,a=Math.atan2(e.by-e.ay,e.bx-e.ax);
-      if(P.complete&&P.naturalWidth){const fw=P.width/6,fr=Math.floor(p/50)%6,s=m*.3*e.sz;G.translate(x,y);G.rotate(a);
-        G.globalCompositeOperation='lighter';G.globalAlpha=.35;G.drawImage(P,fr*fw,0,fw,P.height,-s/2-s*.25,-s/2,s,s);G.globalAlpha=1;G.globalCompositeOperation='source-over';G.drawImage(P,fr*fw,0,fw,P.height,-s/2,-s/2,s,s)}
+    if(p<e.fly){const q=p/e.fly,x=e.ax+(e.bx-e.ax)*q,y=e.ay+(e.by-e.ay)*q-(e.arc?Math.sin(q*Math.PI)*m*e.arc:0),a=Math.atan2(e.by-e.ay,e.bx-e.ax);
+      if(P.complete&&P.naturalWidth){const fw=P.width/6,fr=Math.floor(p/50)%6,s=m*.3*e.ps;G.translate(x,y);G.rotate(a);
+        G.globalCompositeOperation='lighter';G.globalAlpha=.4;G.drawImage(P,fr*fw,0,fw,P.height,-s/2-s*.3,-s/2,s,s);G.globalAlpha=1;G.globalCompositeOperation='source-over';G.drawImage(P,fr*fw,0,fw,P.height,-s/2,-s/2,s,s)}
       G.restore();return true}
-    if(!e.hit){e.hit=1;try{e.on&&e.on()}catch(er){}try{if(B){B.shake=Math.max(B.shake||0,.32)}}catch(er){}}
+    if(!e.hit){e.hit=1;try{e.on&&e.on()}catch(er){}try{if(B)B.shake=Math.max(B.shake||0,e.big?.4:.18)}catch(er){}}
     const hp=p-e.fly;if(hp>=e.dur){G.restore();return false}
-    if(H.complete&&H.naturalWidth){const fw=H.width/6,fr=Math.min(5,Math.floor(hp/e.dur*6)),s=m*.62*e.sz;G.drawImage(H,fr*fw,0,fw,H.height,e.bx-s/2,e.by-s*.55,s,s)}
+    if(H.complete&&H.naturalWidth){const fw=H.width/6,fr=Math.min(5,Math.floor(hp/e.dur*6)),s=m*.62*e.hs;G.globalCompositeOperation=e.big?'source-over':'lighter';G.drawImage(H,fr*fw,0,fw,H.height,e.bx-s/2,e.by-s*.55,s,s)}
     G.restore();return true});
   if(RUN.length)raf=requestAnimationFrame(tick);else G.clearRect(0,0,CV.width,CV.height)}
-function dsxRun(u,t,d,delay){window.__dsxN=(window.__dsxN|0)+1;return new Promise(r=>{im(BASE+'sk_'+d.id+'_proj.webp');im(BASE+'sk_'+d.id+'_hit.webp');
-  const sc=(B&&B.sc)||2,go=()=>{RUN.push({id:d.id,hue:d.hue,sz:d.sz,ax:u.x+(u.ox||0),ay:u.y+(u.oy||0)-16*sc,bx:t.x,by:t.y-12*sc,t0:performance.now(),fly:330,dur:460,on:r});if(!raf)raf=requestAnimationFrame(tick)};
-  delay?setTimeout(go,delay/((S.opt&&S.opt.spd)||1)):go();setTimeout(r,1600)})}
-window.dsxRun=dsxRun;
-async function many(u,sk,TT,d){await Promise.all(TT.slice(0,5).map((t,i)=>dsxRun(u,t,d,i*70)))}
-const _bf=bfRun;bfRun=async function(u,sk,TT,hits){const d=dsxOf(u,sk);if(d){await many(u,sk,TT,d);return 'sheet'}return _bf.apply(this,arguments)};
-const _pk=pkRun;pkRun=function(u,sk,t,k,jit){const d=dsxOf(u,sk);if(d&&!jit)return dsxRun(u,t,d);return _pk.apply(this,arguments)};
-const _uz=ultRz;ultRz=async function(u,sk,TT){const d=dsxOf(u,sk);if(d){await Promise.all([_uz.apply(this,arguments).catch(()=>{}),many(u,sk,TT,d)]);return}return _uz.apply(this,arguments)};
+function add(o){RUN.push(Object.assign({t0:performance.now()+(o.delay||0)/SPD(),fly:330,dur:460,ps:1,hs:1,hue:0},o));if(!raf)raf=requestAnimationFrame(tick)}
+function pre(d){im(BASE+'sk_'+d.id+'_proj.webp');im(BASE+'sk_'+d.id+'_hit.webp')}
+const R=Math.random;
+// 쏟아지기 / 부채꼴 연사 / 연달아 터지기 — 첫 큰 타격 때 resolve (그때 피해 숫자가 떠요)
+function play(u,TT,d){pre(d);const sc=(B&&B.sc)||2,m=MM(),ax=u.x+(u.ox||0),ay=u.y+(u.oy||0)-16*sc;
+  const cx=TT.reduce((a,t)=>a+t.x,0)/TT.length,cy=TT.reduce((a,t)=>a+t.y,0)/TT.length-12*sc,base={id:d.id,hue:d.hue};
+  return new Promise(res=>{let done=0;const ok=()=>{if(!done){done=1;res()}};setTimeout(ok,2200);
+    if(d.pat==='rain'){const N=11;for(let i=0;i<N;i++){const ox=(R()-.5)*m*.42,oy=(R()-.5)*m*.16;add({...base,ax:cx+ox-m*.18,ay:cy-m*.75,bx:cx+ox,by:cy+oy,fly:300,dur:380,ps:.85*d.sz,hs:.5*d.sz,delay:i*65})}
+      add({...base,ax:cx,ay:cy-m*.8,bx:cx,by:cy,fly:330,dur:560,ps:1.4*d.sz,hs:1.35*d.sz,big:1,delay:N*65+60,on:ok})}
+    else if(d.pat==='barrage'){const T3=TT.slice(0,3);let k=0;for(let w=0;w<3;w++)T3.forEach((t,j)=>{for(let f=-1;f<=1;f++){const last=w===2&&f===1&&j===0;add({...base,ax,ay,bx:t.x+(R()-.5)*m*.05,by:t.y-12*sc+f*m*.05,arc:f*.05,fly:260,dur:last?520:340,ps:.8*d.sz,hs:last?1.2*d.sz:.55*d.sz,big:last,delay:(k++)*45,on:last?ok:null})}});if(!T3.length)ok()}
+    else{TT.slice(0,5).forEach((t,j)=>{add({...base,ax,ay,bx:t.x,by:t.y-12*sc,arc:.05,fly:330,dur:460,ps:1.1*d.sz,hs:1*d.sz,delay:j*70,on:j===0?ok:null});
+        for(let c=1;c<=3;c++)add({...base,ax:t.x,ay:t.y,bx:t.x+(R()-.5)*m*.12,by:t.y-12*sc+(R()-.5)*m*.08,fly:0,dur:420,hs:(.6+c*.22)*d.sz,big:c===3,delay:330+j*70+c*140})})}})}
+window.dsxPlay=play;
+const _bf=bfRun;bfRun=async function(u,sk,TT,hits){const d=dsxOf(u,sk);if(d){await play(u,TT,d);return 'sheet'}return _bf.apply(this,arguments)};
+let lastU=null;const _pk=pkRun;pkRun=function(u,sk,t,k,jit){const d=dsxOf(u,sk);if(d&&!jit){if(lastU===u&&performance.now()-lastU.__dsxT<600)return Promise.resolve();lastU=u;u.__dsxT=performance.now();const T=sk.kind==='all'?alive(1-u.side):[t];return play(u,T.length?T:[t],d)}return _pk.apply(this,arguments)};
+const _uz=ultRz;ultRz=async function(u,sk,TT){const d=dsxOf(u,sk);if(d){await Promise.all([_uz.apply(this,arguments).catch(()=>{}),play(u,TT,d)]);return}return _uz.apply(this,arguments)};
 })();
 </script>
 </body></html>
