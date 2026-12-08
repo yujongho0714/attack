@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>parts generator</title>
+<style>
+body{margin:0;background:#1d1a16;color:#eee3cc;font:15px/1.5 "Galmuri11",system-ui,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:4px 0 12px}
+.box{background:#2b261f;border:2px solid #5a4a33;border-radius:6px;padding:12px;margin-bottom:12px}
+label{display:block;margin:6px 0 2px;color:#d9c79f}
+input,select,textarea{width:100%;box-sizing:border-box;background:#14110d;color:#f3e9d2;border:2px solid #5a4a33;border-radius:4px;padding:6px;font:inherit}
+textarea{height:260px;font:13px/1.4 monospace}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:200px}
+button{background:#7a5a2a;color:#fff6e0;border:2px solid #c8a060;border-radius:4px;padding:8px 14px;font:inherit;cursor:pointer}
+button:disabled{opacity:.5}
+#log{height:180px;overflow:auto;font:12px monospace;background:#14110d;padding:6px;border:2px solid #5a4a33}
+#out{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+#out figure{margin:0;background:#14110d;border:2px solid #5a4a33;padding:4px}
+#out img{width:100%;image-rendering:pixelated}
+#out figcaption{font-size:12px;word-break:break-all}
+.ok{color:#9be39b}.bad{color:#ff9a8a}
+</style></head><body><div class="wrap">
+<h1>캐릭터 부품 생성기</h1>
+<div class="box">
+ <div class="row">
+  <div><label>API 키 (이 컴퓨터 브라우저에만 저장)</label><input id="key" type="password" autocomplete="off"></div>
+  <div><label>모델</label><select id="model"></select></div>
+  <div><label>크기</label><select id="size"><option>1K</option><option selected>2K</option></select></div>
+ </div>
+ <div class="row" style="margin-top:8px">
+  <button id="bLoad">모델 불러오기</button>
+  <button id="bRun">전부 만들기</button>
+  <button id="bStop">멈추기</button>
+ </div>
+ <div id="stat" style="margin-top:6px"></div>
+</div>
+<div class="box"><label>작업 목록 (JSON) — name, ref(fgirl / mboy / fbase / mbase), prompt</label><textarea id="jobs"></textarea></div>
+<div class="box"><div id="log"></div></div>
+<div id="out"></div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const API='https://generativelanguage.googleapis.com/v1beta/';
+const LS=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const SS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+$('#key').value=LS('gk')||'';
+$('#key').onchange=()=>SS('gk',$('#key').value.trim());
+const log=(t,c)=>{const d=document.createElement('div');if(c)d.className=c;d.textContent=new Date().toLocaleTimeString()+'  '+t;$('#log').appendChild(d);$('#log').scrollTop=1e9};
+let stop=false,done=0,fail=0;
+const head=()=>({'Content-Type':'application/json','x-goog-api-key':$('#key').value.trim()});
+async function loadModels(){
+  const r=await fetch(API+'models?pageSize=200',{headers:head()});const j=await r.json();
+  if(!r.ok){log('모델 목록 실패: '+(j.error&&j.error.message),'bad');return}
+  const ms=(j.models||[]).filter(m=>/image/i.test(m.name)&&(m.supportedGenerationMethods||[]).includes('generateContent'));
+  $('#model').innerHTML=ms.map(m=>`<option value="${m.name}">${m.name.replace('models/','')}</option>`).join('');
+  const pref=ms.find(m=>/pro-image/.test(m.name))||ms[0];if(pref)$('#model').value=pref.name;
+  log('이미지 모델 '+ms.length+'개','ok');
+}
+$('#bLoad').onclick=()=>{SS('gk',$('#key').value.trim());loadModels()};
+const refCache={};
+async function ref(n){
+  if(refCache[n])return refCache[n];
+  const b=await (await fetch('ref/'+n+'.png?v=2')).blob();
+  const d=await new Promise(res=>{const f=new FileReader();f.onload=()=>res(f.result.split(',')[1]);f.readAsDataURL(b)});
+  return refCache[n]=d;
+}
+function save(name,b64){
+  const a=document.createElement('a');a.href='data:image/png;base64,'+b64;a.download='charpart_'+name+'.png';document.body.appendChild(a);a.click();a.remove();
+  const f=document.createElement('figure');f.innerHTML=`<img src="data:image/png;base64,${b64}"><figcaption>${name}</figcaption>`;$('#out').prepend(f);
+}
+async function gen(job){
+  const body={contents:[{role:'user',parts:[{inline_data:{mime_type:'image/png',data:await ref(job.ref)}},{text:job.prompt}]}],
+    generationConfig:{responseModalities:['IMAGE'],imageConfig:{aspectRatio:'1:1',imageSize:$('#size').value}}};
+  for(let t=0;t<3;t++){
+    const r=await fetch(API+$('#model').value+':generateContent',{method:'POST',headers:head(),body:JSON.stringify(body)});
+    const j=await r.json().catch(()=>({}));
+    if(r.ok){
+      const p=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts||[]).find(p=>p.inlineData||p.inline_data);
+      if(p){save(job.name,(p.inlineData||p.inline_data).data);return true}
+      log(job.name+': 그림 없음 '+JSON.stringify(j).slice(0,200),'bad');
+    }else log(job.name+': '+r.status+' '+(j.error&&j.error.message||''),'bad');
+    if(r.status===400||r.status===403)return false;
+    await new Promise(z=>setTimeout(z,8000*(t+1)));
+  }
+  return false;
+}
+$('#bStop').onclick=()=>{stop=true;log('멈춤 요청')};
+$('#bRun').onclick=async()=>{
+  let jobs;try{jobs=JSON.parse($('#jobs').value)}catch(e){log('작업 목록 JSON 오류','bad');return}
+  SS('gk',$('#key').value.trim());stop=false;done=0;fail=0;$('#bRun').disabled=true;
+  for(const job of jobs){
+    if(stop)break;
+    $('#stat').textContent=`진행 ${done+fail}/${jobs.length}  성공 ${done}  실패 ${fail}`;
+    log(job.name+' 시작');
+    (await gen(job))?(done++,log(job.name+' 완료','ok')):fail++;
+    window.__genStatus={done,fail,total:jobs.length};
+  }
+  $('#stat').textContent=`끝: 성공 ${done}  실패 ${fail}`;$('#bRun').disabled=false;
+};
+fetch('jobs.json?'+Date.now()).then(r=>r.json()).then(j=>{if(!$('#jobs').value)$('#jobs').value=JSON.stringify(j,null,1)}).catch(()=>{});
+</script></body></html>

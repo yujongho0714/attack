@@ -1,0 +1,27 @@
+[
+ {
+  "name": "f_raincoat",
+  "ref": "fgirl",
+  "prompt": "Create an image. Redraw this EXACT same character sheet: same 3 x 3 grid, same cell positions, same poses, same body, same face, same eyes, same hair, same pixel style and same outline colors. Change ONLY the outfit, as one full matching set in all 9 frames (front row, left-facing side row, back row): a cute pastel yellow hooded raincoat with big buttons, a short white pleated skirt, yellow rain boots, and a small yellow bucket hat. Hats sit on top of the same hair. Keep everything else identical. Solid green #00FF00 background. No text, no shadows."
+ },
+ {
+  "name": "f_sailor",
+  "ref": "fgirl",
+  "prompt": "Create an image. Redraw this EXACT same character sheet: same 3 x 3 grid, same cell positions, same poses, same body, same face, same eyes, same hair, same pixel style and same outline colors. Change ONLY the outfit, as one full matching set in all 9 frames (front row, left-facing side row, back row): a navy and white sailor-style school uniform with a red ribbon tie, navy pleated skirt, white knee socks, brown loafers, and a navy beret. Hats sit on top of the same hair. Keep everything else identical. Solid green #00FF00 background. No text, no shadows."
+ },
+ {
+  "name": "f_witch",
+  "ref": "fgirl",
+  "prompt": "Create an image. Redraw this EXACT same character sheet: same 3 x 3 grid, same cell positions, same poses, same body, same face, same eyes, same hair, same pixel style and same outline colors. Change ONLY the outfit, as one full matching set in all 9 frames (front row, left-facing side row, back row): a cute purple little witch outfit with a short cape, star-patterned skirt, striped stockings, pointed boots, and a big purple witch hat. Hats sit on top of the same hair. Keep everything else identical. Solid green #00FF00 background. No text, no shadows."
+ },
+ {
+  "name": "m_hoodie_cap",
+  "ref": "mboy",
+  "prompt": "Create an image. Redraw this EXACT same character sheet: same 3 x 3 grid, same cell positions, same poses, same body, same face, same eyes, same hair, same pixel style and same outline colors. Change ONLY the outfit, as one full matching set in all 9 frames (front row, left-facing side row, back row): an oversized mint hoodie, beige cargo shorts, white high-top sneakers, and a backwards black baseball cap. Hats sit on top of the same hair. Keep everything else identical. Solid green #00FF00 background. No text, no shadows."
+ },
+ {
+  "name": "m_knight",
+  "ref": "mboy",
+  "prompt": "Create an image. Redraw this EXACT same character sheet: same 3 x 3 grid, same cell positions, same poses, same body, same face, same eyes, same hair, same pixel style and same outline colors. Change ONLY the outfit, as one full matching set in all 9 frames (front row, left-facing side row, back row): a cute light knight outfit: silver chest plate over a blue tunic, brown belt, dark pants, iron boots, and a small silver helmet with a blue plume. Hats sit on top of the same hair. Keep everything else identical. Solid green #00FF00 background. No text, no shadows."
+ }
+]
