@@ -125,7 +125,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120907;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120909;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -2035,10 +2035,46 @@ function play(u,TT,d){pre(d);const sc=(B&&B.sc)||2,m=MM(),ax=u.x+(u.ox||0),ay=u.
     else if(d.pat==='barrage'){const T3=TT.slice(0,3);let k=0;for(let w=0;w<3;w++)T3.forEach((t,j)=>{for(let f=-1;f<=1;f++){const last=w===2&&f===1&&j===0;add({...base,ax,ay,bx:t.x+(R()-.5)*m*.05,by:t.y-12*sc+f*m*.05,arc:f*.05,fly:260,dur:last?520:340,ps:.8*d.sz,hs:last?1.2*d.sz:.55*d.sz,big:last,delay:(k++)*45,on:last?ok:null})}});if(!T3.length)ok()}
     else{TT.slice(0,5).forEach((t,j)=>{add({...base,ax,ay,bx:t.x,by:t.y-12*sc,arc:.05,fly:330,dur:460,ps:1.1*d.sz,hs:1*d.sz,delay:j*70,on:j===0?ok:null});
         for(let c=1;c<=3;c++)add({...base,ax:t.x,ay:t.y,bx:t.x+(R()-.5)*m*.12,by:t.y-12*sc+(R()-.5)*m*.08,fly:0,dur:420,hs:(.6+c*.22)*d.sz,big:c===3,delay:330+j*70+c*140})})}})}
-window.dsxPlay=play;
+const play0=play;play=async function(u,TT,d){const mm=/^g6_(\d\d)_a$/.exec(d.id);if(mm&&window.dsxCut&&TT.length){const cx=TT.reduce((q,t)=>q+t.x,0)/TT.length,cy=TT.reduce((q,t)=>q+t.y,0)/TT.length;try{await window.dsxCut('cut_ut_'+mm[1]+'.webp',cx,cy)}catch(e){}}return play0(u,TT,d)};
+window.dsxPlay=play;setInterval(()=>{try{if(B&&!B.__cutPre&&MAP){B.__cutPre=1;B.units.forEach(u=>{const L=MAP.hero[u.k];const m=L&&/^g6_(\d\d)_a$/.exec(L[0]);if(m){const i=new Image();i.src=BASE+'cut_ut_'+m[1]+'.webp';['cut_cm_vortex','cut_cm_speed','cut_cm_ground','cut_cm_pillar'].forEach(n=>{const j=new Image();j.src=BASE+n+'.webp'})}})}}catch(e){}},1000);
 const _bf=bfRun;bfRun=async function(u,sk,TT,hits){const d=dsxOf(u,sk);if(d){await play(u,TT,d);return 'sheet'}return _bf.apply(this,arguments)};
 let lastU=null;const _pk=pkRun;pkRun=function(u,sk,t,k,jit){const d=dsxOf(u,sk);if(d&&!jit){if(lastU===u&&performance.now()-lastU.__dsxT<600)return Promise.resolve();lastU=u;u.__dsxT=performance.now();const T=sk.kind==='all'?alive(1-u.side):[t];return play(u,T.length?T:[t],d)}return _pk.apply(this,arguments)};
 const _uz=ultRz;ultRz=async function(u,sk,TT){const d=dsxOf(u,sk);if(d){await Promise.all([_uz.apply(this,arguments).catch(()=>{}),play(u,TT,d)]);return}return _uz.apply(this,arguments)};
+})();
+</script>
+<script>
+/* 12/9 궁극기 화면 연출 — 최고 등급 디지몬 궁극기: 화면이 어두워지고 → 거대한 그림이 위에서 내려와 꽂히고 → 하얗게 번쩍 + 소용돌이 · 속도선 · 바위 충격 · 빛기둥 */
+(function(){
+const BASE='../fx/skill/';const IMC={};const im=s=>{if(!IMC[s]){const i=new Image();i.src=BASE+s;IMC[s]=i}return IMC[s]};
+let CV=null,G=null,raf=0,SEQ=null;
+function cv(){const bat=document.getElementById('bat');if(!bat)return null;if(!CV||!CV.isConnected){CV=document.createElement('canvas');CV.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:7';bat.appendChild(CV);G=CV.getContext('2d')}
+  const dpr=Math.min(2,window.devicePixelRatio||1),w=Math.round(bat.clientWidth*dpr),h=Math.round(bat.clientHeight*dpr);if(CV.width!==w||CV.height!==h){CV.width=w;CV.height=h}G.setTransform(dpr,0,0,dpr,0,0);return CV}
+const ok=i=>i.complete&&i.naturalWidth>0,ease=t=>t*t*t,eo=t=>1-Math.pow(1-t,3);
+function draw(){raf=0;if(!SEQ||!cv())return;const W=CV.clientWidth,H=CV.clientHeight,m=Math.min(W,H),t=(performance.now()-SEQ.t0)*((S.opt&&S.opt.spd)||1);G.clearRect(0,0,W,H);
+  const T1=170,T2=T1+280,T3=T2+900,x=Math.max(W*.3,Math.min(W*.7,SEQ.x)),y=H*.86,yc=H*.5,O=im(SEQ.art),VX=im('cut_cm_vortex.webp'),SP=im('cut_cm_speed.webp'),GR=im('cut_cm_ground.webp'),PL=im('cut_cm_pillar.webp');
+  if(t>T3+250){SEQ=null;G.clearRect(0,0,W,H);return}
+  // 어두워짐
+  G.fillStyle='rgba(0,0,0,'+(.62*Math.min(1,t/T1)*(t>T3?Math.max(0,1-(t-T3)/250):1))+')';G.fillRect(0,0,W,H);
+  // 소용돌이
+  if(ok(VX)){const s=m*1.5*(.6+Math.min(1,t/T2)*.5);G.save();G.globalCompositeOperation='lighter';G.globalAlpha=.55*Math.min(1,t/T1)*(t>T2+500?Math.max(0,1-(t-T2-500)/500):1);G.translate(x,yc);G.rotate(t/500);G.drawImage(VX,-s/2,-s/2,s,s);G.restore()}
+  // 빛기둥 (꽂힌 뒤)
+  if(t>T2&&ok(PL)){const q=(t-T2)/700;G.save();G.globalCompositeOperation='lighter';G.globalAlpha=Math.max(0,1-q);const s=m*1.4;G.drawImage(PL,x-s*.35,y-s*.95,s*.7,s);G.restore()}
+  // 거대 그림: 위에서 내려와 꽂힘
+  if(ok(O)){const s=H*.92;let cy,al=1;const fy=H*.47;if(t<T1)cy=-s;else if(t<T2){const q=ease((t-T1)/(T2-T1));cy=-s*.6+(fy+s*.6)*q}else{cy=fy+Math.sin((t-T2)/18)*Math.max(0,6-(t-T2)/40)}
+    if(t>T3-300)al=Math.max(0,1-(t-(T3-300))/300);
+    G.save();G.globalAlpha=al;if(t>=T1&&t<T2){G.globalAlpha=.25;G.drawImage(O,x-s/2,cy-s*.35,s,s);G.globalAlpha=.45;G.drawImage(O,x-s/2,cy-s*.17,s,s);G.globalAlpha=1}G.drawImage(O,x-s/2,cy-s/2+s*.0,s,s);G.restore()}
+  // 바위 충격
+  if(t>T2&&ok(GR)){const q=(t-T2)/650;if(q<1){const s=m*(.6+eo(q)*.9);G.save();G.globalAlpha=1-q*q;G.drawImage(GR,x-s/2,y-s*.6,s,s);G.restore()}}
+  // 속도선
+  if(t>T2&&ok(SP)){const q=(t-T2)/520;if(q<1){const s=Math.max(W,H)*1.6;G.save();G.globalCompositeOperation='lighter';G.globalAlpha=.85*(1-q);G.translate(x,yc);G.rotate(q*.3);G.drawImage(SP,-s/2,-s/2,s,s);G.restore()}}
+  // 하얀 번쩍임
+  if(t>T2){const q=(t-T2)/320;if(q<1){G.fillStyle='rgba(255,255,255,'+(.92*(1-q))+')';G.fillRect(0,0,W,H)}}
+  raf=requestAnimationFrame(draw)}
+// 화면 좌표: 전투 그림판(bcv) 안의 위치를 bat 기준으로
+window.dsxCut=async function(art,tx,ty){const L=['cut_cm_vortex.webp','cut_cm_speed.webp','cut_cm_ground.webp','cut_cm_pillar.webp',art].map(im);await Promise.race([Promise.all(L.map(i=>ok(i)?0:new Promise(z=>{i.addEventListener('load',z,{once:true});i.addEventListener('error',z,{once:true})}))),new Promise(z=>setTimeout(z,1200))]);return new Promise(r=>{
+  const bc=document.getElementById('bcv'),bat=document.getElementById('bat');let x=tx,y=ty;try{const a=bc.getBoundingClientRect(),b=bat.getBoundingClientRect();x+=a.left-b.left;y+=a.top-b.top}catch(e){}
+  SEQ={art,x,y,t0:performance.now()};if(!raf)raf=requestAnimationFrame(draw);const sp=(S.opt&&S.opt.spd)||1;
+  setTimeout(()=>{try{if(B)B.shake=Math.max(B.shake||0,.6)}catch(e){}r()},450/sp)})};
 })();
 </script>
 </body></html>
