@@ -1,0 +1,55 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>기술 효과 시험장</title>
+<style>
+html,body{margin:0;height:100%;background:#120c08;color:#f3e6c8;font-family:'Galmuri11','NeoDunggeunmo',monospace;overflow:hidden;touch-action:none;user-select:none}
+#cv{position:fixed;inset:0;width:100%;height:100%}
+#ui{position:fixed;left:8px;top:8px;right:8px;display:flex;flex-direction:column;gap:6px;z-index:2;pointer-events:none}
+.row{display:flex;flex-wrap:wrap;gap:4px;pointer-events:auto}
+.bt{background:linear-gradient(#8a5f36,#5e3d20);border:3px solid #2b1c10;color:#ffe9b0;padding:5px 8px;font:inherit;font-size:12px;box-shadow:inset 0 2px 0 #b98a55,0 2px 0 #000;cursor:pointer}
+.bt.on{background:linear-gradient(#d8a845,#8a6420);color:#fff}
+.pn{background:rgba(36,24,14,.9);border:3px solid #2b1c10;box-shadow:inset 0 0 0 2px #6b4a2b;padding:6px 8px;display:flex;align-items:center;gap:8px;font-size:12px;pointer-events:auto;width:max-content;max-width:100%}
+input[type=range]{width:180px;accent-color:#d8a845}
+#fire{position:fixed;right:18px;bottom:18px;width:90px;height:90px;font-size:17px;z-index:2}
+</style></head><body>
+<canvas id="cv"></canvas>
+<div id="ui"><div class="row" id="types"></div>
+<div class="pn">색 바꾸기 <input type="range" id="hue" min="-180" max="180" value="0"><b id="hv">원래 색</b><button class="bt" id="h0">원래대로</button><button class="bt" id="big">크게</button></div></div>
+<button class="bt" id="fire">쏘기</button>
+<script>
+const T=[['fire','불꽃'],['water','물'],['grass','풀'],['electric','전기'],['ice','얼음'],['fighting','격투'],['poison','독'],['ground','땅'],['flying','비행'],['psychic','에스퍼'],['bug','벌레'],['rock','바위'],['ghost','고스트'],['dragon','드래곤'],['dark','악'],['steel','강철'],['fairy','페어리'],['normal','노말']];
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');const IM={};let CUR='fire',HUE=0,BIG=1;
+const load=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=s});
+const tb=document.getElementById('types');T.forEach(([k,n])=>{const b=document.createElement('button');b.className='bt'+(k===CUR?' on':'');b.textContent=n;b.onclick=()=>{CUR=k;[...tb.children].forEach(x=>x.classList.toggle('on',x===b));shoot()};tb.appendChild(b)});
+const hue=document.getElementById('hue');hue.oninput=()=>{HUE=+hue.value;document.getElementById('hv').textContent=HUE?HUE+'도':'원래 색'};
+document.getElementById('h0').onclick=()=>{hue.value=0;hue.oninput()};
+document.getElementById('big').onclick=e=>{BIG=BIG===1?1.6:1;e.target.classList.toggle('on',BIG>1)};
+document.getElementById('fire').onpointerdown=e=>{e.preventDefault();shoot()};
+addEventListener('keydown',e=>{if(e.key===' ')shoot()});
+function resize(){cv.width=innerWidth;cv.height=innerHeight}addEventListener('resize',resize);resize();
+// 맞는 쪽: 포켓몬 하나
+let MON=null;(async()=>{try{const d=await fetch('../../poke/rz/GEODUDE/GEODUDE.pmd.json').then(r=>r.json());const A=d.anims.idle||d.anims.walk;MON={A,im:await load('../../poke/rz/GEODUDE/'+A.f+'-Anim.png')}}catch(e){}})();
+const SH=[],HT=[],NUM=[];let hs=0,shake=0,flash=0,mt=0;
+async function ims(k){if(!IM[k])IM[k]={p:await load('sk_'+k+'_proj.webp'),h:await load('sk_'+k+'_hit.webp')};return IM[k]}
+async function shoot(){const I=await ims(CUR);const W=cv.width,H=cv.height;SH.push({k:CUR,I,x:W*.16,y:H*.6,tx:W*.74,t:0,hue:HUE,big:BIG})}
+let last=performance.now(),T0=0;
+function loop(now){let dt=Math.min(.05,(now-last)/1000);last=now;T0+=dt;if(hs>0){hs-=dt;dt=0}
+  const W=cv.width,H=cv.height;
+  for(let i=SH.length-1;i>=0;i--){const s=SH[i];s.t+=dt;s.x+=dt*900;if(s.x>=s.tx){SH.splice(i,1);HT.push({I:s.I,x:s.tx,y:s.y,t:0,hue:s.hue,big:s.big});hs=.075;shake=9;flash=.12;mt=.25;NUM.push({v:Math.round(800+Math.random()*700),x:s.tx,y:s.y-90,t:0,c:Math.random()<.3})}}
+  for(let i=HT.length-1;i>=0;i--){HT[i].t+=dt;if(HT[i].t>.42)HT.splice(i,1)}
+  for(let i=NUM.length-1;i>=0;i--){NUM[i].t+=dt;if(NUM[i].t>.8)NUM.splice(i,1)}
+  shake=Math.max(0,shake-dt*45);flash=Math.max(0,flash-dt);mt=Math.max(0,mt-dt);
+  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#1b2230';ctx.fillRect(0,0,W,H);
+  const g=ctx.createLinearGradient(0,H*.55,0,H);g.addColorStop(0,'#2a3a2a');g.addColorStop(1,'#16200f');ctx.fillStyle=g;ctx.fillRect(0,H*.66,W,H);
+  ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);ctx.imageSmoothingEnabled=false;
+  if(MON&&MON.im){const A=MON.A,s=3.2,fw=A.w,fh=A.h;const fi=Math.floor(T0*8)%A.n;const x=W*.74+(mt>0?Math.sin(mt*80)*6:0),y=H*.6;
+    ctx.save();ctx.translate(x,y);ctx.drawImage(MON.im,fi*fw,6*fh,fw,fh,-fw*s/2,-fh*s*.75,fw*s,fh*s);
+    if(mt>0){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=mt*3;ctx.drawImage(MON.im,fi*fw,6*fh,fw,fh,-fw*s/2,-fh*s*.75,fw*s,fh*s)}ctx.restore()}
+  for(const s of SH){const im=s.I.p;if(!im)continue;const n=6,fw=im.width/n,fr=Math.floor(s.t/.05)%n,sz=fw*1.4*s.big;ctx.save();ctx.filter=s.hue?'hue-rotate('+s.hue+'deg)':'none';ctx.globalCompositeOperation='lighter';
+    for(let k=2;k>=1;k--){ctx.globalAlpha=.25/k;ctx.drawImage(im,fr*fw,0,fw,im.height,s.x-sz/2-k*28,s.y-sz/2,sz,sz)}ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.drawImage(im,fr*fw,0,fw,im.height,s.x-sz/2,s.y-sz/2,sz,sz);ctx.restore()}
+  for(const h of HT){const im=h.I.h;if(!im)continue;const n=6,fw=im.width/n,fr=Math.min(n-1,Math.floor(h.t/.07)),sz=fw*2.2*h.big;ctx.save();ctx.filter=h.hue?'hue-rotate('+h.hue+'deg)':'none';ctx.drawImage(im,fr*fw,0,fw,im.height,h.x-sz/2,h.y-sz/2-20,sz,sz);ctx.restore()}
+  for(const n of NUM){ctx.save();ctx.globalAlpha=Math.min(1,(1-n.t/.8)*2);ctx.font='bold '+(n.c?30:22)+'px Galmuri11,monospace';ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeStyle='#000';const y=n.y-n.t*60;ctx.strokeText(n.v,n.x,y);ctx.fillStyle=n.c?'#ffd23f':'#fff';ctx.fillText(n.v,n.x,y);ctx.restore()}
+  if(flash>0){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='rgba(255,255,255,'+(flash*1.6)+')';ctx.fillRect(0,0,W,H)}
+  requestAnimationFrame(loop)}
+requestAnimationFrame(loop);window.__ready=1;
+</script></body></html>
