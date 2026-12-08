@@ -125,7 +125,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120902;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120903;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -1959,18 +1959,18 @@ window.trTags=function(k){try{const sk=skills(k);const T=[];const F={};for(const
 </script>
 <script>
 /* 12/9 전설 돌파 · 전설 조각
-   - 같은 전설(태생 전설 이상)이 또 나오면 그 영웅을 돌파해요: 1돌마다 공격 · 체력 · 방어 +8%, 최대 5돌
+   - 같은 전설(태생 전설 이상)이 또 나오면 그 영웅을 돌파해요: 1돌마다 공격 · 체력 · 방어 +5%, 최대 12돌 (세나 초월처럼)
    - 필요 없는 전설은 전설 조각으로 바꿔요 (★1 10개 · ★2 20개 · ★3 40개 · ★4 80개 · ★5 160개 · ★6 320개, 돌파한 만큼 더)
    - 전설 조각 150개 → 원하는 전설 ★1 한 마리 · 20개 → 각성석 1개 */
 (function(){
-const LBMAX=5,LBP=.08,SHV=[10,20,40,80,160,320],SHPICK=150,SHAWS=20;
+const LBMAX=12,LBP=.05,SHV=[10,20,40,80,160,320],SHPICK=150,SHAWS=20;
 const isLeg=h=>hg(h)>=4;
 const freeH=x=>!inAnyDeck(x.id)&&!S.team.includes(x.id)&&!x.lock&&!x.aw&&!SLK.some(sl=>(x.eq||{})[sl]);
 const dupsOf=h=>S.heroes.filter(x=>x!==h&&x.k===h.k&&freeH(x)).sort((a,b)=>a.st-b.st||a.lv-b.lv||b.id-a.id);
 const shVal=x=>SHV[Math.min(5,x.st)]+(x.lb|0)*10;
 const _h=hst;hst=function(h,sw){const o=_h.apply(this,arguments);const lb=h&&h.lb|0;if(lb){const f=1+LBP*lb;o.atk=Math.round(o.atk*f);o.hp=Math.round(o.hp*f);o.def=Math.round(o.def*f);o.cp=Math.round(o.cp*f)}return o};
 function rmHero(x){S.heroes=S.heroes.filter(y=>y!==x)}
-function lbGo(h){const D=dupsOf(h);if((h.lb|0)>=LBMAX){SFX.no();toast('이미 5돌이에요 · 남는 건 조각으로 바꿔요');return}if(!D.length){SFX.no();toast('같은 영웅이 한 마리 더 있어야 해요 (팀 · 잠금 · 장비 낀 영웅은 안 써요)');return}
+function lbGo(h){const D=dupsOf(h);if((h.lb|0)>=LBMAX){SFX.no();toast('이미 '+LBMAX+'돌이에요 · 남는 건 조각으로 바꿔요');return}if(!D.length){SFX.no();toast('같은 영웅이 한 마리 더 있어야 해요 (팀 · 잠금 · 장비 낀 영웅은 안 써요)');return}
   const x=D[0];rmHero(x);h.lb=(h.lb|0)+1;save();SFX.up();toast(nmOf(h.k)+' '+h.lb+'돌! 능력치 +'+Math.round(LBP*h.lb*100)+'%');heroDetail(h)}
 function shGo(h){if(!freeH(h)){SFX.no();toast('팀 · 잠금 · 장비 낀 · 각성한 영웅은 못 바꿔요');return}const v=shVal(h);
   modal('<div style="text-align:center"><b class="k" style="font-size:16px">전설 조각으로 바꾸기</b><br>★'+(h.st+1)+' '+nmOf(h.k)+(h.lb?' '+h.lb+'돌':'')+' → <b style="color:#ffd23f">전설 조각 '+v+'개</b><br><span class="mut">바꾼 영웅은 사라져요 · 가진 조각 '+(S.lgs|0)+'개</span><div style="display:flex;gap:6px;justify-content:center;margin-top:10px"><button class="bt main" id="shY">바꾸기</button><button class="bt gray" id="shN">그만두기</button></div></div>',o=>{
