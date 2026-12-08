@@ -125,7 +125,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120911;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120912;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -2084,9 +2084,9 @@ window.dsxCut=async function(art,tx,ty){const L=['cut_cm_vortex.webp','cut_cm_sp
    - 각성한 영웅: 궁극기가 「각성기」로 바뀌어요 (이름 앞에 「각성」 · 위력 1.3배) · 쓸 때 화면 연출 (빛기둥이 내리꽂혀요)
    - 전투 중 몸 뒤 오라: 각성 = 붉은 불꽃 · 돌파 1~5돌 = 별빛 고리 · 6~11돌 = 빛 날개 · 12돌 = 황금 광륜 */
 (function(){
-const BASE='../fx/skill/',A={};['awaken_aura','lb_low','lb_mid','lb_max'].forEach(k=>{const i=new Image();i.src=BASE+'sk_'+k+'_proj.webp';A[k]=i});
+const BASE='../fx/skill/',A={};['awaken_aura','lb_low','lb_mid','lb_max','trans_gold','trans_cosmic','trans_wing','trans_prism'].forEach(k=>{const i=new Image();i.src=BASE+'sk_'+k+'_proj.webp';A[k]=i});
 const ok=i=>i&&i.complete&&i.naturalWidth>0;
-window.kAura=function(g,u,x,y,us,ts){const L=[];const lb=u.lb|0;if(lb>=12)L.push(['lb_max',1.15,.9]);else if(lb>=6)L.push(['lb_mid',1,.8]);else if(lb>=1)L.push(['lb_low',.85,.75]);if(u.aw)L.push(['awaken_aura',.95,.8]);
+window.kAura=function(g,u,x,y,us,ts){const L=[];const lb=u.lb|0;if(lb>=12){const ty=(DEX[u.k]||[])[2]||[],tv=ty.some(t=>/DARK|GHOST|PSYCHIC/.test(t))?'trans_cosmic':ty.some(t=>/FAIRY|FLYING|NORMAL/.test(t))?'trans_wing':ty.some(t=>/ICE|WATER|STEEL|ELECTRIC/.test(t))?'trans_prism':'trans_gold';L.push([tv,1.25,.95])}else if(lb>=6)L.push(['lb_mid',1,.8]);else if(lb>=1)L.push(['lb_low',.85,.75]);if(u.aw)L.push(['awaken_aura',.95,.8]);
   for(const [k,sz,al] of L){const im=A[k];if(!ok(im))continue;const fw=im.width/6,fr=Math.floor(ts/90)%6,s=58*us*sz;g.save();g.globalCompositeOperation='lighter';g.globalAlpha=al*(u.al==null?1:u.al);g.drawImage(im,fr*fw,0,fw,im.height,x-s/2,y+6*us-s*.82,s,s);g.restore()}};
 // 각성기: 전투가 시작되면 각성한 영웅의 궁극기를 바꿔요 (다른 영웅과 같이 쓰는 기술 목록은 건드리지 않게 복사해요)
 setInterval(()=>{try{if(!B||B.__awk)return;B.__awk=1;B.units.forEach(u=>{if(u.aw&&!u.side&&u.sk)u.sk=u.sk.map(s=>s.ult&&!s.awk?Object.assign({},s,{n:'각성 '+s.n,pw:(s.pw||1)*1.3,awk:1}):s)})}catch(e){}},300);
