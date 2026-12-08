@@ -125,7 +125,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120910;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120911;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -346,14 +346,16 @@ function stageDef(lap,r,s){const rnd=seeded(lap*100003+r*1009+s*17+29),n=r*10+s,
 // 모험에서 떨어지는 카드 · 장비의 별: 일반은 3개까지, 어려움은 4개까지, 지옥은 5개까지
 const DROPW=[[70,25,5],[45,30,18,7],[30,28,22,14,6]];
 function rollDrop(lap){const W=DROPW[lap];let x=R()*100;for(let i=0;i<W.length;i++){x-=W[i];if(x<0)return i}return 0}
+const STMAP={forest:'forest',seaside:'beach',volcanic:'volcano',snow:'snow',swamp:'swamp',desert:'desert',ruins:'ruins',d_crystal:'cave',h_cloud:'sky',u_magma:'dragon',h_temple:'temple',s_stone:'digital'};
+function stBg(k){return STMAP[k]?'ui/map/map_'+STMAP[k]+'.webp':PK+'stages/'+k+'.webp'}
 const starImg=(n,of)=>{let h='';for(let i=0;i<of;i++)h+='<img src="'+PK+'ui/star.webp"'+(i<n?'':' class="x"')+'>';return h};
 let LAP=0,RSEL=0;
 REN.adv=()=>{LAP=Math.min(LAP,2);let tot=0;for(let l=0;l<3;l++)for(const k in S.prog[l])tot+=S.prog[l][k];$('#advAll').textContent='모은 별 '+tot+' / 2,700';
   $('#laps').innerHTML=LAPN.map((n,i)=>'<div class="bt '+(i===LAP?'main':'')+'" data-lap="'+i+'" style="min-width:52px">'+n+'</div>').join('');$('#laps').querySelectorAll('[data-lap]').forEach(b=>b.onclick=()=>{LAP=+b.dataset.lap;SFX.tap();REN.adv()});
-  const G=$('#rgs');G.innerHTML='';REG.forEach((rg,r)=>{const open=unlocked(LAP,r,0);let st=0,c=0;for(let s=0;s<10;s++){const v=S.prog[LAP][r*10+s]||0;st+=v;if(v)c++}const e=document.createElement('div');e.className='rg'+(open?'':' lock');e.style.backgroundImage='url('+PK+'stages/'+rg[1]+'.webp)';
+  const G=$('#rgs');G.innerHTML='';REG.forEach((rg,r)=>{const open=unlocked(LAP,r,0);let st=0,c=0;for(let s=0;s<10;s++){const v=S.prog[LAP][r*10+s]||0;st+=v;if(v)c++}const e=document.createElement('div');e.className='rg'+(open?'':' lock');e.style.backgroundImage='url('+stBg(rg[1])+')';
    e.innerHTML='<b>'+(r+1)+' · '+rg[0]+'</b><div class="ft">'+(r<29?rg[2].map(t=>'<span class="tag" style="background:'+TYC[t]+'">'+TYK[t]+'</span>').join(''):'<span class="tag" style="background:#444">모든 타입</span>')+'<span class="sp"></span>'+(open?'<span>'+c+' / 10 · 별 '+st+'</span>':'<span>'+(LAP&&!cleared(LAP-1,r,9)?LAPN[LAP-1]+' '+(r+1)+'지역 보스를 잡으면 열려요':'앞 지역 보스를 잡으면 열려요')+'</span>')+'</div>';
    e.onclick=()=>{if(!open){SFX.no();return}RSEL=r;SFX.tap();show('reg')};G.appendChild(e)})};
-REN.reg=()=>{const r=RSEL,rg=REG[r];if(LAP===0)setTimeout(()=>{if(CUR==='reg'&&RSEL===r)storyOnce('e'+r,[STORY[r][0]])},250);$('#reg').style.backgroundImage='url('+PK+'stages/'+rg[1]+'.webp)';$('#regT').innerHTML=(r+1)+' · '+rg[0]+' <small>'+LAPN[LAP]+'</small>';let st=0;for(let s=0;s<10;s++)st+=S.prog[LAP][r*10+s]||0;$('#regS').innerHTML='별 '+st+' / 30';
+REN.reg=()=>{const r=RSEL,rg=REG[r];if(LAP===0)setTimeout(()=>{if(CUR==='reg'&&RSEL===r)storyOnce('e'+r,[STORY[r][0]])},250);$('#reg').style.backgroundImage='url('+stBg(rg[1])+')';$('#regT').innerHTML=(r+1)+' · '+rg[0]+' <small>'+LAPN[LAP]+'</small>';let st=0;for(let s=0;s<10;s++)st+=S.prog[LAP][r*10+s]||0;$('#regS').innerHTML='별 '+st+' / 30';
   const B=$('#stgs');B.innerHTML='<div class="stg" style="display:block;line-height:1.6"><b class="k">이 지역에서 카드로 떨어지는 영웅</b> <span class="mut">(누르면 능력치) · '+LAPN[LAP]+'에서는 카드와 장비가 별 '+DROPW[LAP].length+'개까지 나와요 · 가끔 소환권도 나와요</span><div id="feat" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"></div></div>';
   featured(r).forEach(k=>{const e=card(k,{off:!S.heroes.some(h=>h.r===k)});e.onclick=()=>heroDetail(S.heroes.find(h=>h.r===k)||null,k);B.querySelector('#feat').appendChild(e)});
   const mkStg=s=>{const df=stageDef(LAP,r,s),open=unlocked(LAP,r,s),stv=S.prog[LAP][r*10+s]||0,e=document.createElement('div');e.className='stg'+(open?'':' lock');const last=df.waves[df.waves.length-1];
