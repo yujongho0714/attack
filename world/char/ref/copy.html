@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><title>ref copy</title>
+<style>body{font:16px sans-serif;background:#222;color:#eee}img{width:160px;image-rendering:pixelated;margin:6px;border:3px solid #555;cursor:pointer}img.ok{border-color:#4c4}</style>
+<div id="w"></div><p id="s">click an image to copy</p>
+<script>
+const L=['fbase','mbase','fgirl','mboy'];
+const w=document.getElementById('w');
+for(const n of L){const i=new Image();i.src=n+'.png?'+Date.now();i.id=n;i.title=n;w.appendChild(i);
+i.onclick=async()=>{try{const b=await (await fetch(i.src)).blob();await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);document.querySelectorAll('img').forEach(x=>x.className='');i.className='ok';s.textContent='copied '+n}catch(e){s.textContent='err '+e}}}
+</script>
