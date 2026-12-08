@@ -10,9 +10,9 @@ const MON={
  MAGIKARP:{n:'잉어킹',dex:129,wat:1},POLIWAG:{n:'발챙이',dex:60,wat:1}};
 const FXN=['p_claw_swipe','p_zap_hit','p_lightning_strike','p_thunderclap','p_wave_crash','p_whirlpool','p_geyser','p_tornado','p_poof','p_crit_hit','p_earth_spike','p_sunburst','p_holy_pillar','p_chest_open','p_loot_beam','p_small_explosion','p_quake','p_leaf_storm','p_spore_burst'];
 const SK={
- PIKACHU:[{n:'박치기',k:'melee',c:.55,d:1,fx:'p_claw_swipe'},{n:'전기쇼크',k:'shot',c:1.1,d:1.35,fx:'p_zap_hit',r:320},{n:'10만볼트',k:'strike',c:3.2,d:2.4,fx:'p_lightning_strike',r:330},{n:'번개',k:'aoe',c:7,d:2.2,fx:'p_thunderclap',r:160}],
- SQUIRTLE:[{n:'박치기',k:'melee',c:.55,d:1,fx:'p_claw_swipe'},{n:'물대포',k:'shot',c:1.1,d:1.35,fx:'p_geyser',r:320},{n:'거품',k:'aoe',c:3.4,d:1.7,fx:'p_whirlpool',r:130},{n:'하이드로펌프',k:'strike',c:7,d:3,fx:'p_wave_crash',r:340,big:1}],
- PIDGEY:[{n:'쪼기',k:'melee',c:.5,d:1,fx:'p_claw_swipe'},{n:'바람',k:'shot',c:1.1,d:1.3,fx:'p_tornado',r:320},{n:'날개치기',k:'dash',c:3,d:1.9,fx:'p_claw_swipe'},{n:'회오리',k:'aoe',c:7,d:2.3,fx:'p_tornado',r:160,big:1}]};
+ PIKACHU:[{n:'박치기',k:'melee',c:.55,d:1,fx:'p_claw_swipe'},{n:'전기쇼크',k:'shot',c:1.1,d:1.35,fx:'p_zap_hit',r:460},{n:'10만볼트',k:'strike',c:3.2,d:2.4,fx:'p_lightning_strike',r:440},{n:'번개',k:'aoe',c:7,d:2.2,fx:'p_thunderclap',r:160}],
+ SQUIRTLE:[{n:'박치기',k:'melee',c:.55,d:1,fx:'p_claw_swipe'},{n:'물대포',k:'shot',c:1.1,d:1.35,fx:'p_geyser',r:460},{n:'거품',k:'aoe',c:3.4,d:1.7,fx:'p_whirlpool',r:130},{n:'하이드로펌프',k:'strike',c:7,d:3,fx:'p_wave_crash',r:460,big:1}],
+ PIDGEY:[{n:'쪼기',k:'melee',c:.5,d:1,fx:'p_claw_swipe'},{n:'바람',k:'shot',c:1.1,d:1.3,fx:'p_tornado',r:460},{n:'날개치기',k:'dash',c:3,d:1.9,fx:'p_claw_swipe'},{n:'회오리',k:'aoe',c:7,d:2.3,fx:'p_tornado',r:160,big:1}]};
 const SKC=['y','b','g','r'];
 
 /* --- 상태 --- */
@@ -131,18 +131,21 @@ function allDown(){const f=$('fade');f.style.opacity=1;setTimeout(()=>{TR.x=W(GE
 
 /* --- 스킬 쓰기 --- */
 function nearestEnemy(x,y,r){let b=null,bd=r;for(const e of EN){if(e.hp<=0||e.dead)continue;const d=Math.hypot(e.x-x,e.y-y);if(d<bd){bd=d;b=e}}return b}
-function useSkill(m,i,auto){if(!m||m.hp<=0||m.cd[i]>0||G.paused)return false;
+function skRange(s){return s.k==='melee'?130:s.k==='dash'?260:s.k==='aoe'?s.r:(s.r||440)}
+function aimTarget(m,s,aim){const R=skRange(s);if(!aim)return nearestEnemy(m.x,m.y,s.k==='aoe'?s.r+60:s.k==='melee'?300:R+80);
+ const a0=Math.atan2(aim.y,aim.x);let b=null,bd=1e9;for(const e of EN){if(e.hp<=0||e.dead)continue;const dx=e.x-m.x,dy=e.y-m.y,d=Math.hypot(dx,dy);if(d>R+60)continue;let da=Math.abs(Math.atan2(dy,dx)-a0);if(da>Math.PI)da=2*Math.PI-da;if(da>.42)continue;const sc=d*(1+da*2);if(sc<bd){bd=sc;b=e}}return b}
+function useSkill(m,i,auto,aim){if(!m||m.hp<=0||m.cd[i]>0||G.paused)return false;
  if(m.flying){if(!auto)toast('날고 있을 때는 싸울 수 없어요. 먼저 내려요!');return false}
- const s=SK[m.key][i],rr=s.k==='melee'?90:s.k==='dash'?200:(s.r||300);const T=nearestEnemy(m.x,m.y,s.k==='aoe'?s.r+40:rr+40);
+ const s=SK[m.key][i],R=skRange(s);let T=aimTarget(m,s,aim);
  if(auto&&!T)return false;
- if(T)m.dir=dirOf(T.x-m.x,T.y-m.y);
- const D=[[0,1],[.7,.7],[1,0],[.7,-.7],[0,-1],[-.7,-.7],[-1,0],[-.7,.7]][m.dir];
- m.cd[i]=s.c;m.anim='attack';m.at=0;m.an=.42;const dm=m.atk*s.d*rnd(.9,1.1);
- if(s.k==='melee'){const tx=T?T.x:m.x+D[0]*50,ty=T?T.y:m.y+D[1]*50;if(T&&Math.hypot(T.x-m.x,T.y-m.y)<rr){moveE(m,(T.x-m.x)*.3,(T.y-m.y)*.3);hurt(T,dm,m)}fx(s.fx,tx,ty-24,1.1,{d:.3});snd(300,.05,'square',.03,-80)}
- else if(s.k==='shot'){const a=T?Math.atan2(T.y-m.y,T.x-m.x):Math.atan2(D[1],D[0]);PRJ.push({x:m.x,y:m.y-26,vx:Math.cos(a)*560,vy:Math.sin(a)*560,t:0,life:(s.r||320)/560,dm,fx:s.fx,src:m});snd(520,.08,'sawtooth',.025,-200)}
- else if(s.k==='strike'){const tx=T?T.x:m.x+D[0]*140,ty=T?T.y:m.y+D[1]*140;fx(s.fx,tx,ty-30,s.big?1.9:1.4,{d:.55});setTimeout(()=>{for(const e of EN)if(!e.dead&&e.hp>0&&Math.hypot(e.x-tx,e.y-ty)<(s.big?110:70))hurt(e,dm,{x:tx,y:ty})},140);snd(140,.25,'sawtooth',.05,300)}
+ let ux,uy;if(aim&&!T){const l=Math.hypot(aim.x,aim.y)||1;ux=aim.x/l;uy=aim.y/l}else if(T){const dx=T.x-m.x,dy=T.y-m.y,l=Math.hypot(dx,dy)||1;ux=dx/l;uy=dy/l}else{const D=[[0,1],[.7,.7],[1,0],[.7,-.7],[0,-1],[-.7,-.7],[-1,0],[-.7,.7]][m.dir];ux=D[0];uy=D[1]}
+ m.dir=dirOf(ux,uy);m.cd[i]=s.c;m.anim='attack';m.at=0;m.an=.42;const dm=m.atk*s.d*rnd(.9,1.1);
+ if(s.k==='melee'){if(T){const d=Math.hypot(T.x-m.x,T.y-m.y);if(d>70){const go=Math.min(d-50,220);m.dash={vx:ux*go/.14,vy:uy*go/.14,t:.14,hit:new Set(),dm:0}}setTimeout(()=>{if(T.hp>0&&!T.dead&&Math.hypot(T.x-m.x,T.y-m.y)<110)hurt(T,dm,m);fx(s.fx,T.x,T.y-24,1.2,{d:.3})},d>70?150:0)}
+  else{const tx=m.x+ux*60,ty=m.y+uy*60;for(const e of EN)if(!e.dead&&e.hp>0&&Math.hypot(e.x-tx,e.y-ty)<70)hurt(e,dm,m);fx(s.fx,tx,ty-24,1.2,{d:.3})}snd(300,.05,'square',.03,-80)}
+ else if(s.k==='shot'){PRJ.push({x:m.x,y:m.y-26,vx:ux*620,vy:uy*620,t:0,life:R/620,dm,fx:s.fx,src:m});snd(520,.08,'sawtooth',.025,-200)}
+ else if(s.k==='strike'){let tx,ty;if(T){tx=T.x;ty=T.y}else{const l=aim?Math.min(1,Math.hypot(aim.x,aim.y)/60):.6;tx=m.x+ux*R*l;ty=m.y+uy*R*l}fx(s.fx,tx,ty-30,s.big?1.9:1.4,{d:.55});setTimeout(()=>{for(const e of EN)if(!e.dead&&e.hp>0&&Math.hypot(e.x-tx,e.y-ty)<(s.big?120:85))hurt(e,dm,{x:tx,y:ty})},140);snd(140,.25,'sawtooth',.05,300)}
  else if(s.k==='aoe'){fx(s.fx,m.x,m.y-30,s.big?2.2:1.8,{d:.6});for(const e of EN)if(!e.dead&&e.hp>0&&Math.hypot(e.x-m.x,e.y-m.y)<s.r)hurt(e,dm,m);snd(90,.3,'sawtooth',.06,200)}
- else if(s.k==='dash'){m.dash={vx:D[0]*900,vy:D[1]*900,t:.2,hit:new Set(),dm};if(T){const a=Math.atan2(T.y-m.y,T.x-m.x);m.dash.vx=Math.cos(a)*900;m.dash.vy=Math.sin(a)*900}fx('fx_dust',m.x,m.y,1,{d:.4,ow:1});snd(400,.12,'triangle',.04,-200)}
+ else if(s.k==='dash'){m.dash={vx:ux*1100,vy:uy*1100,t:.22,hit:new Set(),dm};fx('fx_dust',m.x,m.y,1,{d:.4,ow:1});snd(400,.12,'triangle',.04,-200)}
  return true}
 
 /* --- 조종 바꾸기 --- */
