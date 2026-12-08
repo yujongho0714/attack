@@ -8,12 +8,12 @@ const SWORD={f:[0,150,15],s:[0,205,55],b:[0,175,10]};
 const GUN={f:[0,20,20],s:[0,90,90],b:[0,0,0]};
 const CARRY={sword:{f:30,s:60,b:-30},gun:{f:0,s:0,b:0}};
 function curve(p){if(p<.38)return[0,p/.38];if(p<.62)return[1,(p-.38)/.24];return[2,(p-.62)/.38]}
-function armAngle(w,dir,p){const A=(w==='gun'?GUN:SWORD)[dir],[ph,a]=curve(p),e=t=>1-Math.pow(1-t,3);
+function armAngle(w,dir,p){const A2=(w==='gun'?GUN:SWORD)[dir];if(w!=='gun')return p<.45?A2[1]:A2[2];return p<.25?(A2[1]+A2[0])/2:A2[1];const A=(w==='gun'?GUN:SWORD)[dir],[ph,a]=curve(p),e=t=>1-Math.pow(1-t,3);
   if(w==='gun'){if(ph===0)return lerp(A[0],A[1],e(a));if(ph===1)return A[1]+(a<.3?-12:0);return lerp(A[1],A[0],a)}
   if(ph===0)return lerp(A[0],A[1],e(a));if(ph===1)return lerp(A[1],A[2],e(a));return lerp(A[2],A[0],a)}
 function pose(dir,walk,t,atk,w){
   const ph=t*Math.PI*2*1.7,s=walk?Math.sin(ph):0,bob=walk?-Math.round(Math.abs(Math.sin(ph))):0;
-  const P={},set=(k,dx,dy,r)=>P[k]={dx,dy,r:r||0};const lean=atk!=null&&w==='sword'&&atk>.38&&atk<.75?1:0;
+  const P={},set=(k,dx,dy,r)=>P[k]={dx,dy,r:r||0};const lean=atk!=null&&w==='sword'&&atk>=.45?1:0;
   if(dir==='f'){set('f_legR',0,-Math.round(Math.max(0,s)*2));set('f_legL',0,-Math.round(Math.max(0,-s)*2));
     set('f_torso',0,bob+lean);set('f_head',0,bob+lean);set('f_armL',0,bob+lean,-s*14);set('f_armR',0,bob+lean,atk!=null?armAngle(w,'f',atk):s*14);P.w='f_armR'}
   if(dir==='s'){set('s_legF',-Math.round(s*2),-Math.round(Math.max(0,s)));set('s_legB',Math.round(s*2),-Math.round(Math.max(0,-s)));
@@ -37,10 +37,17 @@ RIG.render=function(g,ch,dir,walk,t,atk,w){const rig=RIG.R[ch],im=RIG.IMG[ch];if
   for(const k of ORDER[dir]){if(armUp&&k===P.w)continue;drawPart(g,rig,im,k,P[k]);if(dir==='f'&&!armUp&&k==='f_head')H=drawWeapon(g,rig,P,dir,atk,w)}
   if(armUp){drawPart(g,rig,im,P.w,P[P.w]);H=drawWeapon(g,rig,P,dir,atk,w)}
   if(dir==='s')H=drawWeapon(g,rig,P,dir,atk,w);return H};
-RIG.load=async function(base,chars){for(const c of chars){RIG.IMG[c]=await load(base+'test/rig_'+c+'.png');RIG.R[c]=await fetch(base+'test/rig_'+c+'.json').then(r=>r.json())}
+RIG.load=async function(base,chars){for(const c of chars){RIG.IMG[c]=await load(base+'test/rig_'+c+'.png');RIG.IMG['sheet_'+c]=await load(base+'test/'+c+'.png');RIG.R[c]=await fetch(base+'test/rig_'+c+'.json').then(r=>r.json())}
   RIG.IMG.w_sword=await load(base+'test/w_sword.png');RIG.IMG.w_gun=await load(base+'test/w_gun.png')};
 // 방향·좌우뒤집기 포함해서 NW×NH 캔버스에 그리기. 발밑 = (NW/2, 82+10)
+const WSEQ=[1,0,1,2],CARRYA={sword:{f:210,s:240,b:150},gun:{f:-90,s:-90,b:-90}};
+function sheetFrame(g,ch,dir,walk,t,w){const rig=RIG.R[ch],im=RIG.IMG['sheet_'+ch];if(!rig||!im)return null;
+  const col=walk?WSEQ[Math.floor(t/RIG.STEP)%4]:1,row='fsb'.indexOf(dir),[dx,dy]=rig.shift[dir][col],h=rig.hands[dir][col];
+  const draww=()=>{if(!h)return;const W=RIG.IMG['w_'+w];if(!W)return;g.save();g.translate(Math.round(h[0]+dx),Math.round(h[1]+dy));
+    g.rotate(CARRYA[w][dir]*D2R);if(w==='gun')g.drawImage(W,-(W.width-4),-(W.height-2));else g.drawImage(W,-Math.floor(W.width/2),-(W.height-3));g.restore()};
+  if(dir==='b')draww();g.drawImage(im,col*85,row*85,85,85,dx,dy,85,85);if(dir!=='b')draww();return h}
+RIG.STEP=.14;
 RIG.draw=function(g,ch,dir,flip,walk,t,atk,w){g.clearRect(0,0,RIG.NW,RIG.NH);g.save();g.imageSmoothingEnabled=false;
   if(flip){g.translate(RIG.NW,0);g.scale(-1,1)}const R=RIG.R[ch];g.translate(12,10+(R?82-R[dir+'_foot']:0));
-  const H=RIG.render(g,ch,dir,walk,t,atk,w);g.restore();return H};
+  const H=atk==null&&RIG.IMG['sheet_'+ch]?sheetFrame(g,ch,dir,walk,t,w||'sword'):RIG.render(g,ch,dir,false,0,atk,w);g.restore();return H};
 })();

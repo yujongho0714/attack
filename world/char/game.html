@@ -81,9 +81,9 @@ let last=performance.now();
 function step(dt){T+=dt;
   if(!dead){let mx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0)+joy.x,my=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0)+joy.y;
     const m=Math.hypot(mx,my);PL.moving=m>.2;
-    if(PL.moving){const sp=PL.atk!=null?40:150;mx/=Math.max(1,m);my/=Math.max(1,m);PL.x+=mx*sp*dt;PL.y+=my*sp*dt;PL.walk+=dt;
+    if(PL.moving){const sp=PL.atk!=null?110:210;mx/=Math.max(1,m);my/=Math.max(1,m);PL.x+=mx*sp*dt;PL.y+=my*sp*dt;PL.walk+=dt;
       if(PL.atk==null){if(Math.abs(mx)>Math.abs(my)){PL.dir='s';PL.flip=mx>0}else PL.dir=my<0?'b':'f'}}
-    if(PL.atk!=null){const was=PL.atk;PL.atk+=dt/(WP==='gun'?.26:.34);const hitAt=WP==='gun'?.3:.45;
+    if(PL.atk!=null){const was=PL.atk;PL.atk+=dt/(WP==='gun'?.2:.26);const hitAt=WP==='gun'?.25:.45;
       if(was<hitAt&&PL.atk>=hitAt){WP==='gun'?shoot():strike()}if(PL.atk>=1)PL.atk=null}}
   PL.x+=PL.kb.x*dt;PL.y+=PL.kb.y*dt;PL.kb.x*=Math.pow(.001,dt);PL.kb.y*=Math.pow(.001,dt);PL.inv-=dt;
   spawnT-=dt;if(spawnT<=0&&EN.length<5+Math.min(6,kills/4|0)){spawn();spawnT=rnd(.6,1.4)}
