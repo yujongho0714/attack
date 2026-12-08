@@ -30,6 +30,7 @@ button:disabled{opacity:.5}
   <button id="bLoad">모델 불러오기</button>
   <button id="bRun">전부 만들기</button>
   <button id="bStop">멈추기</button>
+  <button id="bDir">저장 폴더 고르기</button>
  </div>
  <div id="stat" style="margin-top:6px"></div>
 </div>
@@ -63,8 +64,11 @@ async function ref(n){
   const d=await new Promise(res=>{const f=new FileReader();f.onload=()=>res(f.result.split(',')[1]);f.readAsDataURL(b)});
   return refCache[n]=d;
 }
-function save(name,b64){
-  const a=document.createElement('a');a.href='data:image/png;base64,'+b64;a.download='charpart_'+name+'.png';document.body.appendChild(a);a.click();a.remove();
+let DIR=null;
+$('#bDir').onclick=async()=>{try{DIR=await showDirectoryPicker({id:'charparts',mode:'readwrite',startIn:'downloads'});log('저장 폴더: '+DIR.name,'ok')}catch(e){log('폴더 선택 취소','bad')}};
+async function save(name,b64){
+  if(DIR){try{const fh=await DIR.getFileHandle('charpart_'+name+'.png',{create:true});const w=await fh.createWritable();const bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));await w.write(bin);await w.close();log(name+' 폴더에 저장','ok')}catch(e){log('폴더 저장 실패 '+e,'bad')}}
+  else{const a=document.createElement('a');a.href='data:image/png;base64,'+b64;a.download='charpart_'+name+'.png';document.body.appendChild(a);a.click();a.remove();}
   const f=document.createElement('figure');f.innerHTML=`<img src="data:image/png;base64,${b64}"><figcaption>${name}</figcaption>`;$('#out').prepend(f);
 }
 async function gen(job){
@@ -75,7 +79,7 @@ async function gen(job){
     const j=await r.json().catch(()=>({}));
     if(r.ok){
       const p=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts||[]).find(p=>p.inlineData||p.inline_data);
-      if(p){save(job.name,(p.inlineData||p.inline_data).data);return true}
+      if(p){await save(job.name,(p.inlineData||p.inline_data).data);return true}
       log(job.name+': 그림 없음 '+JSON.stringify(j).slice(0,200),'bad');
     }else log(job.name+': '+r.status+' '+(j.error&&j.error.message||''),'bad');
     if(r.status===400||r.status===403)return false;
