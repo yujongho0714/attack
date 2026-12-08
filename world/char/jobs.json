@@ -1,14 +1,20 @@
 [
  {
-  "name": "fbase5b",
+  "name": "f_sword_front",
   "ref": "fbase",
-  "ar": "16:9",
-  "prompt": "Create an image. Pixel art sprite sheet of the SAME bald character as the attached sheet: same pixel style, same body, same proportions, same skin, same outlines, same size. EXACTLY 3 rows and EXACTLY 5 columns (15 cells total), evenly spaced, one character per cell, no extra frames. Row 1 = FRONT view (facing the viewer) in all 5 cells. Row 2 = SIDE view in all 5 cells, every frame facing LEFT (nose pointing to the left edge). Row 3 = BACK view (we see the back of the head, no face) in all 5 cells. Columns 1, 2, 3 = walking frames copied from the attached sheet (step, stand, step). Column 4 = attack wind-up: right fist raised back near the shoulder as if holding a sword handle. Column 5 = attack strike: right arm swung forward, front foot stepping forward. In the back-view row, the attack poses must also be seen from behind. Fists closed, NO weapon drawn. Bald head, no hair, no eyes. Solid green #00FF00 background. No text, no grid lines, no shadows."
+  "ar": "21:9",
+  "prompt": "Create an image. Pixel art. Draw the SAME bald character as the attached sheet (same pixel style, same body, same proportions, same skin, same outlines, same size per character). One single horizontal row of EXACTLY 5 frames, evenly spaced, no other frames. All 5 frames are the FRONT view, facing the viewer. The character holds a simple short steel sword in the right hand in every frame. Frames 1-3: walking (step, stand, step) holding the sword. Frame 4: attack wind-up, sword raised high. Frame 5: attack strike, sword swung down toward the viewer, front foot stepping forward. Bald head, no hair, no eyes. Solid green #00FF00 background. No text, no grid lines, no shadows."
  },
  {
-  "name": "mbase5b",
-  "ref": "mbase",
-  "ar": "16:9",
-  "prompt": "Create an image. Pixel art sprite sheet of the SAME bald character as the attached sheet: same pixel style, same body, same proportions, same skin, same outlines, same size. EXACTLY 3 rows and EXACTLY 5 columns (15 cells total), evenly spaced, one character per cell, no extra frames. Row 1 = FRONT view (facing the viewer) in all 5 cells. Row 2 = SIDE view in all 5 cells, every frame facing LEFT (nose pointing to the left edge). Row 3 = BACK view (we see the back of the head, no face) in all 5 cells. Columns 1, 2, 3 = walking frames copied from the attached sheet (step, stand, step). Column 4 = attack wind-up: right fist raised back near the shoulder as if holding a sword handle. Column 5 = attack strike: right arm swung forward, front foot stepping forward. In the back-view row, the attack poses must also be seen from behind. Fists closed, NO weapon drawn. Bald head, no hair, no eyes. Solid green #00FF00 background. No text, no grid lines, no shadows."
+  "name": "f_sword_side",
+  "ref": "fbase",
+  "ar": "21:9",
+  "prompt": "Create an image. Pixel art. Draw the SAME bald character as the attached sheet (same pixel style, same body, same proportions, same skin, same outlines, same size per character). One single horizontal row of EXACTLY 5 frames, evenly spaced, no other frames. All 5 frames are the SIDE view, facing LEFT (nose toward the left edge). The character holds a simple short steel sword in the right hand in every frame. Frames 1-3: walking (step, stand, step) holding the sword. Frame 4: attack wind-up, sword raised high. Frame 5: attack strike, sword swung forward to the left in a big arc, front foot stepping forward. Bald head, no hair, no eyes. Solid green #00FF00 background. No text, no grid lines, no shadows."
+ },
+ {
+  "name": "f_sword_back",
+  "ref": "fbase",
+  "ar": "21:9",
+  "prompt": "Create an image. Pixel art. Draw the SAME bald character as the attached sheet (same pixel style, same body, same proportions, same skin, same outlines, same size per character). One single horizontal row of EXACTLY 5 frames, evenly spaced, no other frames. All 5 frames are the BACK view, we see the back of the head and back, no face. The character holds a simple short steel sword in the right hand in every frame. Frames 1-3: walking (step, stand, step) holding the sword. Frame 4: attack wind-up, sword raised high. Frame 5: attack strike, sword swung forward away from the viewer, the sword ends up above and in front of the head. Bald head, no hair, no eyes. Solid green #00FF00 background. No text, no grid lines, no shadows."
  }
 ]
