@@ -1,27 +1,14 @@
 [
  {
-  "name": "f_raincoat",
-  "ref": "fgirl",
-  "prompt": "Create an image. Redraw this EXACT same character sheet: same 3 x 3 grid, same cell positions, same poses, same body, same face, same eyes, same hair, same pixel style and same outline colors. Change ONLY the outfit, as one full matching set in all 9 frames (front row, left-facing side row, back row): a cute pastel yellow hooded raincoat with big buttons, a short white pleated skirt, yellow rain boots, and a small yellow bucket hat. Hats sit on top of the same hair. Keep everything else identical. Solid green #00FF00 background. No text, no shadows."
+  "name": "fbase5",
+  "ref": "fbase",
+  "ar": "16:9",
+  "prompt": "Create an image. Pixel art sprite sheet. Use this EXACT character sheet: keep the same pixel style, same body, same proportions, same colors and same outlines. Make a sheet with 3 rows and 5 columns, all cells the same size, the character the same size as in the attached sheet. Row 1: front view. Row 2: left side view (all frames facing LEFT). Row 3: back view. Columns 1-3: the same 3 walking frames as the attached sheet (step, stand, step). Column 4: attack wind-up, the right hand pulled back and up as if holding a sword handle, body slightly turned. Column 5: attack strike, the right arm swung strongly forward and down, front foot stepping forward. Hands are closed fists as if gripping a handle, but NO weapon is drawn. Same bald head, no hair, no eyes. Solid green #00FF00 background. No text, no grid lines, no shadows."
  },
  {
-  "name": "f_sailor",
-  "ref": "fgirl",
-  "prompt": "Create an image. Redraw this EXACT same character sheet: same 3 x 3 grid, same cell positions, same poses, same body, same face, same eyes, same hair, same pixel style and same outline colors. Change ONLY the outfit, as one full matching set in all 9 frames (front row, left-facing side row, back row): a navy and white sailor-style school uniform with a red ribbon tie, navy pleated skirt, white knee socks, brown loafers, and a navy beret. Hats sit on top of the same hair. Keep everything else identical. Solid green #00FF00 background. No text, no shadows."
- },
- {
-  "name": "f_witch",
-  "ref": "fgirl",
-  "prompt": "Create an image. Redraw this EXACT same character sheet: same 3 x 3 grid, same cell positions, same poses, same body, same face, same eyes, same hair, same pixel style and same outline colors. Change ONLY the outfit, as one full matching set in all 9 frames (front row, left-facing side row, back row): a cute purple little witch outfit with a short cape, star-patterned skirt, striped stockings, pointed boots, and a big purple witch hat. Hats sit on top of the same hair. Keep everything else identical. Solid green #00FF00 background. No text, no shadows."
- },
- {
-  "name": "m_hoodie_cap",
-  "ref": "mboy",
-  "prompt": "Create an image. Redraw this EXACT same character sheet: same 3 x 3 grid, same cell positions, same poses, same body, same face, same eyes, same hair, same pixel style and same outline colors. Change ONLY the outfit, as one full matching set in all 9 frames (front row, left-facing side row, back row): an oversized mint hoodie, beige cargo shorts, white high-top sneakers, and a backwards black baseball cap. Hats sit on top of the same hair. Keep everything else identical. Solid green #00FF00 background. No text, no shadows."
- },
- {
-  "name": "m_knight",
-  "ref": "mboy",
-  "prompt": "Create an image. Redraw this EXACT same character sheet: same 3 x 3 grid, same cell positions, same poses, same body, same face, same eyes, same hair, same pixel style and same outline colors. Change ONLY the outfit, as one full matching set in all 9 frames (front row, left-facing side row, back row): a cute light knight outfit: silver chest plate over a blue tunic, brown belt, dark pants, iron boots, and a small silver helmet with a blue plume. Hats sit on top of the same hair. Keep everything else identical. Solid green #00FF00 background. No text, no shadows."
+  "name": "mbase5",
+  "ref": "mbase",
+  "ar": "16:9",
+  "prompt": "Create an image. Pixel art sprite sheet. Use this EXACT character sheet: keep the same pixel style, same body, same proportions, same colors and same outlines. Make a sheet with 3 rows and 5 columns, all cells the same size, the character the same size as in the attached sheet. Row 1: front view. Row 2: left side view (all frames facing LEFT). Row 3: back view. Columns 1-3: the same 3 walking frames as the attached sheet (step, stand, step). Column 4: attack wind-up, the right hand pulled back and up as if holding a sword handle, body slightly turned. Column 5: attack strike, the right arm swung strongly forward and down, front foot stepping forward. Hands are closed fists as if gripping a handle, but NO weapon is drawn. Same bald head, no hair, no eyes. Solid green #00FF00 background. No text, no grid lines, no shadows."
  }
 ]

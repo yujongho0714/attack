@@ -69,7 +69,7 @@ function save(name,b64){
 }
 async function gen(job){
   const body={contents:[{role:'user',parts:[{inline_data:{mime_type:'image/png',data:await ref(job.ref)}},{text:job.prompt}]}],
-    generationConfig:{responseModalities:['IMAGE'],imageConfig:{aspectRatio:'1:1',imageSize:$('#size').value}}};
+    generationConfig:{responseModalities:['IMAGE'],imageConfig:{aspectRatio:job.ar||'1:1',imageSize:$('#size').value}}};
   for(let t=0;t<3;t++){
     const r=await fetch(API+$('#model').value+':generateContent',{method:'POST',headers:head(),body:JSON.stringify(body)});
     const j=await r.json().catch(()=>({}));
