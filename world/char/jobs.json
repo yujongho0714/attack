@@ -1,326 +1,122 @@
 [
  {
-  "name": "dsx_g5_00",
+  "name": "cut_ut_00",
   "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A projectile flying to the right, looping: a spinning golden lance spiral with silver wind. Row 2 (6 frames): EFFECT A impact in time order (spark, rapid growth, biggest blast, fading): a golden lance impact with spiral steel shards. Row 3 (6 frames): EFFECT B projectile flying to the right, looping: a rusty-red flaming iron jaw shockwave. Row 4 (6 frames): EFFECT B impact in time order (spark, rapid growth, biggest blast, fading): a rust-fire explosion with molten metal splashes. Pure black background everywhere else."
+  "ar": "1:1",
+  "prompt": "Create an image. A high-quality anime action-RPG ULTIMATE SKILL visual effect illustration, epic and spectacular like a mobile game 6th-job ultimate, bright glowing cel-shaded painting with crisp edges, light rays and sparkles. Pure solid BLACK (#000000) background. The object is centred, huge, filling most of the image, pointing STRAIGHT DOWN (tip at the bottom), seen from the front. No characters, no people, no creatures, no ground, no text, no letters, no numbers, no UI. Subject: a colossal blazing sun-greatsword wreathed in golden-white solar flames with flaming phoenix-like wings on the guard"
  },
  {
-  "name": "dsx_g5_01",
+  "name": "cut_ut_01",
   "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A projectile flying to the right, looping: a chrome microphone-shaped sonic star with electric notes. Row 2 (6 frames): EFFECT A impact in time order (spark, rapid growth, biggest blast, fading): a chrome sonic boom with music-note lightning. Row 3 (6 frames): EFFECT B projectile flying to the right, looping: a crimson justice fist beam with lightning. Row 4 (6 frames): EFFECT B impact in time order (spark, rapid growth, biggest blast, fading): a red-blue thunder punch crater. Pure black background everywhere else."
+  "ar": "1:1",
+  "prompt": "Create an image. A high-quality anime action-RPG ULTIMATE SKILL visual effect illustration, epic and spectacular like a mobile game 6th-job ultimate, bright glowing cel-shaded painting with crisp edges, light rays and sparkles. Pure solid BLACK (#000000) background. The object is centred, huge, filling most of the image, pointing STRAIGHT DOWN (tip at the bottom), seen from the front. No characters, no people, no creatures, no ground, no text, no letters, no numbers, no UI. Subject: a colossal holy greatsword of white-blue crystal and silver, with huge feathered angel wings spreading from the cross-guard and glowing digital runes along the blade"
  },
  {
-  "name": "dsx_g5_02",
+  "name": "cut_ut_02",
   "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A projectile flying to the right, looping: a massive grey-steel crusher claw wave. Row 2 (6 frames): EFFECT A impact in time order (spark, rapid growth, biggest blast, fading): a ground-breaking steel claw crater with rubble. Row 3 (6 frames): EFFECT B projectile flying to the right, looping: a golden trident thrust of tidal water. Row 4 (6 frames): EFFECT B impact in time order (spark, rapid growth, biggest blast, fading): a golden tidal tsunami crash. Pure black background everywhere else."
+  "ar": "1:1",
+  "prompt": "Create an image. A high-quality anime action-RPG ULTIMATE SKILL visual effect illustration, epic and spectacular like a mobile game 6th-job ultimate, bright glowing cel-shaded painting with crisp edges, light rays and sparkles. Pure solid BLACK (#000000) background. The object is centred, huge, filling most of the image, pointing STRAIGHT DOWN (tip at the bottom), seen from the front. No characters, no people, no creatures, no ground, no text, no letters, no numbers, no UI. Subject: a colossal cursed greatsword of black steel with crimson glowing cracks and tattered dark demon wings on the guard, black-red aura"
  },
  {
-  "name": "dsx_g5_03",
+  "name": "cut_ut_03",
   "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A projectile flying to the right, looping: a crimson abyss maw of dark water. Row 2 (6 frames): EFFECT A impact in time order (spark, rapid growth, biggest blast, fading): a dark red whirlpool devouring burst. Row 3 (6 frames): EFFECT B projectile flying to the right, looping: a giant spinning sword-disk of pink-gold light. Row 4 (6 frames): EFFECT B impact in time order (spark, rapid growth, biggest blast, fading): a pink-gold sword wheel burst with feathers. Pure black background everywhere else."
+  "ar": "1:1",
+  "prompt": "Create an image. A high-quality anime action-RPG ULTIMATE SKILL visual effect illustration, epic and spectacular like a mobile game 6th-job ultimate, bright glowing cel-shaded painting with crisp edges, light rays and sparkles. Pure solid BLACK (#000000) background. The object is centred, huge, filling most of the image, pointing STRAIGHT DOWN (tip at the bottom), seen from the front. No characters, no people, no creatures, no ground, no text, no letters, no numbers, no UI. Subject: a gigantic glowing crystal rose of pink light surrounded by golden thorned lances pointing down"
  },
  {
-  "name": "dsx_g5_04",
+  "name": "cut_ut_04",
   "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A projectile flying to the right, looping: a phoenix-shaped firebird of crimson and gold. Row 2 (6 frames): EFFECT A impact in time order (spark, rapid growth, biggest blast, fading): a starlight phoenix fire explosion. Row 3 (6 frames): EFFECT B projectile flying to the right, looping: a ring of glowing paper talismans with amethyst light. Row 4 (6 frames): EFFECT B impact in time order (spark, rapid growth, biggest blast, fading): an amethyst mandala barrier explosion. Pure black background everywhere else."
+  "ar": "1:1",
+  "prompt": "Create an image. A high-quality anime action-RPG ULTIMATE SKILL visual effect illustration, epic and spectacular like a mobile game 6th-job ultimate, bright glowing cel-shaded painting with crisp edges, light rays and sparkles. Pure solid BLACK (#000000) background. The object is centred, huge, filling most of the image, pointing STRAIGHT DOWN (tip at the bottom), seen from the front. No characters, no people, no creatures, no ground, no text, no letters, no numbers, no UI. Subject: a colossal black-feather blade with crackling blue lightning and raven wings on the guard"
  },
  {
-  "name": "dsx_g5_05",
+  "name": "cut_ut_05",
   "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A projectile flying to the right, looping: a cluster of black-red catastrophe cannon orbs. Row 2 (6 frames): EFFECT A impact in time order (spark, rapid growth, biggest blast, fading): a red-black web-like explosion with glitch data. Row 3 (6 frames): EFFECT B projectile flying to the right, looping: a giant golden giga-electric sphere. Row 4 (6 frames): EFFECT B impact in time order (spark, rapid growth, biggest blast, fading): a huge golden lightning storm burst. Pure black background everywhere else."
+  "ar": "1:1",
+  "prompt": "Create an image. A high-quality anime action-RPG ULTIMATE SKILL visual effect illustration, epic and spectacular like a mobile game 6th-job ultimate, bright glowing cel-shaded painting with crisp edges, light rays and sparkles. Pure solid BLACK (#000000) background. The object is centred, huge, filling most of the image, pointing STRAIGHT DOWN (tip at the bottom), seen from the front. No characters, no people, no creatures, no ground, no text, no letters, no numbers, no UI. Subject: a colossal spear that is half radiant white holy light and half black abyss, with one white angel wing and one black demon wing"
  },
  {
-  "name": "dsx_g5_06",
+  "name": "cut_ut_06",
   "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A projectile flying to the right, looping: a spiky dark-water urchin missile. Row 2 (6 frames): EFFECT A impact in time order (spark, rapid growth, biggest blast, fading): a dark ink-water spike explosion. Row 3 (6 frames): EFFECT B projectile flying to the right, looping: a swarm of crimson-eyed bats in shadow mist. Row 4 (6 frames): EFFECT B impact in time order (spark, rapid growth, biggest blast, fading): a crimson nightmare explosion with bat silhouettes of smoke. Pure black background everywhere else."
+  "ar": "1:1",
+  "prompt": "Create an image. A high-quality anime action-RPG ULTIMATE SKILL visual effect illustration, epic and spectacular like a mobile game 6th-job ultimate, bright glowing cel-shaded painting with crisp edges, light rays and sparkles. Pure solid BLACK (#000000) background. The object is centred, huge, filling most of the image, pointing STRAIGHT DOWN (tip at the bottom), seen from the front. No characters, no people, no creatures, no ground, no text, no letters, no numbers, no UI. Subject: a gigantic claw of green hellfire bound by burning black chains"
  },
  {
-  "name": "dsx_g5_07",
+  "name": "cut_ut_07",
   "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A projectile flying to the right, looping: a black-flame sun orb with red cracks. Row 2 (6 frames): EFFECT A impact in time order (spark, rapid growth, biggest blast, fading): a ruin explosion of black and orange fire. Row 3 (6 frames): EFFECT B projectile flying to the right, looping: a dark molten meteor of black fire. Row 4 (6 frames): EFFECT B impact in time order (spark, rapid growth, biggest blast, fading): a scorched black-fire crater explosion. Pure black background everywhere else."
+  "ar": "1:1",
+  "prompt": "Create an image. A high-quality anime action-RPG ULTIMATE SKILL visual effect illustration, epic and spectacular like a mobile game 6th-job ultimate, bright glowing cel-shaded painting with crisp edges, light rays and sparkles. Pure solid BLACK (#000000) background. The object is centred, huge, filling most of the image, pointing STRAIGHT DOWN (tip at the bottom), seen from the front. No characters, no people, no creatures, no ground, no text, no letters, no numbers, no UI. Subject: a colossal golden paladin knight greatsword with dragon-wing shaped guard and radiant gems, holy light rays"
  },
  {
-  "name": "dsx_g5_08",
+  "name": "cut_ut_08",
   "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A projectile flying to the right, looping: a black-crimson chaos lance beam. Row 2 (6 frames): EFFECT A impact in time order (spark, rapid growth, biggest blast, fading): a chaos explosion of crimson lightning and black shards. Row 3 (6 frames): EFFECT B projectile flying to the right, looping: a red-black chaos dragon cannon beam. Row 4 (6 frames): EFFECT B impact in time order (spark, rapid growth, biggest blast, fading): a red-black hyper explosion with metal fragments. Pure black background everywhere else."
+  "ar": "1:1",
+  "prompt": "Create an image. A high-quality anime action-RPG ULTIMATE SKILL visual effect illustration, epic and spectacular like a mobile game 6th-job ultimate, bright glowing cel-shaded painting with crisp edges, light rays and sparkles. Pure solid BLACK (#000000) background. The object is centred, huge, filling most of the image, pointing STRAIGHT DOWN (tip at the bottom), seen from the front. No characters, no people, no creatures, no ground, no text, no letters, no numbers, no UI. Subject: a crimson dragon-shaped energy comet with flaming wings diving downward"
  },
  {
-  "name": "dsx_g5_09",
+  "name": "cut_ut_09",
   "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A projectile flying to the right, looping: a crimson-gold mega dragon breath beam. Row 2 (6 frames): EFFECT A impact in time order (spark, rapid growth, biggest blast, fading): a crimson-gold mega explosion with draconic flames. Row 3 (6 frames): EFFECT B projectile flying to the right, looping: a golden positron laser from a chest cannon. Row 4 (6 frames): EFFECT B impact in time order (spark, rapid growth, biggest blast, fading): a giga golden fusion explosion. Pure black background everywhere else."
+  "ar": "1:1",
+  "prompt": "Create an image. A high-quality anime action-RPG ULTIMATE SKILL visual effect illustration, epic and spectacular like a mobile game 6th-job ultimate, bright glowing cel-shaded painting with crisp edges, light rays and sparkles. Pure solid BLACK (#000000) background. The object is centred, huge, filling most of the image, pointing STRAIGHT DOWN (tip at the bottom), seen from the front. No characters, no people, no creatures, no ground, no text, no letters, no numbers, no UI. Subject: a colossal teal digital greatsword built from glowing code blocks with hexagon light wings"
  },
  {
-  "name": "dsx_g5_10",
+  "name": "cut_ut_10",
   "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A projectile flying to the right, looping: a forest spirit wave of glowing green roots and leaves. Row 2 (6 frames): EFFECT A impact in time order (spark, rapid growth, biggest blast, fading): a colossal green life-tree burst. Row 3 (6 frames): EFFECT B projectile flying to the right, looping: a red-ice frozen wolf breath stream. Row 4 (6 frames): EFFECT B impact in time order (spark, rapid growth, biggest blast, fading): a red frost explosion with ice wolf fangs. Pure black background everywhere else."
+  "ar": "1:1",
+  "prompt": "Create an image. A high-quality anime action-RPG ULTIMATE SKILL visual effect illustration, epic and spectacular like a mobile game 6th-job ultimate, bright glowing cel-shaded painting with crisp edges, light rays and sparkles. Pure solid BLACK (#000000) background. The object is centred, huge, filling most of the image, pointing STRAIGHT DOWN (tip at the bottom), seen from the front. No characters, no people, no creatures, no ground, no text, no letters, no numbers, no UI. Subject: a colossal emerald and gold dragon-soul sword above a spinning green runic magic circle"
  },
  {
-  "name": "dsx_g5_11",
+  "name": "cut_ut_11",
   "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A projectile flying to the right, looping: a dark scythe crescent of soul fire. Row 2 (6 frames): EFFECT A impact in time order (spark, rapid growth, biggest blast, fading): a soul-reaping purple-black explosion with ghost skulls. Row 3 (6 frames): EFFECT B projectile flying to the right, looping: red-hot laser beams fired from many eyes. Row 4 (6 frames): EFFECT B impact in time order (spark, rapid growth, biggest blast, fading): an overheated crimson explosion with molten rings. Pure black background everywhere else."
+  "ar": "1:1",
+  "prompt": "Create an image. A high-quality anime action-RPG ULTIMATE SKILL visual effect illustration, epic and spectacular like a mobile game 6th-job ultimate, bright glowing cel-shaded painting with crisp edges, light rays and sparkles. Pure solid BLACK (#000000) background. The object is centred, huge, filling most of the image, pointing STRAIGHT DOWN (tip at the bottom), seen from the front. No characters, no people, no creatures, no ground, no text, no letters, no numbers, no UI. Subject: a colossal corrupted holy lance of black-purple crystal with a cracked dark halo"
  },
  {
-  "name": "dsx_g5_12",
+  "name": "cut_ut_12",
   "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A projectile flying to the right, looping: a white-gold judgment light arrow. Row 2 (6 frames): EFFECT A impact in time order (spark, rapid growth, biggest blast, fading): a holy judgment cross explosion. Row 3 (6 frames): EFFECT B projectile flying to the right, looping: a blue-white angelic light feather barrage. Row 4 (6 frames): EFFECT B impact in time order (spark, rapid growth, biggest blast, fading): a healing holy light bloom with feathers. Pure black background everywhere else."
+  "ar": "1:1",
+  "prompt": "Create an image. A high-quality anime action-RPG ULTIMATE SKILL visual effect illustration, epic and spectacular like a mobile game 6th-job ultimate, bright glowing cel-shaded painting with crisp edges, light rays and sparkles. Pure solid BLACK (#000000) background. The object is centred, huge, filling most of the image, pointing STRAIGHT DOWN (tip at the bottom), seen from the front. No characters, no people, no creatures, no ground, no text, no letters, no numbers, no UI. Subject: a colossal silver-blue cannon shaped like a roaring wolf head with frost wings, firing straight down"
  },
  {
-  "name": "dsx_g5_13",
+  "name": "cut_ut_13",
   "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A projectile flying to the right, looping: a jagged sail-fin water blade. Row 2 (6 frames): EFFECT A impact in time order (spark, rapid growth, biggest blast, fading): a geyser of water and earth erupting. Row 3 (6 frames): EFFECT B projectile flying to the right, looping: a giant ancient fire roar wave. Row 4 (6 frames): EFFECT B impact in time order (spark, rapid growth, biggest blast, fading): a primal volcanic fire explosion. Pure black background everywhere else."
+  "ar": "1:1",
+  "prompt": "Create an image. A high-quality anime action-RPG ULTIMATE SKILL visual effect illustration, epic and spectacular like a mobile game 6th-job ultimate, bright glowing cel-shaded painting with crisp edges, light rays and sparkles. Pure solid BLACK (#000000) background. The object is centred, huge, filling most of the image, pointing STRAIGHT DOWN (tip at the bottom), seen from the front. No characters, no people, no creatures, no ground, no text, no letters, no numbers, no UI. Subject: a colossal golden sword with a glowing golden clock-gear halo ring around its hilt and light trails"
  },
  {
-  "name": "dsx_g5_14",
+  "name": "cut_ut_14",
   "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A projectile flying to the right, looping: golden plasma shots in a fan. Row 2 (6 frames): EFFECT A impact in time order (spark, rapid growth, biggest blast, fading): a golden extreme-jihad explosion with hexagon shields. Row 3 (6 frames): EFFECT B projectile flying to the right, looping: a black-gold sword aura slash. Row 4 (6 frames): EFFECT B impact in time order (spark, rapid growth, biggest blast, fading): a black-gold magic circle detonation. Pure black background everywhere else."
+  "ar": "1:1",
+  "prompt": "Create an image. A high-quality anime action-RPG ULTIMATE SKILL visual effect illustration, epic and spectacular like a mobile game 6th-job ultimate, bright glowing cel-shaded painting with crisp edges, light rays and sparkles. Pure solid BLACK (#000000) background. The object is centred, huge, filling most of the image, pointing STRAIGHT DOWN (tip at the bottom), seen from the front. No characters, no people, no creatures, no ground, no text, no letters, no numbers, no UI. Subject: a colossal black-red sword with a shattered red clock-gear halo and red lightning"
  },
  {
-  "name": "dsx_g5_15",
+  "name": "cut_ut_15",
   "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A projectile flying to the right, looping: a black-steel sword slash with violet light. Row 2 (6 frames): EFFECT A impact in time order (spark, rapid growth, biggest blast, fading): a violet-black cross explosion. Row 3 (6 frames): EFFECT B projectile flying to the right, looping: a giant sun-gold axe wave. Row 4 (6 frames): EFFECT B impact in time order (spark, rapid growth, biggest blast, fading): a sunflare explosion with golden rays. Pure black background everywhere else."
+  "ar": "1:1",
+  "prompt": "Create an image. A high-quality anime action-RPG ULTIMATE SKILL visual effect illustration, epic and spectacular like a mobile game 6th-job ultimate, bright glowing cel-shaded painting with crisp edges, light rays and sparkles. Pure solid BLACK (#000000) background. The object is centred, huge, filling most of the image, pointing STRAIGHT DOWN (tip at the bottom), seen from the front. No characters, no people, no creatures, no ground, no text, no letters, no numbers, no UI. Subject: a giant crowned planet-orb with burning aurora rings and orbiting crystals"
  },
  {
-  "name": "dsx_g5_16",
+  "name": "cut_cm_speed",
   "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A projectile flying to the right, looping: a thunder-god lightning javelin. Row 2 (6 frames): EFFECT A impact in time order (spark, rapid growth, biggest blast, fading): a colossal sky lightning burst. Row 3 (6 frames): EFFECT B projectile flying to the right, looping: a black-violet death cannon orb with X symbol. Row 4 (6 frames): EFFECT B impact in time order (spark, rapid growth, biggest blast, fading): an X-shaped dark explosion. Pure black background everywhere else."
+  "ar": "1:1",
+  "prompt": "Create an image. A high-quality anime game ultimate skill VFX element, glowing, crisp cel-shaded, spectacular. full-screen radial anime speed lines bursting from the centre, white and pale violet, dramatic, black background. No characters, no text."
  },
  {
-  "name": "dsx_g5_17",
+  "name": "cut_cm_vortex",
   "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A projectile flying to the right, looping: a dark sword wave with shattered glass. Row 2 (6 frames): EFFECT A impact in time order (spark, rapid growth, biggest blast, fading): a dark crystal shatter explosion. Row 3 (6 frames): EFFECT B projectile flying to the right, looping: a dark katana quick-draw crescent. Row 4 (6 frames): EFFECT B impact in time order (spark, rapid growth, biggest blast, fading): a black-red slash storm burst. Pure black background everywhere else."
+  "ar": "1:1",
+  "prompt": "Create an image. A high-quality anime game ultimate skill VFX element, glowing, crisp cel-shaded, spectacular. a huge swirling violet-blue energy vortex portal seen from the front, spiralling into a bright centre, black background. No characters, no text."
  },
  {
-  "name": "dsx_g5_18",
+  "name": "cut_cm_ground",
   "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A projectile flying to the right, looping: an orange tiger-stripe energy claw wave. Row 2 (6 frames): EFFECT A impact in time order (spark, rapid growth, biggest blast, fading): a tiger-roar fire burst. Row 3 (6 frames): EFFECT B projectile flying to the right, looping: a jade-green dinosaur spirit charge. Row 4 (6 frames): EFFECT B impact in time order (spark, rapid growth, biggest blast, fading): a jade earth-shaking stomp explosion. Pure black background everywhere else."
+  "ar": "1:1",
+  "prompt": "Create an image. A high-quality anime game ultimate skill VFX element, glowing, crisp cel-shaded, spectacular. a ground impact explosion: a ring of shattered black rocks flying outward with a blinding white-gold light burst in the middle, seen from the front, black background. No characters, no text."
  },
  {
-  "name": "dsx_g5_19",
+  "name": "cut_cm_pillar",
   "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A projectile flying to the right, looping: a drum-ring thunder wave of blue lightning. Row 2 (6 frames): EFFECT A impact in time order (spark, rapid growth, biggest blast, fading): a thunder god storm explosion with drum rings. Row 3 (6 frames): EFFECT B projectile flying to the right, looping: a purple dark sonic scream wave. Row 4 (6 frames): EFFECT B impact in time order (spark, rapid growth, biggest blast, fading): a demonic purple shockwave with cracks. Pure black background everywhere else."
- },
- {
-  "name": "dsx_g5_20",
-  "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A projectile flying to the right, looping: a shining golden hero star. Row 2 (6 frames): EFFECT A impact in time order (spark, rapid growth, biggest blast, fading): a golden star explosion with sparkles. Row 3 (6 frames): EFFECT B projectile flying to the right, looping: a whirling ancient-wood pine needle storm. Row 4 (6 frames): EFFECT B impact in time order (spark, rapid growth, biggest blast, fading): a forest spirit explosion with green light. Pure black background everywhere else."
- },
- {
-  "name": "dsx_g5_21",
-  "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A projectile flying to the right, looping: a burning star-microphone sonic shockwave. Row 2 (6 frames): EFFECT A impact in time order (spark, rapid growth, biggest blast, fading): a red-gold sonic star burst. Row 3 (6 frames): EFFECT B projectile flying to the right, looping: a steel dragon-jaw cannon blast. Row 4 (6 frames): EFFECT B impact in time order (spark, rapid growth, biggest blast, fading): a steel spike explosion with sparks. Pure black background everywhere else."
- },
- {
-  "name": "dsx_g5_22",
-  "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A projectile flying to the right, looping: a sky-blue whirlwind ring. Row 2 (6 frames): EFFECT A impact in time order (spark, rapid growth, biggest blast, fading): a whirlwind feather explosion. Row 3 (6 frames): EFFECT B projectile flying to the right, looping: a blazing double-sword cross wave. Row 4 (6 frames): EFFECT B impact in time order (spark, rapid growth, biggest blast, fading): a fiery cross explosion. Pure black background everywhere else."
- },
- {
-  "name": "dsx_g5_23",
-  "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A projectile flying to the right, looping: a blue-white mach-speed lion fist. Row 2 (6 frames): EFFECT A impact in time order (spark, rapid growth, biggest blast, fading): a mach shockwave with blue lion-mane flare. Row 3 (6 frames): EFFECT B projectile flying to the right, looping: a dark-green mad flame fist. Row 4 (6 frames): EFFECT B impact in time order (spark, rapid growth, biggest blast, fading): a dark-green rage explosion. Pure black background everywhere else."
- },
- {
-  "name": "dsx_g5_24",
-  "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A projectile flying to the right, looping: eight dark serpent-shaped shadow strikes. Row 2 (6 frames): EFFECT A impact in time order (spark, rapid growth, biggest blast, fading): an eight-headed shadow explosion. Row 3 (6 frames): EFFECT B projectile flying to the right, looping: a twin blue-red fist combo wave. Row 4 (6 frames): EFFECT B impact in time order (spark, rapid growth, biggest blast, fading): a mixed fire-ice punch explosion. Pure black background everywhere else."
- },
- {
-  "name": "dsx_g5_25",
-  "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A projectile flying to the right, looping: a giant snowball avalanche. Row 2 (6 frames): EFFECT A impact in time order (spark, rapid growth, biggest blast, fading): a blizzard explosion with snow chunks. Row 3 (6 frames): EFFECT B projectile flying to the right, looping: a pale-blue starlight ice spear. Row 4 (6 frames): EFFECT B impact in time order (spark, rapid growth, biggest blast, fading): a polar star explosion with ice and star sparkles. Pure black background everywhere else."
- },
- {
-  "name": "dsx_g5_26",
-  "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A projectile flying to the right, looping: a hail of dark-gold gatling bullets. Row 2 (6 frames): EFFECT A impact in time order (spark, rapid growth, biggest blast, fading): a dark-gold multi-explosion barrage. Row 3 (6 frames): EFFECT B projectile flying to the right, looping: a lapis-blue fairy lightning dart. Row 4 (6 frames): EFFECT B impact in time order (spark, rapid growth, biggest blast, fading): a lapis lightning flower burst. Pure black background everywhere else."
- },
- {
-  "name": "dsx_g5_27",
-  "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A projectile flying to the right, looping: a spiralling fury drill of pink wind. Row 2 (6 frames): EFFECT A impact in time order (spark, rapid growth, biggest blast, fading): a pink fury tornado explosion. Row 3 (6 frames): EFFECT B projectile flying to the right, looping: a pair of white fox-fire spirit flames. Row 4 (6 frames): EFFECT B impact in time order (spark, rapid growth, biggest blast, fading): a white fox-fire purification explosion. Pure black background everywhere else."
- },
- {
-  "name": "dsx_g5_28",
-  "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A projectile flying to the right, looping: a crimson-white shrine talisman barrage. Row 2 (6 frames): EFFECT A impact in time order (spark, rapid growth, biggest blast, fading): a crimson torii-gate-shaped barrier burst. Row 3 (6 frames): EFFECT B projectile flying to the right, looping: a silver-blue frost fang wave. Row 4 (6 frames): EFFECT B impact in time order (spark, rapid growth, biggest blast, fading): a glacial wolf-howl explosion. Pure black background everywhere else."
- },
- {
-  "name": "dsx_g5_29",
-  "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A projectile flying to the right, looping: a white-steel tiger claw wave. Row 2 (6 frames): EFFECT A impact in time order (spark, rapid growth, biggest blast, fading): a white tiger metal crush explosion. Row 3 (6 frames): EFFECT B projectile flying to the right, looping: a tri-colour fighting aura fist. Row 4 (6 frames): EFFECT B impact in time order (spark, rapid growth, biggest blast, fading): a tri-colour impact burst. Pure black background everywhere else."
- },
- {
-  "name": "dsx_g5_30",
-  "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A projectile flying to the right, looping: a gigantic black dual cannon plasma. Row 2 (6 frames): EFFECT A impact in time order (spark, rapid growth, biggest blast, fading): an infinity-sign dark explosion. Row 3 (6 frames): EFFECT B projectile flying to the right, looping: a green zephyr wind cutter. Row 4 (6 frames): EFFECT B impact in time order (spark, rapid growth, biggest blast, fading): a wind blade storm explosion. Pure black background everywhere else."
- },
- {
-  "name": "dsx_g5_31",
-  "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A projectile flying to the right, looping: a glass-slipper crystal light star. Row 2 (6 frames): EFFECT A impact in time order (spark, rapid growth, biggest blast, fading): a midnight crystal shatter explosion with clock sparkles. Row 3 (6 frames): EFFECT B projectile flying to the right, looping: a medieval golden lance jousting beam. Row 4 (6 frames): EFFECT B impact in time order (spark, rapid growth, biggest blast, fading): a golden knight shield burst. Pure black background everywhere else."
- },
- {
-  "name": "dsx_g5_32",
-  "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A projectile flying to the right, looping: a cat-paw shaped orange punch wave. Row 2 (6 frames): EFFECT A impact in time order (spark, rapid growth, biggest blast, fading): a cute-but-strong paw print explosion with stars. Row 3 (6 frames): EFFECT B projectile flying to the right, looping: a giant pepper-breath fireball. Row 4 (6 frames): EFFECT B impact in time order (spark, rapid growth, biggest blast, fading): a blazing orange fire explosion. Pure black background everywhere else."
- },
- {
-  "name": "dsx_g5_33",
-  "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A projectile flying to the right, looping: a white albatross wing gale. Row 2 (6 frames): EFFECT A impact in time order (spark, rapid growth, biggest blast, fading): a sky gale explosion with white feathers. Row 3 (6 frames): EFFECT B projectile flying to the right, looping: a giant pepper-breath fireball. Row 4 (6 frames): EFFECT B impact in time order (spark, rapid growth, biggest blast, fading): a blazing orange fire explosion. Pure black background everywhere else."
- },
- {
-  "name": "dsx_ar_00",
-  "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A projectile flying to the right, looping: a huge orange plasma energy ball gathered overhead. Row 2 (6 frames): EFFECT A impact in time order (spark, rapid growth, biggest blast, fading): a gigantic orange plasma explosion with heat waves. Row 3 (6 frames): EFFECT B projectile flying to the right, looping: a spinning golden drill tornado dashing forward. Row 4 (6 frames): EFFECT B impact in time order (spark, rapid growth, biggest blast, fading): a drilling impact with spiral debris. Pure black background everywhere else."
- },
- {
-  "name": "dsx_ar_01",
-  "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A projectile flying to the right, looping: a freezing blue cannon shot with ice rings. Row 2 (6 frames): EFFECT A impact in time order (spark, rapid growth, biggest blast, fading): an ice crystal prison shatter. Row 3 (6 frames): EFFECT B projectile flying to the right, looping: a giant shining holy sword slash crescent. Row 4 (6 frames): EFFECT B impact in time order (spark, rapid growth, biggest blast, fading): a holy cross-shaped light explosion. Pure black background everywhere else."
- },
- {
-  "name": "dsx_ar_02",
-  "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A projectile flying to the right, looping: a straight lance beam of white-gold light. Row 2 (6 frames): EFFECT A impact in time order (spark, rapid growth, biggest blast, fading): a piercing light burst with spear shards. Row 3 (6 frames): EFFECT B projectile flying to the right, looping: rapid twin-pistol shots with muzzle flashes and shell casings. Row 4 (6 frames): EFFECT B impact in time order (spark, rapid growth, biggest blast, fading): a cluster of bullet impacts with sparks. Pure black background everywhere else."
- },
- {
-  "name": "dsx_ar_03",
-  "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A projectile flying to the right, looping: twin homing missiles with smoke trails. Row 2 (6 frames): EFFECT A impact in time order (spark, rapid growth, biggest blast, fading): a chain of missile explosions. Row 3 (6 frames): EFFECT B projectile flying to the right, looping: a volley of many small missiles. Row 4 (6 frames): EFFECT B impact in time order (spark, rapid growth, biggest blast, fading): a carpet of explosions. Pure black background everywhere else."
- },
- {
-  "name": "dsx_ar_04",
-  "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A projectile flying to the right, looping: a thick rainbow laser beam. Row 2 (6 frames): EFFECT A impact in time order (spark, rapid growth, biggest blast, fading): a rainbow energy explosion. Row 3 (6 frames): EFFECT B projectile flying to the right, looping: seven holy golden flame orbs in a ring. Row 4 (6 frames): EFFECT B impact in time order (spark, rapid growth, biggest blast, fading): seven golden fire pillars bursting. Pure black background everywhere else."
- },
- {
-  "name": "dsx_ar_05",
-  "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A projectile flying to the right, looping: a golden glowing fist beam. Row 2 (6 frames): EFFECT A impact in time order (spark, rapid growth, biggest blast, fading): a golden knuckle shockwave. Row 3 (6 frames): EFFECT B projectile flying to the right, looping: a radiant arrow of pink-white light. Row 4 (6 frames): EFFECT B impact in time order (spark, rapid growth, biggest blast, fading): a holy arrow star burst. Pure black background everywhere else."
- },
- {
-  "name": "dsx_ar_06",
-  "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A projectile flying to the right, looping: a glowing door of light opening. Row 2 (6 frames): EFFECT A impact in time order (spark, rapid growth, biggest blast, fading): a portal vortex swallowing everything. Row 3 (6 frames): EFFECT B projectile flying to the right, looping: a ring of glowing paper talismans. Row 4 (6 frames): EFFECT B impact in time order (spark, rapid growth, biggest blast, fading): a talisman mandala barrier explosion. Pure black background everywhere else."
- },
- {
-  "name": "dsx_ar_07",
-  "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A projectile flying to the right, looping: a fan of flying silver swords. Row 2 (6 frames): EFFECT A impact in time order (spark, rapid growth, biggest blast, fading): swords stabbing down in a burst of sparks. Row 3 (6 frames): EFFECT B projectile flying to the right, looping: a black-crimson triple claw slash. Row 4 (6 frames): EFFECT B impact in time order (spark, rapid growth, biggest blast, fading): a crimson cross-shaped wound burst. Pure black background everywhere else."
- },
- {
-  "name": "dsx_ar_08",
-  "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A projectile flying to the right, looping: a swarm of shadow bats. Row 2 (6 frames): EFFECT A impact in time order (spark, rapid growth, biggest blast, fading): a dark mist explosion with crimson eyes. Row 3 (6 frames): EFFECT B projectile flying to the right, looping: a ring of blue thunder drums. Row 4 (6 frames): EFFECT B impact in time order (spark, rapid growth, biggest blast, fading): a blue thunderstorm burst. Pure black background everywhere else."
- },
- {
-  "name": "dsx_ar_09",
-  "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A projectile flying to the right, looping: a crackling electric horn charge. Row 2 (6 frames): EFFECT A impact in time order (spark, rapid growth, biggest blast, fading): an electric shocker explosion. Row 3 (6 frames): EFFECT B projectile flying to the right, looping: a spiralling storm of glowing petals. Row 4 (6 frames): EFFECT B impact in time order (spark, rapid growth, biggest blast, fading): a flower burst of light. Pure black background everywhere else."
- },
- {
-  "name": "dsx_ar_10",
-  "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A projectile flying to the right, looping: green thorny vine spears. Row 2 (6 frames): EFFECT A impact in time order (spark, rapid growth, biggest blast, fading): a giant thorny bloom explosion. Row 3 (6 frames): EFFECT B projectile flying to the right, looping: a toxic purple venom orb. Row 4 (6 frames): EFFECT B impact in time order (spark, rapid growth, biggest blast, fading): a poison gas mushroom explosion. Pure black background everywhere else."
- },
- {
-  "name": "dsx_ar_11",
-  "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A projectile flying to the right, looping: a rolling wave of earth spikes. Row 2 (6 frames): EFFECT A impact in time order (spark, rapid growth, biggest blast, fading): a rock pillar eruption. Row 3 (6 frames): EFFECT B projectile flying to the right, looping: a giant burning boulder. Row 4 (6 frames): EFFECT B impact in time order (spark, rapid growth, biggest blast, fading): a rock smash explosion. Pure black background everywhere else."
- },
- {
-  "name": "dsx_ar_12",
-  "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A projectile flying to the right, looping: a crashing tidal wave. Row 2 (6 frames): EFFECT A impact in time order (spark, rapid growth, biggest blast, fading): a whirlpool splash explosion. Row 3 (6 frames): EFFECT B projectile flying to the right, looping: sharp crescent wind blades. Row 4 (6 frames): EFFECT B impact in time order (spark, rapid growth, biggest blast, fading): a tornado burst with feathers. Pure black background everywhere else."
- },
- {
-  "name": "dsx_ar_13",
-  "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A projectile flying to the right, looping: a roaring blue dragon breath stream. Row 2 (6 frames): EFFECT A impact in time order (spark, rapid growth, biggest blast, fading): a draconic flame explosion. Row 3 (6 frames): EFFECT B projectile flying to the right, looping: a falling fiery meteor. Row 4 (6 frames): EFFECT B impact in time order (spark, rapid growth, biggest blast, fading): a meteor crater explosion. Pure black background everywhere else."
- },
- {
-  "name": "dsx_ar_14",
-  "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A projectile flying to the right, looping: a swarm of glowing insect blades. Row 2 (6 frames): EFFECT A impact in time order (spark, rapid growth, biggest blast, fading): a buzzing burst of light shards. Row 3 (6 frames): EFFECT B projectile flying to the right, looping: an expanding sonic roar ring. Row 4 (6 frames): EFFECT B impact in time order (spark, rapid growth, biggest blast, fading): a sonic boom shockwave. Pure black background everywhere else."
- },
- {
-  "name": "dsx_cl_00",
-  "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A cast/projectile animation, looping: a big hexagon light shield forming in front. Row 2 (6 frames): EFFECT A effect in time order (spark, growth, peak, fading): a shield bash shockwave with taunt rings. Row 3 (6 frames): EFFECT B cast/projectile animation, looping: rising green-gold healing sparkles. Row 4 (6 frames): EFFECT B effect in time order (spark, growth, peak, fading): a revival light pillar with angel feathers. Pure black background everywhere else."
- },
- {
-  "name": "dsx_cl_01",
-  "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A cast/projectile animation, looping: a blinking afterimage dash slash. Row 2 (6 frames): EFFECT A effect in time order (spark, growth, peak, fading): an X-shaped slash burst with shadow. Row 3 (6 frames): EFFECT B cast/projectile animation, looping: a rotating buff aura ring of runes. Row 4 (6 frames): EFFECT B effect in time order (spark, growth, peak, fading): an aura blast that powers up allies. Pure black background everywhere else."
- },
- {
-  "name": "dsx_cl_02",
-  "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A cast/projectile animation, looping: a lit cartoon bomb flying in an arc. Row 2 (6 frames): EFFECT A effect in time order (spark, growth, peak, fading): a huge bomb explosion with smoke mushroom. Row 3 (6 frames): EFFECT B cast/projectile animation, looping: a summoning circle with a spirit rising. Row 4 (6 frames): EFFECT B effect in time order (spark, growth, peak, fading): a spirit burst vanishing into light. Pure black background everywhere else."
- },
- {
-  "name": "dsx_aw_00",
-  "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A looping aura animation, centred, symmetrical, empty middle where a character would stand: a looping red-orange flame aura around a body silhouette-free space (flames only, looping). Row 2 (6 frames): EFFECT A burst in time order (spark, growth, peak, fading): the awakening moment: a light pillar and fiery explosion. Row 3 (6 frames): EFFECT B looping aura animation, centred, symmetrical, empty middle where a character would stand: a looping starlight ring under the feet (stars only). Row 4 (6 frames): EFFECT B burst in time order (spark, growth, peak, fading): a star burst flash. Pure black background everywhere else."
- },
- {
-  "name": "dsx_aw_01",
-  "ref": "fxref",
-  "ar": "16:9",
-  "prompt": "Create an image. A high-quality 2D pixel-art game VFX sprite sheet on a solid pure BLACK (#000000) background, same crisp pixel-art style as the attached reference effects, but MUCH more spectacular: huge, flashy, epic ultimate-move energy, bright glowing cores, layered particles, shockwave rings, light rays, sparks. No blur, no text, no characters, no creatures, no people, no weapons held by anyone. Layout: exactly 4 rows x 6 columns of frames on a regular grid, each effect centered in its cell, nothing touching cell borders or other cells. Row 1 (6 frames): EFFECT A looping aura animation, centred, symmetrical, empty middle where a character would stand: looping wings of light aura (light wings only). Row 2 (6 frames): EFFECT A burst in time order (spark, growth, peak, fading): a wing burst flash. Row 3 (6 frames): EFFECT B looping aura animation, centred, symmetrical, empty middle where a character would stand: a looping golden halo, light wings and crown glow (light only). Row 4 (6 frames): EFFECT B burst in time order (spark, growth, peak, fading): a grand golden transcendence burst with rays. Pure black background everywhere else."
+  "ar": "1:1",
+  "prompt": "Create an image. A high-quality anime game ultimate skill VFX element, glowing, crisp cel-shaded, spectacular. a tall vertical pillar of white-gold holy light with sparkles and rings, black background. No characters, no text."
  }
 ]
