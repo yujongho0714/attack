@@ -5,8 +5,12 @@ name=sys.argv[1]
 S=np.array(Image.open(name+'.png'))
 def cellA(r): return S[r*85:(r+1)*85,85:170].copy()
 parts={};atlas=[]
+from scipy import ndimage
 def add(key,arr,mask,pivot):
     a=arr.copy();a[~mask,3]=0
+    if 'arm' in key:  # dark outline so the sleeve reads on top of the jacket
+        m=a[...,3]>0;d=ndimage.binary_dilation(m)&~m;top=np.where(m.any(1))[0].min()
+        d[:top+3]=False;a[d]=(16,18,30,255)
     ys,xs=np.where(a[...,3]>0)
     if len(ys)==0: return
     y0,y1,x0,x1=ys.min(),ys.max()+1,xs.min(),xs.max()+1

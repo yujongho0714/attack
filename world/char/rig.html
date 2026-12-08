@@ -32,7 +32,7 @@ let CH='m_comma';
 const D2R=Math.PI/180,lerp=(a,b,t)=>a+(b-a)*t,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 function atkCurve(p){ // returns {w:0..1 windup amount, s:0..1 strike}
   if(p<.38)return{a:p/.38,ph:0};if(p<.62)return{a:(p-.38)/.24,ph:1};return{a:(p-.62)/.38,ph:2}}
-const ATK={f:[0,170,-35],s:[0,205,55],b:[0,175,10]}; // rest, windup, strike angles of weapon arm
+const ATK={f:[0,150,15],s:[0,205,55],b:[0,175,10]}; // rest, windup, strike angles of weapon arm
 function armAngle(dir,p){const A=ATK[dir],c=atkCurve(p);const e=t=>1-Math.pow(1-t,3);
   if(c.ph===0)return lerp(A[0],A[1],e(c.a));if(c.ph===1)return lerp(A[1],A[2],e(c.a));return lerp(A[2],A[0],c.a)}
 function pose(dir,walk,t,atk){ // atk: null or 0..1
