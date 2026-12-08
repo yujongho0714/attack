@@ -1,0 +1,152 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>드레스업 사냥터</title>
+<style>
+html,body{margin:0;height:100%;background:#120c08;color:#f3e6c8;font-family:'Galmuri11','NeoDunggeunmo',monospace;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.bar{position:fixed;top:8px;left:8px;display:flex;gap:6px;z-index:2;flex-wrap:wrap;max-width:calc(100% - 190px)}
+.bt{background:linear-gradient(#8a5f36,#5e3d20);border:3px solid #2b1c10;color:#ffe9b0;padding:6px 10px;font:inherit;font-size:13px;box-shadow:inset 0 2px 0 #b98a55,0 2px 0 #000}
+.bt.on{background:linear-gradient(#d8a845,#8a6420);color:#fff}
+#hud{position:fixed;top:8px;right:8px;z-index:2;background:rgba(43,28,16,.85);border:3px solid #2b1c10;box-shadow:inset 0 0 0 2px #6b4a2b;padding:6px 10px;font-size:13px;min-width:150px}
+#hpb{height:10px;background:#3a1a12;border:2px solid #000;margin-top:4px}#hpf{height:100%;background:linear-gradient(#ff6a4a,#c22a1a);width:100%}
+#atk{position:fixed;right:22px;bottom:22px;width:84px;height:84px;font-size:17px;z-index:2}
+#pad{position:fixed;left:22px;bottom:22px;width:116px;height:116px;border:3px solid #2b1c10;background:rgba(43,28,16,.45);z-index:2}
+#knob{position:absolute;left:37px;top:37px;width:42px;height:42px;background:linear-gradient(#a37445,#6b4a2b);border:3px solid #2b1c10}
+#over{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6);z-index:5;flex-direction:column;gap:12px;font-size:20px}
+
+@media (max-width:600px){.bar{max-width:none;right:8px}#hud{top:auto;bottom:150px;right:8px}}
+#eq{position:fixed;left:8px;top:56px;z-index:4;display:none;background:rgba(36,24,14,.95);border:3px solid #2b1c10;box-shadow:inset 0 0 0 2px #6b4a2b;padding:8px;width:min(330px,calc(100% - 16px))}
+.eqh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:15px;color:#ffd98a}
+.row{display:flex;align-items:center;gap:6px;margin:4px 0;font-size:12px}.row .k{width:34px;color:#e9c98a}.row .n{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#1a110a;border:2px solid #000;padding:4px 6px}
+.row .bt{padding:3px 8px}
+</style></head><body>
+<canvas id="cv"></canvas>
+<div class="bar"><button class="bt" id="eqb">장비 바꾸기</button><button class="bt" id="rnd">아무거나 입기</button></div>
+<div id="eq"><div class="eqh">장비<button class="bt" id="eqx">닫기</button></div><div id="eql"></div></div>
+<div id="hud">잡은 포켓몬 <b id="kill">0</b><div id="hpb"><div id="hpf"></div></div></div>
+<div id="pad"><div id="knob"></div></div><button class="bt" id="atk">공격</button>
+<div id="over"><div>쓰러졌어요</div><button class="bt" id="again">다시 하기</button></div>
+
+<script>
+const SC=2,cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+
+const load=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=s});
+const IMG={},PK={},cl=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a);
+const MONS=['RATTATA','CATERPIE','PIDGEY','ODDISH','ZUBAT','GEODUDE','WEEDLE','MANKEY'];
+let DRS=null,MEF=null,WP='sword';const DIMG={};const PKD='../../poke/dressup/';
+const CATS=['weapon','shield','helmet','hair','armor','coat','cape','shoes'],CKO={armor:'갑옷',cape:'망토',coat:'옷',hair:'머리',helmet:'투구',shield:'방패',shoes:'신발',weapon:'무기'};
+const LORD={f:[['cape'],['shoes','armor','coat','hair','helmet','shield','weapon']],r:[['cape'],['shoes','armor','coat','hair','helmet','shield','weapon']],b:[['weapon','shield'],['shoes','armor','coat','cape','hair','helmet']]};
+const EQ={weapon:'005',hair:'001',coat:'001',shoes:'001'};
+function dimg(s){if(!DIMG[s]){const i=new Image();i.src=PKD+s;DIMG[s]=i}return DIMG[s]}const ok=i=>i&&i.complete&&i.naturalWidth>0;
+function ditem(c,id){return DRS?(DRS.cats[c]||[]).find(o=>o.id===id):null}
+async function buildMe(){const base=dimg('base.webp');const its=[];for(const c of CATS){if(!EQ[c])continue;const d=ditem(c,EQ[c]);if(d)its.push({cat:c,v:d.v,img:dimg(d.s),mask:d.e?dimg(d.e):null})}
+  const all=[base,...its.map(x=>x.img),...its.map(x=>x.mask).filter(Boolean)];await Promise.all(all.map(i=>ok(i)?0:new Promise(r=>{i.onload=i.onerror=r})));
+  const pk=DRS,bw=pk.base.box[2],bh=pk.base.box[3],F={};
+  for(const m in pk.base.v){F[m]=pk.base.v[m].map((bf,fi)=>{const c=document.createElement('canvas');c.width=pk.W;c.height=pk.H;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
+    const at=(it,cb)=>{const v=it.v[m];if(!v||!ok(it.img))return;cb(v,v[4][Math.min(fi,v[4].length-1)])};
+    const LO=LORD[m.slice(-1)]||LORD.f;const big=i=>i.cat==='cape'&&i.v[m]&&i.v[m][2]>110;
+    if(m.slice(-1)==='b')its.filter(big).forEach(i=>at(i,(v,f)=>g.drawImage(i.img,f[0],f[1],v[2],v[3],v[0],v[1],v[2],v[3])));
+    const put=cat=>its.filter(i=>i.cat===cat&&!(m.slice(-1)==='b'&&big(i))).forEach(i=>at(i,(v,f)=>g.drawImage(i.img,f[0],f[1],v[2],v[3],v[0],v[1],v[2],v[3])));LO[0].forEach(put);
+    const bc=document.createElement('canvas');bc.width=pk.W;bc.height=pk.H;const bg=bc.getContext('2d');bg.imageSmoothingEnabled=false;bg.drawImage(base,bf[0],bf[1],bw,bh,0,0,bw,bh);bg.globalCompositeOperation='destination-out';
+    its.filter(i=>i.mask&&ok(i.mask)&&i.cat!=='cape').forEach(i=>at(i,(v,f)=>bg.drawImage(i.mask,f[0],f[1],v[2],v[3],v[0],v[1],v[2],v[3])));g.drawImage(bc,0,0);
+    LO[1].forEach(put);return c})}
+  MEF=F;drawEq()}
+function drawEq(){const L=document.getElementById('eql');L.innerHTML='';for(const c of ['hair','helmet','coat','armor','cape','shoes','weapon','shield']){const list=DRS.cats[c]||[];const cur=ditem(c,EQ[c]);
+  const r=document.createElement('div');r.className='row';r.innerHTML='<span class="k">'+CKO[c]+'</span><button class="bt">&lt;</button><span class="n">'+(cur?cur.n:'없음')+'</span><button class="bt">&gt;</button>';
+  const step=k=>{let i=list.findIndex(o=>o.id===EQ[c]);i+=k;if(i<-1)i=list.length-1;if(i>=list.length)i=-1;EQ[c]=i<0?null:list[i].id;buildMe()};
+  const b=r.querySelectorAll('.bt');b[0].onclick=()=>step(-1);b[1].onclick=()=>step(1);L.appendChild(r)}}
+const PL={x:0,y:0,dir:'f',flip:false,walk:0,atk:null,hp:100,max:100,inv:0,kb:{x:0,y:0}};
+let EN=[],FX=[],NUM=[],BUL=[],kills=0,hs=0,shake=0,T=0,spawnT=0,dead=false;
+// ---------- input ----------
+const keys={};let joy={x:0,y:0};
+addEventListener('keydown',e=>{keys[e.key]=1;if(e.key===' '||e.key==='j')attack()});addEventListener('keyup',e=>keys[e.key]=0);
+function attack(){if(PL.atk==null&&!dead)PL.atk=0}
+document.getElementById('atk').onpointerdown=e=>{e.preventDefault();attack()};
+const pad=document.getElementById('pad'),knob=document.getElementById('knob');
+pad.onpointerdown=pad.onpointermove=e=>{if(e.type==='pointermove'&&!e.buttons)return;const r=pad.getBoundingClientRect();
+  let x=(e.clientX-r.left-r.width/2)/45,y=(e.clientY-r.top-r.height/2)/45;const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}joy={x,y};knob.style.left=37+x*37+'px';knob.style.top=37+y*37+'px'};
+pad.onpointerup=pad.onpointerleave=pad.onpointercancel=()=>{joy={x:0,y:0};knob.style.left='37px';knob.style.top='37px'};
+document.getElementById('eqb').onclick=()=>{const e=document.getElementById('eq');e.style.display=e.style.display==='block'?'none':'block'};document.getElementById('eqx').onclick=()=>document.getElementById('eq').style.display='none';
+document.getElementById('rnd').onclick=()=>{for(const c of CATS){const L=DRS.cats[c]||[];EQ[c]=(c==='shield'||c==='helmet'||c==='armor'||c==='cape')&&Math.random()<.5?null:L[Math.floor(Math.random()*L.length)].id}buildMe()};
+document.getElementById('again').onclick=()=>{PL.hp=PL.max;PL.x=PL.y=0;EN=[];BUL=[];kills=0;dead=false;document.getElementById('over').style.display='none'};
+function resize(){cv.width=cv.clientWidth;cv.height=cv.clientHeight}addEventListener('resize',resize);
+// ---------- pokemon ----------
+async function loadMon(k){const d=await fetch('../../poke/rz/'+k+'/'+k+'.pmd.json').then(r=>r.json());const P={a:{}};
+  for(const an of['walk','hurt','attack']){const A=d.anims[an]||d.anims.walk;const im=await load('../../poke/rz/'+k+'/'+A.f+'-Anim.png');
+    P.a[an]=Object.assign({},A,{im,rows:im?Math.round(im.height/A.h):1,tot:A.d.reduce((a,b)=>a+b,0)})}P.name=d.name;PK[k]=P}
+const DIR8=a=>{const i=Math.round(a/(Math.PI/4));return[2,1,0,7,6,5,4,3][(i+8)%8]}; // PMD: 0아래 1아래오 2오 3위오 4위 5위왼 6왼 7아래왼
+function spawn(){const k=MONS[Math.floor(Math.random()*MONS.length)];if(!PK[k])return;const a=rnd(0,Math.PI*2),d=rnd(330,460);
+  const lv=1+Math.floor(kills/6);EN.push({k,x:PL.x+Math.cos(a)*d,y:PL.y+Math.sin(a)*d,hp:30+lv*8,max:30+lv*8,sp:rnd(38,62)+lv*3,dir:0,at:rnd(0,5),hit:0,flash:0,kb:{x:0,y:0},cd:0,an:'walk',hurtT:0,dying:0})}
+function drawMon(e,sx,sy){const P=PK[e.k];if(!P)return;const A=P.a[e.hurtT>0?'hurt':'walk'];if(!A||!A.im)return;
+  let fi=0;if(e.hurtT>0)fi=0;else{let t=Math.floor(e.at*60)%A.tot;for(fi=0;fi<A.n;fi++){t-=A.d[fi];if(t<0)break}fi=Math.min(fi,A.n-1)}
+  const row=Math.min(e.dir,A.rows-1),s=2.2;ctx.save();ctx.imageSmoothingEnabled=false;
+  if(e.dying>0)ctx.globalAlpha=1-e.dying/.35;
+  ctx.drawImage(A.im,fi*A.w,row*A.h,A.w,A.h,Math.round(sx-A.w*s/2),Math.round(sy-A.h*s*.8),A.w*s,A.h*s);
+  if(e.flash>0){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=e.flash*6;ctx.drawImage(A.im,fi*A.w,row*A.h,A.w,A.h,Math.round(sx-A.w*s/2),Math.round(sy-A.h*s*.8),A.w*s,A.h*s)}
+  ctx.restore()}
+// ---------- effects (world/fx 그림) ----------
+const FXD={p_claw_swipe:12,p_crit_hit:12,p_poof:12,p_zap_hit:12,p_small_explosion:12};
+function fx(name,x,y,s,rot,flip,spd){FX.push({name,x,y,s:s||1,rot:rot||0,flip,t:0,spd:spd||.028})}
+function num(x,y,v,big){NUM.push({x,y,v,t:0,big})}
+function hitEnemy(e,dmg,fromX,fromY,crit){if(e.dying)return;e.hp-=dmg;e.flash=.16;e.hurtT=.22;const a=Math.atan2(e.y-fromY,e.x-fromX);
+  e.kb.x=Math.cos(a)*(crit?520:360);e.kb.y=Math.sin(a)*(crit?520:360);num(e.x,e.y-60,dmg,crit);
+  fx(crit?'p_crit_hit':'p_zap_hit',e.x,e.y-25,crit?1.1:.8,rnd(0,6.28));hs=Math.max(hs,crit?.11:.065);shake=Math.max(shake,crit?7:4);
+  if(e.hp<=0){e.dying=.001;kills++;document.getElementById('kill').textContent=kills;fx('p_poof',e.x,e.y-20,1.2);fx('p_small_explosion',e.x,e.y-20,.7);hs=.14;shake=9}}
+// ---------- attack ----------
+const FACE={f:[0,1],b:[0,-1],s:[-1,0]};
+function faceVec(){const v=FACE[PL.dir];return[PL.dir==='s'&&PL.flip?1:v[0],v[1]]}
+function strike(){const[fx_,fy]=faceVec();const cx=PL.x+fx_*55,cy=PL.y-30+fy*45;
+  
+  for(const e of EN){if(e.dying)continue;const dx=e.x-PL.x,dy=(e.y-25)-(PL.y-30);const d=Math.hypot(dx,dy);if(d>115)continue;
+    if((dx*fx_+dy*fy)/Math.max(1,d)<-.15&&d>40)continue;const crit=Math.random()<.2;hitEnemy(e,Math.round(rnd(14,20)*(crit?2:1)),PL.x,PL.y,crit)}}
+function shoot(){const[fx_,fy]=faceVec();const sx=PL.x+fx_*38,sy=PL.y-44+fy*20+(PL.dir==='f'?20:0);
+  BUL.push({x:sx,y:sy,vx:fx_*620,vy:fy*620,t:0});if(PL.dir!=='b')fx('p_zap_hit',sx+fx_*8,sy,.45,0,false,.018);shake=Math.max(shake,2)}
+// ---------- loop ----------
+let last=performance.now();
+function step(dt){T+=dt;
+  if(!dead){let mx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0)+joy.x,my=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0)+joy.y;
+    const m=Math.hypot(mx,my);PL.moving=m>.2;
+    if(PL.moving){const sp=PL.atk!=null?110:210;mx/=Math.max(1,m);my/=Math.max(1,m);PL.x+=mx*sp*dt;PL.y+=my*sp*dt;PL.walk+=dt;
+      if(PL.atk==null){if(Math.abs(mx)>Math.abs(my)){PL.dir='s';PL.flip=mx>0}else PL.dir=my<0?'b':'f'}}
+    if(PL.atk!=null){const was=PL.atk;PL.atk+=dt/.32;const hitAt=.5;
+      if(was<hitAt&&PL.atk>=hitAt){strike()}if(PL.atk>=1)PL.atk=null}}
+  PL.x+=PL.kb.x*dt;PL.y+=PL.kb.y*dt;PL.kb.x*=Math.pow(.001,dt);PL.kb.y*=Math.pow(.001,dt);PL.inv-=dt;
+  spawnT-=dt;if(spawnT<=0&&EN.length<5+Math.min(6,kills/4|0)){spawn();spawnT=rnd(.6,1.4)}
+  for(let i=EN.length-1;i>=0;i--){const e=EN[i];e.at+=dt;e.flash-=dt;e.hurtT-=dt;e.cd-=dt;
+    if(e.dying){e.dying+=dt;if(e.dying>.35)EN.splice(i,1);continue}
+    const dx=PL.x-e.x,dy=PL.y-e.y,d=Math.hypot(dx,dy);
+    if(e.hurtT<=0&&d>30){e.x+=dx/d*e.sp*dt;e.y+=dy/d*e.sp*dt}e.dir=DIR8(Math.atan2(dy,dx));
+    e.x+=e.kb.x*dt;e.y+=e.kb.y*dt;e.kb.x*=Math.pow(.0005,dt);e.kb.y*=Math.pow(.0005,dt);
+    for(const o of EN){if(o===e)continue;const ox=e.x-o.x,oy=e.y-o.y,od=Math.hypot(ox,oy);if(od<36&&od>0){e.x+=ox/od*(36-od)*.5;e.y+=oy/od*(36-od)*.5}}
+    if(d<40&&e.cd<=0&&PL.inv<=0&&!dead){e.cd=1;PL.inv=.6;const dmg=6+Math.floor(kills/6);PL.hp-=dmg;num(PL.x,PL.y-120,dmg,false,1);
+      PL.kb.x=dx/d*300;PL.kb.y=dy/d*300;shake=6;hs=.06;if(PL.hp<=0){PL.hp=0;dead=true;document.getElementById('over').style.display='flex'}}}
+  for(let i=BUL.length-1;i>=0;i--){const b=BUL[i];b.t+=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;let hit=false;
+    for(const e of EN){if(e.dying)continue;if(Math.hypot(e.x-b.x,(e.y-25)-b.y)<30){const crit=Math.random()<.15;hitEnemy(e,Math.round(rnd(9,13)*(crit?2:1)),b.x-b.vx,b.y-b.vy,crit);hit=true;break}}
+    if(hit||b.t>.6)BUL.splice(i,1)}
+  for(let i=FX.length-1;i>=0;i--){const f=FX[i];f.t+=dt;if(f.t/f.spd>=FXD[f.name])FX.splice(i,1)}
+  for(let i=NUM.length-1;i>=0;i--){const n=NUM[i];n.t+=dt;if(n.t>.7)NUM.splice(i,1)}
+  shake=Math.max(0,shake-dt*40);document.getElementById('hpf').style.width=(PL.hp/PL.max*100)+'%'}
+function draw(){const W=cv.width,H=cv.height;ctx.imageSmoothingEnabled=false;
+  const sx=(Math.random()-.5)*shake*2,sy=(Math.random()-.5)*shake*2;const camX=Math.round(PL.x-W/2+sx),camY=Math.round(PL.y-H/2-30+sy);
+  if(IMG.grass){ctx.save();ctx.translate(-camX,-camY);ctx.fillStyle=ctx.createPattern(IMG.grass,'repeat');ctx.fillRect(camX,camY,W,H);ctx.restore()}else{ctx.fillStyle='#4f7a3a';ctx.fillRect(0,0,W,H)}
+  const list=EN.map(e=>({y:e.y,f:()=>{shadowAt(e.x-camX,e.y-camY,.8);drawMon(e,e.x-camX,e.y-camY);if(!e.dying&&e.hp<e.max){const bx=e.x-camX-22,by=e.y-camY-78;ctx.fillStyle='#000';ctx.fillRect(bx-1,by-1,46,7);ctx.fillStyle='#d23a2a';ctx.fillRect(bx,by,44*e.hp/e.max,5)}}}));
+  list.push({y:PL.y,f:()=>drawPlayer(PL.x-camX,PL.y-camY)});list.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
+  for(const b of BUL){const im=IMG.p_zap_hit;if(!im)continue;const fw=im.width/12;ctx.drawImage(im,2*fw,0,fw,im.height,b.x-camX-14,b.y-camY-10,28,20)}
+  for(const f of FX){const im=IMG[f.name];if(!im)continue;const n=FXD[f.name],fr=Math.min(n-1,Math.floor(f.t/f.spd)),fw=im.width/n;
+    ctx.save();ctx.translate(f.x-camX,f.y-camY);ctx.rotate(f.rot);ctx.drawImage(im,fr*fw,0,fw,im.height,-fw*f.s/2,-im.height*f.s/2,fw*f.s,im.height*f.s);ctx.restore()}
+  for(const n of NUM){const a=1-n.t/.7;ctx.save();ctx.globalAlpha=Math.min(1,a*2);ctx.font=(n.big?'bold 26px':'bold 18px')+" 'Galmuri11',monospace";ctx.textAlign='center';
+    const x=n.x-camX,y=n.y-camY-n.t*50;ctx.lineWidth=4;ctx.strokeStyle='#000';ctx.strokeText(n.v,x,y);ctx.fillStyle=n.big?'#ffd23a':'#fff';ctx.fillText(n.v,x,y);ctx.restore()}}
+function shadowAt(x,y,s){const im=IMG.fx_shadow;if(!im)return;ctx.globalAlpha=.55;ctx.drawImage(im,0,0,im.width/4,im.height,x-34*s,y-10*s,68*s,22*s);ctx.globalAlpha=1}
+const DS=1.5;
+function drawPlayer(x,y){shadowAt(x,y,1);if(!MEF)return;const d=PL.dir==='f'?'f':PL.dir==='b'?'b':'r',flip=PL.dir==='s'&&!PL.flip;
+  let c;if(PL.atk!=null){const A=MEF['atk_'+d];c=A[PL.atk<.5?0:1]}else{const A=MEF['walk_'+d];c=A[PL.moving?Math.floor(PL.walk/.15)%A.length:0]}
+  ctx.save();if(PL.inv>0&&Math.floor(PL.inv*20)%2)ctx.globalAlpha=.45;ctx.translate(Math.round(x),Math.round(y));if(flip)ctx.scale(-1,1);ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(c,-DRS.foot[0]*DS,-DRS.foot[1]*DS,DRS.W*DS,DRS.H*DS);ctx.restore()}
+function loop(now){let dt=Math.min(.05,(now-last)/1000);last=now;
+  if(hs>0){hs-=dt;dt=0}  // 히트스톱: 잠깐 멈춤
+  if(dt>0)step(dt);else{shake=Math.max(0,shake-0.3)}
+  draw();requestAnimationFrame(loop)}
+(async()=>{resize();DRS=await fetch(PKD+'dress.json').then(r=>r.json());await buildMe();
+  for(const n of Object.keys(FXD))IMG[n]=await load('../fx/'+n+'.webp');IMG.grass=await load('../ow/g_grass.webp');IMG.fx_shadow=await load('../ow/fx_shadow.webp');
+  await Promise.all(MONS.map(loadMon));window.__ready=1;requestAnimationFrame(loop)})();
+</script></body></html>
