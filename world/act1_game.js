@@ -10,13 +10,13 @@ const MON={
  MAGIKARP:{n:'잉어킹',dex:129,wat:1},POLIWAG:{n:'발챙이',dex:60,wat:1}};
 const FXN=['p_claw_swipe','p_zap_hit','p_lightning_strike','p_thunderclap','p_wave_crash','p_whirlpool','p_geyser','p_tornado','p_poof','p_crit_hit','p_earth_spike','p_sunburst','p_holy_pillar','p_chest_open','p_loot_beam','p_small_explosion','p_quake','p_leaf_storm','p_spore_burst'];
 const SK={
- PIKACHU:[{n:'박치기',k:'melee',c:.55,d:1,fx:'p_claw_swipe'},{n:'전기쇼크',k:'shot',c:1.1,d:1.35,fx:'p_zap_hit',r:460},{n:'10만볼트',k:'strike',c:3.2,d:2.4,fx:'p_lightning_strike',r:440},{n:'번개',k:'aoe',c:7,d:2.2,fx:'p_thunderclap',r:160}],
- SQUIRTLE:[{n:'박치기',k:'melee',c:.55,d:1,fx:'p_claw_swipe'},{n:'물대포',k:'shot',c:1.1,d:1.35,fx:'p_geyser',r:460},{n:'거품',k:'aoe',c:3.4,d:1.7,fx:'p_whirlpool',r:130},{n:'하이드로펌프',k:'strike',c:7,d:3,fx:'p_wave_crash',r:460,big:1}],
- PIDGEY:[{n:'쪼기',k:'melee',c:.5,d:1,fx:'p_claw_swipe'},{n:'바람',k:'shot',c:1.1,d:1.3,fx:'p_tornado',r:460},{n:'날개치기',k:'dash',c:3,d:1.9,fx:'p_claw_swipe'},{n:'회오리',k:'aoe',c:7,d:2.3,fx:'p_tornado',r:160,big:1}]};
+ PIKACHU:[{n:'전기쇼크',k:'shot',c:.55,d:1.1,fx:'p_zap_hit',r:460},{n:'전광석화',k:'dash',c:2.4,d:1.6,fx:'p_zap_hit'},{n:'10만볼트',k:'beam',c:3.4,d:2.2,fx:'p_lightning_strike',r:480},{n:'번개',k:'strike',c:7,d:3.2,fx:'p_lightning_strike',r:440,big:1}],
+ SQUIRTLE:[{n:'물대포',k:'shot',c:.55,d:1.1,fx:'p_geyser',r:460},{n:'거품',k:'spread',c:2,d:1,fx:'p_whirlpool',r:380},{n:'하이드로펌프',k:'beam',c:3.6,d:2.3,fx:'p_wave_crash',r:480},{n:'파도타기',k:'aoe',c:7,d:2.6,fx:'p_wave_crash',r:200,big:1}],
+ PIDGEY:[{n:'바람일으키기',k:'shot',c:.55,d:1.1,fx:'p_tornado',r:460},{n:'전광석화',k:'dash',c:2.4,d:1.6,fx:'p_claw_swipe'},{n:'날개치기',k:'spread',c:2,d:1.1,fx:'p_claw_swipe',r:360},{n:'폭풍',k:'strike',c:7,d:3,fx:'p_tornado',r:440,big:1}]};
 const SKC=['y','b','g','r'];
 
 /* --- 상태 --- */
-const G={q:0,cnt:0,key:0,chest:{},t:0,paused:0,won:0,ctrl:-1,stam:1,boss:null,warned:{}};
+const G={q:0,cnt:0,key:0,frag:0,mini:null,chest:{},t:0,paused:0,won:0,ctrl:-1,stam:1,boss:null,warned:{}};
 const TR={x:0,y:0,dir:0,mv:0,at:0,tr:1,sx:0};
 let PARTY=[];
 const EN=[],PRJ=[],FX=[],TXT=[],DEC=[],ITEMS=[],MARKS=[],NPC=[],CHESTS=[],TRAIL=[];
@@ -52,16 +52,18 @@ const QS=[
  {t:'수풀의 야생 포켓몬을 3마리 이겨요',sub:()=>G.cnt+' / 3',tg:()=>nearestWild(EN.filter(e=>e.zone==='m'))||{x:W(GEO.grass[0][0]),y:W(GEO.grass[0][1])}},
  {t:'꼬부기로 호수를 헤엄쳐서 섬의 알을 가져와요',tg:()=>ITEMS.find(i=>i.k==='egg')},
  {t:'구구로 날아서 숲속 절벽 안 보물상자를 열어요',tg:()=>CHESTS.find(c=>c.q)},
- {t:'다리를 건너 동쪽 동굴 문을 열쇠로 열어요',tg:()=>({x:GATE.x,y:GATE.y-30})},
+ {t:'다리 건너 해변의 우두머리 깨비참을 이겨요',sub:()=>'열쇠 조각 '+G.frag+' / 3',tg:()=>G.mini},
+ {t:'동쪽 언덕의 우두머리 꼬마돌을 이겨요',sub:()=>'열쇠 조각 '+G.frag+' / 3',tg:()=>G.mini},
+ {t:'완성한 열쇠로 동쪽 동굴 문을 열어요',tg:()=>({x:GATE.x,y:GATE.y-30})},
  {t:'동굴의 롱스톤을 쓰러뜨려요',tg:()=>G.boss},
  {t:'1장 끝! 숨은 보물상자를 모두 찾아봐요',sub:()=>treasN()+' / 5',tg:()=>{let b=null,bd=1e9;const L=leader();for(const c of CHESTS)if(!c.q&&!c.open){const d=Math.hypot(c.x-L.x,c.y-L.y);if(d<bd){bd=d;b=c}}return b}}];
 const treasN=()=>CHESTS.filter(c=>!c.q&&c.open).length;
 function nearestWild(list){const L=leader();let b=null,bd=1e9;for(const e of list){if(e.hp<=0)continue;const d=Math.hypot(e.x-L.x,e.y-L.y);if(d<bd){bd=d;b=e}}return b}
 function setQ(n){G.q=n;G.cnt=0;updQ();save();snd(660,.12,'triangle',.05,220)}
-function updQ(){const Q=QS[G.q];if(!Q)return;$('quest').innerHTML='<small>할 일 '+Math.min(G.q+1,6)+' / 6</small>'+Q.t+(Q.sub?' <span class="n">'+Q.sub()+'</span>':'');$('trN').textContent=treasN()+' / 5'}
+function updQ(){const Q=QS[G.q];if(!Q)return;$('quest').innerHTML='<small>할 일 '+Math.min(G.q+1,QS.length)+' / '+QS.length+'</small>'+Q.t+(Q.sub?' <span class="n">'+Q.sub()+'</span>':'');$('trN').textContent=treasN()+' / 5'}
 
 /* --- 저장 --- */
-function save(){try{localStorage.setItem('ow-act1',JSON.stringify({q:G.q,cnt:G.cnt,key:G.key,ch:CHESTS.map(c=>c.open?1:0),eg:ITEMS.some(i=>i.k==='egg')?0:1,gate:GATE.open?1:0,won:G.won,
+function save(){try{localStorage.setItem('ow-act1',JSON.stringify({v:2,frag:G.frag,q:G.q,cnt:G.cnt,key:G.key,ch:CHESTS.map(c=>c.open?1:0),eg:ITEMS.some(i=>i.k==='egg')?0:1,gate:GATE.open?1:0,won:G.won,
  p:PARTY.map(m=>({k:m.key,lv:m.lv,exp:m.exp,hp:m.hp})),x:Math.round(TR.x),y:Math.round(TR.y)}))}catch(e){}}
 function load(){try{return JSON.parse(localStorage.getItem('ow-act1')||'null')}catch(e){return null}}
 
@@ -88,14 +90,14 @@ function setupWorld(sv){
  ZONES.push({z:'c',x:W(g.cave[0]),y:W(g.cave[1])+40,r:260,ks:['ZUBAT','GEODUDE'],lv:[8,10],n:3,cave:1});
  for(const Z of ZONES){Z.live=[];Z.cd=0}
  // 저장 불러오기
- if(sv){G.q=sv.q||0;G.cnt=sv.cnt||0;G.key=sv.key||0;G.won=sv.won||0;
+ if(sv){if(!sv.v){if(sv.q>=4)sv.q+=2;sv.frag=sv.q>=6?3:0}G.frag=sv.frag||0;G.q=sv.q||0;G.cnt=sv.cnt||0;G.key=sv.key||0;G.won=sv.won||0;
   (sv.ch||[]).forEach((v,i)=>{if(CHESTS[i]&&v)CHESTS[i].open=1});
   if(sv.eg){const i=ITEMS.findIndex(i=>i.k==='egg');if(i>=0)ITEMS.splice(i,1)}
   if(sv.gate)openGate(1);
   PARTY=(sv.p||[]).filter(p=>MON[p.k]).map(p=>{const m=mkMon(p.k,p.lv);m.exp=p.exp||0;m.hp=p.hp>0?Math.min(p.hp,m.maxhp):m.maxhp;return m});
   if(sv.x&&canStand(sv.x,sv.y,TR)){TR.x=sv.x;TR.y=sv.y}
   for(const m of PARTY){m.x=TR.x;m.y=TR.y+20}
-  if(G.q===5&&!G.won)spawnBoss()}
+  if(G.q===7&&!G.won)spawnBoss();if(G.q===4||G.q===5)spawnMini()}
 }
 function openGate(quiet){GATE.open=true;markRect(GATE.x-46,GATE.y-130,GATE.x+46,GATE.y,F_DOOR,1);if(!quiet){fx('p_holy_pillar',GATE.x,GATE.y-40,1.6,{d:.9});snd(520,.3,'triangle',.06,400)}}
 
@@ -103,6 +105,12 @@ function openGate(quiet){GATE.open=true;markRect(GATE.x-46,GATE.y-130,GATE.x+46,
 function spawnIn(Z){for(let tries=0;tries<30;tries++){const a=rnd(0,6.28),r=rnd(0,Z.r),x=Z.x+Math.cos(a)*r,y=Z.y+Math.sin(a)*r;const k=pick(Z.ks);const e={key:k,x,y,hx:x,hy:y,dir:rnd(0,8)|0,at:0,anim:'idle',an:0,zone:Z.z,Z,wat:!!MON[k].wat,lv:Math.round(rnd(Z.lv[0],Z.lv[1])),cd:rnd(.5,1.5),wt:0,hit:0,aggro:0};
   if(!canStand(x,y,e))continue;if(Z.tg&&!(fAt(x,y)&F_TG))continue;
   e.maxhp=e.hp=Math.round(16+e.lv*7);e.atk=3+e.lv*1.25;EN.push(e);Z.live.push(e);return e}}
+const MINI={4:{k:'SPEAROW',n:'깨비참',at:[170,118],hp:330,lv:8},5:{k:'GEODUDE',n:'꼬마돌',at:[156,64],hp:420,lv:10}};
+function spawnMini(){const M=MINI[G.q];if(!M||(G.mini&&G.mini.hp>0&&!G.mini.dead))return;const x=W(M.at[0]),y=W(M.at[1]);const e={key:M.k,boss:1,mini:1,nm:M.n,x,y,hx:x,hy:y,dir:0,at:0,anim:'idle',an:0,zone:'b',lv:M.lv,cd:2,wt:0,hit:0,aggro:0,sc:3,sum:1};
+ e.maxhp=e.hp=M.hp;e.atk=7+M.lv;if(!canStand(x,y,e)){const p=spotNear({x,y},e);if(p){e.x=e.hx=p.x;e.y=e.hy=p.y}}EN.push(e);G.mini=e}
+function miniDown(e){G.frag=Math.min(3,G.frag+1);fx('p_loot_beam',e.x,e.y-60,1.6,{d:.9});bigT('열쇠 조각 '+G.frag+' / 3',e.nm+' 우두머리를 이겼어요');snd(784,.25,'triangle',.06,200);G.mini=null;
+ if(G.q===4)setTimeout(()=>talk([{who:'도움말',face:FACE.tr,t:'열쇠 조각을 얻었어요! 이제 2개예요.'},{t:'동쪽 언덕 위에 더 센 우두머리 꼬마돌이 있대요. 마지막 조각을 가지고 있어요!'}],()=>{setQ(5);spawnMini()}),1800);
+ else if(G.q===5)setTimeout(()=>talk([{who:'도움말',face:FACE.tr,t:'조각 3개가 반짝이며 붙었어요. 황금 열쇠 완성!'},{t:'이제 동쪽 동굴 문을 열 수 있어요. 문 앞으로 가요!'}],()=>{G.key=1;setQ(6)}),1800)}
 function spawnBoss(){if(G.boss&&G.boss.hp>0)return;const K=GEO.cave;const e={key:'ONIX',boss:1,x:W(K[0]),y:W(K[1])+20,hx:W(K[0]),hy:W(K[1])+20,dir:0,at:0,anim:'idle',an:0,zone:'b',lv:12,cd:2,wt:0,hit:0,aggro:0,sc:3.2,ph:0,sum:0};
  e.maxhp=e.hp=760;e.atk=20;EN.push(e);G.boss=e}
 
@@ -122,7 +130,7 @@ function die(e){fx('p_poof',e.x,e.y-20,e.boss?3:1.1,{d:.5});e.dead=1;
  gainExp(e.lv*(e.boss?20:5));
  if(R0()<.28&&!e.wat)ITEMS.push({k:'berry',x:e.x,y:e.y,im:pick(['berry_r','berry_b']),t:0});
  if(G.q===1&&e.zone==='m'){G.cnt++;updQ();if(G.cnt>=3)setTimeout(qDone1,600)}
- if(e.boss)setTimeout(bossDown,700)}
+ if(e.mini)setTimeout(()=>miniDown(e),500);else if(e.boss)setTimeout(bossDown,700)}
 function faint(m){fx('p_poof',m.x,m.y-20,1.2);txt(m.x,m.y-80,MON[m.key].n+' 지쳤어요','#ffb0a0',14);m.flying=0;m.flyH=0;
  const i=PARTY.indexOf(m);if(G.ctrl===i){const nx=PARTY.findIndex(p=>p.hp>0);setCtrl(nx)}buildPortraits();
  if(PARTY.length&&!alive().length)setTimeout(allDown,900)}
@@ -131,7 +139,7 @@ function allDown(){const f=$('fade');f.style.opacity=1;setTimeout(()=>{TR.x=W(GE
 
 /* --- 스킬 쓰기 --- */
 function nearestEnemy(x,y,r){let b=null,bd=r;for(const e of EN){if(e.hp<=0||e.dead)continue;const d=Math.hypot(e.x-x,e.y-y);if(d<bd){bd=d;b=e}}return b}
-function skRange(s){return s.k==='melee'?130:s.k==='dash'?260:s.k==='aoe'?s.r:(s.r||440)}
+function skRange(s){return s.k==='melee'?130:s.k==='dash'?300:s.k==='aoe'?s.r:(s.r||440)}
 function aimTarget(m,s,aim){const R=skRange(s);if(!aim)return nearestEnemy(m.x,m.y,s.k==='aoe'?s.r+60:s.k==='melee'?300:R+80);
  const a0=Math.atan2(aim.y,aim.x);let b=null,bd=1e9;for(const e of EN){if(e.hp<=0||e.dead)continue;const dx=e.x-m.x,dy=e.y-m.y,d=Math.hypot(dx,dy);if(d>R+60)continue;let da=Math.abs(Math.atan2(dy,dx)-a0);if(da>Math.PI)da=2*Math.PI-da;if(da>.42)continue;const sc=d*(1+da*2);if(sc<bd){bd=sc;b=e}}return b}
 function useSkill(m,i,auto,aim){if(!m||m.hp<=0||m.cd[i]>0||G.paused)return false;
@@ -142,10 +150,12 @@ function useSkill(m,i,auto,aim){if(!m||m.hp<=0||m.cd[i]>0||G.paused)return false
  m.dir=dirOf(ux,uy);m.cd[i]=s.c;m.anim='attack';m.at=0;m.an=.42;const dm=m.atk*s.d*rnd(.9,1.1);
  if(s.k==='melee'){if(T){const d=Math.hypot(T.x-m.x,T.y-m.y);if(d>70){const go=Math.min(d-50,220);m.dash={vx:ux*go/.14,vy:uy*go/.14,t:.14,hit:new Set(),dm:0}}setTimeout(()=>{if(T.hp>0&&!T.dead&&Math.hypot(T.x-m.x,T.y-m.y)<110)hurt(T,dm,m);fx(s.fx,T.x,T.y-24,1.2,{d:.3})},d>70?150:0)}
   else{const tx=m.x+ux*60,ty=m.y+uy*60;for(const e of EN)if(!e.dead&&e.hp>0&&Math.hypot(e.x-tx,e.y-ty)<70)hurt(e,dm,m);fx(s.fx,tx,ty-24,1.2,{d:.3})}snd(300,.05,'square',.03,-80)}
- else if(s.k==='shot'){PRJ.push({x:m.x,y:m.y-26,vx:ux*620,vy:uy*620,t:0,life:R/620,dm,fx:s.fx,src:m});snd(520,.08,'sawtooth',.025,-200)}
- else if(s.k==='strike'){let tx,ty;if(T){tx=T.x;ty=T.y}else{const l=aim?Math.min(1,Math.hypot(aim.x,aim.y)/60):.6;tx=m.x+ux*R*l;ty=m.y+uy*R*l}fx(s.fx,tx,ty-30,s.big?1.9:1.4,{d:.55});setTimeout(()=>{for(const e of EN)if(!e.dead&&e.hp>0&&Math.hypot(e.x-tx,e.y-ty)<(s.big?120:85))hurt(e,dm,{x:tx,y:ty})},140);snd(140,.25,'sawtooth',.05,300)}
- else if(s.k==='aoe'){fx(s.fx,m.x,m.y-30,s.big?2.2:1.8,{d:.6});for(const e of EN)if(!e.dead&&e.hp>0&&Math.hypot(e.x-m.x,e.y-m.y)<s.r)hurt(e,dm,m);snd(90,.3,'sawtooth',.06,200)}
- else if(s.k==='dash'){m.dash={vx:ux*1100,vy:uy*1100,t:.22,hit:new Set(),dm};fx('fx_dust',m.x,m.y,1,{d:.4,ow:1});snd(400,.12,'triangle',.04,-200)}
+ else if(s.k==='shot'){PRJ.push({x:m.x,y:m.y-26,vx:ux*640,vy:uy*640,t:0,life:R/640,dm,fx:s.fx,src:m,sc:1});snd(520,.08,'sawtooth',.025,-200)}
+ else if(s.k==='spread'){for(const da of[-.28,0,.28]){const c=Math.cos(da),sn=Math.sin(da),vx=ux*c-uy*sn,vy=ux*sn+uy*c;PRJ.push({x:m.x,y:m.y-26,vx:vx*520,vy:vy*520,t:0,life:R/520,dm,fx:s.fx,src:m,sc:.85})}snd(600,.1,'triangle',.03,-200)}
+ else if(s.k==='beam'){const hit=new Set();for(let k=1;k<=8;k++){const px=m.x+ux*R*k/8,py=m.y+uy*R*k/8;setTimeout(()=>{fx(s.fx,px,py-26,1.3,{d:.4});for(const e of EN)if(!e.dead&&e.hp>0&&!hit.has(e)&&Math.hypot(e.x-px,e.y-py)<(e.boss?110:62)){hit.add(e);hurt(e,dm,m)}},k*28)}snd(160,.35,'sawtooth',.05,500)}
+ else if(s.k==='strike'){let tx,ty;if(T){tx=T.x;ty=T.y}else{const l=aim?Math.min(1,Math.hypot(aim.x,aim.y)/60):.6;tx=m.x+ux*R*l;ty=m.y+uy*R*l}fx(s.fx,tx,ty-40,s.big?2.8:1.8,{d:.6});if(s.big)fx('p_sunburst',tx,ty-20,1.6,{d:.5});setTimeout(()=>{for(const e of EN)if(!e.dead&&e.hp>0&&Math.hypot(e.x-tx,e.y-ty)<(s.big?120:85))hurt(e,dm,{x:tx,y:ty})},140);snd(140,.25,'sawtooth',.05,300)}
+ else if(s.k==='aoe'){fx(s.fx,m.x,m.y-30,s.big?3:2.2,{d:.7});for(const e of EN)if(!e.dead&&e.hp>0&&Math.hypot(e.x-m.x,e.y-m.y)<s.r)hurt(e,dm,m);snd(90,.3,'sawtooth',.06,200)}
+ else if(s.k==='dash'){m.dash={vx:ux*1100,vy:uy*1100,t:.24,hit:new Set(),dm,fx:s.fx};fx('fx_dust',m.x,m.y,1.2,{d:.4,ow:1});snd(400,.12,'triangle',.04,-200)}
  return true}
 
 /* --- 조종 바꾸기 --- */
@@ -161,7 +171,7 @@ function followers(){const L=leader(),out=[];if(L!==TR)out.push(TR);for(const m 
 function qDone1(){if(G.q!==1)return;talk([{t:'잘했어요! 이제 야생 포켓몬과 싸울 줄 아는군요.'},{t:'이 친구는 꼬부기예요. 꼬부기는 물에서 헤엄칠 수 있어요.'},{t:'호수 가운데 섬에서 알이 반짝여요. 꼬부기 얼굴을 눌러서 헤엄쳐 가 봐요!'}],()=>{addMon('SQUIRTLE',5);setQ(2);hintOn(PARTY.length-1,'눌러서 꼬부기로 바꿔요')})}
 function addMon(k,lv){const m=mkMon(k,lv);const L=leader();m.x=L.x+20;m.y=L.y+20;const p=spotNear(L,m);if(p){m.x=p.x;m.y=p.y}PARTY.push(m);fx('p_sunburst',m.x,m.y-30,1,{d:.7});buildPortraits();save()}
 function bossDown(){G.won=1;fx('p_holy_pillar',ALTAR.x,ALTAR.y-60,2,{d:1.2});bigT('1장 끝!','롱스톤을 이겼어요');snd(523,.2,'triangle',.06);setTimeout(()=>snd(659,.2,'triangle',.06),200);setTimeout(()=>snd(784,.4,'triangle',.06),400);
- setTimeout(()=>talk([{t:'대단해요! 동굴의 구슬이 다시 빛나기 시작했어요.'},{t:'세계 여기저기에 숨은 보물상자가 5개 있어요. 다 찾아볼래요?'}],()=>setQ(6)),2200);for(const m of PARTY)m.hp=m.maxhp;buildPortraits()}
+ setTimeout(()=>talk([{t:'대단해요! 동굴의 구슬이 다시 빛나기 시작했어요.'},{t:'세계 여기저기에 숨은 보물상자가 5개 있어요. 다 찾아볼래요?'}],()=>setQ(8)),2200);for(const m of PARTY)m.hp=m.maxhp;buildPortraits()}
 
 /* --- 힌트 말풍선 --- */
 let HINT=null;function hintOn(i,s){HINT={i,s,t:0};const h=$('hint');h.textContent=s;h.style.display='block';posHint()}
