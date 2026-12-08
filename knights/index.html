@@ -125,7 +125,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120914;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120915;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -2093,6 +2093,21 @@ window.kAura=function(g,u,x,y,us,ts){const L=[];const lb=u.lb|0;if(lb>=12){const
 // 각성기: 전투가 시작되면 각성한 영웅의 궁극기를 바꿔요 (다른 영웅과 같이 쓰는 기술 목록은 건드리지 않게 복사해요)
 setInterval(()=>{try{if(!B||B.__awk)return;B.__awk=1;B.units.forEach(u=>{if(u.aw&&!u.side&&u.sk)u.sk=u.sk.map(s=>s.ult&&!s.awk?Object.assign({},s,{n:'각성 '+s.n,pw:(s.pw||1)*1.3,awk:1}):s)})}catch(e){}},300);
 const _a=act;act=async function(u,sk,tg){try{if(sk&&sk.awk&&window.dsxCut){const d=window.dsxOf&&dsxOf(u,sk);if(!(d&&window.dsxCutOf&&dsxCutOf(d.id))){const t=tg&&!tg.dead?tg:(alive(1-u.side)[0]);if(t){const ty=(DEX[u.k]||[])[2]||[],h=x=>ty.some(q=>x.includes(q)),el=h(['FIRE','DRAGON'])?'fire':h(['WATER','ICE'])?'water':h(['GRASS','BUG','POISON'])?'grass':h(['ELECTRIC','STEEL'])?'thunder':h(['DARK','GHOST','PSYCHIC'])?'dark':'light';await dsxCut('cut_aw_'+el+'.webp',t.x,t.y)}}}}catch(e){}return _a.apply(this,arguments)};
+})();
+</script>
+<script>
+/* 12/9 직업 특색 효과 — 기술(첫 기술 · 궁극기 빼고)을 쓰면 직업에 맞는 그림이 같이 나와요
+   탱커: 앞에 육각 방패 · 힐러/서포터: 우리 편에 빛기둥 · 자기에게 쓰면 힘 오라 · 광역 딜러: 큰 폭발(유령·에스퍼는 소환진) · 단일 딜러: X자 베기 */
+(function(){
+const pick=(u,sk,tg)=>{const r=ROLE[u.k],ty=(DEX[u.k]||[])[2]||[];
+  if(tg&&tg!==u&&tg.side===u.side)return{id:'healer',T:[tg]};
+  if(tg===u||(!tg&&(r==='d'||r==='h')))return{id:r==='d'?'tank_shield':'support',T:[u]};
+  if(r==='d')return{id:'tank_shield',T:[u]};
+  if(r==='h')return{id:'support',T:[u]};
+  if(r==='a')return{id:ty.some(t=>/GHOST|PSYCHIC/.test(t))?'summoner':'bomber',T:null};
+  return{id:'assassin',T:null}};
+const _a=act;act=function(u,sk,tg){try{if(sk&&!sk.ult&&sk.i>0&&window.dsxPlay&&!(window.dsxOf&&dsxOf(u,sk))){const c=pick(u,sk,tg);let T=c.T;if(!T){T=tg&&!tg.dead&&tg.side!==u.side?[tg]:(typeof alive==='function'?alive(1-u.side).slice(0,1):[])}
+  if(T&&T.length)dsxPlay(u,T,{id:c.id,hue:0,sz:.8,pat:'burst'}).catch(()=>{})}}catch(e){}return _a.apply(this,arguments)};
 })();
 </script>
 </body></html>
