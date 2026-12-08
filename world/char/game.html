@@ -4,7 +4,7 @@
 <style>
 html,body{margin:0;height:100%;background:#120c08;color:#f3e6c8;font-family:'Galmuri11','NeoDunggeunmo',monospace;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 #cv{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated}
-.bar{position:fixed;top:8px;left:8px;display:flex;gap:6px;z-index:2}
+.bar{position:fixed;top:8px;left:8px;display:flex;gap:6px;z-index:2;flex-wrap:wrap;max-width:calc(100% - 190px)}
 .bt{background:linear-gradient(#8a5f36,#5e3d20);border:3px solid #2b1c10;color:#ffe9b0;padding:6px 10px;font:inherit;font-size:13px;box-shadow:inset 0 2px 0 #b98a55,0 2px 0 #000}
 .bt.on{background:linear-gradient(#d8a845,#8a6420);color:#fff}
 #hud{position:fixed;top:8px;right:8px;z-index:2;background:rgba(43,28,16,.85);border:3px solid #2b1c10;box-shadow:inset 0 0 0 2px #6b4a2b;padding:6px 10px;font-size:13px;min-width:150px}
@@ -13,6 +13,8 @@ html,body{margin:0;height:100%;background:#120c08;color:#f3e6c8;font-family:'Gal
 #pad{position:fixed;left:22px;bottom:22px;width:116px;height:116px;border:3px solid #2b1c10;background:rgba(43,28,16,.45);z-index:2}
 #knob{position:absolute;left:37px;top:37px;width:42px;height:42px;background:linear-gradient(#a37445,#6b4a2b);border:3px solid #2b1c10}
 #over{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6);z-index:5;flex-direction:column;gap:12px;font-size:20px}
+
+@media (max-width:600px){.bar{max-width:none;right:8px}#hud{top:auto;bottom:150px;right:8px}}
 </style></head><body>
 <canvas id="cv"></canvas>
 <div class="bar">
@@ -113,7 +115,7 @@ function draw(){const W=cv.width,H=cv.height;ctx.imageSmoothingEnabled=false;
     const x=n.x-camX,y=n.y-camY-n.t*50;ctx.lineWidth=4;ctx.strokeStyle='#000';ctx.strokeText(n.v,x,y);ctx.fillStyle=n.big?'#ffd23a':'#fff';ctx.fillText(n.v,x,y);ctx.restore()}}
 function shadowAt(x,y,s){const im=IMG.fx_shadow;if(!im)return;ctx.globalAlpha=.55;ctx.drawImage(im,0,0,im.width/4,im.height,x-34*s,y-10*s,68*s,22*s);ctx.globalAlpha=1}
 function drawPlayer(x,y){shadowAt(x,y,1);RIG.draw(og,CH,PL.dir,PL.flip,PL.moving,PL.walk,PL.atk,WP);
-  ctx.save();if(PL.inv>0&&Math.floor(PL.inv*20)%2)ctx.globalAlpha=.45;ctx.drawImage(off,Math.round(x-RIG.NW*SC/2),Math.round(y-92*SC),RIG.NW*SC,RIG.NH*SC);ctx.restore()}
+  ctx.save();if(PL.inv>0&&Math.floor(PL.inv*20)%2)ctx.globalAlpha=.45;ctx.drawImage(off,Math.round(x-RIG.NW*SC/2),Math.round(y-RIG.FY*SC),RIG.NW*SC,RIG.NH*SC);ctx.restore()}
 function loop(now){let dt=Math.min(.05,(now-last)/1000);last=now;
   if(hs>0){hs-=dt;dt=0}  // 히트스톱: 잠깐 멈춤
   if(dt>0)step(dt);else{shake=Math.max(0,shake-0.3)}

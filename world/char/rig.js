@@ -1,5 +1,5 @@
 // 뼈대 캐릭터 엔진: 옷 입은 그림을 조각내 뼈대로 움직이고 무기를 손에 쥐여 준다
-const RIG={R:{},IMG:{},NW:110,NH:100};
+const RIG={R:{},IMG:{},NW:170,NH:160,PX:30,PY:40};RIG.FY=RIG.PY+10+82;
 (function(){
 const D2R=Math.PI/180,lerp=(a,b,t)=>a+(b-a)*t,snap=a=>Math.round(a/7.5)*7.5;
 const load=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=s});
@@ -50,6 +50,6 @@ function sheetFrame(g,ch,dir,walk,t,w,atk){const rig=RIG.R[ch],im=RIG.IMG['sheet
   if(dir==='b')draww();g.drawImage(im,col*85,row*85,85,85,dx+L[0],dy+L[1],85,85);if(dir!=='b')draww();return h}
 RIG.STEP=.14;
 RIG.draw=function(g,ch,dir,flip,walk,t,atk,w){g.clearRect(0,0,RIG.NW,RIG.NH);g.save();g.imageSmoothingEnabled=false;
-  if(flip){g.translate(RIG.NW,0);g.scale(-1,1)}const R=RIG.R[ch];g.translate(12,10+(R?82-R[dir+'_foot']:0));
+  if(flip){g.translate(RIG.NW,0);g.scale(-1,1)}const R=RIG.R[ch];g.translate(RIG.PX+12,RIG.PY+10+(R?82-R[dir+'_foot']:0));
   const H=RIG.IMG['sheet_'+ch]?sheetFrame(g,ch,dir,walk,t,w||'sword',atk):RIG.render(g,ch,dir,false,0,atk,w);g.restore();return H};
 })();
