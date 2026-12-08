@@ -41,13 +41,15 @@ RIG.load=async function(base,chars){for(const c of chars){RIG.IMG[c]=await load(
   RIG.IMG.w_sword=await load(base+'test/w_sword.png');RIG.IMG.w_gun=await load(base+'test/w_gun.png')};
 // 방향·좌우뒤집기 포함해서 NW×NH 캔버스에 그리기. 발밑 = (NW/2, 82+10)
 const WSEQ=[1,0,1,2],CARRYA={sword:{f:210,s:240,b:150},gun:{f:-90,s:-90,b:-90}};
-function sheetFrame(g,ch,dir,walk,t,w){const rig=RIG.R[ch],im=RIG.IMG['sheet_'+ch];if(!rig||!im)return null;
-  const col=walk?WSEQ[Math.floor(t/RIG.STEP)%4]:1,row='fsb'.indexOf(dir),[dx,dy]=rig.shift[dir][col],h=rig.hands[dir][col];
-  const draww=()=>{if(!h)return;const W=RIG.IMG['w_'+w];if(!W)return;g.save();g.translate(Math.round(h[0]+dx),Math.round(h[1]+dy));
-    g.rotate(CARRYA[w][dir]*D2R);if(w==='gun')g.drawImage(W,-(W.width-4),-(W.height-2));else g.drawImage(W,-Math.floor(W.width/2),-(W.height-3));g.restore()};
-  if(dir==='b')draww();g.drawImage(im,col*85,row*85,85,85,dx,dy,85,85);if(dir!=='b')draww();return h}
+const ATKA={sword:{f:[0,180],s:[30,-110],b:[0,180]},gun:{f:[-90,-90],s:[-60,0],b:[-90,-90]}};
+function sheetFrame(g,ch,dir,walk,t,w,atk){const rig=RIG.R[ch],im=RIG.IMG['sheet_'+ch];if(!rig||!im)return null;
+  const col=atk!=null?1:walk?WSEQ[Math.floor(t/RIG.STEP)%4]:1,row='fsb'.indexOf(dir),[dx,dy]=rig.shift[dir][col],h=rig.hands[dir][col];
+  const lunge=atk!=null&&atk>=(w==='gun'?.25:.45)?1:0;const L=dir==='s'?[-2*lunge,0]:dir==='f'?[0,lunge]:[0,-lunge];
+  const draww=()=>{if(!h)return;const W=RIG.IMG['w_'+w];if(!W)return;g.save();g.translate(Math.round(h[0]+dx+L[0]),Math.round(h[1]+dy+L[1]));
+    g.rotate((atk!=null?ATKA[w][dir][lunge]:CARRYA[w][dir])*D2R);if(w==='gun')g.drawImage(W,-(W.width-4),-(W.height-2));else g.drawImage(W,-Math.floor(W.width/2),-(W.height-3));g.restore()};
+  if(dir==='b')draww();g.drawImage(im,col*85,row*85,85,85,dx+L[0],dy+L[1],85,85);if(dir!=='b')draww();return h}
 RIG.STEP=.14;
 RIG.draw=function(g,ch,dir,flip,walk,t,atk,w){g.clearRect(0,0,RIG.NW,RIG.NH);g.save();g.imageSmoothingEnabled=false;
   if(flip){g.translate(RIG.NW,0);g.scale(-1,1)}const R=RIG.R[ch];g.translate(12,10+(R?82-R[dir+'_foot']:0));
-  const H=atk==null&&RIG.IMG['sheet_'+ch]?sheetFrame(g,ch,dir,walk,t,w||'sword'):RIG.render(g,ch,dir,false,0,atk,w);g.restore();return H};
+  const H=RIG.IMG['sheet_'+ch]?sheetFrame(g,ch,dir,walk,t,w||'sword',atk):RIG.render(g,ch,dir,false,0,atk,w);g.restore();return H};
 })();
