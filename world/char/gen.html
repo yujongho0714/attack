@@ -31,6 +31,7 @@ button:disabled{opacity:.5}
   <button id="bRun">전부 만들기</button>
   <button id="bStop">멈추기</button>
   <button id="bDir">저장 폴더 고르기</button>
+  <button id="bVid">영상 만들기</button>
  </div>
  <div id="stat" style="margin-top:6px"></div>
 </div>
@@ -100,5 +101,26 @@ $('#bRun').onclick=async()=>{
   }
   $('#stat').textContent=`끝: 성공 ${done}  실패 ${fail}`;$('#bRun').disabled=false;
 };
+
+/* 12/9 영상(Veo): 작업 {name, video:1, model, prompt, first:'그림 주소', last:'그림 주소(선택)', dur:4|6|8} */
+async function imgB64(u){const im=new Image();im.crossOrigin='anonymous';im.src=u;await im.decode();const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);return c.toDataURL('image/png').split(',')[1]}
+async function vlist(){const r=await fetch(API+'models?pageSize=200',{headers:head()});const j=await r.json();return (j.models||[]).filter(m=>/veo/i.test(m.name)).map(m=>m.name.replace('models/',''))}
+async function genVid(job){
+  const inst={prompt:job.prompt};if(job.first)inst.image={bytesBase64Encoded:await imgB64(job.first),mimeType:'image/png'};if(job.last)inst.lastFrame={bytesBase64Encoded:await imgB64(job.last),mimeType:'image/png'};
+  const r=await fetch(API+'models/'+job.model+':predictLongRunning',{method:'POST',headers:head(),body:JSON.stringify({instances:[inst],parameters:{aspectRatio:job.ar||'16:9',durationSeconds:job.dur||6}})});
+  let j=await r.json().catch(()=>({}));if(!r.ok){log(job.name+': '+r.status+' '+(j.error&&j.error.message||''),'bad');return false}
+  const op=j.name;log(job.name+' 만드는 중…');
+  for(let i=0;i<120&&!stop;i++){await new Promise(z=>setTimeout(z,6000));const q=await fetch(API+op,{headers:head()});j=await q.json().catch(()=>({}));if(j.done)break}
+  if(!j.done){log(job.name+': 시간 초과','bad');return false}
+  if(j.error){log(job.name+': '+j.error.message,'bad');return false}
+  const smp=(((j.response||{}).generateVideoResponse||{}).generatedSamples||[])[0];const uri=smp&&smp.video&&smp.video.uri;if(!uri){log(job.name+': 영상 없음 '+JSON.stringify(j).slice(0,300),'bad');return false}
+  let b;try{const v=await fetch(uri,{headers:{'x-goog-api-key':$('#key').value.trim()}});b=await v.blob()}catch(e){log(job.name+': 받기 실패 '+e,'bad');return false}
+  const url=URL.createObjectURL(b);const a=document.createElement('a');a.href=url;a.download='charpart_'+job.name+'.mp4';document.body.appendChild(a);a.click();a.remove();
+  const f=document.createElement('figure');f.innerHTML=`<video src="${url}" controls loop muted style="width:100%"></video><figcaption>${job.name}</figcaption>`;$('#out').prepend(f);return true}
+$('#bVid').onclick=async()=>{let jobs;try{jobs=JSON.parse($('#jobs').value)}catch(e){log('작업 목록 JSON 오류','bad');return}
+  SS('gk',$('#key').value.trim());stop=false;done=0;fail=0;try{log('영상 모델: '+(await vlist()).join(', '))}catch(e){}
+  for(const job of jobs){if(stop)break;log(job.name+' 시작');(await genVid(job))?(done++,log(job.name+' 완료','ok')):fail++;window.__genStatus={done,fail,total:jobs.length}}
+  log('영상 끝: 성공 '+done+' 실패 '+fail)};
+
 fetch('jobs.json?'+Date.now()).then(r=>r.json()).then(j=>{if(!$('#jobs').value)$('#jobs').value=JSON.stringify(j,null,1)}).catch(()=>{});
 </script></body></html>
