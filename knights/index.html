@@ -125,7 +125,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120930;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120931;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -2349,7 +2349,7 @@ const _h=REN.hero;REN.hero=function(){const r=_h.apply(this,arguments);try{const
 <script>
 /* 12/9 전설 이상 궁극기: 화면이 어두워지고 → 큰 초상화 · 기술 이름 → 기 모으기 → 번쩍 (약 2초), 그다음 원래 카메라 · 기술 */
 const UCBG={FIRE:'fire',WATER:'water',GRASS:'grass',ELECTRIC:'electric',DRAGON:'dragon',PSYCHIC:'psychic'};
-const UCG={FIRE:'fire',WATER:'water',GRASS:'grass',BUG:'grass',ELECTRIC:'electric',DRAGON:'dragon',PSYCHIC:'psychic',FAIRY:'psychic',ICE:'ice',FIGHTING:'fighting',NORMAL:'fighting',DARK:'dark',GHOST:'dark',POISON:'poison',GROUND:'ground',ROCK:'ground',STEEL:'ground',FLYING:'ice'};
+const UCG={FIRE:'fire',WATER:'water',GRASS:'grass',BUG:'grass',ELECTRIC:'electric',DRAGON:'dragon',PSYCHIC:'psychic',FAIRY:'psychic',ICE:'ice',FIGHTING:'fighting',NORMAL:'fighting',DARK:'dark',GHOST:'dark',POISON:'poison',GROUND:'ground',ROCK:'ground',STEEL:'ground',FLYING:'flying'};
 function ucBgUrl(t){return '../zem/cut/'+(UCG[t]||'fighting')+'.webp'}
 const UCOK={},UCP={};function ucPre(t){const u=ucBgUrl(t);if(UCP[u])return UCP[u];UCOK[t]=0;return UCP[u]=new Promise(r=>{const i=new Image();i.onload=()=>{UCOK[t]=1;r()};i.onerror=()=>{UCOK[t]=-1;r()};i.src=u})}
 async function ultCine(u,sk){if(!B)return;let el=document.getElementById('ucine');const host=document.getElementById('bat')||document.body;if(!el){el=document.createElement('div');el.id='ucine';host.appendChild(el)}
