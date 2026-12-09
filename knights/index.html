@@ -125,7 +125,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120927;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120928;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -147,7 +147,14 @@ const SKS={FIRE:'explosion',WATER:'splash',ELECTRIC:'zap',GRASS:'leaf',ICE:'free
 const TFX={FIRE:['burn','70% 확률로 화상 3턴 (턴마다 체력 5% · 공격력 -15%)'],POISON:['poison','70% 확률로 중독 3턴 (턴마다 체력 3% · 3번까지 겹쳐요)'],BUG:['poison','70% 확률로 중독 3턴 (턴마다 체력 3% · 3번까지 겹쳐요)'],ELECTRIC:['para','50% 확률로 감전 2턴 (속도 -30% · 35%로 못 움직임)'],ICE:['frz','30% 확률로 빙결 (한 턴 못 움직임 · 맞으면 풀리며 피해 +30%)'],ROCK:['stun','30% 확률로 기절 (한 턴 쉼)'],GROUND:['stun','30% 확률로 기절 (한 턴 쉼)'],DARK:['blind','60% 확률로 암흑 2턴 (공격이 40% 빗나감)'],GHOST:['blind','60% 확률로 암흑 2턴 (공격이 40% 빗나감)'],PSYCHIC:['seal','60% 확률로 봉인 2턴 (기본 공격만 써요)'],FAIRY:['seal','60% 확률로 봉인 2턴 (기본 공격만 써요)'],FIGHTING:['defdn','60% 확률로 방어력 -30% 2턴'],STEEL:['defdn','60% 확률로 방어력 -30% 2턴'],WATER:['atkdn','60% 확률로 공격력 -25% 2턴'],FLYING:['atkdn','60% 확률로 공격력 -25% 2턴'],GRASS:['leech','준 피해의 30%만큼 회복']};
 const CCN={para:['감전','#ffe04a'],frz:['빙결','#9be8ff'],blind:['암흑','#b08aff'],seal:['봉인','#ff8ad0']},ccOf=u=>u.cc||(u.cc={}),spdOf=u=>u.spd*(u.cc&&u.cc.para?.7:1);
 
-let DEX={},POOL=[],GRD={},ROLE={};
+let DEX={},POOL=[],GRD={},ROLE={},GRD0={},GRDN={};
+/* 원작 분류 (전국도감 번호) */
+const PK_BOX=new Set([150,249,250,382,383,384,483,484,487,643,644,646,716,717,718,789,790,791,792,800,888,889,890,898,1007,1008,1024]);
+const PK_MYTH=new Set([151,251,385,386,489,490,491,492,494,647,648,649,719,720,721,801,802,807,808,809,893,1025]);
+const PK_SUB=new Set([144,145,146,243,244,245,377,378,379,380,381,480,481,482,485,486,488,638,639,640,641,642,645,772,773,785,786,787,788,793,794,795,796,797,798,799,803,804,805,806,891,892,894,895,896,897,905,1001,1002,1003,1004,1014,1015,1016,1017]);
+/* 이미 가진 영웅은 등급이 내려가지 않게 (처음 한 번 예전 등급을 S.gk 에 남겨 둬요) */
+function gKeep(){if(!S||!S.heroes)return;if(!S.gk){S.gk={};S.heroes.forEach(h=>[h.k,h.r].forEach(k=>{if(k&&GRD0[k]!=null&&GRDN[k]!=null&&GRD0[k]>GRDN[k])S.gk[k]=GRD0[k]}))}
+  for(const k in GRDN)GRD[k]=GRDN[k];for(const k in S.gk)if(GRDN[k]!=null)GRD[k]=Math.max(GRDN[k],S.gk[k]);try{BYG=null}catch(e){}try{DXC=null}catch(e){}}
 // 30지역: [이름, 배경, 주로 나오는 타입]
 const REG=[['시작의 숲','forest',['GRASS','BUG','NORMAL']],['바람 언덕','grass',['FLYING','NORMAL']],['달빛 호수','seaside',['WATER','FAIRY']],['바위 협곡','cave',['ROCK','GROUND']],['번개 평원','gym_elec',['ELECTRIC']],['불의 산','volcanic',['FIRE']],['눈꽃 봉우리','snow',['ICE']],['독안개 늪','swamp',['POISON','BUG']],['모래 바다','desert',['GROUND','ROCK']],['폐허 도시','ruins',['GHOST','DARK']],
 ['버섯 동굴','d_fungus',['GRASS','POISON']],['수정 광산','d_crystal',['ROCK','STEEL','FAIRY']],['격투 도장','league',['FIGHTING']],['염력 신전','gym_psychic',['PSYCHIC']],['강철 요새','s_stone',['STEEL']],['유령 바다','d_ghostsea',['GHOST','WATER']],['용암 호수','d_lava',['FIRE','DRAGON']],['얼음 궁전','ice',['ICE','WATER']],['뼈의 계곡','d_bone',['DARK','GROUND']],['황금 사막','s_dune',['GROUND','FIRE']],
@@ -157,7 +164,7 @@ const LAPN=['일반','어려움','지옥'],LAPM=[1,2.4,5.5];
 const SK='kn-save-1';let S=null;
 function fresh(){return{v:1,gold:3000,exp:1500,stone:1000,ticket:0,aws:0,mat:[0,0,0,0,0,0],pity:0,nsum:0,heroes:[],items:[],raid:{},team:[null,null,null,null,null],prog:[{},{},{}],lap:0,seen:{},day:{k:'',c:{},got:{}},opt:{auto:1,spd:1,mute:0},id:1}}
 function save(){try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}}
-function load(){try{S=JSON.parse(localStorage.getItem(SK))}catch(e){}if(!S||S.v!==1)S=fresh();const f=fresh();for(const k in f)if(S[k]==null)S[k]=f[k];while(S.prog.length<3)S.prog.push({})}
+function load(){try{S=JSON.parse(localStorage.getItem(SK))}catch(e){}if(!S||S.v!==1)S=fresh();const f=fresh();for(const k in f)if(S[k]==null)S[k]=f[k];while(S.prog.length<3)S.prog.push({});gKeep()}
 const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 // ───── 소리
 let AC=null;const AUD={};
@@ -220,7 +227,13 @@ function skills(k){if(SKC[k])return SKC[k];const rm=realMoves(k),t0=DEX[k][2][0]
   else{a.push({n:stn(0)||'치유의 파동',kind:'heal',pw:1.5,cd:3,d:'우리 편 전체를 공격력 150%만큼 회복'});a.push({n:N[2],kind:v?'one':'row',pw:v?1.8:1.1,cd:2,d:v?'한 명에게 180%':'고른 적과 같은 줄 모두에게 110%'});ult={n:stn(1)||'응원',kind:'cheer',pw:1,d:'우리 편 전체 공격력 +40% 2턴 · 공격력 100%만큼 회복'}}
   ult.n=ult.n||N[3];ult.cd=5;ult.ult=1;a.push(ult);
   const dg=/^NC_nd_/.test(k),dnm=DEX[k][1].replace(/\s*\(.*\)\s*$/,'');const hv=(hsh(k)>>>6)%3,atk=s=>['one','row','rnd','all'].includes(s.kind);a.forEach((s,i)=>{if(atk(s)){s.hits=i===0?(hv===2?2:1):s.ult?[1,5,1][hv]:[1,2,3][(hv+i)%3];if(s.hits>1)s.d+=' · <b>'+s.hits+'연타</b>';else if(s.ult)s.d+=' · <b>한 방</b>'}if(!dg&&s.ult&&atk(s)){const ty=rm?rm.a[i].t:t,L=ULTN[ty],U=ULTA[ty];if(L)s.myth=L[hsh(k)%L.length];if(U){s.ua=U[(hsh(k)>>>2)%U.length];if(MOVES[s.ua])s.n=MOVES[s.ua].n}else if(L)s.n=s.myth}{const f2=TFX[rm&&atk(s)?rm.a[i].t:t];if(s.fx&&fx&&f2&&f2!==fx&&atk(s)){s.d=s.d.replace(fx[1],f2[1]);s.fx=f2[0]}}if(s.ult&&atk(s)&&s.fx&&!s.nt)ccTax(s,[s.fx]);if(dg&&atk(s)&&i===1){s.dtp=dtpPick(k,s.t||t0);s.n=dnm+'의 '+DTPN[DTP[s.dtp][3]];s.d+=' · 디지몬 전용기'}if(dg&&atk(s)&&i!==1){s.sig=i===0?'a':s.ult?'s':'b';s.n=dnm+(i===0?'의 일격':s.ult?' 필살기':'의 비기');s.d+=' · 디지몬 전용기'}s.i=i;s.t=rm&&atk(s)&&!s.sig?rm.a[i].t:s.sig?t0:t;s.mid=rm?(atk(s)?rm.a[i].id:(rm.st[s.ult?1:0]||rm.st[0]||{}).id):null;s.mp=rm&&atk(s)?rm.a[i].p:0;if(s.dtp)s.t=t0;s.f=(s.kind==='heal'||s.kind==='cheer')?'holy_pillar':s.kind==='guard'?'sunburst':(SKF[s.t]||SKF.NORMAL)[s.ult?2:i?1:0]});return SKC[k]=a}
-function prep(){const ks=Object.keys(DEX).filter(k=>DEX[k][6].idle&&DEX[k][6].attack&&TYK[DEX[k][2][0]]);const sorted=ks.slice().sort((a,b)=>DEX[a][3].reduce((x,y)=>x+y,0)-DEX[b][3].reduce((x,y)=>x+y,0));const cut=[.30,.55,.75,.88,.96,.992,1];sorted.forEach((k,i)=>{const p=(i+1)/sorted.length;GRD[k]=cut.findIndex(c=>p<=c)});
+function prep(){const ks=Object.keys(DEX).filter(k=>DEX[k][6].idle&&DEX[k][6].attack&&TYK[DEX[k][2][0]]);const bst=k=>DEX[k][3].reduce((x,y)=>x+y,0),sorted=ks.slice().sort((a,b)=>bst(a)-bst(b));const cut=[.30,.55,.75,.88,.96,.992,1];sorted.forEach((k,i)=>{const p=(i+1)/sorted.length;GRD0[k]=cut.findIndex(c=>p<=c)});
+  /* 12/9 등급 다시 매기기: 포켓몬은 원작 분류(유일 · 신화 · 전설), 나머지 포켓몬은 능력치 순으로 일반~영웅 · 디지몬은 디지몬끼리 능력치 순 */
+  const isDg=k=>/^NC_/.test(k),PM=ks.filter(k=>!isDg(k)),DG=ks.filter(k=>isDg(k)),dx=k=>DEX[k][0];
+  PM.forEach(k=>{const d=dx(k);GRD[k]=d===493||(d===890&&bst(k)>=1000)?6:PK_BOX.has(d)||PK_MYTH.has(d)?5:PK_SUB.has(d)?4:-1});
+  const rest=PM.filter(k=>GRD[k]<0).sort((a,b)=>bst(a)-bst(b)),c4=[.34,.625,.85,1];rest.forEach((k,i)=>{const p=(i+1)/rest.length;GRD[k]=c4.findIndex(c=>p<=c)});
+  const ds=DG.slice().sort((a,b)=>bst(a)-bst(b));ds.forEach((k,i)=>{const p=(i+1)/ds.length;GRD[k]=cut.findIndex(c=>p<=c)});
+  ks.forEach(k=>{GRDN[k]=GRD[k]});
   let hsh=0;for(const k of ks){const b=DEX[k][3],at=Math.max(b[1],b[3]),df=(b[0]+b[2]+b[4])/3,ty=DEX[k][2];hsh=0;for(const ch of k)hsh=(hsh*31+ch.charCodeAt(0))>>>0;ROLE[k]=df>at*1.08?'d':(['FAIRY','GRASS','PSYCHIC','WATER','NORMAL'].includes(ty[0])&&hsh%4===0)?'h':b[5]>=at*.98?'s':'a'}
   POOL=ks}
 // ───── 카드
