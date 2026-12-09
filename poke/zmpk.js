@@ -212,5 +212,48 @@ function bigDmg(base, v){ const k = pk(v); return Math.max(1, Math.round(base * 
 function big(n){ n = Math.round(n || 0); if (n >= 1e12) return (n / 1e12).toFixed(1).replace(/\.0$/, '') + '조';
   if (n >= 1e8){ const e = n / 1e8; return (e >= 100 ? Math.round(e).toLocaleString() : e.toFixed(1).replace(/\.0$/, '')) + '억'; }
   if (n >= 1e4) return Math.round(n / 1e4).toLocaleString() + '만'; return n.toLocaleString(); }
-window.ZMPK = { art, artPre, bossFor, dmgPop, dsPre, mythAt, pw, pk, bigDmg, big, load, myth, myPre, all, movesOf, mvList, idByName, tiers, pick, fx, impact, scr, dexOf, nameOf, koOf, typesOf, TYC, ICON, TYK, get moves(){ return MV; } };
+
+/* (12/9) 결과 카드: 게임이 obOver 를 부르면 원래 GAME OVER 글씨 대신 양피지 결과 카드를 보여줘요 */
+function rcSpr(m, h, grey, face){ const A = m && m.S && m.S.idle; if (!A || !A.im) return null; const sc = h / A.h, row = A.rows >= 8 ? (face || 0) : 0, c = document.createElement('canvas');
+  c.width = Math.round(A.w * sc); c.height = Math.round(A.h * sc); c.style.cssText = 'position:static;display:block;width:' + c.width + 'px;height:' + c.height + 'px' + (grey ? ';filter:grayscale(1) brightness(.6)' : '') + (A.rows < 8 && face >= 5 && face <= 7 ? ';transform:scaleX(-1)' : '');
+  const g = c.getContext('2d'); g.imageSmoothingEnabled = false; try { g.drawImage(A.im, 0, row * A.h, A.w, A.h, 0, 0, c.width, c.height); } catch(e){} return c; }
+function rcRows(t){ return String(t || '').split(/\s*·\s*/).map(x => x.trim()).filter(Boolean).map(x => { const m = x.match(/^(.*?)\s*([\d,.]+\s*\S*)$/); return m && m[1] ? [m[1], m[2]] : /^\d+\s*등$/.test(x) ? ['순위', x] : [x, '']; }); }
+function resultCard(o){ const U = HB.replace('poke/', ''), ov = document.getElementById('ovOver'); if (!ov) return;
+  let R = document.getElementById('zmRC'); if (R) R.remove(); R = document.createElement('div'); R.id = 'zmRC'; document.body.appendChild(R);
+  if (!ov.__zmo){ ov.__zmo = new MutationObserver(() => { const r = document.getElementById('zmRC'); if (!ov.classList.contains('on')){ r && r.remove(); document.body.classList.remove('zmrcOn'); } }); ov.__zmo.observe(ov, { attributes: true, attributeFilter: ['class'] }); }
+  const st = document.getElementById('zmRCs') || document.head.appendChild(Object.assign(document.createElement('style'), { id: 'zmRCs' }));
+  st.textContent = "body.zmrcOn #ovOver>*{visibility:hidden!important}#zmRC{zoom:1!important;position:fixed;inset:0;z-index:50;background:linear-gradient(90deg,rgba(8,10,22,.55),rgba(8,10,22,.9) 52%);font-family:'Black Han Sans',sans-serif;color:#fff}#zmRC .in{position:absolute;left:50%;top:50%;width:915px;height:412px}";
+  document.body.classList.add('zmrcOn');
+  const win = o.win, mons = o.mons || [], wi = win === false ? 1 : 0, W = mons[wi], L = mons[1 - wi];
+  const rows = (o.rows || []).slice(0, 3).concat([['점수', String(o.score)]]);
+  const nm = (m, d) => (m && (m.ko || m.name)) || d;
+  R.innerHTML = `<div class="in"><div style="position:absolute;left:28px;top:16px;font-size:40px;color:${win === false ? '#9fb3d8' : '#ffd84a'};-webkit-text-stroke:2px #2a1400;text-shadow:0 4px 0 #2a1400">${o.title}</div>
+  <div style="position:absolute;left:26px;bottom:22px;width:400px;height:300px">
+    <img src="${U}zem/fx/${win === false ? 'evolve' : 'lvlup'}.webp" style="position:absolute;left:0;bottom:30px;width:270px;opacity:.85">
+    ${W ? `<div id="zmW" style="position:absolute;left:135px;bottom:44px;transform:translateX(-50%)"></div><img src="${U}poke/ui/rk_crown1.webp" style="position:absolute;left:109px;bottom:236px;width:52px">` : `<img src="${U}zem/fx/victory.webp" style="position:absolute;left:0;bottom:40px;width:270px">`}
+    ${L ? `<div id="zmL" style="position:absolute;left:315px;bottom:44px;transform:translateX(-50%)"></div><div style="position:absolute;left:208px;bottom:110px;font-size:26px;opacity:.6">VS</div>` : ''}
+    ${W ? `<div style="position:absolute;left:44px;bottom:16px;width:180px;text-align:center;padding:4px 0;background:${wi ? '#8a2420' : '#1f4fb0'};border:2px solid ${wi ? '#ff9c8c' : '#9cc4ff'};font-size:17px">${wi ? 'CPU' : '1P'} ${nm(W, '')}</div>` : ''}
+    ${L ? `<div style="position:absolute;left:246px;bottom:16px;width:140px;text-align:center;padding:4px 0;background:#3a3a44;border:2px solid #777;font-size:15px;color:#bbb">${wi ? '1P' : 'CPU'} ${nm(L, '')}</div>` : ''}
+  </div>
+  <div style="position:absolute;right:24px;top:18px;width:410px;height:376px;background:url(${U}poke/ui/panel.webp) center/100% 100%;color:#3a2410">
+    <div style="margin:22px auto 0;width:240px;text-align:center;padding:5px 0;background:linear-gradient(#c23a2e,#8c1f18);border:2px solid #ffd84a;color:#fff;font-size:22px">경기 결과</div>
+    <div style="padding:${rows.length < 4 ? 22 : 12}px 44px 0;font-size:20px">${rows.map(([a, b], i) => { const last = i === rows.length - 1; return `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 4px;border-bottom:2px dashed rgba(90,60,20,.35)"><span style="font-family:Jua;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${a}</span><span style="white-space:nowrap;font-size:${last ? 32 : 24}px;color:${last ? '#b3261e' : '#3a2410'}">${b}</span></div>`; }).join('')}</div>
+    <div style="display:flex;align-items:center;gap:8px;padding:8px 44px 0;height:52px">${o.rec ? `<img src="${U}poke/ui/rk_order.webp" style="width:48px"><span style="font-size:20px;color:#b3261e">신기록 달성!</span>` : `<span style="font-family:Jua;font-size:18px;color:#6a5030">최고 기록 ${o.best}</span>`}</div>
+    <div style="position:absolute;left:50%;bottom:20px;transform:translateX(-50%);width:190px;height:56px;background:url(${U}poke/ui/button.webp) center/100% 100%;display:flex;align-items:center;justify-content:center;font-size:22px;color:#4a2508">차서 다시</div>
+  </div></div>`;
+  const fit = () => { const k = Math.min(innerWidth / 915, innerHeight / 412); const el = R.querySelector('.in'); if (el) el.style.transform = 'translate(-50%,-50%) scale(' + k + ')'; }; fit(); addEventListener('resize', fit);
+  if (W){ const c = rcSpr(W, 230, false, wi ? 6 : 2); c && R.querySelector('#zmW').appendChild(c); }
+  if (L){ const c = rcSpr(L, 160, true, wi ? 2 : 6); c && R.querySelector('#zmL').appendChild(c); }
+  if (win !== false) try { art('victory', innerWidth * .18, innerHeight * .62, Math.min(innerWidth, innerHeight) * .8, { dur: 1.8 }); } catch(e){} }
+function rcInstall(){ if (window.__zmRC || typeof window.obOver !== 'function') return; window.__zmRC = 1;
+  ['black-han-sans', 'jua'].forEach(f => { if (!document.querySelector('link[data-zf="' + f + '"]')){ const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.zf = f; l.href = HB + 'fonts/' + f + '.css'; document.head.appendChild(l); } });
+  [HB + 'ui/panel.webp', HB + 'ui/button.webp', HB + 'ui/rk_crown1.webp', HB + 'ui/rk_order.webp'].forEach(u => { new Image().src = u; });
+  const orig = window.obOver; window.obOver = function(extra){ const B = window.OBX, prev = B ? B.best : 0; const r = orig.apply(this, arguments);
+    try { const t = String(extra || ''), win = /^\s*승리/.test(t) ? true : /^\s*패배/.test(t) ? false : null, body = t.replace(/^\s*(승리!?|패배)\s*·?\s*/, '');
+      let mons = []; try { if (typeof PL !== 'undefined' && PL && PL[0] && PL[0].mon) mons = [PL[0].mon, PL[1] && PL[1].mon].filter(Boolean); } catch(e){}
+      const sc = B ? B.score : 0; setTimeout(() => resultCard({ title: win === true ? '승리!' : win === false ? '아쉬운 패배' : '경기 끝!', win, rows: rcRows(body), score: sc, best: B ? B.best : 0, rec: sc > 0 && sc > prev, mons }), 480);
+    } catch(e){} return r; }; }
+if (document.readyState === 'complete') setTimeout(rcInstall, 0); else addEventListener('load', () => setTimeout(rcInstall, 0));
+
+window.ZMPK = { resultCard, art, artPre, bossFor, dmgPop, dsPre, mythAt, pw, pk, bigDmg, big, load, myth, myPre, all, movesOf, mvList, idByName, tiers, pick, fx, impact, scr, dexOf, nameOf, koOf, typesOf, TYC, ICON, TYK, get moves(){ return MV; } };
 })();
