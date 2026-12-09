@@ -1,0 +1,56 @@
+[
+ {
+  "name": "zbg_raid",
+  "ref": "blank",
+  "ar": "16:9",
+  "prompt": "Create an image. Ignore the gray reference image. A polished game BACKGROUND for a bright kids' Pokemon-style arcade game, vivid saturated colors, painterly pixel-art style like a modern premium mobile game, dramatic lighting, no characters, no people, no creatures, no monsters. No text, no letters, no numbers, no logos, no watermark. Wide landscape 16:9. Scene: a giant monster raid den: a huge stone crater arena at night with a massive red and pink energy pillar rising from the center into a stormy sky, glowing runes on the rocks, the upper middle is open space for a giant boss, the lower area is a dark stone floor"
+ },
+ {
+  "name": "zbg_block",
+  "ref": "blank",
+  "ar": "16:9",
+  "prompt": "Create an image. Ignore the gray reference image. A polished game BACKGROUND for a bright kids' Pokemon-style arcade game, vivid saturated colors, painterly pixel-art style like a modern premium mobile game, dramatic lighting, no characters, no people, no creatures, no monsters. No text, no letters, no numbers, no logos, no watermark. Wide landscape 16:9. Scene: a dark futuristic duel arena seen from the front, left half lit in deep blue light and right half lit in deep red light, a glowing white energy line down the exact center, subtle grid floor, mostly dark and low-detail so colorful blocks drawn on top stay readable"
+ },
+ {
+  "name": "zbg_race",
+  "ref": "blank",
+  "ar": "16:9",
+  "prompt": "Create an image. Ignore the gray reference image. A polished game BACKGROUND for a bright kids' Pokemon-style arcade game, vivid saturated colors, painterly pixel-art style like a modern premium mobile game, dramatic lighting, no characters, no people, no creatures, no monsters. No text, no letters, no numbers, no logos, no watermark. Wide landscape 16:9. Scene: side view of a big Pokemon-league style racing stadium: colorful grandstands full of tiny cheering crowd dots and flags in the top half under a bright blue sky, a red running track with white lane lines filling the bottom half, seamless left-right tileable"
+ },
+ {
+  "name": "zbg_tug",
+  "ref": "blank",
+  "ar": "16:9",
+  "prompt": "Create an image. Ignore the gray reference image. A polished game BACKGROUND for a bright kids' Pokemon-style arcade game, vivid saturated colors, painterly pixel-art style like a modern premium mobile game, dramatic lighting, no characters, no people, no creatures, no monsters. No text, no letters, no numbers, no logos, no watermark. Wide landscape 16:9. Scene: a sunset festival tug-of-war field: orange and pink sunset sky, colorful bunting flags and lanterns, distant hills, a glowing lava pit in the center bottom between two grassy platforms"
+ },
+ {
+  "name": "zbg_bomb",
+  "ref": "blank",
+  "ar": "16:9",
+  "prompt": "Create an image. Ignore the gray reference image. A polished game BACKGROUND for a bright kids' Pokemon-style arcade game, vivid saturated colors, painterly pixel-art style like a modern premium mobile game, dramatic lighting, no characters, no people, no creatures, no monsters. No text, no letters, no numbers, no logos, no watermark. Wide landscape 16:9. Scene: a night circus stage with spotlights from above, purple and gold curtains on the sides, a round glowing stage platform in the center bottom, sparkles in the air"
+ },
+ {
+  "name": "zbg_safari",
+  "ref": "blank",
+  "ar": "16:9",
+  "prompt": "Create an image. Ignore the gray reference image. A polished game BACKGROUND for a bright kids' Pokemon-style arcade game, vivid saturated colors, painterly pixel-art style like a modern premium mobile game, dramatic lighting, no characters, no people, no creatures, no monsters. No text, no letters, no numbers, no logos, no watermark. Wide landscape 16:9. Scene: a bright safari grassland: tall golden and green grass in the foreground bottom, scattered bushes, acacia trees and blue hills in the distance, sunny sky with soft clouds"
+ },
+ {
+  "name": "zfx_max",
+  "ref": "blank",
+  "ar": "16:9",
+  "prompt": "Create an image. Ignore the gray reference image. Two high-quality game VFX effects for a kids' monster battle arcade game, bright glowing energy, crisp edges, anime action style, side by side, same size, spaced far apart and not touching, centered vertically, on a pure solid BLACK (#000000) background. No text, no letters, no numbers, no logos, no watermark, no characters. Effects: 1) a gigantic red and pink DYNAMAX power explosion with a giant energy pillar and crackling lightning, 2) a white-hot CRITICAL HIT impact flash with sharp yellow star burst and speed lines"
+ },
+ {
+  "name": "zfx_lvl",
+  "ref": "blank",
+  "ar": "16:9",
+  "prompt": "Create an image. Ignore the gray reference image. Two high-quality game VFX effects for a kids' monster battle arcade game, bright glowing energy, crisp edges, anime action style, side by side, same size, spaced far apart and not touching, centered vertically, on a pure solid BLACK (#000000) background. No text, no letters, no numbers, no logos, no watermark, no characters. Effects: 1) a tall golden LEVEL UP light pillar rising upward with sparkles and floating light particles, 2) a dark purple and black BOSS APPEARS menacing aura burst with red lightning"
+ },
+ {
+  "name": "zfx_evo",
+  "ref": "blank",
+  "ar": "16:9",
+  "prompt": "Create an image. Ignore the gray reference image. Two high-quality game VFX effects for a kids' monster battle arcade game, bright glowing energy, crisp edges, anime action style, side by side, same size, spaced far apart and not touching, centered vertically, on a pure solid BLACK (#000000) background. No text, no letters, no numbers, no logos, no watermark, no characters. Effects: 1) a brilliant white and cyan EVOLUTION light sphere with radiating light rays and glowing rings, 2) a big colorful VICTORY fireworks burst with gold stars"
+ }
+]

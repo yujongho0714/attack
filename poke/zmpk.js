@@ -97,8 +97,8 @@ function loop(t){
     else if (f.k === 'ring'){ CX.globalAlpha = a; CX.strokeStyle = f.c; CX.lineWidth = 10 * a + 2; CX.beginPath(); CX.arc(f.x, f.y, f.r0 + f.t * f.v, 0, 7); CX.stroke(); }
     else if (f.k === 'spark'){ CX.globalAlpha = a; CX.fillStyle = f.c; f.p.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 600 * dt; CX.fillRect(p.x - 3, p.y - 3, 6, 6); }); }
     CX.globalAlpha = 1; if (f.t >= f.d) FL.splice(i, 1); }
-  myDraw(CX, dt); maDraw(CX, dt); dpDraw(CX, dt);
-  if (LIVE.length || FL.length || MYL || MYA.length || DP.length) raf = requestAnimationFrame(loop); else { last = 0; CX.clearRect(0, 0, W, H); }
+  myDraw(CX, dt); arDraw(CX, dt); maDraw(CX, dt); dpDraw(CX, dt);
+  if (LIVE.length || FL.length || MYL || MYA.length || ARA.length || DP.length) raf = requestAnimationFrame(loop); else { last = 0; CX.clearRect(0, 0, W, H); }
 }
 function kick(){ canvas(); if (!raf) raf = requestAnimationFrame(loop); }
 /** (12/3) 충격파 · 번쩍임 · 불똥은 화면을 가리고 렉이 걸려서 안 써요 — poke 기술 그림만 */
@@ -126,10 +126,10 @@ function dsDraw(g, sk, v, x, y, h){ const M = DM[sk], I = dsImg(sk); if (!M || !
   const cs = L.map(c => { const cc = M.c[c === '만' ? 10 : c === '억' ? 11 : +c]; w += cc[1] * k - 6 * k; return cc; }); let cx = x - w / 2;
   for (const cc of cs){ g.drawImage(I, cc[0], 0, cc[1], M.h, cx, y - h / 2, cc[1] * k, h); cx += cc[1] * k - 6 * k; } return true; }
 let DP = [];
-function dsPre(){ Object.keys(DM).forEach(dsImg); }
+function dsPre(){ Object.keys(DM).forEach(dsImg); artPre(); }
 function dmgPop(x, y, v, o){ o = o || {}; const sk = o.skin || (o.crit ? 'gold' : (DSTY[o.type] || 'star')); dsImg(sk);
   const h = (o.h || Math.max(30, Math.min(74, Math.min(innerWidth, innerHeight) * .085))) * (o.crit ? 1.35 : 1) * (v >= 1e8 ? 1.25 : v >= 1e7 ? 1.1 : 1);
-  DP.push({ x, y, v, sk, h, t: 0, life: o.life || 1.05, crit: !!o.crit, dx: (Math.random() - .5) * 30 }); if (DP.length > 28) DP.shift(); kick(); return true; }
+  DP.push({ x, y, v, sk, h, t: 0, life: o.life || 1.05, crit: !!o.crit, dx: (Math.random() - .5) * 30 }); if (o.crit) art('crit', x, y, h * 3.4, { dur: .55, rot: Math.random() * 6.28, grow: .2 }); if (DP.length > 28) DP.shift(); kick(); return true; }
 function dpDraw(c, dt){ for (let i = DP.length - 1; i >= 0; i--){ const f = DP[i]; f.t += dt; const u = f.t / f.life; if (u >= 1){ DP.splice(i, 1); continue; }
   const sc = u < .1 ? .5 + u / .1 * .8 : 1.3 - .3 * Math.min(1, (u - .1) / .15), a = u > .65 ? (1 - u) / .35 : 1, x = f.x + f.dx * u, y = f.y - 46 * u;
   c.save(); c.globalAlpha = a; if (f.crit){ c.shadowColor = '#ffcf3a'; c.shadowBlur = 16; }
@@ -139,6 +139,16 @@ function dpDraw(c, dt){ for (let i = DP.length - 1; i >= 0; i--){ const f = DP[i
 function bossFor(k, key){ try { if (!DEX || !MAP) return 0; const C = FAMOUS.concat(DIGI).map(d => { const nm = MAP[pad4(d)], r = nm && DEX[nm]; return r ? { d, b: (r[3] || []).reduce((a, c) => a + c, 0) } : null; }).filter(o => o && o.b >= 380).sort((a, b) => a.b - b.b);
   const n = C.length; if (!n) return 0; const lo = Math.max(0, Math.min(n - 6, Math.floor(n * Math.min(.9, .3 + (k || 0) * .14)))), W = C.slice(lo, Math.min(n, lo + Math.max(6, Math.ceil(n * .16))));
   return +pick(W.map(o => o.d), 1, key || 'boss')[0] || W[0].d; } catch(e){ return 0; } }
+/* 공용 효과 그림 (zem/fx): dmax 다이맥스 · crit 치명타 · lvlup 레벨업 · bossaura 보스 등장 · evolve 진화 · victory 승리 · clash · ring · splash · goal
+   검은 바탕 그림이라 '더하기'로 그려서 검은 부분은 안 보여요 */
+const ARI = {}; let ARA = [];
+function artImg(n){ if (ARI[n]) return ARI[n]; const i = new Image(); i.crossOrigin = 'anonymous'; i.src = HB.replace('poke/', 'zem/fx/' + n + '.webp'); return ARI[n] = i; }
+function artPre(L){ (L || ['dmax','crit','lvlup','bossaura','evolve','victory']).forEach(artImg); }
+function art(n, x, y, S, o){ o = o || {}; const im = artImg(n); if (!(im.complete && im.naturalWidth)) return false;
+  ARA.push({ im, x, y, S, t: -(o.delay || 0), d: o.dur || .9, rot: o.rot || 0, spin: o.spin || 0, a: o.alpha || 1, grow: o.grow == null ? .35 : o.grow, up: o.up || 0 }); if (ARA.length > 8) ARA.shift(); kick(); return true; }
+function arDraw(c, dt){ for (let i = ARA.length - 1; i >= 0; i--){ const f = ARA[i]; f.t += dt; if (f.t < 0) continue; const u = f.t / f.d; if (u >= 1){ ARA.splice(i, 1); continue; }
+  const pop = u < .12 ? .55 + u / .12 * .55 : 1.1 + f.grow * (u - .12), al = (u > .6 ? (1 - u) / .4 : 1) * f.a, I = f.im, w = f.S * pop, h = w * I.naturalHeight / I.naturalWidth;
+  c.save(); c.translate(f.x, f.y - f.up * u); c.rotate(f.rot + f.spin * f.t); c.globalAlpha = al; c.drawImage(I, -w / 2, -h / 2, w, h); c.restore(); } }
 /* 크고 화려한 신화 기술 (레이드 · 사냥 보스용) — 여러 개 겹쳐도 돼요 (최대 4개) */
 let MYA = [];
 function mythAt(t, x, y, S, o){ o = o || {}; const [k, n] = myPick(t), im = myImg(k); if (!(im.complete && im.naturalWidth)){ myPre([t]); return false; }
@@ -202,5 +212,5 @@ function bigDmg(base, v){ const k = pk(v); return Math.max(1, Math.round(base * 
 function big(n){ n = Math.round(n || 0); if (n >= 1e12) return (n / 1e12).toFixed(1).replace(/\.0$/, '') + '조';
   if (n >= 1e8){ const e = n / 1e8; return (e >= 100 ? Math.round(e).toLocaleString() : e.toFixed(1).replace(/\.0$/, '')) + '억'; }
   if (n >= 1e4) return Math.round(n / 1e4).toLocaleString() + '만'; return n.toLocaleString(); }
-window.ZMPK = { bossFor, dmgPop, dsPre, mythAt, pw, pk, bigDmg, big, load, myth, myPre, all, movesOf, mvList, idByName, tiers, pick, fx, impact, scr, dexOf, nameOf, koOf, typesOf, TYC, ICON, TYK, get moves(){ return MV; } };
+window.ZMPK = { art, artPre, bossFor, dmgPop, dsPre, mythAt, pw, pk, bigDmg, big, load, myth, myPre, all, movesOf, mvList, idByName, tiers, pick, fx, impact, scr, dexOf, nameOf, koOf, typesOf, TYC, ICON, TYK, get moves(){ return MV; } };
 })();
