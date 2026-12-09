@@ -125,7 +125,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120933;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120934;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -2398,11 +2398,20 @@ const gateShow0=gateShow;
 const GSV={0:'blue',1:'purple',2:'gold',3:'rainbow'},GSVOK={};
 async function gsVid(T){const n=GSV[T];if(GSVOK[n]===false)return null;const v=document.createElement('video');v.src='../zem/sum/v_'+n+'.mp4';v.muted=!!(S.opt&&S.opt.mute);v.playsInline=true;v.preload='auto';
   const ok=await new Promise(res=>{v.oncanplay=()=>res(true);v.onerror=()=>res(false);setTimeout(()=>res(v.readyState>=2),2500)});GSVOK[n]=ok;return ok?v:null}
-gateShow=async function(r){const v=(S.opt&&S.opt.sumv)||'A';if(v==='old')return gateShow0(r);
-  {const T=r.g<=2?0:r.g===3?1:r.g===4?2:3;const vid=await gsVid(T)||(T===2?await gsVid(3):null);if(vid){const G=$('#gate');let W=$('#gs2');if(!W){W=document.createElement('div');W.id='gs2';G.insertBefore(W,$('#gateSkip'))}
+gateShow=async function(r,o){o=o||{};const v=(S.opt&&S.opt.sumv)||'A';if(v==='old')return gateShow0(r);
+  {const T=r.g<=2?0:r.g===3?1:r.g===4?2:3;
+   /* 12/9 깜짝 승급: 가끔은 낮은 영상(파랑 · 보라)이 끝까지 나와서 "평범한가?" 싶다가 → 쾅! 문이 다시 열리며 진짜 등급 영상 */
+   const fake=T>=1&&R()<(T>=3?.5:.35),pre=fake?(T>=2&&R()<.5?1:0):-1;
+   if(pre>=0){const pv=await gsVid(pre);if(pv){const G=$('#gate');let W=$('#gs2');if(!W){W=document.createElement('div');W.id='gs2';G.insertBefore(W,$('#gateSkip'))}
+     W.className='A';W.innerHTML='<div class="fl"></div>';pv.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover';W.prepend(pv);G.classList.add('on','v2');
+     try{await pv.play()}catch(e){pv.muted=true;try{await pv.play()}catch(e2){}}pv.playbackRate=1.3;
+     await new Promise(res=>{let d=0;const end=()=>{if(!d){d=1;clearInterval(t);res()}};pv.onended=end;W.onclick=end;const t=setInterval(()=>{if(GSKIP)end()},100);setTimeout(end,(pv.duration||10)*1000/1.3+300)});W.onclick=null;
+     if(!GSKIP){pv.pause();W.classList.remove('shk');void W.offsetWidth;W.classList.add('shk');snd(160,.25,'square',.08);await gsl(320);W.classList.remove('shk');void W.offsetWidth;W.classList.add('shk');const fl=W.querySelector('.fl');fl.classList.add('on');snd(90,.4,'sawtooth',.09);await gsl(380);o.skipTo=2.6}}}
+   const vid=await gsVid(T)||(T===2?await gsVid(3):null);if(vid){if(o.skipTo)try{vid.currentTime=o.skipTo}catch(e){}const G=$('#gate');let W=$('#gs2');if(!W){W=document.createElement('div');W.id='gs2';G.insertBefore(W,$('#gateSkip'))}
     W.className='A';W.innerHTML='<div class="rv"></div>';vid.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover';W.prepend(vid);G.classList.add('on','v2');
     try{await vid.play()}catch(e){vid.muted=true;try{await vid.play()}catch(e2){}}
     if(T===0)vid.playbackRate=1.6;await new Promise(res=>{let d=0;const end=()=>{if(!d){d=1;clearInterval(t);res()}};vid.onended=end;W.onclick=end;const t=setInterval(()=>{if(GSKIP)end()},100);setTimeout(end,(vid.duration||10)*1000/(vid.playbackRate||1)+500)});W.onclick=null;
+    if(o.noCard){vid.pause();G.classList.remove('v2');return}
     vid.pause();vid.style.filter='brightness(.55)';const rv=W.querySelector('.rv'),e=card(r.k,{st:r.st+1,lv:1});rv.appendChild(e);rv.insertAdjacentHTML('beforeend','<div class="tx"><b style="color:'+GC[r.g]+'">'+GN[r.g]+'</b><i>'+'★'.repeat(r.st+1)+'</i><span>'+nmOf(r.k)+'</span></div>');rv.classList.add('on');
     if(r.g>=4){try{cry(r.k)}catch(e){}}else SFX.ok();await gsl(r.g>=4?1700:1000);G.classList.remove('v2');return}}
   const G=$('#gate');let W=$('#gs2');if(!W){W=document.createElement('div');W.id='gs2';G.insertBefore(W,$('#gateSkip'))}
@@ -2420,5 +2429,20 @@ gateShow=async function(r){const v=(S.opt&&S.opt.sumv)||'A';if(v==='old')return 
   tag.classList.remove('on');pl.style.opacity=.45;const rv=W.querySelector('.rv'),e=card(r.k,{st:r.st+1,lv:1});rv.appendChild(e);rv.insertAdjacentHTML('beforeend','<div class="tx"><b style="color:'+GC[r.g]+'">'+GN[r.g]+'</b><i>'+'★'.repeat(r.st+1)+'</i><span>'+nmOf(r.k)+'</span></div>');rv.classList.add('on');
   if(r.g>=4){try{cry(r.k)}catch(e){}}else SFX.ok();await gsl(r.g>=4?1700:1000);gsEnd();
   function gsEnd(){G.classList.remove('v2')}};
+</script>
+<style>
+#gres.d10{display:grid;grid-template-columns:repeat(5,auto);justify-content:center;align-content:center;gap:12px 14px}
+#gres .card.dl{animation:dealIn .3s cubic-bezier(.2,.9,.3,1.2) backwards}
+@keyframes dealIn{0%{opacity:0;transform:translate(45vw,-30vh) rotate(-28deg) scale(.55)}70%{opacity:1}100%{opacity:1;transform:none}}
+</style><script>
+/* 12/9 10연 소환: 가장 높은 등급 영상 한 번 → 카드가 뽑은 순서대로 위 5장 · 아래 5장 샥샥 깔려요 */
+summon=async function(n,tk){if($('#gate').classList.contains('on'))return;if(S.heroes.length+n>HMAX){SFX.no();toast('영웅이 꽉 찼어요 ('+S.heroes.length+' / '+HMAX+') · 남는 영웅을 합쳐서 자리를 만들어요');try{mgOpen()}catch(e){}return}
+  if(tk){if(S.ticket<1){SFX.no();toast('소환권이 없어요 · 모험에서 가끔 나와요');return}n=Math.min(10,S.ticket);S.ticket-=n}else{const cost=n===10?900:100;if(S.stone<cost){SFX.no();toast('다이아가 모자라요 · 모험과 오늘 할 일로 모아요');return}S.stone-=cost}
+  S.nsum+=n;bump('sum',n);const res=[];for(let i=0;i<n;i++)res.push(rollOne());save();REN.sum(1);
+  const G=$('#gres');G.innerHTML='';G.classList.toggle('d10',n>1);GSKIP=false;$('#gateSkip').onclick=e=>{e.stopPropagation();GSKIP=true;$('#gate').onclick&&$('#gate').onclick();const w=$('#gs2');w&&w.onclick&&w.onclick()};
+  const best=res.reduce((a,b)=>b.g>a.g?b:a,res[0]);
+  await gateShow(best,{noCard:n>1});$('#gate').classList.remove('on','v2');$('#gate').onclick=null;
+  for(const r of res){const e=card(r.k,{st:r.st+1,lv:1});e.classList.add('dl');if(r.g>=3||r.st>=3){e.classList.add('hi');e.style.setProperty('--gc',GC[r.g])}e.onclick=()=>heroDetail(r.h);G.appendChild(e);
+    if(!GSKIP){snd(700+r.g*90,.05,'triangle',.05);mp3('mf4_whoosh',.12);await new Promise(q=>setTimeout(q,r.g>=4?260:120))}}}
 </script>
 </body></html>
