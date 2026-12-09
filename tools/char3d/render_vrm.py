@@ -19,6 +19,17 @@ S.animation_data_create();S.animation_data.action=act
 try:
   if act.slots: S.animation_data.action_slot=act.slots[0]
 except Exception: pass
+W=None
+if A.get('weapon'):
+  with bpy.data.libraries.load(A['weapon']) as (wf,wt): wt.objects=[n for n in wf.objects]
+  W=[o for o in wt.objects if o.type=='MESH'][0];bpy.context.scene.collection.objects.link(W)
+  W.rotation_mode='QUATERNION'
+  tp=A.get('wtex')
+  for m in W.data.materials:
+    nt=m.node_tree;nt.nodes.clear();em=nt.nodes.new('ShaderNodeEmission');out=nt.nodes.new('ShaderNodeOutputMaterial');nt.links.new(em.outputs[0],out.inputs[0])
+    if tp:
+      ti=nt.nodes.new('ShaderNodeTexImage');ti.image=bpy.data.images.load(tp);ti.interpolation='Closest';nt.links.new(ti.outputs[0],em.inputs[0])
+  WQ=Quaternion((1,0,0),math.radians(A.get('wrx',-90)))   # sword +Z -> bone +Y
 MAP=[('pelvis','J_Bip_C_Hips'),('torso','J_Bip_C_Spine'),('head','J_Bip_C_Head'),
  ('shoulder_L','J_Bip_L_Shoulder'),('arm_upper_L','J_Bip_L_UpperArm'),('arm_lower_L','J_Bip_L_LowerArm'),('palm_L','J_Bip_L_Hand'),
  ('shoulder_R','J_Bip_R_Shoulder'),('arm_upper_R','J_Bip_R_UpperArm'),('arm_lower_R','J_Bip_R_LowerArm'),('palm_R','J_Bip_R_Hand'),
@@ -47,6 +58,12 @@ def pose_frame(f):
     M=Matrix.Translation(loc)@tq.to_matrix().to_4x4()
     pb.matrix=T.matrix_world.inverted()@M
     bpy.context.view_layer.update()
+  if W:
+    Sh=wmat(S,'palm_R');Sw=wmat(S,'wep_pos_R');Th=wmat(T,'J_Bip_R_Hand')
+    R=Th.to_quaternion()@Sh.to_quaternion().inverted()
+    W.location=Th.to_translation()+ (R@(Sw.to_translation()-Sh.to_translation()))*k
+    W.rotation_quaternion=R@Sw.to_quaternion()@WQ
+    W.scale=(A.get('wscale',.24),)*3
   hs=A.get('head',1.0);T.pose.bones['J_Bip_C_Head'].scale=(hs,hs,hs)
   for b,v in A.get('bs',{}).items(): T.pose.bones[b].scale=(1,v,1)
   bpy.context.view_layer.update()
