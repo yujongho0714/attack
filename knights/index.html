@@ -125,7 +125,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120918;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120919;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -2173,6 +2173,27 @@ setInterval(()=>{try{if(!REP||CUR!=='bat'||!B||document.hidden){same=0;endAt=0;r
   if(B.over){if(!endAt)endAt=Date.now();else if(Date.now()-endAt>4000&&$('#modal.on')){endAt=0;kick('end')}return}endAt=0;
   const t=(B.turns|0)*1000+(B.units||[]).reduce((a,u)=>a+(u.hp|0),0)%997;if(t===lastT){same++;if(same>=40){same=0;kick('stall')}}else{same=0;lastT=t}}catch(e){}},1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){same=0;endAt=0}});
+})();
+</script>
+<style>
+.smG{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.smG .bt{min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px}
+.smG .bt small{font-size:10px;opacity:.85;font-weight:400}
+</style>
+<script>
+/* 12/9 편성 칸을 누르면 바로 바꾸기가 아니라 「무엇을 할지」 고르는 창
+   교체하기 · 팀(덱)에서 빼기 · 장비 바꾸기 · 키우기 — 장비 · 키우기 창을 닫으면 원래 화면으로 돌아와요 */
+(function(){
+function slotMenu(h,where,o){modal('<div style="display:flex;gap:12px;align-items:center"><div id="smC"></div><div><b class="k" style="font-size:16px">'+nmOf(h.k)+'</b><br><span class="mut">'+where+' · Lv.'+h.lv+' · 전투력 '+nf(hst(h).cp)+'</span><br><span class="mut">무엇을 할까요?</span></div></div><div class="smG"><span class="bt main" id="smSw">교체하기<small>다른 영웅으로 바꿔요</small></span><span class="bt" id="smOut">빼기<small>이 칸을 비워요</small></span><span class="bt" id="smEq">장비 바꾸기<small>무기 · 갑옷 · 장신구</small></span><span class="bt" id="smGr">키우기<small>레벨 · 성급 · 각성</small></span></div><div style="text-align:right;margin-top:10px"><span class="bt gray" id="smX">닫기</span></div>',m=>{
+  const c=card(h.k,{lv:h.lv,st:starsOf(h),g:hg(h),aw:h.aw});c.onclick=()=>{};m.querySelector('#smC').appendChild(c);
+  const det=tab=>{SFX.tap();heroDetail(h);setTimeout(()=>{try{const t=document.querySelector('#modal .hdT[data-t="'+tab+'"]');if(t)t.click();const x=document.querySelector('#modal #dX');if(x)x.onclick=()=>{SFX.tap();o.back()}}catch(e){}},30)};
+  m.querySelector('#smSw').onclick=()=>{SFX.tap();o.swap()};m.querySelector('#smOut').onclick=()=>{SFX.tap();o.out()};
+  m.querySelector('#smEq').onclick=()=>det('eq');m.querySelector('#smGr').onclick=()=>det('grow');m.querySelector('#smX').onclick=()=>{SFX.tap();o.close()}})}
+window.kSlotMenu=slotMenu;
+// 영웅 화면의 팀 칸
+const _h=REN.hero;REN.hero=function(){const r=_h.apply(this,arguments);try{if(!PICK&&SLOT<0){const T=$('#team');[...T.children].forEach((e,i)=>{const id=S.team[i],h=id&&S.heroes.find(x=>x.id===id);if(!h)return;e.onclick=()=>{SFX.tap();slotMenu(h,SLN[i],{swap:()=>{closeModal();SLOT=i;REN.hero()},out:()=>{S.team[i]=null;save();closeModal();toast('팀에서 뺐어요');REN.hero()},back:()=>{closeModal();show('hero')},close:()=>closeModal()})}})}}catch(e){console.warn('slotMenu',e)}return r};
+// 출전 준비(덱) 칸
+const _p=prepOpen;prepOpen=function(df,slot){const r=_p.apply(this,arguments);try{if(slot==null){const CS=[...document.querySelectorAll('#modal .card')].filter(c=>!c.closest('#ppEn'));if(CS.length===5){const d=getDeck(df);CS.forEach((e,i)=>{const h=d[i]&&S.heroes.find(x=>x.id===d[i]);if(!h)return;e.onclick=()=>{SFX.tap();slotMenu(h,deckName(df)+' 덱 · '+SLN[i],{swap:()=>_p(df,i),out:()=>{getDeck(df)[i]=null;save();prepOpen(df)},back:()=>prepOpen(df),close:()=>prepOpen(df)})}})}}}catch(e){console.warn('slotMenu prep',e)}return r};
 })();
 </script>
 </body></html>
