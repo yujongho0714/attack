@@ -125,7 +125,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120919;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120920;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -283,7 +283,7 @@ function legDup(x){if(GRD[x.k]<4)return true;return S.heroes.some(y=>y!==x&&y.k=
 function feedOf(h){return S.heroes.filter(x=>x!==h&&x.st===h.st&&!S.team.includes(x.id)&&!x.aw&&!x.lock&&GRD[x.k]<4&&!SLK.some(sl=>(x.eq||{})[sl])).sort((a,b)=>GRD[a.k]-GRD[b.k]||a.lv-b.lv).slice(0,5)}
 /* 12/7 모자란 것이 있으면 얻는 곳을 알려 주고, 누르면 그 던전 출전 준비로 바로 가요 */
 const dunIx=q=>DUN.findIndex(q),goChip=(di,txt)=>' <span class="chip" data-gd="'+di+'">'+(txt||'얻으러 가기')+'</span>';
-function goDun(di){closeModal();if(di==='adv'){show('adv');return}if(di==='sum'){show('sum');return}if(!cleared(0,0,9)){show('adv');toast('던전은 1지역 보스를 잡으면 열려요 · 먼저 모험을 해요');return}const dn=DUN[di];DC=CATS.findIndex(c=>c[0]===dn.cat);DK=di;show('raid');if(!dunOpen(dn)){toast(dn.n+'는 오늘 닫혀 있어요');return}if(dnLeft(dn.cat)<=0){toast('오늘 '+CATS[DC][1]+' 횟수를 다 썼어요');return}prepOpen(dunDef(di,Math.max(1,Math.min(RMAX,raidTop(dn.k)||1))))}
+function goDun(di){closeModal();if(di==='adv'){show('adv');return}if(di==='sum'){show('sum');return}if(!cleared(0,0,9)){show('adv');toast('던전은 1지역 보스를 잡으면 열려요 · 먼저 모험을 해요');return}const dn=DUN[di];DC=CATS.findIndex(c=>c[0]===dn.cat);DK=di;show('raid');if(!dunOpen(dn)){toast(dn.n+'는 오늘 닫혀 있어요');return}if(dnLeft(dn.cat)<=0){toast('오늘 '+CATS[DC][1]+' 횟수를 다 썼어요');return}prepOpen(dunDef(di,Math.max(1,Math.min(rmaxFor(dn.k),raidTop(dn.k)||1))))}
 function bindGo(o){o.querySelectorAll('[data-gd]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();SFX.tap();const v=b.dataset.gd;goDun(isNaN(+v)?v:+v)})}
 function evoOpen(h){const st=h.st,mi=matOf(h.k),F=feedOf(h),cap=lvCap(h),needE=expTo(h.lv,cap),okL=h.lv>=cap||S.exp>=needE,okF=F.length>=5,okM=S.mat[0]>=EVM[st],okG=S.gold>=EVG[st],ck=b=>b?'<b class="up">됨</b>':'<b class="dn">모자람</b>';
   modal('<b class="k" style="font-size:15px">성급 진화 · '+nmOf(h.k)+' <span style="color:#ffd23f">★'+(st+1)+' → ★'+(st+2)+'</span></b><br><span class="mut">능력치 +15% · 최대 레벨 '+cap+' → '+(cap+10)+'</span><hr>1. 최대 레벨까지 키우기 <span class="mut">(Lv.'+h.lv+' / '+cap+(h.lv<cap?' · 경험치 '+nf(needE)+' 을 알아서 먹여요 · 가진 것 '+nf(S.exp):'')+')</span> '+ck(okL)+(okL?'':goChip(dunIx(d=>d.k==='exp'),'경험치 던전 가기'))+'<br>2. ★'+(st+1)+' 영웅 5명을 재료로 <span class="mut">('+F.length+' / 5 · 팀 · 잠근 영웅 · 장비 낀 영웅 · 전설은 돌파 · 조각으로 써요)</span> '+ck(okF)+(okF?'':' <span class="chip" id="evMg">재료 자동으로 만들기</span>'+goChip('adv','모험에서 카드 얻기')+goChip('sum','소환'))+'<div class="grid" id="evF" style="justify-content:flex-start;margin:6px 0"></div>3. '+matImg(mi)+' '+MATS[0].n+' <span class="mut">('+nf(S.mat[0])+' / '+EVM[st]+' · '+'진화 던전 · 모험에서 나와요)</span> '+ck(okM)+(okM?'':goChip(dunIx(d=>d.cat==='evo'),'진화 던전 가기')+goChip('adv','모험에서 얻기'))+'<br>4. 골드 <span class="mut">('+nf(S.gold)+' / '+nf(EVG[st])+')</span> '+ck(okG)+(okG?'':goChip(dunIx(d=>d.k==='gold'),'골드 던전 가기'))+'<div style="display:flex;gap:6px;justify-content:flex-end;margin-top:8px"><button class="bt main" id="evGo" '+(okL&&okF&&okM&&okG?'':'disabled')+'>진화하기</button><button class="bt gray" id="evX">돌아가기</button></div>',o=>{
@@ -1160,22 +1160,22 @@ const dunOpen=dn=>{if(!dn.days)return true;const d=new Date().getDay();return d=
 const dnLeft=cat=>CATS.find(c=>c[0]===cat)[2]-((dayS().dn||{})[cat]||0),useDn=cat=>{const d=dayS();d.dn=d.dn||{};d.dn[cat]=(d.dn[cat]||0)+1};
 // 단계별로 나오는 장비 별 [별, 확률%]
 const RSTAR=[null,[[1,50],[2,50]],[[2,70],[1,30]],[[2,50],[3,50]],[[3,70],[2,30]],[[3,50],[4,50]],[[4,70],[3,30]],[[4,50],[5,50]],[[5,70],[4,30]],[[5,50],[6,50]],[[6,70],[5,30]]];
-const RMAX=10;let DC=0,DK=0;const raidTop=k=>S.raid[k]||0;
+let RMAX=10;let DC=0,DK=0;const rmaxFor=k=>Math.max(10,(S.raid[k]||0)+5);for(let d=11;d<=400;d++){const p6=Math.min(100,70+(d-10)*3);RSTAR[d]=p6>=100?[[6,100]]:[[6,p6],[5,100-p6]]}const raidTop=k=>S.raid[k]||0;
 /* 12/7 레이드(장비 던전)가 너무 쉬워서: 단계마다 1.27배씩 세져요 (1단계 ≈ 일반 5지역 · 10단계 ≈ 지옥 중간) · 5단계부터 두 무리 · 보스도 약하게 깎지 않아요 */
 const RDM=d=>1.4*Math.pow(1.27,d-1)/4;   /* 12/7 저녁: 너무 세서 4배 약하게 */
 function dunDef(di,d){const dn=DUN[di],rnd=seeded(di*131+d*17+7),raid0=dn.cat==='raid',est=raid0?Math.min(5,Math.floor(d/2)):Math.min(5,Math.floor((d-1)/2)),lv=raid0?Math.min(60,8+d*6):Math.min((est+1)*10,2+d*6),raid=raid0,pool=g=>{let L2=dn.ty?POOL.filter(k=>GRD[k]===g&&dn.ty.includes(DEX[k][2][0])):rpool(29,g);if(L2.length<2)L2=rpool(29,g);return L2},gb=Math.min(5,2+Math.floor(d/3)),mob=()=>{const L2=pool(Math.min(4,1+Math.floor(d/3)));return{k:L2[Math.floor(rnd()*L2.length)],lv,mul:1,st:est}},bk=raid?(dn.boss.find(k=>POOL.includes(k))||rpool(29,6)[di]):pool(gb)[Math.floor(rnd()*pool(gb).length)];
-  const hard=(dn.k==='t'?1.7:1)*(raid?RDM(d):1),e2=dn.k==='t'?Math.min(5,est+1):est;const W1=[{k:bk,lv,mul:(raid?1:1.05)*hard,boss:1,st:e2},mob(),mob()].map(u=>(u.st=e2,u.mul=u.boss?u.mul:u.mul*hard,u));const df={dun:{di,d},lap:0,r:0,s:0,lv,est:e2,boss:1,waves:raid&&d>=5?[[mob(),mob(),mob(),mob()].map(u=>(u.st=e2,u.mul*=hard,u)),W1]:[W1],bg:dn.bg,gold:0,exp:0};
+  const hard=(dn.k==='t'?1.7:1)*(raid?RDM(d):1)*(d>10&&!raid?Math.pow(1.22,d-10):1),e2=dn.k==='t'?Math.min(5,est+1):est;const W1=[{k:bk,lv,mul:(raid?1:1.05)*hard,boss:1,st:e2},mob(),mob()].map(u=>(u.st=e2,u.mul=u.boss?u.mul:u.mul*hard,u));const df={dun:{di,d},lap:0,r:0,s:0,lv,est:e2,boss:1,waves:raid&&d>=5?[[mob(),mob(),mob(),mob()].map(u=>(u.st=e2,u.mul*=hard,u)),W1]:[W1],bg:dn.bg,gold:0,exp:0};
   if(raid)df.gold=300+d*200;else if(dn.cat==='gold')df.gold=Math.round(1500*d*(1+d*.25));else if(dn.cat==='exp')df.exp=Math.round(1200*d*(1+d*.25));else{df.mat=2+d;df.aws=d>=8?d-7:0;df.gold=200*d}return df}
 function rollStar(d){let x=R()*100;for(const [st,p] of RSTAR[d]){x-=p;if(x<0)return st}return RSTAR[d][0][0]}
 function dunReward(df){const dn=DUN[df.dun.di],o={};S.gold+=df.gold;S.exp+=df.exp;if(dn.cat==='raid'&&S.items.length<IMAX){o.it=mkItem(dn.k,rollStar(df.dun.d));S.items.push(o.it)}if(df.mat){S.mat[0]+=df.mat;S.aws+=df.aws}if((S.raid[dn.k]||0)<df.dun.d)S.raid[dn.k]=df.dun.d;useDn(dn.cat);return o}
 const rateTxt=d=>RSTAR[d].map(([st,p])=>'<b style="color:#ffd23f">★'+st+'</b> '+p+'%').join(' · ');
 const dunRwTxt=df=>{const dn=DUN[df.dun.di];return dn.cat==='raid'?'나오는 '+SLN2[dn.k]+': '+rateTxt(df.dun.d)+' · 골드 '+nf(df.gold):dn.cat==='gold'?'골드 <b class="k">'+nf(df.gold)+'</b>':dn.cat==='exp'?'경험치 <b class="k">'+nf(df.exp)+'</b>':matImg(dn.mi)+' '+MATS[0].n+' <b class="k">'+df.mat+'개</b>'+(df.aws?' · 각성석 <b class="k">'+df.aws+'개</b>':'')+' <span class="mut">(모든 영웅 진화에 써요)</span>'};
-REN.raid=()=>{const cat=CATS[DC][0],kinds=DUN.map((d,i)=>[d,i]).filter(x=>x[0].cat===cat);if(DUN[DK].cat!==cat)DK=(kinds.find(x=>dunOpen(x[0]))||kinds[0])[1];const dn=DUN[DK],open0=dunOpen(dn);
+REN.raid=()=>{try{RMAX=rmaxFor(DUN[DK].k)}catch(e){}const cat=CATS[DC][0],kinds=DUN.map((d,i)=>[d,i]).filter(x=>x[0].cat===cat);if(DUN[DK].cat!==cat)DK=(kinds.find(x=>dunOpen(x[0]))||kinds[0])[1];const dn=DUN[DK],open0=dunOpen(dn);
   $('#raid').style.backgroundImage='url('+PK+'stages/'+dn.bg+'.webp)';$('#raidTk').textContent='오늘은 '+DAYN[new Date().getDay()]+'요일 · '+CATS[DC][1]+' 남은 횟수 '+dnLeft(cat)+' / '+CATS[DC][2];
   $('#raidC').innerHTML='';CATS.forEach((c,i)=>{const b=document.createElement('div');b.className='bt '+(i===DC?'main':'');b.style.cssText='flex:1;min-width:110px';b.innerHTML=c[1]+'<small>'+c[3]+' · 오늘 '+dnLeft(c[0])+'번</small>';b.onclick=()=>{DC=i;SFX.tap();REN.raid()};$('#raidC').appendChild(b)});
-  $('#raidK').innerHTML='';if(kinds.length>1)kinds.forEach(([r,i])=>{const op=dunOpen(r),b=document.createElement('div');b.className='bt '+(i===DK?'main':op?'':'gray');b.style.cssText='flex:1;min-width:104px;font-size:12px';if(r.cat==='raid')b.appendChild(itIcon({sl:r.k,d:r.ic},22));b.insertAdjacentHTML('beforeend','<div>'+(r.cat==='evo'?matImg(r.mi)+' ':'')+r.n.replace(' 진화 던전','')+'<small>'+(op?raidTop(r.k)+' / '+RMAX+'단계'+(r.cat==='evo'?' · 가진 재료 '+S.mat[0]:''):r.days.map(d=>DAYN[d]).join(' · ')+' · 토 · 일에 열려요')+'</small></div>');b.onclick=()=>{DK=i;SFX.tap();REN.raid()};$('#raidK').appendChild(b)});
+  $('#raidK').innerHTML='';if(kinds.length>1)kinds.forEach(([r,i])=>{const op=dunOpen(r),b=document.createElement('div');b.className='bt '+(i===DK?'main':op?'':'gray');b.style.cssText='flex:1;min-width:104px;font-size:12px';if(r.cat==='raid')b.appendChild(itIcon({sl:r.k,d:r.ic},22));b.insertAdjacentHTML('beforeend','<div>'+(r.cat==='evo'?matImg(r.mi)+' ':'')+r.n.replace(' 진화 던전','')+'<small>'+(op?raidTop(r.k)+'단계 깸'+(r.cat==='evo'?' · 가진 재료 '+S.mat[0]:''):r.days.map(d=>DAYN[d]).join(' · ')+' · 토 · 일에 열려요')+'</small></div>');b.onclick=()=>{DK=i;SFX.tap();REN.raid()};$('#raidK').appendChild(b)});
   const B2=$('#raidL');B2.innerHTML='';if(!open0){B2.innerHTML='<div class="stg" style="display:block;text-align:center;line-height:1.8"><b class="k">'+dn.n+'는 오늘 닫혀 있어요</b><br>'+dn.days.map(d=>DAYN[d]+'요일').join(' · ')+' · 토요일 · 일요일에 열려요<br><span class="mut">월 · 수 · 금은 무기와 장신구, 화 · 목은 방어구와 아티팩트, 주말은 모두 열려요</span></div>';return}
-  for(let d=1;d<=RMAX;d++){const df=dunDef(DK,d),open=d===1||raidTop(dn.k)>=d-1,done=raidTop(dn.k)>=d,e=document.createElement('div');e.className='stg'+(open?'':' lock');
+  RMAX=rmaxFor(dn.k);for(let d=1;d<=RMAX;d++){const df=dunDef(DK,d),open=d===1||raidTop(dn.k)>=d-1,done=raidTop(dn.k)>=d,e=document.createElement('div');e.className='stg'+(open?'':' lock');
     e.innerHTML='<span class="no">'+d+'단계</span><div class="en" style="flex:none"></div><div style="flex:1;min-width:0">보스 <b style="color:#ffd23f">★'+(df.est+1)+'</b> Lv.'+df.lv+recTag(df)+'<br>'+dunRwTxt(df)+'</div>'+(open?'<div style="display:flex;flex-direction:column;gap:3px"><div class="bt main" data-go2="1" style="min-width:58px">도전</div>'+(done?'<div class="bt" data-sw="1" style="min-width:58px;font-size:11px">바로 받기</div>':'')+'</div>':'<span class="mut">'+(d-1)+'단계를 깨면 열려요</span>');
     const c=sprEl(df.waves[0][0].k,40,0,1.4);c.onclick=ev=>{ev.stopPropagation();heroDetail(null,df.waves[0][0].k)};e.querySelector('.en').appendChild(c);
     const need=()=>{if(dnLeft(cat)<=0){SFX.no();toast('오늘 '+CATS[DC][1]+' 횟수를 다 썼어요 · 내일 다시 채워져요');return false}return true};
@@ -1544,7 +1544,7 @@ function fixRaid(){const L=document.getElementById('raidL');if(!L)return;const r
   const df=dunDef(DK,d),{j}=judge(df),tx=[...e.children].find(c=>c.tagName==='DIV'&&!c.classList.contains('en')&&!c.querySelector('.bt'));
   e.classList.add('rz2');if(raidTop(dn.k)<d)e.classList.add('nx');
   if(tx){tx.className='tx';tx.style.cssText='';tx.innerHTML='<span class="vsJ '+j[0]+'">'+j[1]+'</span><small>'+dunRwTxt(df)+'</small>'}});
- if(lock)L.insertAdjacentHTML('beforeend','<div class="rzLk">'+first+'단계부터는 '+(first-1)+'단계를 깨면 열려요 · 모두 '+RMAX+'단계</div>')}
+ if(lock)L.insertAdjacentHTML('beforeend','<div class="rzLk">'+first+'단계부터는 '+(first-1)+'단계를 깨면 열려요 · 깰수록 계속 열려요</div>')}
 })();
 </script>
 <script>
@@ -1759,7 +1759,7 @@ const KACH=[
  ['att28','출석 28일',ac('att28'),'출석 도장판 28일 채우기',()=>!!(S.att&&(S.att.cyc>0||S.att.n>=28))],
  ['item5','★5 장비',ac('item5'),'★5 장비 얻기',()=>S.items.some(it=>it.star>=5)],
  ['leg5','전설 5명',ac('leg5'),'태생 전설 이상 영웅 5명',()=>new Set(S.heroes.filter(h=>hg(h)>=4).map(h=>h.r)).size>=5],
- ['raid10','레이드 10단계',ac('raid10'),'레이드 하나를 10단계까지',()=>DUN.some(d=>d.cat==='raid'&&raidTop(d.k)>=RMAX)]];
+ ['raid10','레이드 10단계',ac('raid10'),'레이드 하나를 10단계까지',()=>DUN.some(d=>d.cat==='raid'&&raidTop(d.k)>=10)]];
 window.KACH=KACH;
 const acS=()=>{S.ach=S.ach||{};return S.ach};
 function acChk(){if(!S||!S.heroes)return;const a=acS();if(!S.achInit){KACH.forEach(k=>{try{if(k[4]())a[k[0]]=1}catch(e){}});S.achInit=1;save();return}let n=0;KACH.forEach(k=>{try{if(!a[k[0]]&&k[4]()){a[k[0]]=1;n++;toast('업적 달성! <b style="color:#ffd23f">'+k[1]+'</b> · 명예의 전당에서 칭호로 달 수 있어요')}}catch(e){}});if(n)save()}
