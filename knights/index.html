@@ -125,7 +125,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120923;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120924;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -2209,6 +2209,37 @@ const _p=prepOpen;prepOpen=function(df,slot){const r=_p.apply(this,arguments);tr
 window.kStarCls=cls;
 const _c=card;card=function(k,o){const e=_c.apply(this,arguments);try{o=o||{};const c=cls(o.aw,o.lb|0),st=e.querySelector('.st');if(st&&c){st.classList.add(c);if(o.lb>0)st.insertAdjacentHTML('beforeend','<i class="lbN">+'+(o.lb|0)+'</i>')}}catch(er){}return e};
 const _d=heroDetail;heroDetail=function(h){const r=_d.apply(this,arguments);try{if(h){const el=document.querySelector('#modal .hdS');if(el){const c=cls(h.aw,h.lb|0);el.innerHTML=('<img src="'+PK+'ui/star.webp">').repeat(starsOf(h))+(h.lb>0?'<i class="lbN">+'+(h.lb|0)+'돌파</i>':'');if(c)el.classList.add(c);el.style.color='inherit'}}}catch(er){}return r};
+})();
+</script>
+<script>
+/* 12/9 영웅 놓아주기 — 남는 영웅을 경험치 · 진화의 정수 · 골드로 바꿔요 (키우는 데 쓴 경험치는 전부 돌려받아요)
+   - 팀 · 덱에 있거나 · 잠갔거나 · 각성했거나 · 장비를 낀 영웅 · 전설 이상은 놓아주지 않아요
+   - 「새로 얻을 때 바로 놓아주기」를 켜면 고른 등급 · 별 이하 카드는 얻자마자 바뀌어요 (가방이 안 쌓여요) */
+(function(){
+const okH=x=>!inAnyDeck(x.id)&&!S.team.includes(x.id)&&!x.lock&&!x.aw&&!SLK.some(sl=>(x.eq||{})[sl])&&hg(x)<4;
+const val=h=>({exp:100*Math.pow(3,h.st)+expTo(1,h.lv),mat:Math.pow(2,h.st),gold:100*(h.st+1)});
+function release(L){const t={exp:0,mat:0,gold:0,n:0};const ids=new Set(L.map(h=>h.id));L.forEach(h=>{const v=val(h);t.exp+=v.exp;t.mat+=v.mat;t.gold+=v.gold;t.n++});S.heroes=S.heroes.filter(h=>!ids.has(h.id));S.exp+=t.exp;S.mat[0]+=t.mat;S.gold+=t.gold;save();return t}
+const AUTO=[[0,'끄기'],[1,'★1 일반'],[2,'★1 고급까지'],[3,'★2 고급까지'],[4,'★2 희귀까지']];
+const autoHit=h=>{const a=S.opt.relA|0;if(!a)return false;const g=hg(h);return a===1?h.st===0&&g===0:a===2?h.st===0&&g<=1:a===3?h.st<=1&&g<=1:h.st<=1&&g<=2};
+let FG=1,FS=0;
+function relOpen(back){const L=S.heroes.filter(h=>okH(h)&&hg(h)<=FG&&h.st<=FS).sort((a,b)=>a.st-b.st||hg(a)-hg(b)),tv=L.reduce((t,h)=>{const v=val(h);t.exp+=v.exp;t.mat+=v.mat;t.gold+=v.gold;return t},{exp:0,mat:0,gold:0});
+ modal('<b class="k" style="font-size:16px">영웅 놓아주기</b> <span class="mut">남는 영웅을 경험치 · '+MATS[0].n+' · 골드로 바꿔요 · 키우는 데 쓴 경험치는 전부 돌려받아요</span>'+
+  '<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><b class="k">등급</b>'+[0,1,2,3].map(g=>'<span class="bt '+(FG===g?'main':'')+'" data-fg="'+g+'" style="font-size:12px">'+GN[g]+(g?' 이하':'')+'</span>').join('')+'</div>'+
+  '<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><b class="k">별</b>'+[0,1,2,3,4].map(st=>'<span class="bt '+(FS===st?'main':'')+'" data-fs="'+st+'" style="font-size:12px">★'+(st+1)+(st?' 이하':'')+'</span>').join('')+'</div>'+
+  '<div class="itr" style="margin-top:8px;display:block;line-height:1.7">놓아줄 영웅 <b class="k">'+L.length+'명</b> → 경험치 <b class="up">'+nf(tv.exp)+'</b> · '+MATS[0].n+' <b class="up">'+nf(tv.mat)+'</b> · 골드 <b class="up">'+nf(tv.gold)+'</b><br><span class="mut">팀 · 덱 · 잠금 · 각성 · 장비 낀 영웅 · 전설 이상은 빼고 골라요</span></div>'+
+  '<div id="rlG" style="margin-top:6px;max-height:64px;overflow:auto;display:flex;flex-wrap:wrap;gap:2px;background:#1b130b;border:2px solid #6b4a24;padding:3px"></div>'+
+  '<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><b class="k">새로 얻을 때 바로 놓아주기</b>'+AUTO.map(([v,t])=>'<span class="bt '+((S.opt.relA|0)===v?'main':'')+'" data-ra="'+v+'" style="font-size:11px">'+t+'</span>').join('')+'</div>'+
+  '<div style="text-align:right;margin-top:10px"><span class="bt main" id="rlGo" style="min-width:130px">'+L.length+'명 놓아주기</span> <span class="bt gray" id="rlX">닫기</span></div>',o=>{
+  const G=o.querySelector('#rlG');L.slice(0,80).forEach(h=>{const e=sprEl(h.k,28,0,1);e.title=nmOf(h.k)+' ★'+(h.st+1)+' Lv.'+h.lv;G.appendChild(e)});if(!L.length)G.innerHTML='<span class="mut">고른 조건에 맞는 영웅이 없어요</span>';if(L.length>80)G.insertAdjacentHTML('beforeend','<span class="mut">… 외 '+(L.length-60)+'명</span>');
+  o.querySelectorAll('[data-fg]').forEach(b=>b.onclick=()=>{SFX.tap();FG=+b.dataset.fg;relOpen(back)});o.querySelectorAll('[data-fs]').forEach(b=>b.onclick=()=>{SFX.tap();FS=+b.dataset.fs;relOpen(back)});
+  o.querySelectorAll('[data-ra]').forEach(b=>b.onclick=()=>{SFX.tap();S.opt.relA=+b.dataset.ra;save();toast(S.opt.relA?'이제 '+AUTO[S.opt.relA][1]+' 영웅은 얻자마자 바뀌어요':'바로 놓아주기를 껐어요');relOpen(back)});
+  o.querySelector('#rlGo').onclick=()=>{if(!L.length){SFX.no();toast('놓아줄 영웅이 없어요');return}const t=release(L);SFX.up();toast(t.n+'명을 놓아줬어요 · 경험치 +'+nf(t.exp)+' · '+MATS[0].n+' +'+nf(t.mat));relOpen(back)};
+  o.querySelector('#rlX').onclick=()=>{SFX.tap();closeModal();if(back)back()}})}
+window.kRelOpen=relOpen;
+// 영웅 화면에 단추
+const _h=REN.hero;REN.hero=function(){const r=_h.apply(this,arguments);try{const m=$('#hMg');if(m&&!$('#hRel')){m.insertAdjacentHTML('afterend','<button class="bt" id="hRel" style="min-width:86px;font-size:11px;margin-left:4px">영웅 놓아주기</button>');$('#hRel').onclick=()=>{SFX.tap();relOpen(()=>REN.hero())}}}catch(e){}return r};
+// 새로 얻을 때 바로 놓아주기 (전투 보상 카드)
+const _r=reward;reward=function(){const o=_r.apply(this,arguments);try{if(o&&o.cards&&o.cards.length&&S.opt.relA){const keep=[],gone=[];o.cards.forEach(h=>(autoHit(h)?gone:keep).push(h));if(gone.length){const t=release(gone);o.cards=keep;o.rel=t;setTimeout(()=>toast('카드 '+t.n+'장을 바로 놓아줬어요 · 경험치 +'+nf(t.exp)),600)}}}catch(e){console.warn('rel',e)}return o};
 })();
 </script>
 </body></html>
