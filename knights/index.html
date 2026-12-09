@@ -125,7 +125,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120936;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120937;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -2443,10 +2443,12 @@ summon=async function(n,tk){if($('#gate').classList.contains('on'))return;if(S.h
   /* 12/9 깜짝 승급: 가끔은 낮은 등급 영상이 나오고 카드가 샥샥 깔리다가 → 화면이 흔들리고 문이 다시 열리며 높은 등급이 나와요 */
   const fake=best.g>=3&&R()<(best.g>=5?.5:.35);
   const low=fake?(res.filter(r=>r.g<best.g).reduce((a,b)=>!a||b.g>a.g?b:a,null)||{g:2,k:best.k,st:best.st}):best;
+  /* 높은 카드는 뒤쪽(5~9번째)에 오게 바꿔서, 카드가 몇 장 깔린 다음에 문이 다시 열려요 */
+  if(fake&&n>1){const i=res.indexOf(best),j=4+Math.floor(R()*6);if(i<j){res[i]=res[j];res[j]=best}}
   await gateShow(low,{noCard:n>1||fake});$('#gate').classList.remove('on','v2');$('#gate').onclick=null;
   for(const r of res){
     if(fake&&r===best&&!GSKIP){const sc=$('#sum');sc.style.animation='none';void sc.offsetWidth;sc.style.animation='gsShk .38s linear 2';snd(160,.25,'square',.08);await new Promise(q=>setTimeout(q,450));snd(90,.4,'sawtooth',.09);
       await gateShow(best,{noCard:n>1});$('#gate').classList.remove('on','v2');$('#gate').onclick=null;sc.style.animation=''}const e=card(r.k,{st:r.st+1,lv:1});e.classList.add('dl');if(r.g>=3||r.st>=3){e.classList.add('hi');e.style.setProperty('--gc',GC[r.g])}e.onclick=()=>heroDetail(r.h);G.appendChild(e);
-    if(!GSKIP){snd(700+r.g*90,.05,'triangle',.05);mp3('mf4_whoosh',.12);await new Promise(q=>setTimeout(q,r.g>=4?260:120))}}}
+    if(!GSKIP){snd(700+r.g*90,.05,'triangle',.05);mp3('mf4_whoosh',.12);await new Promise(q=>setTimeout(q,r.g>=4?300:190))}}}
 </script>
 </body></html>
