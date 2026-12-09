@@ -125,7 +125,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120924;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120925;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -2240,6 +2240,54 @@ window.kRelOpen=relOpen;
 const _h=REN.hero;REN.hero=function(){const r=_h.apply(this,arguments);try{const m=$('#hMg');if(m&&!$('#hRel')){m.insertAdjacentHTML('afterend','<button class="bt" id="hRel" style="min-width:86px;font-size:11px;margin-left:4px">영웅 놓아주기</button>');$('#hRel').onclick=()=>{SFX.tap();relOpen(()=>REN.hero())}}}catch(e){}return r};
 // 새로 얻을 때 바로 놓아주기 (전투 보상 카드)
 const _r=reward;reward=function(){const o=_r.apply(this,arguments);try{if(o&&o.cards&&o.cards.length&&S.opt.relA){const keep=[],gone=[];o.cards.forEach(h=>(autoHit(h)?gone:keep).push(h));if(gone.length){const t=release(gone);o.cards=keep;o.rel=t;setTimeout(()=>toast('카드 '+t.n+'장을 바로 놓아줬어요 · 경험치 +'+nf(t.exp)),600)}}}catch(e){console.warn('rel',e)}return o};
+})();
+</script>
+<script>
+/* 12/9 등급 합성 — 같은 등급 ★1 영웅 3명(영웅 등급은 5명)을 넣으면 한 등급 위 영웅이 슬롯처럼 돌다가 1명 나와요
+   - 가끔 「대박」: 두 등급 위가 나와요 (일반·고급 8%, 희귀 4%)
+   - 넣은 영웅을 키우느라 쓴 경험치는 전부 돌려받아요
+   - 팀 · 덱 · 잠금 · 각성 · 장비 낀 영웅은 넣지 않아요 */
+(function(){
+const NEED=[3,3,3,5],JP=[.08,.08,.04,0];
+const okH=x=>!inAnyDeck(x.id)&&!S.team.includes(x.id)&&!x.lock&&!x.aw&&!SLK.some(sl=>(x.eq||{})[sl])&&x.st===0;
+const mats=g=>S.heroes.filter(h=>okH(h)&&hg(h)===g).sort((a,b)=>a.lv-b.lv);
+const PG={};const pool=g=>PG[g]||(PG[g]=POOL.filter(k=>GRD[k]===g));
+const pick=g=>{const L=pool(g);return L[Math.floor(R()*L.length)]};
+function synOne(g){const M=mats(g).slice(0,NEED[g]);if(M.length<NEED[g])return null;const ids=new Set(M.map(h=>h.id));let ex=0;M.forEach(h=>ex+=expTo(1,h.lv));S.heroes=S.heroes.filter(h=>!ids.has(h.id));S.exp+=ex;
+ const jp=R()<JP[g],tg=Math.min(6,g+(jp?2:1)),k=pick(tg)||pick(g+1),h=addHero(k,0);return{h,jp,tg,ex,used:M}}
+let G0=0,BUSY=0;
+const sty='<style>#synR{width:112px;height:112px;margin:0 auto;position:relative;background:radial-gradient(#2c2014,#120c06);border:4px solid #6b4a24;box-shadow:inset 0 0 0 2px #1b130b,0 0 0 2px #2a1c0e;display:flex;align-items:center;justify-content:center;overflow:hidden}#synR canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);image-rendering:pixelated}#synR.spin canvas{filter:blur(.6px)}#synR .q{font:900 44px/1 sans-serif;color:#6b4a24}#synR.win{animation:synW .5s ease-out 2}@keyframes synW{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}#synJ{font-weight:900;color:#ffd34a;text-shadow:0 0 6px #ff8a00,0 2px 0 #5a2b00;letter-spacing:1px;min-height:20px}.synM{display:inline-flex;width:40px;height:40px;align-items:center;justify-content:center;background:#1b130b;border:2px solid #6b4a24}</style>';
+function synOpen(back){BUSY=0;const cnt=[0,1,2,3].map(g=>mats(g).length),g=G0,n=NEED[g],can=Math.floor(cnt[g]/n),M=mats(g).slice(0,n);
+ modal(sty+'<b class="k" style="font-size:16px">등급 합성</b> <span class="mut">같은 등급 ★1 영웅을 넣으면 한 등급 위 영웅이 나와요 · 가끔 대박!</span>'+
+  '<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">'+[0,1,2,3].map(x=>'<span class="bt '+(G0===x?'main':'')+'" data-sg="'+x+'" style="font-size:12px"><b style="color:'+GC[x]+'">'+GN[x]+'</b> '+NEED[x]+'명 → <b style="color:'+GC[x+1]+'">'+GN[x+1]+'</b> <span class="mut">('+cnt[x]+')</span></span>').join('')+'</div>'+
+  '<div style="display:flex;align-items:center;justify-content:center;gap:14px;margin-top:10px">'+
+   '<div style="text-align:center"><div id="synMs" style="display:flex;gap:3px;flex-wrap:wrap;max-width:132px;justify-content:center"></div><div class="mut" style="font-size:11px;margin-top:3px">'+GN[g]+' ★1 · 가진 '+cnt[g]+'명</div></div>'+
+   '<b style="font-size:26px;color:#c99a4a">▶</b>'+
+   '<div style="text-align:center"><div id="synR"><span class="q">?</span></div><div id="synJ"></div></div></div>'+
+  '<div class="mut" style="text-align:center;font-size:11px;margin-top:4px">나올 수 있는 영웅: <b style="color:'+GC[g+1]+'">'+GN[g+1]+'</b>'+(JP[g]?' · 대박이면 <b style="color:'+GC[g+2]+'">'+GN[g+2]+'</b> ('+Math.round(JP[g]*100)+'%)':'')+' · 넣은 영웅의 경험치는 돌려받아요</div>'+
+  '<div style="text-align:right;margin-top:10px"><span class="bt main" id="synGo" style="min-width:110px">합성하기</span> <span class="bt" id="synAll">한꺼번에 '+can+'번</span> <span class="bt gray" id="synX">닫기</span></div>',o=>{
+  const Ms=o.querySelector('#synMs');for(let i=0;i<n;i++){const d=document.createElement('span');d.className='synM';if(M[i])d.appendChild(sprEl(M[i].k,34,0,1));else d.innerHTML='<span class="mut">빈칸</span>';Ms.appendChild(d)}
+  o.querySelectorAll('[data-sg]').forEach(b=>b.onclick=()=>{if(BUSY)return;SFX.tap();G0=+b.dataset.sg;synOpen(back)});
+  const R0=o.querySelector('#synR'),J=o.querySelector('#synJ');
+  function spin(res,dur,done){BUSY=1;R0.innerHTML='';R0.classList.add('spin');R0.classList.remove('win');J.textContent='';
+   const ks=[];for(let i=0;i<16;i++)ks.push(R()<.25&&JP[g]?pick(g+2):pick(g+1));const cv=ks.map(k=>{const c=sprEl(k,96,0,3);c.style.visibility='hidden';R0.appendChild(c);return c});
+   const fin=sprEl(res.h.k,96,0,3);fin.style.visibility='hidden';R0.appendChild(fin);
+   let t=0,i=0,d=45;const t0=performance.now();(function tick(){cv.forEach(c=>c.style.visibility='hidden');const el=performance.now()-t0;
+    if(el>=dur){R0.classList.remove('spin');fin.style.visibility='visible';cv.forEach(c=>c.remove());R0.style.borderColor=GC[res.tg];R0.style.boxShadow='inset 0 0 0 2px #1b130b,0 0 14px '+GC[res.tg];R0.classList.add('win');
+     if(res.jp){J.textContent='대박! '+GN[res.tg];SFX.up();setTimeout(()=>SFX.up(),300)}else{J.innerHTML='<span style="color:'+GC[res.tg]+'">'+GN[res.tg]+'</span>';SFX.ok()}setTimeout(done,700);return}
+    const c=cv[i++%cv.length];c.style.visibility='visible';R0.style.borderColor=GC[GRD[c._k]]||'#6b4a24';SFX.tap();d=45+Math.pow(el/dur,2.2)*320;setTimeout(tick,d)})()}
+  o.querySelector('#synGo').onclick=()=>{if(BUSY)return;const res=synOne(g);if(!res){SFX.no();toast(GN[g]+' ★1 영웅이 '+n+'명 있어야 해요');return}save();
+   spin(res,2300,()=>{BUSY=0;toast((res.jp?'<b style="color:#ffd34a">대박</b> · ':'')+'<b style="color:'+GC[res.tg]+'">'+GN[res.tg]+' '+nmOf(res.h.k)+'</b> 나왔어요'+(res.ex?' · 경험치 +'+nf(res.ex)+' 돌려받음':''));
+    const gb=o.querySelector('#synGo');if(gb){gb.textContent='한 번 더';gb.onclick=()=>synOpen(back)}})};
+  o.querySelector('#synAll').onclick=()=>{if(BUSY)return;if(can<1){SFX.no();toast(GN[g]+' ★1 영웅이 '+n+'명 있어야 해요');return}const out=[];let r;while((r=synOne(g)))out.push(r);save();
+   const best=out.slice().sort((a,b)=>b.tg-a.tg)[0];
+   spin(best,1500,()=>{BUSY=0;const jp=out.filter(x=>x.jp).length,ex=out.reduce((t,x)=>t+x.ex,0);
+    modal(sty+'<b class="k" style="font-size:16px">합성 '+out.length+'번 결과</b>'+(jp?' <b style="color:#ffd34a">대박 '+jp+'번!</b>':'')+'<div id="synL" style="margin-top:8px;display:flex;flex-wrap:wrap;gap:4px;max-height:170px;overflow:auto;background:#1b130b;border:2px solid #6b4a24;padding:4px"></div><div class="mut" style="margin-top:6px">경험치 +'+nf(ex)+' 돌려받음</div><div style="text-align:right;margin-top:10px"><span class="bt main" id="synB">확인</span></div>',p=>{
+     const L=p.querySelector('#synL');out.sort((a,b)=>b.tg-a.tg).forEach(x=>{const d=document.createElement('span');d.className='synM';d.style.width=d.style.height='46px';d.style.borderColor=GC[x.tg];d.title=GN[x.tg]+' '+nmOf(x.h.k);d.appendChild(sprEl(x.h.k,40,0,2));L.appendChild(d)});
+     p.querySelector('#synB').onclick=()=>{SFX.tap();synOpen(back)}})})};
+  o.querySelector('#synX').onclick=()=>{if(BUSY)return;SFX.tap();closeModal();if(back)back()}})}
+window.kSynOpen=synOpen;
+const _h=REN.hero;REN.hero=function(){const r=_h.apply(this,arguments);try{const m=$('#hRel')||$('#hMg');if(m&&!$('#hSyn')){m.insertAdjacentHTML('afterend','<button class="bt" id="hSyn" style="min-width:76px;font-size:11px;margin-left:4px">등급 합성</button>');$('#hSyn').onclick=()=>{SFX.tap();synOpen(()=>REN.hero())}}}catch(e){}return r};
 })();
 </script>
 </body></html>
