@@ -1,0 +1,38 @@
+[
+{
+"name": "zbg_sky",
+"ref": "blank",
+"ar": "16:9",
+"prompt": "Create an image. Ignore the gray reference image. A polished game BACKGROUND for a bright kids' arcade game, vivid saturated colors, painterly pixel-art style like a modern premium mobile game, soft lighting, clear empty play area in the middle and lower half, no characters, no people. No text, no letters, no numbers, no logos, no watermark. Scene: bright daytime sky with fluffy clouds, distant green hills at the bottom"
+},
+{
+"name": "zbg_spin",
+"ref": "blank",
+"ar": "16:9",
+"prompt": "Create an image. Ignore the gray reference image. A polished game BACKGROUND for a bright kids' arcade game, vivid saturated colors, painterly pixel-art style like a modern premium mobile game, soft lighting, clear empty play area in the middle and lower half, no characters, no people. No text, no letters, no numbers, no logos, no watermark. Scene: a circular battle stadium for spinning tops seen from directly above, bowl-shaped metal arena with glowing neon rim and energy lines"
+},
+{
+"name": "zit_space",
+"ref": "kui",
+"ar": "16:9",
+"prompt": "Create an image. Game item sprites for a kids' arcade game, cute bold cel-shaded style, thick dark outline, glossy highlights, vivid colors, each item fully visible, same size, evenly spaced in one row, not touching, on a pure flat solid GREEN (#00FF00) background with no shadows on the background. No text, no letters, no numbers, no logos, no watermark. Items from left to right: 1) a flaming meteor rock, 2) an icy blue meteor, 3) a small cute UFO, 4) a gray asteroid"
+},
+{
+"name": "zit_icons",
+"ref": "kui",
+"ar": "16:9",
+"prompt": "Create an image. Game item sprites for a kids' arcade game, cute bold cel-shaded style, thick dark outline, glossy highlights, vivid colors, each item fully visible, same size, evenly spaced in one row, not touching, on a pure flat solid GREEN (#00FF00) background with no shadows on the background. No text, no letters, no numbers, no logos, no watermark. Items from left to right: 1) a gold coin, 2) a yellow star, 3) a blue diamond gem, 4) a red heart, 5) a black round bomb with a lit fuse"
+},
+{
+"name": "zfx_a",
+"ref": "fxref",
+"ar": "16:9",
+"prompt": "Create an image. Two high-quality game VFX bursts for an arcade game, bright glowing energy, crisp edges, anime action style, side by side, same size, spaced apart and not touching, on a pure solid BLACK (#000000) background. No text, no letters, no numbers, no logos, no watermark. Effects: 1) a juicy fruit splash burst with colorful droplets and sparkles, 2) a metal clash spark explosion with white-hot center and orange sparks"
+},
+{
+"name": "zfx_b",
+"ref": "fxref",
+"ar": "16:9",
+"prompt": "Create an image. Two high-quality game VFX bursts for an arcade game, bright glowing energy, crisp edges, anime action style, side by side, same size, spaced apart and not touching, on a pure solid BLACK (#000000) background. No text, no letters, no numbers, no logos, no watermark. Effects: 1) a golden goal celebration burst with confetti and stars, 2) a rainbow combo ring shockwave"
+}
+]
