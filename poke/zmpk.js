@@ -61,9 +61,11 @@ function tiers(x, n){
   return T;
 }
 /** 최근에 나온 것을 빼고 고르게 (key 마다 따로 기억, 최근 120개) */
+const DIGI = [20003,20005,20007,20013,20014,20015,20023,20029,20035,20041,20042,20050,20051,20055,20067,20069,20080,20082,20085,20087,20089,20091,20104,20105,20117,20120,20121,20123,20131,20132,20138,20151,20152,20155,20156,20158,20159,20161,20164,20167,20168,20170,20189,20192,20194,20201,20203,20205,20218,20224,20227,20233,20253,20257,20299,20300,20305,20338,20349,20350,20355,20365,20380,20471,20475,20524,20576,20581,20658,20806,20836,20837];  /* 유명하고 멋진 디지몬 */
 const FAMOUS = [1,2,3,4,5,6,7,8,9,25,26,172,133,134,135,136,196,197,470,471,700,94,143,149,130,131,150,151,59,65,68,76,95,123,132,39,54,144,145,146,154,157,160,248,249,250,251,212,214,243,244,245,254,257,260,282,359,373,376,380,381,382,383,384,385,386,389,392,395,445,447,448,461,464,466,467,468,473,475,483,484,487,491,493,497,500,503,571,635,637,643,644,646,652,655,658,681,706,716,717,718,724,727,730,778,791,792,800,802,807,812,815,818,823,849,887,888,889,890,908,911,914,936,937,959,998,1007,1008];
 function pick(list, n, key){
-  if (list.length > 150 && Math.random() < 0.8){ const L = list.filter(x => FAMOUS.includes(+x)); if (L.length >= n + 4) list = L; }  /* 유명하고 멋진 포켓몬이 훨씬 자주 */
+  const big = list.length > 150;
+  if (big && Math.random() < 0.8){ const L = list.filter(x => FAMOUS.includes(+x)); if (L.length >= n + 4) list = L; }  /* 유명하고 멋진 포켓몬이 훨씬 자주 */
   key = 'zmpk_seen_' + (key || 'poke'); let seen = [];
   try { seen = JSON.parse(localStorage.getItem(key) || '[]'); } catch(e){}
   const S = new Set(seen), fresh = list.filter(x => !S.has(String(x))), old = list.filter(x => S.has(String(x)));
@@ -71,6 +73,8 @@ function pick(list, n, key){
   const out = sh(fresh).slice(0, n); if (out.length < n) out.push(...sh(old).slice(0, n - out.length));
   seen = seen.filter(x => !out.map(String).includes(x)).concat(out.map(String)).slice(-Math.max(120, n * 4));
   try { localStorage.setItem(key, JSON.stringify(seen)); } catch(e){}
+  if (big && MAP){ const D = DIGI.filter(x => MAP[pad4(x)] && !out.includes(x)).sort(() => Math.random() - .5);
+    for (let i = 0; i < out.length && D.length; i++) if (Math.random() < 0.35) out[i] = D.pop(); }  /* 디지몬도 섞여 나와요 */
   return out;
 }
 // ---------- 화면 위 기술 이펙트 (poke 기술 그림 · Empress 안 씀) ----------
