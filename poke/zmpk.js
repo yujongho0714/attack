@@ -162,5 +162,12 @@ function scr(v, cam){ try { const p = v.clone().project(cam); return { x: (p.x +
 const ICON = { NORMAL:'⭐', FIRE:'🔥', WATER:'💧', ELECTRIC:'⚡', GRASS:'🍃', ICE:'❄️', FIGHTING:'👊', POISON:'☠️', GROUND:'🪨', FLYING:'🌪️', PSYCHIC:'💗', BUG:'🐛', ROCK:'🗿', GHOST:'👻', DRAGON:'🐉', DARK:'🌑', STEEL:'⚙️', FAIRY:'🌸' };
 /** 모델이 있는 포켓몬 전체 [{dex,key,ko,types,bst}] */
 function all(){ if (!MAP) return []; const o = []; for (const d in MAP){ const k = MAP[d], r = DEX && DEX[k]; if (!r) continue; o.push({ dex: +d, key: k, ko: r[1], types: r[2] || ['NORMAL'], bst: (r[3] || []).reduce((a, b) => a + b, 0) }); } return o; }
-window.ZMPK = { load, myth, myPre, all, movesOf, mvList, idByName, tiers, pick, fx, impact, scr, dexOf, nameOf, koOf, typesOf, TYC, ICON, TYK, get moves(){ return MV; } };
+/* 차는 힘 · 큰 대미지 숫자 (제미타 사냥 · 레이드 게임 공통) */
+function pw(){ let v = 0; try { v = +(window.ZMPOW || 0); window.ZMPOW = 0; } catch(e){} return v > 0 ? v : 50; }
+function pk(v){ return Math.max(.4, Math.min(2.4, (v || 50) / 50)); }  /* 힘 50 = 1배, 120 = 2.4배 */
+function bigDmg(base, v){ const k = pk(v); return Math.max(1, Math.round(base * k * k * k * 4e6 * (.85 + Math.random() * .3))); }
+function big(n){ n = Math.round(n || 0); if (n >= 1e12) return (n / 1e12).toFixed(1).replace(/\.0$/, '') + '조';
+  if (n >= 1e8){ const e = n / 1e8; return (e >= 100 ? Math.round(e).toLocaleString() : e.toFixed(1).replace(/\.0$/, '')) + '억'; }
+  if (n >= 1e4) return Math.round(n / 1e4).toLocaleString() + '만'; return n.toLocaleString(); }
+window.ZMPK = { pw, pk, bigDmg, big, load, myth, myPre, all, movesOf, mvList, idByName, tiers, pick, fx, impact, scr, dexOf, nameOf, koOf, typesOf, TYC, ICON, TYK, get moves(){ return MV; } };
 })();
