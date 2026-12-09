@@ -97,8 +97,8 @@ function loop(t){
     else if (f.k === 'ring'){ CX.globalAlpha = a; CX.strokeStyle = f.c; CX.lineWidth = 10 * a + 2; CX.beginPath(); CX.arc(f.x, f.y, f.r0 + f.t * f.v, 0, 7); CX.stroke(); }
     else if (f.k === 'spark'){ CX.globalAlpha = a; CX.fillStyle = f.c; f.p.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 600 * dt; CX.fillRect(p.x - 3, p.y - 3, 6, 6); }); }
     CX.globalAlpha = 1; if (f.t >= f.d) FL.splice(i, 1); }
-  myDraw(CX, dt);
-  if (LIVE.length || FL.length || MYL) raf = requestAnimationFrame(loop); else { last = 0; CX.clearRect(0, 0, W, H); }
+  myDraw(CX, dt); maDraw(CX, dt); dpDraw(CX, dt);
+  if (LIVE.length || FL.length || MYL || MYA.length || DP.length) raf = requestAnimationFrame(loop); else { last = 0; CX.clearRect(0, 0, W, H); }
 }
 function kick(){ canvas(); if (!raf) raf = requestAnimationFrame(loop); }
 /** (12/3) 충격파 · 번쩍임 · 불똥은 화면을 가리고 렉이 걸려서 안 써요 — poke 기술 그림만 */
@@ -116,6 +116,39 @@ function myth(t, x, y, big){
   MYT0 = now; const S = Math.max(160, Math.min(420, Math.min(innerWidth, innerHeight) * (big ? .62 : .5)));
   MYL = { im, n, x, y, S, t: 0 }; kick(); return true;
 }
+const DM={"ice":{"n":"얼음 결정","h":80,"c":[[0,54],[58,49],[111,52],[167,52],[223,55],[282,52],[338,53],[395,46],[445,53],[502,52],[558,59],[621,50]]},"shade":{"n":"그림자 칼날","h":80,"c":[[0,57],[61,54],[119,56],[179,56],[239,54],[297,57],[358,56],[418,52],[474,54],[532,55],[591,63],[658,57]]},"star":{"n":"별자리","h":81,"c":[[0,53],[57,40],[101,51],[156,51],[211,54],[269,50],[323,51],[378,49],[431,49],[484,51],[539,66],[609,62]]},"blood":{"n":"핏빛 달","h":81,"c":[[0,60],[64,56],[124,60],[188,57],[249,55],[308,59],[371,56],[431,56],[491,56],[551,58],[613,70],[687,64]]},"gold":{"n":"황금 보석","h":86,"c":[[0,57],[61,36],[101,55],[160,55],[219,59],[282,55],[341,55],[400,55],[459,54],[517,55],[576,75],[655,71]]},"shard":{"n":"얼음 파편","h":83,"c":[[0,67],[71,33],[108,63],[175,52],[231,58],[293,55],[352,55],[411,54],[469,53],[526,51],[581,75],[660,67]]},"moon":{"n":"달빛 칼날","h":82,"c":[[0,70],[74,71],[149,72],[225,75],[304,72],[380,72],[456,72],[532,71],[607,72],[683,72],[759,67],[830,71]]},"sun":{"n":"햇빛 칼날","h":83,"c":[[0,70],[74,70],[148,70],[222,75],[301,70],[375,73],[452,77],[533,71],[608,69],[681,77],[762,72],[838,58]]},"inkth":{"n":"붓 번개","h":80,"c":[[0,37],[41,35],[80,37],[121,36],[161,34],[199,36],[239,34],[277,34],[315,32],[351,35],[390,45],[439,37]]},"spring":{"n":"봄 벚꽃","h":91,"c":[[0,68],[72,66],[142,64],[210,57],[271,57],[332,58],[394,61],[459,52],[515,53],[572,59],[635,71],[710,64]]},"summer":{"n":"여름 바다","h":82,"c":[[0,72],[76,49],[129,53],[186,55],[245,58],[307,60],[371,72],[447,49],[500,57],[561,61],[626,66],[696,59]]},"autumn":{"n":"가을 단풍","h":80,"c":[[0,64],[68,58],[130,58],[192,55],[251,53],[308,56],[368,55],[427,50],[481,54],[539,56],[599,59],[662,54]]},"winter":{"n":"겨울 눈","h":81,"c":[[0,49],[53,25],[82,55],[141,51],[196,50],[250,53],[307,50],[361,47],[412,49],[465,52],[521,67],[592,53]]},"thunder":{"n":"번개","h":80,"c":[[0,40],[44,36],[84,36],[124,36],[164,38],[206,36],[246,36],[286,31],[321,37],[362,38],[404,43],[451,40]]},"poison":{"n":"독","h":85,"c":[[0,48],[52,40],[96,41],[141,41],[186,45],[235,41],[280,41],[325,41],[370,42],[416,45],[465,56],[525,50]]},"galaxy":{"n":"별빛","h":83,"c":[[0,69],[73,57],[134,60],[198,63],[265,115],[384,32],[420,60],[484,60],[548,73],[625,47],[676,73],[753,67]]}};
+/* 포켓 나이츠 대미지 스킨 (knights/dmg) — 숫자를 그림 글자로. 타입마다 스킨, 치명타는 금색 */
+const DSKB = 'https://yujongho0714.github.io/attack/knights/dmg/', DSI = {};
+const dsImg = k => DSI[k] || (DSI[k] = Object.assign(new Image(), { src: DSKB + k + '.webp' }));
+const DSTY = { FIRE: 'sun', WATER: 'ice', ICE: 'winter', ELECTRIC: 'thunder', GRASS: 'spring', POISON: 'poison', DARK: 'shade', GHOST: 'moon', PSYCHIC: 'galaxy', DRAGON: 'blood', FAIRY: 'star', STEEL: 'shard', FIGHTING: 'autumn', BUG: 'summer', ROCK: 'autumn', GROUND: 'autumn', FLYING: 'ice', NORMAL: 'star' };
+function dsFmt(v){ v = Math.round(v); const e = Math.floor(v / 1e8), m = Math.floor(v % 1e8 / 1e4), r = v % 1e4; const o = []; if (e) o.push(String(e), '억'); if (m) o.push(String(m), '만'); if (!o.length) o.push(String(r)); return o.join('').split(''); }  /* 만 단위 아래는 잘라서 짧게 */
+function dsDraw(g, sk, v, x, y, h){ const M = DM[sk], I = dsImg(sk); if (!M || !I.complete || !I.naturalWidth) return false; const L = dsFmt(v), k = h / M.h; let w = 0;
+  const cs = L.map(c => { const cc = M.c[c === '만' ? 10 : c === '억' ? 11 : +c]; w += cc[1] * k - 6 * k; return cc; }); let cx = x - w / 2;
+  for (const cc of cs){ g.drawImage(I, cc[0], 0, cc[1], M.h, cx, y - h / 2, cc[1] * k, h); cx += cc[1] * k - 6 * k; } return true; }
+let DP = [];
+function dsPre(){ Object.keys(DM).forEach(dsImg); }
+function dmgPop(x, y, v, o){ o = o || {}; const sk = o.skin || (o.crit ? 'gold' : (DSTY[o.type] || 'star')); dsImg(sk);
+  const h = (o.h || Math.max(30, Math.min(74, Math.min(innerWidth, innerHeight) * .085))) * (o.crit ? 1.35 : 1) * (v >= 1e8 ? 1.25 : v >= 1e7 ? 1.1 : 1);
+  DP.push({ x, y, v, sk, h, t: 0, life: o.life || 1.05, crit: !!o.crit, dx: (Math.random() - .5) * 30 }); if (DP.length > 28) DP.shift(); kick(); return true; }
+function dpDraw(c, dt){ for (let i = DP.length - 1; i >= 0; i--){ const f = DP[i]; f.t += dt; const u = f.t / f.life; if (u >= 1){ DP.splice(i, 1); continue; }
+  const sc = u < .1 ? .5 + u / .1 * .8 : 1.3 - .3 * Math.min(1, (u - .1) / .15), a = u > .65 ? (1 - u) / .35 : 1, x = f.x + f.dx * u, y = f.y - 46 * u;
+  c.save(); c.globalAlpha = a; if (f.crit){ c.shadowColor = '#ffcf3a'; c.shadowBlur = 16; }
+  if (!dsDraw(c, f.sk, f.v, x, y, f.h * sc)){ c.font = '900 ' + Math.round(f.h * .7 * sc) + 'px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 6; c.strokeStyle = '#000'; const t = big(f.v); c.strokeText(t, x, y); c.fillStyle = f.crit ? '#ffd23f' : '#fff'; c.fillText(t, x, y); }
+  c.restore(); } }
+/* 보스 고르기: k 번째 보스일수록 더 센 유명 포켓몬 · 디지몬 (약한 애 → 전설 · 궁극체) */
+function bossFor(k, key){ try { if (!DEX || !MAP) return 0; const C = FAMOUS.concat(DIGI).map(d => { const nm = MAP[pad4(d)], r = nm && DEX[nm]; return r ? { d, b: (r[3] || []).reduce((a, c) => a + c, 0) } : null; }).filter(o => o && o.b >= 380).sort((a, b) => a.b - b.b);
+  const n = C.length; if (!n) return 0; const lo = Math.max(0, Math.min(n - 6, Math.floor(n * Math.min(.9, .3 + (k || 0) * .14)))), W = C.slice(lo, Math.min(n, lo + Math.max(6, Math.ceil(n * .16))));
+  return +pick(W.map(o => o.d), 1, key || 'boss')[0] || W[0].d; } catch(e){ return 0; } }
+/* 크고 화려한 신화 기술 (레이드 · 사냥 보스용) — 여러 개 겹쳐도 돼요 (최대 4개) */
+let MYA = [];
+function mythAt(t, x, y, S, o){ o = o || {}; const [k, n] = myPick(t), im = myImg(k); if (!(im.complete && im.naturalWidth)){ myPre([t]); return false; }
+  MYA.push({ im, n, x, y, S, t: -(o.delay || 0), rot: o.rot || 0, add: o.add !== false }); if (MYA.length > 4) MYA.shift();
+  if (o.flash) FL.push({ k: 'flash', c: o.flash, a: .35, t: 0, d: .25 }); kick(); return true; }
+function maDraw(c, dt){ for (let i = MYA.length - 1; i >= 0; i--){ const f = MYA[i]; f.t += dt; if (f.t < 0) continue; const k = Math.floor(f.t * 26); if (k >= f.n){ MYA.splice(i, 1); continue; }
+  const a = k > f.n - 5 ? Math.max(0, (f.n - k) / 5) : 1, sc = 1 + Math.min(.25, f.t * .5);
+  c.save(); c.translate(f.x, f.y); if (f.rot) c.rotate(f.rot); c.globalAlpha = a * .92; c.drawImage(f.im, k * 256, 0, 256, 256, -f.S * sc / 2, -f.S * sc / 2, f.S * sc, f.S * sc);
+  if (f.add){ c.globalCompositeOperation = 'lighter'; c.globalAlpha = a * .25; c.drawImage(f.im, k * 256, 0, 256, 256, -f.S * sc / 2, -f.S * sc / 2, f.S * sc, f.S * sc); }
+  c.restore(); } }
 function myDraw(c, dt){ const f = MYL; if (!f) return; f.t += dt; const k = Math.floor(f.t * 24); if (k >= f.n){ MYL = null; return; }
   c.save(); c.globalAlpha = k > f.n - 4 ? Math.max(0, (f.n - k) / 4) : 1; c.drawImage(f.im, k * 256, 0, 256, 256, f.x - f.S / 2, f.y - f.S / 2, f.S, f.S); c.restore(); }
 // 빛 탄 그림을 색마다 한 번만 만들어 두고 재사용 (매 프레임 그라디언트 만들면 느려요)
@@ -169,5 +202,5 @@ function bigDmg(base, v){ const k = pk(v); return Math.max(1, Math.round(base * 
 function big(n){ n = Math.round(n || 0); if (n >= 1e12) return (n / 1e12).toFixed(1).replace(/\.0$/, '') + '조';
   if (n >= 1e8){ const e = n / 1e8; return (e >= 100 ? Math.round(e).toLocaleString() : e.toFixed(1).replace(/\.0$/, '')) + '억'; }
   if (n >= 1e4) return Math.round(n / 1e4).toLocaleString() + '만'; return n.toLocaleString(); }
-window.ZMPK = { pw, pk, bigDmg, big, load, myth, myPre, all, movesOf, mvList, idByName, tiers, pick, fx, impact, scr, dexOf, nameOf, koOf, typesOf, TYC, ICON, TYK, get moves(){ return MV; } };
+window.ZMPK = { bossFor, dmgPop, dsPre, mythAt, pw, pk, bigDmg, big, load, myth, myPre, all, movesOf, mvList, idByName, tiers, pick, fx, impact, scr, dexOf, nameOf, koOf, typesOf, TYC, ICON, TYK, get moves(){ return MV; } };
 })();
