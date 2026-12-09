@@ -125,7 +125,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120937;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120938;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -2447,8 +2447,18 @@ summon=async function(n,tk){if($('#gate').classList.contains('on'))return;if(S.h
   if(fake&&n>1){const i=res.indexOf(best),j=4+Math.floor(R()*6);if(i<j){res[i]=res[j];res[j]=best}}
   await gateShow(low,{noCard:n>1||fake});$('#gate').classList.remove('on','v2');$('#gate').onclick=null;
   for(const r of res){
-    if(fake&&r===best&&!GSKIP){const sc=$('#sum');sc.style.animation='none';void sc.offsetWidth;sc.style.animation='gsShk .38s linear 2';snd(160,.25,'square',.08);await new Promise(q=>setTimeout(q,450));snd(90,.4,'sawtooth',.09);
+    if(fake&&r===best&&!GSKIP){const sc=$('#sum');sc.style.animation='none';void sc.offsetWidth;sc.classList.add('quake');G.querySelectorAll('.card').forEach((c,i)=>{c.style.animationDelay=(i*37%200)+'ms';c.classList.add('rattle')});
+      /* 지진: 점점 세게 1.6초 우르르 */
+      for(let q=0;q<8;q++)setTimeout(()=>snd(55+q*6,.22,'sawtooth',.03+q*.012),q*190);try{navigator.vibrate&&navigator.vibrate([120,60,160,60,220,60,320])}catch(e){}
+      await new Promise(q=>setTimeout(q,1600));sc.classList.remove('quake');G.querySelectorAll('.card.rattle').forEach(c=>c.classList.remove('rattle'));snd(90,.4,'sawtooth',.09);
       await gateShow(best,{noCard:n>1});$('#gate').classList.remove('on','v2');$('#gate').onclick=null;sc.style.animation=''}const e=card(r.k,{st:r.st+1,lv:1});e.classList.add('dl');if(r.g>=3||r.st>=3){e.classList.add('hi');e.style.setProperty('--gc',GC[r.g])}e.onclick=()=>heroDetail(r.h);G.appendChild(e);
     if(!GSKIP){snd(700+r.g*90,.05,'triangle',.05);mp3('mf4_whoosh',.12);await new Promise(q=>setTimeout(q,r.g>=4?300:190))}}}
 </script>
+<style>
+/* 12/9 깜짝 승급 전 지진 */
+#sum.quake{animation:quake 1.6s cubic-bezier(.36,.07,.19,.97) both}
+@keyframes quake{0%{transform:none}6%{transform:translate(-2px,2px)}14%{transform:translate(4px,-3px) rotate(.3deg)}22%{transform:translate(-6px,4px) rotate(-.5deg)}30%{transform:translate(8px,-5px) rotate(.7deg)}38%{transform:translate(-11px,6px) rotate(-.9deg)}46%{transform:translate(13px,-8px) rotate(1.1deg)}54%{transform:translate(-16px,9px) rotate(-1.3deg)}62%{transform:translate(18px,-11px) rotate(1.5deg)}70%{transform:translate(-21px,12px) rotate(-1.8deg)}77%{transform:translate(23px,-13px) rotate(2deg)}84%{transform:translate(-25px,15px) rotate(-2.2deg)}90%{transform:translate(26px,-16px) rotate(2.4deg)}95%{transform:translate(-26px,16px) rotate(-2.4deg) scale(1.03)}100%{transform:scale(1.06);filter:brightness(1.8)}}
+#gres .card.rattle{animation:rattle .12s linear infinite!important}
+@keyframes rattle{0%{translate:0 0;rotate:0deg}25%{translate:-2px 1px;rotate:-2deg}50%{translate:2px -2px;rotate:1.5deg}75%{translate:-1px 2px;rotate:-1deg}100%{translate:0 0;rotate:0deg}}
+</style>
 </body></html>
