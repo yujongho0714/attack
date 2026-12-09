@@ -125,7 +125,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120939;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120940;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -386,13 +386,17 @@ REN.reg=()=>{const r=RSEL,rg=REG[r];if(LAP===0)setTimeout(()=>{if(CUR==='reg'&&R
   if(S.opt.rv){B.className='body';B.insertBefore(regRwEl(LAP,r),B.firstChild);for(let s=0;s<10;s++)B.appendChild(mkStg(s));return}
   /* 12/7 지도 방식: 지역 그림 위에 길 따라 스테이지 10개 · 누르면 오른쪽에 그 스테이지 정보 */
   B.className='body rmap';const feat=B.firstChild;B.innerHTML='<div class="rm"><div class="rmP" id="rmP"></div></div><div class="rs" id="rmS"></div>';const P=B.querySelector('#rmP'),SD=B.querySelector('#rmS');
-  const PT=[[9,80],[23,62],[10,40],[26,20],[43,33],[40,64],[57,80],[72,62],[63,34],[85,26]];let cur=-1;for(let s=0;s<10;s++)if(unlocked(LAP,r,s)&&!(S.prog[LAP][r*10+s]>0)){cur=s;break}if(RSTG.r!==r||RSTG.lap!==LAP){RSTG={r,lap:LAP,s:cur>=0?cur:9}}
-  const MW=P.clientWidth||600,MH=P.clientHeight||300,pw=cl(Math.min(MW*.15,MH*.3),50,120),fq=cl(pw/6.2,10,17);P.style.setProperty('--fq',fq+'px');P.style.setProperty('--rh',cl(pw*.24,12,26)+'px');
+  /* 12/9 새 지역 지도(제미나이): 5장 중 하나 · 발판 자리는 그림 속 빈 터에 맞춤 */
+  const NM=(S.opt.rmv||'A')!=='old',mi=+'004103201102012432110413343300'[r]||0,MPN=['forest','desert','snow','volcano','sea'][mi];
+  const MPT=[[[8,91],[34,72],[50,80],[70,82],[86,68],[51,49],[15,42],[40,20],[80,25],[91,11]],[[14,89],[31,73],[51,82],[74,79],[76,62],[54,57],[31,52],[24,34],[50,26],[87,21]],[[11,88],[34,85],[60,73],[81,84],[74,56],[25,54],[16,27],[52,16],[72,31],[90,16]],[[14,85],[22,71],[34,61],[50,71],[79,71],[71,54],[54,48],[39,32],[50,15],[65,22]],[[13,89],[26,87],[30,67],[18,45],[22,22],[41,19],[41,43],[56,72],[81,72],[84,20]]];
+  const PT=NM?MPT[mi]:[[9,80],[23,62],[10,40],[26,20],[43,33],[40,64],[57,80],[72,62],[63,34],[85,26]];
+  if(NM){const RM=B.querySelector('.rm'),w=Math.min(RM.clientWidth,RM.clientHeight*16/9);P.classList.add('nm','v'+(S.opt.rmv||'A'));P.style.width=w+'px';P.style.height=(w*9/16)+'px';P.style.backgroundImage='url(../zem/map/'+MPN+'.webp)'}let cur=-1;for(let s=0;s<10;s++)if(unlocked(LAP,r,s)&&!(S.prog[LAP][r*10+s]>0)){cur=s;break}if(RSTG.r!==r||RSTG.lap!==LAP){RSTG={r,lap:LAP,s:cur>=0?cur:9}}
+  const MW=P.clientWidth||600,MH=P.clientHeight||300,pw=NM?cl(MW*.105,40,110):cl(Math.min(MW*.15,MH*.3),50,120),fq=cl(pw/6.2,10,17);P.style.setProperty('--fq',fq+'px');P.style.setProperty('--rh',cl(pw*.24,12,26)+'px');
   /* 길: 발판 사이를 길 그림으로 이어요 (깬 구간은 금색 길 · 갈 수 있는 구간은 돌길 · 잠긴 구간은 검은 길) */
-  for(let s=0;s<9;s++){const ax=PT[s][0]/100*MW,ay=PT[s][1]/100*MH,bx=PT[s+1][0]/100*MW,by=PT[s+1][1]/100*MH,d=document.createElement('i'),done=(S.prog[LAP][r*10+s]||0)>0;d.className='rdl'+(done&&(S.prog[LAP][r*10+s+1]||0)>0?' on':unlocked(LAP,r,s+1)?'':' lk');d.style.left=ax+'px';d.style.top='calc('+ay+'px - var(--rh)/2)';d.style.width=Math.hypot(bx-ax,by-ay)+'px';d.style.transform='rotate('+Math.atan2(by-ay,bx-ax)+'rad)';P.appendChild(d)}
+  for(let s=0;s<9&&!NM;s++){const ax=PT[s][0]/100*MW,ay=PT[s][1]/100*MH,bx=PT[s+1][0]/100*MW,by=PT[s+1][1]/100*MH,d=document.createElement('i'),done=(S.prog[LAP][r*10+s]||0)>0;d.className='rdl'+(done&&(S.prog[LAP][r*10+s+1]||0)>0?' on':unlocked(LAP,r,s+1)?'':' lk');d.style.left=ax+'px';d.style.top='calc('+ay+'px - var(--rh)/2)';d.style.width=Math.hypot(bx-ax,by-ay)+'px';d.style.transform='rotate('+Math.atan2(by-ay,bx-ax)+'rad)';P.appendChild(d)}
   const pick=s=>{RSTG.s=s;P.querySelectorAll('.rn').forEach((n,i)=>n.classList.toggle('sel',i===s));SD.innerHTML='';SD.appendChild(mkStg(s));const e=SD.firstChild;e.classList.add('big');SD.appendChild(regRwEl(LAP,r));SD.appendChild(feat)};
   for(let s=0;s<10;s++){const df=stageDef(LAP,r,s),open=unlocked(LAP,r,s),stv=S.prog[LAP][r*10+s]||0,last=df.waves[df.waves.length-1],bo=last.find(u=>u.boss)||last[0],n=document.createElement('div'),w=df.boss?pw*1.3:pw;n.className='rn'+(open?'':' lock')+(df.boss?' boss':'')+(s===cur?' cur':'');n.style.left=PT[s][0]+'%';n.style.top=PT[s][1]+'%';n.style.setProperty('--pw',w+'px');
-    n.innerHTML='<img class="pd" src="ui/pd'+(df.boss?3:!open?2:stv>0?1:0)+'.webp"><div class="sp"></div><span class="pq">'+(r+1)+'-'+(s+1)+'</span><span class="sr">'+(open?starImg(stv,3):'잠김')+'</span>';n.querySelector('.sp').appendChild(sprEl(bo.k,w*(df.boss?1.05:.95),0,df.boss?3:2.4));n.onclick=()=>{SFX.tap();if(!open){toast('앞 스테이지를 먼저 깨요');return}if(RSTG.s===s&&n.classList.contains('sel')){prepOpen(df);return}pick(s)};P.appendChild(n)}
+    n.innerHTML='<img class="pd" src="'+(NM?(S.opt.rmv==='B'?'../zem/map/sign.webp':'../zem/map/node'+(df.boss?'_boss':'')+'.webp'):'ui/pd'+(df.boss?3:!open?2:stv>0?1:0)+'.webp')+'"><div class="sp"></div><span class="pq">'+(r+1)+'-'+(s+1)+'</span><span class="sr">'+(open?starImg(stv,3):'잠김')+'</span>';n.querySelector('.sp').appendChild(sprEl(bo.k,w*(df.boss?1.05:.95),0,df.boss?3:2.4));n.onclick=()=>{SFX.tap();if(!open){toast('앞 스테이지를 먼저 깨요');return}if(RSTG.s===s&&n.classList.contains('sel')){prepOpen(df);return}pick(s)};P.appendChild(n)}
   pick(Math.min(9,RSTG.s))};
 let RSTG={r:-1,lap:-1,s:0};
 /* 12/7 지역 보상: 처음 한 번만. ① 지역 보스(10번) 격파 ② 10곳 모두 별 3개(별 30개) → 소환권 10장 */
@@ -2466,5 +2470,19 @@ summon=async function(n,tk){if($('#gate').classList.contains('on'))return;if(S.h
 <style>
 #gate.settle{animation:settle 2.2s cubic-bezier(.2,.6,.3,1) both}
 @keyframes settle{0%{transform:translate(-24px,14px) rotate(-2deg)}6%{transform:translate(22px,-13px) rotate(1.8deg)}12%{transform:translate(-19px,11px) rotate(-1.5deg)}19%{transform:translate(16px,-9px) rotate(1.2deg)}27%{transform:translate(-13px,7px) rotate(-.9deg)}36%{transform:translate(10px,-6px) rotate(.7deg)}46%{transform:translate(-7px,4px) rotate(-.5deg)}57%{transform:translate(5px,-3px) rotate(.3deg)}69%{transform:translate(-3px,2px)}82%{transform:translate(1px,-1px)}100%{transform:none}}
+</style>
+<style>
+/* 12/9 새 지역 지도 */
+.rmP.nm{inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);background:center/100% 100% no-repeat;border-radius:10px;box-shadow:0 0 0 3px #5a3a1a,0 0 0 6px #c99a3a,0 6px 18px rgba(0,0,0,.6);image-rendering:pixelated}
+.rmP.nm .rn{height:calc(var(--pw)*.8)}
+.rmP.nm .rn .pd{object-fit:contain}
+.rmP.nm.vA .rn .sp{bottom:46%}
+.rmP.nm.vA .rn.lock .pd{filter:grayscale(.8) brightness(.6)}
+.rmP.nm.vB .rn{height:calc(var(--pw)*.95)}
+.rmP.nm.vB .rn .pd{width:70%;left:15%;height:auto;top:10%;bottom:auto}
+.rmP.nm.vB .rn .sp{left:24%;bottom:30%}
+.rmP.nm.vB .rn .pq{top:22%;background:none;color:#4a2508;text-shadow:none;font-size:calc(var(--fq,12px)*1.15)}
+.rmP.nm.vB .rn.boss .pq{color:#b3261e}
+.rmP.nm.vB .rn.lock .pd{filter:brightness(.55)}
 </style>
 </body></html>
