@@ -1,0 +1,32 @@
+[
+ {
+  "name": "zbg_beach",
+  "ref": "blank",
+  "ar": "16:9",
+  "prompt": "Create an image. Ignore the gray reference image. A polished game BACKGROUND for a bright kids' arcade game, vivid saturated colors, painterly pixel-art style like a modern premium mobile game, soft lighting, no characters, no people, no animals. No text, no letters, no numbers, no logos, no watermark. Wide landscape 16:9. Scene: side-view seaside town promenade running left to right: sandy beach path in the lower third that the player runs along, palm trees, colorful beach huts and a lighthouse in the distance, blue sea and sky, the flat sand path must be clean and empty, seamless left-right tileable"
+ },
+ {
+  "name": "zbg_meadow",
+  "ref": "blank",
+  "ar": "16:9",
+  "prompt": "Create an image. Ignore the gray reference image. A polished game BACKGROUND for a bright kids' arcade game, vivid saturated colors, painterly pixel-art style like a modern premium mobile game, soft lighting, no characters, no people, no animals. No text, no letters, no numbers, no logos, no watermark. Wide landscape 16:9. Scene: top-down view looking straight down at a big flat grassy meadow arena with soft mowed stripes, small flowers and a few pebbles near the edges, gentle texture, the whole middle area is open empty grass for gameplay, no tables, no objects in the middle"
+ },
+ {
+  "name": "zbg_under",
+  "ref": "blank",
+  "ar": "16:9",
+  "prompt": "Create an image. Ignore the gray reference image. A polished game BACKGROUND for a bright kids' arcade game, vivid saturated colors, painterly pixel-art style like a modern premium mobile game, soft lighting, no characters, no people, no animals. No text, no letters, no numbers, no logos, no watermark. Wide landscape 16:9. Scene: side-view cross-section of underground soil layers going deep: brown dirt with roots near the top, then rocky layers with buried gems, fossils and glowing crystals deeper, cozy cave colors, centered vertical play area clean"
+ },
+ {
+  "name": "zbg_pond",
+  "ref": "blank",
+  "ar": "16:9",
+  "prompt": "Create an image. Ignore the gray reference image. A polished game BACKGROUND for a bright kids' arcade game, vivid saturated colors, painterly pixel-art style like a modern premium mobile game, soft lighting, no characters, no people, no animals. No text, no letters, no numbers, no logos, no watermark. Wide landscape 16:9. Scene: top-down view looking straight down at a calm turquoise pond surface with gentle ripples, a few small reeds and lotus flowers only around the edges, the whole middle is open water, no lily pads in the middle"
+ },
+ {
+  "name": "zbg_slope",
+  "ref": "blank",
+  "ar": "16:9",
+  "prompt": "Create an image. Ignore the gray reference image. A polished game BACKGROUND for a bright kids' arcade game, vivid saturated colors, painterly pixel-art style like a modern premium mobile game, soft lighting, no characters, no people, no animals. No text, no letters, no numbers, no logos, no watermark. Wide landscape 16:9. Scene: bright pastel playground sky world for a sliding game: soft blue sky, big cotton clouds, candy-colored floating islands far in the background, open empty middle area"
+ }
+]
