@@ -1,0 +1,128 @@
+[
+{
+"name": "zbg_stadium",
+"ref": "kmap",
+"ar": "16:9",
+"prompt": "Create an image. A polished game BACKGROUND for a bright kids' arcade game, vivid saturated colors, painterly pixel-art style like a modern premium mobile game, soft lighting, clear empty play area in the middle and lower half, no characters, no people. No text, no letters, no numbers, no logos, no watermark. Scene: a night sports stadium with bright floodlights, crowd stands as soft colorful dots, green field at the bottom"
+},
+{
+"name": "zbg_space",
+"ref": "kmap",
+"ar": "16:9",
+"prompt": "Create an image. A polished game BACKGROUND for a bright kids' arcade game, vivid saturated colors, painterly pixel-art style like a modern premium mobile game, soft lighting, clear empty play area in the middle and lower half, no characters, no people. No text, no letters, no numbers, no logos, no watermark. Scene: deep space with purple nebula, stars, a glowing planet edge at the bottom"
+},
+{
+"name": "zbg_sky",
+"ref": "kmap",
+"ar": "16:9",
+"prompt": "Create an image. A polished game BACKGROUND for a bright kids' arcade game, vivid saturated colors, painterly pixel-art style like a modern premium mobile game, soft lighting, clear empty play area in the middle and lower half, no characters, no people. No text, no letters, no numbers, no logos, no watermark. Scene: bright daytime sky with fluffy clouds, distant green hills at the bottom"
+},
+{
+"name": "zbg_dojo",
+"ref": "kmap",
+"ar": "16:9",
+"prompt": "Create an image. A polished game BACKGROUND for a bright kids' arcade game, vivid saturated colors, painterly pixel-art style like a modern premium mobile game, soft lighting, clear empty play area in the middle and lower half, no characters, no people. No text, no letters, no numbers, no logos, no watermark. Scene: a warm taekwondo dojo interior, wooden floor, red and blue mats, banners without writing, sunlight through windows"
+},
+{
+"name": "zbg_ice",
+"ref": "kmap",
+"ar": "16:9",
+"prompt": "Create an image. A polished game BACKGROUND for a bright kids' arcade game, vivid saturated colors, painterly pixel-art style like a modern premium mobile game, soft lighting, clear empty play area in the middle and lower half, no characters, no people. No text, no letters, no numbers, no logos, no watermark. Scene: an ice hockey rink seen from directly above, white-blue ice, red center line, blue lines, faceoff circles, goals at top and bottom, arena edge"
+},
+{
+"name": "zbg_track",
+"ref": "kmap",
+"ar": "16:9",
+"prompt": "Create an image. A polished game BACKGROUND for a bright kids' arcade game, vivid saturated colors, painterly pixel-art style like a modern premium mobile game, soft lighting, clear empty play area in the middle and lower half, no characters, no people. No text, no letters, no numbers, no logos, no watermark. Scene: a sunny running track with orange lanes going into the distance, stands on the sides"
+},
+{
+"name": "zbg_neon",
+"ref": "kmap",
+"ar": "16:9",
+"prompt": "Create an image. A polished game BACKGROUND for a bright kids' arcade game, vivid saturated colors, painterly pixel-art style like a modern premium mobile game, soft lighting, clear empty play area in the middle and lower half, no characters, no people. No text, no letters, no numbers, no logos, no watermark. Scene: a neon cyber city at night, glowing grid floor, pink and cyan lights"
+},
+{
+"name": "zbg_spin",
+"ref": "kmap",
+"ar": "16:9",
+"prompt": "Create an image. A polished game BACKGROUND for a bright kids' arcade game, vivid saturated colors, painterly pixel-art style like a modern premium mobile game, soft lighting, clear empty play area in the middle and lower half, no characters, no people. No text, no letters, no numbers, no logos, no watermark. Scene: a circular battle stadium for spinning tops seen from directly above, bowl-shaped metal arena with glowing neon rim and energy lines"
+},
+{
+"name": "zbg_picnic",
+"ref": "kmap",
+"ar": "16:9",
+"prompt": "Create an image. A polished game BACKGROUND for a bright kids' arcade game, vivid saturated colors, painterly pixel-art style like a modern premium mobile game, soft lighting, clear empty play area in the middle and lower half, no characters, no people. No text, no letters, no numbers, no logos, no watermark. Scene: a cozy fruit picnic table in a sunny garden, wooden table at the bottom, flowers and leaves around the edges"
+},
+{
+"name": "zit_fruit_a",
+"ref": "kui",
+"ar": "16:9",
+"prompt": "Create an image. Game item sprites for a kids' arcade game, cute bold cel-shaded style, thick dark outline, glossy highlights, vivid colors, each item fully visible, same size, evenly spaced in one row, not touching, on a pure flat solid GREEN (#00FF00) background with no shadows on the background. No text, no letters, no numbers, no logos, no watermark. Items from left to right: 1) a red cherry pair, 2) a strawberry, 3) a bunch of purple grapes, 4) a tangerine, 5) an orange persimmon. Each fruit has a cute happy face with small eyes and blush"
+},
+{
+"name": "zit_fruit_b",
+"ref": "kui",
+"ar": "16:9",
+"prompt": "Create an image. Game item sprites for a kids' arcade game, cute bold cel-shaded style, thick dark outline, glossy highlights, vivid colors, each item fully visible, same size, evenly spaced in one row, not touching, on a pure flat solid GREEN (#00FF00) background with no shadows on the background. No text, no letters, no numbers, no logos, no watermark. Items from left to right: 1) a red apple, 2) a yellow pear, 3) a pink peach, 4) a green netted melon, 5) a big striped watermelon. Each fruit has a cute happy face with small eyes and blush"
+},
+{
+"name": "zit_balls",
+"ref": "kui",
+"ar": "16:9",
+"prompt": "Create an image. Game item sprites for a kids' arcade game, cute bold cel-shaded style, thick dark outline, glossy highlights, vivid colors, each item fully visible, same size, evenly spaced in one row, not touching, on a pure flat solid GREEN (#00FF00) background with no shadows on the background. No text, no letters, no numbers, no logos, no watermark. Items from left to right: 1) a red and white capture ball, 2) a blue capture ball with red side stripes, 3) a black capture ball with yellow H stripes, 4) a purple capture ball with pink dots"
+},
+{
+"name": "zit_sport",
+"ref": "kui",
+"ar": "16:9",
+"prompt": "Create an image. Game item sprites for a kids' arcade game, cute bold cel-shaded style, thick dark outline, glossy highlights, vivid colors, each item fully visible, same size, evenly spaced in one row, not touching, on a pure flat solid GREEN (#00FF00) background with no shadows on the background. No text, no letters, no numbers, no logos, no watermark. Items from left to right: 1) a soccer ball, 2) a baseball, 3) a red rubber dodgeball, 4) a granite curling stone with a red handle"
+},
+{
+"name": "zit_top_a",
+"ref": "kui",
+"ar": "16:9",
+"prompt": "Create an image. Game item sprites for a kids' arcade game, cute bold cel-shaded style, thick dark outline, glossy highlights, vivid colors, each item fully visible, same size, evenly spaced in one row, not touching, on a pure flat solid GREEN (#00FF00) background with no shadows on the background. No text, no letters, no numbers, no logos, no watermark. Items from left to right: 1) a FIRE battle spinning top, red and orange flame blades, molten glow core, 2) a WATER battle spinning top, blue wave blades, bubble sparkles. Top-down 3/4 view, metal attack ring with sharp spikes"
+},
+{
+"name": "zit_top_b",
+"ref": "kui",
+"ar": "16:9",
+"prompt": "Create an image. Game item sprites for a kids' arcade game, cute bold cel-shaded style, thick dark outline, glossy highlights, vivid colors, each item fully visible, same size, evenly spaced in one row, not touching, on a pure flat solid GREEN (#00FF00) background with no shadows on the background. No text, no letters, no numbers, no logos, no watermark. Items from left to right: 1) a THUNDER battle spinning top, yellow lightning blades and sparks, 2) a GRASS battle spinning top, green leaf blades. Top-down 3/4 view, metal attack ring with sharp spikes"
+},
+{
+"name": "zit_top_c",
+"ref": "kui",
+"ar": "16:9",
+"prompt": "Create an image. Game item sprites for a kids' arcade game, cute bold cel-shaded style, thick dark outline, glossy highlights, vivid colors, each item fully visible, same size, evenly spaced in one row, not touching, on a pure flat solid GREEN (#00FF00) background with no shadows on the background. No text, no letters, no numbers, no logos, no watermark. Items from left to right: 1) a DARK battle spinning top, purple shadow claw blades and smoke, 2) a LIGHT battle spinning top, white and gold wing blades and holy rays. Top-down 3/4 view, metal attack ring with sharp spikes"
+},
+{
+"name": "zit_blocks",
+"ref": "kui",
+"ar": "16:9",
+"prompt": "Create an image. Game item sprites for a kids' arcade game, cute bold cel-shaded style, thick dark outline, glossy highlights, vivid colors, each item fully visible, same size, evenly spaced in one row, not touching, on a pure flat solid GREEN (#00FF00) background with no shadows on the background. No text, no letters, no numbers, no logos, no watermark. Items from left to right: 1) a pine wood breaking board, 2) a golden marble breaking board, 3) a glass skyscraper floor block, 4) a red brick block"
+},
+{
+"name": "zit_space",
+"ref": "kui",
+"ar": "16:9",
+"prompt": "Create an image. Game item sprites for a kids' arcade game, cute bold cel-shaded style, thick dark outline, glossy highlights, vivid colors, each item fully visible, same size, evenly spaced in one row, not touching, on a pure flat solid GREEN (#00FF00) background with no shadows on the background. No text, no letters, no numbers, no logos, no watermark. Items from left to right: 1) a flaming meteor rock, 2) an icy blue meteor, 3) a small cute UFO, 4) a gray asteroid"
+},
+{
+"name": "zit_icons",
+"ref": "kui",
+"ar": "16:9",
+"prompt": "Create an image. Game item sprites for a kids' arcade game, cute bold cel-shaded style, thick dark outline, glossy highlights, vivid colors, each item fully visible, same size, evenly spaced in one row, not touching, on a pure flat solid GREEN (#00FF00) background with no shadows on the background. No text, no letters, no numbers, no logos, no watermark. Items from left to right: 1) a gold coin, 2) a yellow star, 3) a blue diamond gem, 4) a red heart, 5) a black round bomb with a lit fuse"
+},
+{
+"name": "zfx_a",
+"ref": "fxref",
+"ar": "16:9",
+"prompt": "Create an image. Two high-quality game VFX bursts for an arcade game, bright glowing energy, crisp edges, anime action style, side by side, same size, spaced apart and not touching, on a pure solid BLACK (#000000) background. No text, no letters, no numbers, no logos, no watermark. Effects: 1) a juicy fruit splash burst with colorful droplets and sparkles, 2) a metal clash spark explosion with white-hot center and orange sparks"
+},
+{
+"name": "zfx_b",
+"ref": "fxref",
+"ar": "16:9",
+"prompt": "Create an image. Two high-quality game VFX bursts for an arcade game, bright glowing energy, crisp edges, anime action style, side by side, same size, spaced apart and not touching, on a pure solid BLACK (#000000) background. No text, no letters, no numbers, no logos, no watermark. Effects: 1) a golden goal celebration burst with confetti and stars, 2) a rainbow combo ring shockwave"
+}
+]
