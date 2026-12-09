@@ -125,7 +125,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120931;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026120932;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -2361,5 +2361,64 @@ async function ultCine(u,sk){if(!B)return;let el=document.getElementById('ucine'
   void el.offsetWidth;el.className='on'+(u.side?' e':'');mp3('mf4_whoosh',.4);
   const my=B;setTimeout(()=>{if(B===my){B.shake=.25;mp3('hit_heavy',.35)}},D*.5);setTimeout(()=>{if(B===my){B.shake=.5}},D*.86);
   await new Promise(r=>setTimeout(r,D*.92));setTimeout(()=>{el.className='';el.innerHTML=''},D*.12)}
+</script>
+<style>
+/* 12/9 소환 승급 연출 */
+#gs2{position:absolute;inset:0;display:none;overflow:hidden}
+#gate.v2 #gateRow,#gate.v2 #gateOut{display:none}#gate.v2 #gs2{display:block}#gate.v2{background:#000}
+#gs2 .bg{position:absolute;inset:0;background-size:cover;background-position:center;transition:filter .25s}
+#gs2 .bg2{opacity:0;transition:opacity .35s}
+#gs2 .pl{position:absolute;left:50%;bottom:6%;height:92%;transform:translate(-50%,105%);transition:transform .7s cubic-bezier(.2,.9,.25,1),filter .2s;mix-blend-mode:screen;pointer-events:none}
+#gs2.B .pl{bottom:auto;top:-2%;transform:translate(-50%,-105%)}
+#gs2 .pl.up{transform:translate(-50%,0)}
+#gs2 .pl.pop{animation:gsPop .45s ease-out}
+@keyframes gsPop{0%{transform:translate(-50%,0) scale(1.35,1.1);filter:brightness(2.4)}100%{transform:translate(-50%,0) scale(1);filter:brightness(1)}}
+#gs2 .fl{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#gs2 .fl.on{animation:gsFl .5s ease-out}
+@keyframes gsFl{0%{opacity:.95}100%{opacity:0}}
+#gs2 .cr{position:absolute;left:50%;top:50%;width:min(70vh,420px);transform:translate(-50%,-50%) scale(.3);opacity:0;pointer-events:none;mix-blend-mode:screen}
+#gs2 .cr.on{animation:gsCr .7s ease-out}
+@keyframes gsCr{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(0)}30%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.6) rotate(25deg)}}
+#gs2.shk{animation:gsShk .38s linear}
+@keyframes gsShk{0%,100%{transform:none}20%{transform:translate(-7px,3px)}40%{transform:translate(6px,-4px)}60%{transform:translate(-5px,-2px)}80%{transform:translate(4px,3px)}}
+#gs2 .rv{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:26px;opacity:0;transform:scale(.85);transition:opacity .35s,transform .35s}
+#gs2 .rv.on{opacity:1;transform:none}#gs2 .rv .card{transform:scale(1.55);margin:0 34px}
+#gs2 .rv .tx{font-family:G,sans-serif;text-align:left;-webkit-text-stroke:1.5px #000;text-shadow:0 3px 0 #000}
+#gs2 .rv .tx b{display:block;font-size:min(8vh,44px)}#gs2 .rv .tx i{display:block;font-style:normal;color:#ffd23f;font-size:min(5vh,26px)}#gs2 .rv .tx span{display:block;font-size:min(5.5vh,28px);color:#fff}
+#gs2 .tag{position:absolute;left:50%;top:7%;transform:translateX(-50%);font-family:G,sans-serif;font-size:min(6vh,30px);color:#fff;-webkit-text-stroke:1.5px #000;text-shadow:0 0 14px var(--c,#fff),0 3px 0 #000;opacity:0;transition:opacity .2s}
+#gs2 .tag.on{opacity:1}
+</style>
+<script>
+/* 12/9 소환 승급 연출: 낮은 빛으로 시작했다가 확률로 "뚫고" 높은 등급으로 올라가요.
+   A = 소환의 문(문 앞에서 빛기둥이 솟고, 금 이상이면 문이 활짝) · B = 마법진 제단(위의 차원문에서 빛기둥이 내려와요) */
+const GSP=['../zem/sum/pillar_blue.webp','../zem/sum/pillar_purple.webp','../zem/sum/pillar_gold.webp','../zem/sum/pillar_rainbow.webp'],GSN=['희귀','영웅','전설','신화'];
+[...GSP,'../zem/sum/hall.webp','../zem/sum/open.webp','../zem/sum/altar.webp','../zem/fx/crit.webp'].forEach(u=>{const i=new Image();i.src=u});
+const gateShow0=gateShow;
+/* 12/9 영상 소환: zem/sum/v_<등급>.mp4 가 있으면 그 영상을 틀고 마지막에 카드가 나와요 (없으면 아래 그림 연출) */
+const GSV={0:'blue',1:'purple',2:'gold',3:'rainbow'},GSVOK={};
+async function gsVid(T){const n=GSV[T];if(GSVOK[n]===false)return null;const v=document.createElement('video');v.src='../zem/sum/v_'+n+'.mp4';v.muted=!!(S.opt&&S.opt.mute);v.playsInline=true;v.preload='auto';
+  const ok=await new Promise(res=>{v.oncanplay=()=>res(true);v.onerror=()=>res(false);setTimeout(()=>res(v.readyState>=2),2500)});GSVOK[n]=ok;return ok?v:null}
+gateShow=async function(r){const v=(S.opt&&S.opt.sumv)||'A';if(v==='old')return gateShow0(r);
+  {const T=r.g<=2?0:r.g===3?1:r.g===4?2:3;const vid=await gsVid(T)||(T===2?await gsVid(3):null);if(vid){const G=$('#gate');let W=$('#gs2');if(!W){W=document.createElement('div');W.id='gs2';G.insertBefore(W,$('#gateSkip'))}
+    W.className='A';W.innerHTML='<div class="rv"></div>';vid.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover';W.prepend(vid);G.classList.add('on','v2');
+    try{await vid.play()}catch(e){vid.muted=true;try{await vid.play()}catch(e2){}}
+    await new Promise(res=>{const end=()=>res();vid.onended=end;const t=setInterval(()=>{if(GSKIP){clearInterval(t);end()}},100);setTimeout(end,(vid.duration||10)*1000+500)});
+    vid.pause();vid.style.filter='brightness(.55)';const rv=W.querySelector('.rv'),e=card(r.k,{st:r.st+1,lv:1});rv.appendChild(e);rv.insertAdjacentHTML('beforeend','<div class="tx"><b style="color:'+GC[r.g]+'">'+GN[r.g]+'</b><i>'+'★'.repeat(r.st+1)+'</i><span>'+nmOf(r.k)+'</span></div>');rv.classList.add('on');
+    if(r.g>=4){try{cry(r.k)}catch(e){}}else SFX.ok();await gsl(r.g>=4?1700:1000);G.classList.remove('v2');return}}
+  const G=$('#gate');let W=$('#gs2');if(!W){W=document.createElement('div');W.id='gs2';G.insertBefore(W,$('#gateSkip'))}
+  const T=r.g<=2?0:r.g===3?1:r.g===4?2:3,fake=T>0&&R()<.65,st=fake?(T>=3&&R()<.5?1:0):T;
+  W.className=v;W.innerHTML='<div class="bg" style="background-image:url(../zem/sum/'+(v==='B'?'altar':'hall')+'.webp)"></div>'+(v==='A'?'<div class="bg bg2" style="background-image:url(../zem/sum/open.webp)"></div>':'')+'<img class="pl" src="'+GSP[st]+'"><img class="cr" src="../zem/fx/crit.webp"><div class="tag"></div><div class="fl"></div><div class="rv"></div>';
+  G.classList.add('on','v2');const pl=W.querySelector('.pl'),fl=W.querySelector('.fl'),cr=W.querySelector('.cr'),tag=W.querySelector('.tag');
+  const flash=()=>{fl.classList.remove('on');void fl.offsetWidth;fl.classList.add('on')},shake=()=>{W.classList.remove('shk');void W.offsetWidth;W.classList.add('shk')};
+  await gsl(380);if(GSKIP)return gsEnd();
+  pl.classList.add('up');snd(300,.25,'sine',.06);mp3('mf4_whoosh',.25);await gsl(fake?900:700);if(GSKIP)return gsEnd();
+  for(let t=st+1;t<=T&&!GSKIP;t++){shake();cr.classList.remove('on');void cr.offsetWidth;cr.classList.add('on');snd(220,.12,'square',.05);await gsl(260);flash();pl.src=GSP[t];pl.classList.remove('pop');void pl.offsetWidth;pl.classList.add('pop');
+    tag.textContent=GSN[t]+'!';tag.style.setProperty('--c',['#5aa8ff','#c07bff','#ffd23f','#ff7ad8'][t]);tag.classList.add('on');snd(420+t*160,.22,'triangle',.08);mp3('twinkle',.25+t*.08);await gsl(t<T?700:850)}
+  if(GSKIP)return gsEnd();
+  if(T>=2){flash();if(v==='A')W.querySelector('.bg2').style.opacity=1;else W.querySelector('.bg').style.filter='brightness(1.5) saturate(1.4)';SFX.up&&SFX.up();await gsl(650)}
+  if(GSKIP)return gsEnd();
+  tag.classList.remove('on');pl.style.opacity=.45;const rv=W.querySelector('.rv'),e=card(r.k,{st:r.st+1,lv:1});rv.appendChild(e);rv.insertAdjacentHTML('beforeend','<div class="tx"><b style="color:'+GC[r.g]+'">'+GN[r.g]+'</b><i>'+'★'.repeat(r.st+1)+'</i><span>'+nmOf(r.k)+'</span></div>');rv.classList.add('on');
+  if(r.g>=4){try{cry(r.k)}catch(e){}}else SFX.ok();await gsl(r.g>=4?1700:1000);gsEnd();
+  function gsEnd(){G.classList.remove('v2')}};
 </script>
 </body></html>
