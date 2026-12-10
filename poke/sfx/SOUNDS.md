@@ -28,3 +28,19 @@ k2_<타입>(FIRE 등 18개) 기술 첫 방 · k2_h1~5 펀치 · k2_s1~3 칼 · k
 
 ## 원래 있던 소리
 explosion, splash, zap, leaf, … (예전 소리, 대부분 안 씀)
+
+## kh_* · kz_* — 격투 타격음 (12/10, 여러 소리를 겹쳐 세게 만든 것) — 지금 나이츠 · 어드벤처 전투에 씀
+| 이름 | 무엇 | 쓰는 곳 |
+|---|---|---|
+| kh_light / kh_mid / kh_heavy | 약한 · 중간 · 강한 타격 | 기본 공격 · 기술 첫 방 · 연타 마지막 · 궁극기 첫 방 |
+| kh_crit | 치명타 | 치명타 |
+| kh_combo | 연타 한 방 | 연타 (물리) |
+| kh_slash, kz_slash1·2 | 칼 타격 | 연타 (악 · 벌레 · 강철 · 드래곤 · 비행 · 풀) |
+| kz_mhit1~4 | 마법 피격(짧게) | 연타 (불 · 물 · 전기 · 얼음 · 에스퍼 · 고스트 · 페어리 · 독) |
+| kz_fire / kz_ice / kz_elec / kz_orb | 쏘기(불덩이 · 얼음 조각 · 번개 · 마법 구슬) | 멀리서 쏘는 기술 시작 |
+| kz_shield | 방패 막기 | 보호막으로 막음 |
+| el_gulp1 | 꿀꺽 | 어드벤처 상처약 |
+
+## 12/10 오후에 더 받은 el_* (원본, 길이 그대로)
+el_bat2~4 방망이 · el_mallet1 · el_heavy4 · el_crit4 · el_shield1~4 · el_mhit1~4 · el_slash1~4 · el_hslash1~4 · el_dual0~4 · el_sword1~4 ·
+el_cast1~4 · el_fball1~4 · el_ishard1~4 · el_ispear1~4(1b) · el_icrush3·4 · el_bolt1~4 · el_orb1~4 · el_pcombo/scombo/mcombo1~4 · el_gulp1~4, gulpb2·4, gulpc1·2 · el_cork1·4
