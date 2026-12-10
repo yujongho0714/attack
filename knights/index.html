@@ -117,7 +117,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
  <div id="gres"></div><div id="gate"><div id="gateRow"></div><div id="gateOut"></div><div class="bt gray" id="gateSkip" style="position:absolute;right:14px;bottom:14px">건너뛰기</div></div>
  <div style="padding:0 8px calc(10px + var(--sb))"><div class="pn" style="max-width:560px;margin:0 auto;text-align:center;font-size:11px;line-height:1.6"><span id="sumInfo"></span><div style="display:flex;gap:8px;justify-content:center;margin-top:6px;flex-wrap:wrap"><div class="bt" id="s1" style="min-width:140px">1번 소환<small>다이아 100</small></div><div class="bt main" id="s10" style="min-width:150px">10번 소환<small>다이아 900</small></div><div class="bt" id="sT" style="min-width:120px">소환권 쓰기<small id="sTn"></small></div><div class="bt gray" id="sRate">확률 보기</div></div></div></div></div>
 <div class="scr" id="bat"><canvas id="bcv"></canvas>
- <div class="top"><div class="res" id="bName"></div><span class="sp"></span><div id="ord"></div><span class="sp"></span><div class="bt" id="bAuto" style="min-width:58px">자동</div><div class="bt" id="bSpd" style="min-width:50px">1배속</div><div class="bt" id="bDm" style="min-width:40px">딜</div><div class="bt" id="bInfo" style="min-width:46px">정보</div><div class="bt main" id="bSkip" style="min-width:58px;display:none">건너뛰기</div><div class="bt gray" id="bQuit" style="min-width:46px">나가기</div></div>
+ <div class="top"><div class="res" id="bName"></div><span class="sp"></span><div id="ord"></div><span class="sp"></span><div class="bt" id="bAuto" style="min-width:58px">자동</div><div class="bt" id="bSpd" style="min-width:50px">1배속</div><div class="bt" id="bMu" style="min-width:52px">소리</div><div class="bt" id="bDm" style="min-width:40px">딜</div><div class="bt" id="bInfo" style="min-width:46px">정보</div><div class="bt main" id="bSkip" style="min-width:58px;display:none">건너뛰기</div><div class="bt gray" id="bQuit" style="min-width:46px">나가기</div></div>
  <div id="cut"><div class="cp"></div><div class="cn"><b></b><span></span></div></div><div id="dmg"></div><div id="bmsg"></div><div id="bteam"></div><div id="bsk"></div></div>
 <div id="dlg"><div class="dp"></div><div class="pn db"><b class="dn"></b><div class="dt"></div><span class="mut" style="font-size:10px">화면을 누르면 다음</span></div><div class="bt gray" id="dlgSkip">건너뛰기</div></div><div id="modal"></div><div id="toast"></div></div>
 <script>window.BEAMFX_BASE="../poke/"</script>
@@ -125,7 +125,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026121013;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026121014;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -2521,5 +2521,13 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&A){A.pause
 <script>
 /* 12/10 상태이상 · 회복 · 쓰러짐 · 궁극기 소리 (ElevenLabs 로 만든 소리, poke/sfx/el_*.mp3) */
 let _stT=0;function stS(n){const t=performance.now();if(t-_stT<160)return;_stT=t;mp3(n,.3)}
+</script>
+<script>
+/* 12/10 전투 중 음소거 단추: 누를 때마다 소리 켬 → 음악만 끔 → 모두 끔 */
+(function(){const b=document.getElementById('bMu');if(!b)return;
+const st=()=>!S||!S.opt?0:S.opt.mute?2:S.opt.nobgm?1:0,L=['소리 켬','음악 끔','음소거'];
+const draw=()=>{const k=st();b.textContent=L[k];b.className='bt'+(k?' gray':'')};
+b.onclick=e=>{e.stopPropagation();const k=(st()+1)%3;S.opt.nobgm=k>=1?1:0;S.opt.mute=k===2?1:0;save();draw();if(k===0)try{SFX.tap()}catch(_){}};
+setInterval(()=>{if(CUR==='bat')draw()},800)})();
 </script>
 </body></html>
