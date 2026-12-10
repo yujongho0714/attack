@@ -125,7 +125,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026121012;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026121013;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -2508,10 +2508,10 @@ if(typeof ultCine==='function'){const u0=ultCine;ultCine=function(u,sk){/* 12/10
 (function(){let A=null,cur='',ok=0,fade=null,BOSSX=0;
 const vol=()=>S&&S.opt&&S.opt.bgmv!=null?S.opt.bgmv:.3;
 function pick(){try{if(!S||!S.opt||S.opt.mute||S.opt.nobgm||document.hidden)return '';
- if(CUR==='bat'&&B&&B.df){const d=B.df;if(B.over)return cur;/* 12/10 제미나이로 만든 잔잔한 음악(poke/bgm2) *//* 12/10 전투곡은 졸리다고 하셔서 예전 신나는 전투곡으로 (새 곡이 오면 g:battle2) */return d.wb?'bchamp':d.ar?'btrainer':d.tw?'belite':d.dun?'bgym':d.boss?'btrainer':'bwild'}
+ if(CUR==='bat'&&B&&B.df){const d=B.df;if(B.over)return cur;/* 12/10 제미나이로 만든 잔잔한 음악(poke/bgm2) *//* 12/10 전투곡은 졸리다고 하셔서 예전 신나는 전투곡으로 (새 곡이 오면 g:battle2) *//* 12/10 전투곡은 예전 곡 중 가장 덜 시끄러운 곡(사천왕 배틀) 하나로 · 조금 작게 */return 'belite'}
  return {lobby:'g:town',adv:'g:forest',reg:'g:forest',hero:'g:temple',sum:'g:temple',raid:'g:temple'}[CUR]||'g:town'}catch(e){return ''}}
 function go(n){if(n===cur)return;cur=n;const old=A;if(old){let v=old.volume;const t=setInterval(()=>{v-=.05;if(v<=0){clearInterval(t);old.pause()}else old.volume=v},40)}
- if(!n){A=null;return}const a=new Audio(n.startsWith('g:')?'../poke/bgm2/'+n.slice(2)+'.mp3':'../poke/bgm/'+n+'.ogg');a.loop=true;a.volume=0;A=a;const fin=()=>{let v=0;const t=setInterval(()=>{if(A!==a){clearInterval(t);return}v=Math.min(vol(),v+.03);a.volume=v;if(v>=vol())clearInterval(t)},50)};a.onerror=()=>{if(n==='g:boss'&&A===a){cur='';BOSSX=1}};a.play().then(fin).catch(()=>{})}
+ if(!n){A=null;return}const a=new Audio(n.startsWith('g:')?'../poke/bgm2/'+n.slice(2)+'.mp3':'../poke/bgm/'+n+'.ogg');a.loop=true;a.volume=0;A=a;const tv=()=>vol()*(n==='belite'?.7:1);const fin=()=>{let v=0;const t=setInterval(()=>{if(A!==a){clearInterval(t);return}v=Math.min(tv(),v+.03);a.volume=v;if(v>=tv())clearInterval(t)},50)};a.onerror=()=>{if(n==='g:boss'&&A===a){cur='';BOSSX=1}};a.play().then(fin).catch(()=>{})}
 setInterval(()=>{if(!ok)return;go(pick());if(A&&!A.paused&&Math.abs(A.volume-vol())>.06&&A.volume>vol())A.volume=vol();
  try{const m=document.getElementById('oM');if(m&&!document.getElementById('oBg')){const b=document.createElement('button');b.className='bt';b.id='oBg';b.textContent='배경음악 '+(S.opt.nobgm?'꺼짐':'켜짐');b.onclick=()=>{S.opt.nobgm=S.opt.nobgm?0:1;save();b.textContent='배경음악 '+(S.opt.nobgm?'꺼짐':'켜짐')};m.after(b)}}catch(e){}},500);
 const first=()=>{ok=1;cur='';go(pick())};['pointerdown','keydown','touchstart'].forEach(e=>document.addEventListener(e,()=>{if(!ok)first();else if(A&&A.paused&&!document.hidden&&cur){A.volume=vol();A.play().catch(()=>{})}},{passive:true}));
