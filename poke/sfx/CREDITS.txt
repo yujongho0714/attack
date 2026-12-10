@@ -8,3 +8,5 @@ k2_*.mp3 (2026-12-10, 포켓 나이츠 타격음 · 타입 소리) — 모두 CC
 (12/10 수정) 레트로 삑 소리 계열을 Kenney Impact Sounds(CC0) 의 부드러운 타격음으로 바꾸고 전체 소리를 4dB 낮춤 · 원 출처 세부: lentikula Basic/Druid/Healing Spell Impacts (itch.io, CC0)
 
 el_*.mp3 (2026-12-10) — ElevenLabs 효과음 생성으로 유종호 님이 직접 만든 소리 (무료 요금제 · ElevenLabs 표기). 소리 크기 맞추고 앞 무음을 자름.
+
+poke/bgm2/*.mp3 (2026-12-10) — 제미나이 앱(Lyria 3)으로 만든 배경음악: town(Orchard at Noon), forest(Beneath the Ancient Boughs), temple(Beneath the Carved Archway), battle(A Waltz for the Hero). 소리 크기 맞추고 처음 · 끝을 부드럽게.
