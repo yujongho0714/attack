@@ -13082,4 +13082,9 @@ function play(f,v,rt){try{if(window.G&&G.opt&&G.opt.mute)return;let L=AU[f];if(!
 const MAG={FIRE:1,WATER:1,ELECTRIC:1,ICE:1,PSYCHIC:1,GHOST:1,FAIRY:1,POISON:1};window.pkSnd=play;/* 12/10 격투 타격음(kh_*) */window.pkHitS=function(t,k,crit){t=(t||'NORMAL').toUpperCase();if(!HT[t])t='NORMAL';const now=performance.now();if(k>=.5&&now-lastBig>350){lastBig=now;play(crit?'kh_crit':'kh_mid',.42);play('k2_'+t,.2)}else{play(MAG[t]?'kz_mhit'+(1+(n++)%4):'kh_combo',.34,.95+Math.random()*.15)}if(crit&&k<.5)play('kh_crit',.25)};
 })();
 </script>
+<script>
+/* 12/10 메뉴 · 얻기 · 레벨업 등 기계음(삑) 대신 공용 효과음 (sfx/*.mp3 · 목록 sfx/SOUNDS.md) */
+(function(){const M={tap:['el_click',.3],get:['el_spark',.3],badge:['el_ding1',.32],enc:['el_drama3',.3],atk:['el_whoosh1',.22],lv:['el_lvup',.32],faint:['el_faint',.3],heal:['el_heal',.3],hit:['el_thud2',.3],crit:['kh_crit',.3]};
+const o=sfx,T={};sfx=function(k){const m=M[k];if(m&&window.pkSnd){const t=performance.now();if(T[k]&&t-T[k]<70)return;T[k]=t;window.pkSnd(m[0],m[1]);return}return o.apply(this,arguments)}})();
+</script>
 </body></html>

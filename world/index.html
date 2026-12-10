@@ -749,4 +749,12 @@ function loop(now){let dt=Math.min(.05,(now-last)/1000);last=now;try{if(S&&curZ)
   DEXN=Object.keys(DEX).filter(k=>(DEX[k][8]|0)!==1).length;title();requestAnimationFrame(loop)})();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
+<script>
+/* 12/10 효과음: 기계음 대신 공용 효과음(poke/sfx · 목록 SOUNDS.md) */
+(function(){try{let ht=0;
+SFX.hit=()=>{const t=performance.now();if(t-ht<60)return;ht=t;mp3('kh_combo',.28)};
+SFX.crit=()=>mp3('kh_crit',.32);SFX.ko=()=>mp3('el_faint',.28);SFX.coin=()=>mp3('el_coin',.25);SFX.item=()=>mp3('el_spark',.28);
+SFX.lv=()=>mp3('el_lvup',.32);SFX.no=()=>mp3('el_thud2',.25);SFX.rare=()=>mp3('el_ding1',.3);SFX.leg=()=>mp3('el_reveal',.3);
+SFX.heal=()=>mp3('el_heal',.28);SFX.gate=()=>mp3('el_gate',.22)}catch(e){}})();
+</script>
 </body></html>
