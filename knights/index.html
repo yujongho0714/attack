@@ -125,7 +125,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026121006;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026121007;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -2500,6 +2500,22 @@ const HT={NORMAL:['k2_h1','k2_h2','k2_h3','k2_h4','k2_h5'],FIGHTING:['k2_h1','k2
 /* 12/10 무료(CC0) 타격음 · 타입 소리로 바꿈 (poke/sfx/k2_*.mp3, 출처는 poke/sfx/CREDITS.txt) */Object.keys(HT).forEach(t=>{SKS[t]='k2_'+t});window.hitSnd=function(sk,hI,hits,v){const L=HT[sk.t]||HT.NORMAL,last=hI===hits-1&&hits>=6;if(last){mp3('k2_fin',Math.min(.35,v*1.6),1);return}const n=L[hI%L.length],rt=Math.min(1.45,.95+hI*.035)+(R()-.5)*.08;mp3(n,v*.8,rt)};
 const CH={FIRE:'fire_charge',WATER:'water_charge',ELECTRIC:'elec_charge',ICE:'ice_charge',PSYCHIC:'beam_charge',GHOST:'skull_charge',DARK:'skull_charge',DRAGON:'beam_charge',FAIRY:'beam_charge',GRASS:'inhale',FLYING:'inhale',NORMAL:'inhale',FIGHTING:'inhale',BUG:'inhale',POISON:'inhale',ROCK:'og11_stomp',GROUND:'og11_stomp',STEEL:'beam_charge'};
 if(typeof ultCine==='function'){const u0=ultCine;ultCine=function(u,sk){/* 12/10 기 모으기 소리 뺌(싸구려 같다고 하심) */return u0.apply(this,arguments)}}
+})();
+</script>
+<script>
+/* 12/10 배경음악(브금): 화면마다 어드벤처의 음악을 틀어요 (../poke/bgm/*.ogg)
+   광장 · 모험 · 영웅 · 레이드/던전 · 전투(일반 · 보스 · 던전 · 결투장 · 탑 · 월드보스) · 설정에서 끄기 · 소리 끄면 같이 꺼져요 */
+(function(){let A=null,cur='',ok=0,fade=null;
+const vol=()=>S&&S.opt&&S.opt.bgmv!=null?S.opt.bgmv:.35;
+function pick(){try{if(!S||!S.opt||S.opt.mute||S.opt.nobgm||document.hidden)return '';
+ if(CUR==='bat'&&B&&B.df){const d=B.df;if(B.over)return cur;return d.wb?'bchamp':d.ar?'btrainer':d.tw?'belite':d.dun?'bgym':d.boss?'btrainer':'bwild'}
+ return {lobby:'celadon',adv:'route1',reg:'route24',hero:'lab',sum:'lab',raid:'cave'}[CUR]||'celadon'}catch(e){return ''}}
+function go(n){if(n===cur)return;cur=n;const old=A;if(old){let v=old.volume;const t=setInterval(()=>{v-=.05;if(v<=0){clearInterval(t);old.pause()}else old.volume=v},40)}
+ if(!n){A=null;return}const a=new Audio('../poke/bgm/'+n+'.ogg');a.loop=true;a.volume=0;A=a;a.play().then(()=>{let v=0;const t=setInterval(()=>{if(A!==a){clearInterval(t);return}v=Math.min(vol(),v+.03);a.volume=v;if(v>=vol())clearInterval(t)},50)}).catch(()=>{cur=''})}
+setInterval(()=>{if(!ok)return;go(pick());if(A&&!A.paused&&Math.abs(A.volume-vol())>.06&&A.volume>vol())A.volume=vol();
+ try{const m=document.getElementById('oM');if(m&&!document.getElementById('oBg')){const b=document.createElement('button');b.className='bt';b.id='oBg';b.textContent='배경음악 '+(S.opt.nobgm?'꺼짐':'켜짐');b.onclick=()=>{S.opt.nobgm=S.opt.nobgm?0:1;save();b.textContent='배경음악 '+(S.opt.nobgm?'꺼짐':'켜짐')};m.after(b)}}catch(e){}},500);
+const first=()=>{ok=1;cur='';go(pick())};['pointerdown','keydown','touchstart'].forEach(e=>document.addEventListener(e,()=>{if(!ok)first();else if(A&&A.paused&&!document.hidden&&cur){A.play().catch(()=>{})}},{passive:true}));
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&A){A.pause();cur=''}});
 })();
 </script>
 </body></html>
