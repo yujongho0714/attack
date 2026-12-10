@@ -1635,7 +1635,7 @@ async function useMove(atk,def,m,mine){const AB=mine?BS.me:BS.foe,DB=mine?BS.foe
   const pa=side(mine),pb=side(!mine),S=bsz();const from=def.hp,to=Math.max(0,def.hp-dmg);let got=0;
   const x={A:AB,B:DB,fa:{x:pa.x,y:pa.y},fb:{x:pb.x,y:pb.y},S,d:pb.x>pa.x?1:-1,a:{x:pa.x,y:pa.y-S*.6},b:{x:pb.x,y:pb.y-S*.55},
     pose:(o,st)=>{const sp=o.S&&o.S.meta.anims;o.st=sp&&sp[st]?st:(st==='shoot'&&sp&&sp.attack?'attack':'idle');o.t=0},
-    hit:k=>{if(miss)return;got=Math.min(1,got+k);def.hp=Math.round(from+(to-from)*got);bbox();if(dmg>0){DB.st='hurt';DB.t=0;DB.blink=.3;sfx('hit');if(k>=.5){try{FX2.hit(crit?15:r.e>=2?9:5,crit?.15:r.e>=2?.09:.05);if(crit){const d=document.createElement('div');d.className='aCrit';d.textContent='치명타!';document.body.appendChild(d);setTimeout(()=>d.remove(),900)}}catch(e){}}FX2.num(pb.x+(R()-.5)*S,pb.y-S*1.4-(DB.lift||0),String(Math.max(1,Math.round(dmg*k))),r.e>=2?'#ffb030':crit?'#ffe14a':'#ffffff',k>=.9||r.e>=2,mine?dskin():null)}}};
+    hit:k=>{if(miss)return;got=Math.min(1,got+k);def.hp=Math.round(from+(to-from)*got);bbox();if(dmg>0){DB.st='hurt';DB.t=0;DB.blink=.3;try{pkHitS(m.type,k,crit)}catch(_){sfx('hit')}if(k>=.5){try{FX2.hit(crit?15:r.e>=2?9:5,crit?.15:r.e>=2?.09:.05);if(crit){const d=document.createElement('div');d.className='aCrit';d.textContent='치명타!';document.body.appendChild(d);setTimeout(()=>d.remove(),900)}}catch(e){}}FX2.num(pb.x+(R()-.5)*S,pb.y-S*1.4-(DB.lift||0),String(Math.max(1,Math.round(dmg*k))),r.e>=2?'#ffb030':crit?'#ffe14a':'#ffffff',k>=.9||r.e>=2,mine?dskin():null)}}};
   if(miss){x.pose(AB,'attack');await sleep(300);await msg('그러나 '+nm(atk)+'의 공격은 빗나갔다!');return}
   if(mine&&atk.moves.includes(m.id)&&useMv(atk,m.id))BS.mlUp=m;const id=MV.pick(m.id,m.type);try{await Promise.race([SKFX.run(x,id,m,mine&&atk.moves.includes(m.id)?mlv(atk,m.id):1,mine,0),sleep(6500)])}catch(e){}
   resetActor(AB);resetActor(DB);def.hp=to;bbox();if(BS.mlUp===m){BS.mlUp=null;await msg('⬆ <b>'+m.name+'</b> 기술 레벨이 <b>Lv.'+mlv(atk,m.id)+'</b>(으)로 올랐다! 더 강해졌어요'+(mlv(atk,m.id)>=3?'<br>✨ <b>'+SKFX.nm(m.name,mlv(atk,m.id))+'</b>(으)로 멋지게 바뀌었다!':''),FAST()?600:1100,[atk.n,'Joyous'])}
@@ -1828,7 +1828,7 @@ async function actCast(mine,m,dir){const AB=mine?BS.me:BS.foe,DB=mine?BS.foe:BS.
       if(decided==null){const inv=mine?false:ACT.inv>0;const far=!inShape(sh,pa,u,{x:DB.ax,y:DB.ay},S);decided=!(inv||far);
         if(!decided){FX2.num(DB.ax,DB.ay-S*1.5,mine?'빗나감':'피했다!','#9be7ff',1);if(!mine){sfx('tap');FX2.flash&&0}return}}
       if(!decided)return;got=Math.min(1,got+k);def.hp=Math.round(from+(to-from)*got);bbox();
-      if(dmg>0){if(k>=.5)try{arenaMark(DB.ax,DB.ay,m.type,S)}catch(e){};try{hitFeel(AB,DB,k,crit,r.e,mine,S)}catch(e){};DB.dlt={v:dmg,t:1.6};DB.st='hurt';DB.t=0;DB.blink=.3;sfx('hit');FX2.num(DB.ax+(R()-.5)*S,DB.ay-S*1.4-(DB.lift||0),String(Math.max(1,Math.round(dmg*k))),r.e>=2?'#ffb030':crit?'#ffe14a':'#ffffff',k>=.9||r.e>=2,mine?dskin():null);
+      if(dmg>0){if(k>=.5)try{arenaMark(DB.ax,DB.ay,m.type,S)}catch(e){};try{hitFeel(AB,DB,k,crit,r.e,mine,S)}catch(e){};DB.dlt={v:dmg,t:1.6};DB.st='hurt';DB.t=0;DB.blink=.3;try{pkHitS(m.type,k,crit)}catch(_){sfx('hit')}FX2.num(DB.ax+(R()-.5)*S,DB.ay-S*1.4-(DB.lift||0),String(Math.max(1,Math.round(dmg*k))),r.e>=2?'#ffb030':crit?'#ffe14a':'#ffffff',k>=.9||r.e>=2,mine?dskin():null);
         // 밀려나기
         const L=Math.hypot(DB.ax-AB.ax,DB.ay-AB.ay)||1;DB.kx=(DB.ax-AB.ax)/L*VW*.25*k;DB.ky=(DB.ay-AB.ay)/L*VW*.25*k;if(!mine){ACT.inv=Math.max(ACT.inv,.25)}}}};
   if(mine&&atk.moves.includes(m.id)&&useMv(atk,m.id)){toast('⬆ '+m.name+' 기술 레벨 Lv.'+mlv(atk,m.id)+'!')}
@@ -7474,7 +7474,7 @@ async function skPreviewOpen(m,id,L0,rb0){
     const pa=side(true),pb=side(false),S=bsz();
     const x={A:AB,B:DB,fa:{x:pa.x,y:pa.y},fb:{x:pb.x,y:pb.y},S,d:pb.x>pa.x?1:-1,a:{x:pa.x,y:pa.y-S*.6},b:{x:pb.x,y:pb.y-S*.55},
       pose:(o,st)=>{const sp=o.S&&o.S.meta.anims;o.st=sp&&sp[st]?st:(st==='shoot'&&sp&&sp.attack?'attack':'idle');o.t=0},
-      hit:k=>{DB.st='hurt';DB.t=0;DB.blink=.3;sfx('hit');if(k>=.5){try{FX2.hit(ef>=2?9:5,ef>=2?.09:.05)}catch(e){}}
+      hit:k=>{DB.st='hurt';DB.t=0;DB.blink=.3;try{pkHitS(T,k,0)}catch(_){sfx('hit')}if(k>=.5){try{FX2.hit(ef>=2?9:5,ef>=2?.09:.05)}catch(e){}}
         FX2.num(pb.x+(Math.random()-.5)*S,pb.y-S*1.4-(DB.lift||0),String(Math.max(1,Math.round(dmg*k))),ef>=2?'#ffb030':'#ffffff',k>=.9||ef>=2,dskin())}};
     sfx('atk');
     try{await Promise.race([SKFX.run(x,MV.pick(mo.id||id,T),mo,L,true,0),new Promise(r=>{cancel=r}),sleep(6500)])}catch(e){}
@@ -13075,4 +13075,11 @@ const _p=chParse;chParse=async function(d){const o=await _p.apply(this,arguments
 const _r=chRow;chRow=function(o){let h=_r.apply(this,arguments);try{if(h&&o.fr)h=h.replace(/<span class="cs3">([\s\S]*?)<\/span><\/div>/,(m,inner)=>'<span class="cs3">'+ph(inner,o.fr)+'</span></div>')}catch(e){}return h};
 const c=document.createElement('style');c.textContent=`.cs3:has(.chfp){width:auto!important;height:auto!important}.chic:has(.chfp){height:auto!important;min-height:30px}.chr:has(.chfp){align-items:center}.chfp{position:relative;display:inline-block}.chfp .chfi{position:absolute;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#1c2550}.chfp .chfi img{width:100%!important;height:100%!important;object-fit:cover}.chfp .chff{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:fill;z-index:1;pointer-events:none}`;document.head.appendChild(c);
 }catch(e){}})();</script>
+<script>
+/* 12/10 전투 타격음: 삑 소리 대신 무료(CC0) 타격음 · 타입 소리 (sfx/k2_*.mp3, 출처 sfx/CREDITS.txt) — 포켓 나이츠와 같은 소리 */
+(function(){const AU={},HT={NORMAL:['h1','h2','h3','h4','h5'],FIGHTING:['h1','h3','h2','h5','h4'],DARK:['s1','h2','s2','h4'],BUG:['s1','p1','s3','p2'],STEEL:['m1','m2','m3'],DRAGON:['s2','h3','s1','h1'],FLYING:['s1','s2','s3'],ROCK:['r1','h2','r2','h4'],GROUND:['r1','r2','h3'],ELECTRIC:['z1','z2','h2'],FIRE:['h1','p1','h3','p2'],WATER:['h2','p1','h4','p2'],ICE:['g1','g2','g3'],GRASS:['s1','p1','s3','p2'],POISON:['p1','h2','p2','h4'],PSYCHIC:['z2','p1','z1','p2'],GHOST:['p1','s2','p2','s1'],FAIRY:['p1','g1','p2','g2']};let n=0,lastBig=0;
+function play(f,v,rt){try{if(window.G&&G.opt&&G.opt.mute)return;let L=AU[f];if(!L)L=AU[f]=[0,1,2].map(()=>{const a=new Audio('sfx/'+f+'.mp3');a.preload='auto';return a});const a=L.find(x=>x.paused||x.ended)||L[0];a.volume=Math.min(1,v);a.preservesPitch=false;a.playbackRate=rt||1;a.currentTime=0;a.play().catch(()=>{})}catch(e){}}
+window.pkHitS=function(t,k,crit){t=(t||'NORMAL').toUpperCase();if(!HT[t])t='NORMAL';const now=performance.now();if(k>=.5&&now-lastBig>350){lastBig=now;play('k2_'+t,.55)}else{const L=HT[t];play('k2_'+L[(n++)%L.length],.45,.95+Math.random()*.15)}if(crit)play('k2_blast',.3)};
+})();
+</script>
 </body></html>
