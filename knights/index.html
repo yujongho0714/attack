@@ -125,7 +125,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026121103;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026121104;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -2613,4 +2613,22 @@ const f0=spawnFx;spawnFx=function(n){if(n==='poof'&&NOP)return;return f0.apply(t
 /* 전투 시작 때 미리 불러오기 */
 const b0=startBattle;startBattle=function(df){const r=b0.apply(this,arguments);try{setTimeout(()=>{if(!B||!B.units||!RM)return;const ks=new Set(B.units.map(u=>u.k));(df&&df.waves||[]).forEach(w=>w.forEach(e=>ks.add(e.k)));ks.forEach(k=>{if(RM[k])for(const an in AN)if(RM[k][AN[an]])sheet(k,an)})},50)}catch(e){}return r};
 })();</script>
+<script>/* 12/11 장비 아이콘: Kyrise 16x16 RPG Icon Pack (CC BY 4.0) · 별이 높을수록 나무 → 철 → 강철 → 황금 → 붉은 전설 색
+   예전에는 옷 입히기 그림(입은 모습)을 작게 줄여 써서 무엇인지 알아보기 어려웠어요 */
+(function(){const EQ=img('ic/eq.png'),ROW={w:[0,1,2,3,4,5,6,7,8],a:[9,10,11,12,13,14,15,16],c:[17,18,19,20,21,22],t:[23,24,25]},TIER=[0,0,1,2,3,4,4];
+const i0=itIcon;itIcon=function(it,sz){const L=it&&ROW[it.sl];if(!L)return i0.apply(this,arguments);const c=document.createElement('canvas');c.width=c.height=sz;const r=L[(it.d|0)%L.length],col=TIER[Math.max(1,Math.min(6,it.star||4))];
+ const go=()=>{const g=c.getContext('2d');g.imageSmoothingEnabled=false;const k=Math.max(1,Math.floor(sz/32*4)/4),w=32*Math.min(k,sz/32)*.96;if((it.star|0)>=6){g.shadowColor='rgba(255,90,90,.9)';g.shadowBlur=sz*.18}g.drawImage(EQ,col*32,r*32,32,32,(sz-w)/2,(sz-w)/2,w,w)};
+ if(EQ.complete&&EQ.naturalWidth)go();else EQ.addEventListener('load',go);return c}})();
+/* 12/11 전투 말풍선: Pipoya Popup Emotes (무료 · 상업 사용 가능)
+   보스 등장 → 느낌표 · 체력이 조금 남으면 → 땀 · 친구가 쓰러지면 → 화남 · 이기면 → 음표 · 별 · 하트 · 지면 적이 음표 */
+(function(){const EI={};const eim=n=>EI[n]||(EI[n]=img('ic/emo_'+n+'.png'));['ex','note','star','heart','anger','sweat'].forEach(eim);
+function emo(u,n,dl){const my=B;setTimeout(()=>{if(!B||B!==my||!u||u.dead)return;const sh=sheet(u.k,'idle'),us=B.sc*(u.boss?(B.df&&B.df.wb?2.5:1.5):1)*(sh?.8*Math.max(.35,Math.min(1,52/Math.max(sh.w,sh.h))):1),hh=sh?sh.h*us*.42:18*B.sc;B.fx.push({im:eim(n),x:u.x+(u.side?-6:6)*B.sc,y:u.y-hh-14*B.sc,t:0,dur:1.2,k:.3,g:[0,3,1]})},(dl||0)/((S&&S.opt.spd)||1))}
+window.kEmo=emo;let LB=null,M=null;
+setInterval(()=>{try{if(!B||!B.units||S&&S.opt.noemo)return;if(B!==LB){LB=B;M={st:0,low:new Set(),dead:new Set(B.units.filter(u=>u.dead)),end:0};}
+ const A=B.units.filter(u=>!u.side),E=B.units.filter(u=>u.side);
+ if(!M.bs)M.bs=new Set();const nb=E.filter(u=>u.boss&&!u.dead&&!M.bs.has(u));if(nb.length){nb.forEach(u=>M.bs.add(u));A.filter(u=>!u.dead).forEach((u,i)=>emo(u,'ex',700+i*90))}
+ for(const u of A){if(!u.dead&&u.hp>0&&u.hp<u.mhp*.3&&!M.low.has(u)){M.low.add(u);emo(u,'sweat',0)}}
+ for(const u of B.units){if(u.dead&&!M.dead.has(u)){M.dead.add(u);if(!u.side&&!B.over){const L=A.filter(x=>!x.dead);if(L.length)emo(L[(Math.random()*L.length)|0],'anger',250)}}}
+ if(B.over&&!M.end){M.end=1;const aA=A.filter(u=>!u.dead),eA=E.filter(u=>!u.dead);if(aA.length&&!eA.length){const P=['note','star','heart'];aA.forEach((u,i)=>emo(u,P[(i+((Math.random()*3)|0))%3],80+i*110))}else if(eA.length&&!aA.length)eA.slice(0,3).forEach((u,i)=>emo(u,'note',80+i*120))}
+}catch(e){}},150)})();</script>
 </body></html>
