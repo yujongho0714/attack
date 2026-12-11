@@ -125,7 +125,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026121014;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026121101;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -1993,14 +1993,14 @@ window.trTags=function(k){try{const sk=skills(k);const T=[];const F={};for(const
    - 전설 조각 150개 → 원하는 전설 ★1 한 마리 · 20개 → 각성석 1개 */
 (function(){
 const LBMAX=12,LBP=.05,SHV=[10,20,40,80,160,320],SHPICK=150,SHAWS=20;
-const isLeg=h=>hg(h)>=4;const lbCap=h=>h.st>=5?LBMAX:0;
+const isLeg=h=>hg(h)>=4;const lbCap=h=>LBMAX;/* 12/11 초월은 모든 등급 · 언제든 쌓이고 효과는 ★6부터 */
 const freeH=x=>!inAnyDeck(x.id)&&!S.team.includes(x.id)&&!x.lock&&!x.aw&&!SLK.some(sl=>(x.eq||{})[sl]);
 const dupsOf=h=>S.heroes.filter(x=>x!==h&&x.k===h.k&&freeH(x)).sort((a,b)=>a.st-b.st||a.lv-b.lv||b.id-a.id);
 const shVal=x=>SHV[Math.min(5,x.st)]+(x.lb|0)*10;
-const _h=hst;hst=function(h,sw){const o=_h.apply(this,arguments);const lb=h&&h.lb|0;if(lb){const f=1+LBP*lb;o.atk=Math.round(o.atk*f);o.hp=Math.round(o.hp*f);o.def=Math.round(o.def*f);o.cp=Math.round(o.cp*f)}return o};
+const _h=hst;hst=function(h,sw){const o=_h.apply(this,arguments);const lb=h&&h.st>=5?h.lb|0:0;if(lb){const f=1+LBP*lb;o.atk=Math.round(o.atk*f);o.hp=Math.round(o.hp*f);o.def=Math.round(o.def*f);o.cp=Math.round(o.cp*f)}return o};
 function rmHero(x){S.heroes=S.heroes.filter(y=>y!==x)}
-function lbGo(h){const D=dupsOf(h),cap=lbCap(h);if((h.lb|0)>=cap){SFX.no();toast(cap>=LBMAX?'이미 '+LBMAX+'돌이에요 · 남는 건 조각으로 바꿔요':'돌파는 ★6이 되면 열려요 · 같은 영웅은 그때까지 모아 두세요');return}if(!D.length){SFX.no();toast('같은 영웅이 한 마리 더 있어야 해요 (팀 · 잠금 · 장비 낀 영웅은 안 써요)');return}
-  const x=D[0];rmHero(x);h.lb=(h.lb|0)+1;save();SFX.up();toast(nmOf(h.k)+' '+h.lb+'돌! 능력치 +'+Math.round(LBP*h.lb*100)+'%');heroDetail(h)}
+function lbGo(h){const D=dupsOf(h),cap=lbCap(h);if((h.lb|0)>=cap){SFX.no();toast('이미 '+LBMAX+'초월이에요 · 남는 건 재료로 먹여요');return}if(!D.length){SFX.no();toast('같은 영웅이 한 마리 더 있어야 해요 (팀 · 잠금 · 장비 낀 영웅은 안 써요)');return}
+  const x=D[0];rmHero(x);h.lb=(h.lb|0)+1;save();SFX.up();toast(nmOf(h.k)+' '+h.lb+'초월!'+(h.st>=5?' 능력치 +'+Math.round(LBP*h.lb*100)+'%':' · ★6이 되면 능력치 +'+Math.round(LBP*h.lb*100)+'%'));heroDetail(h)}
 function shGo(h){if(!freeH(h)){SFX.no();toast('팀 · 잠금 · 장비 낀 · 각성한 영웅은 못 바꿔요');return}const v=shVal(h);
   modal('<div style="text-align:center"><b class="k" style="font-size:16px">전설 조각으로 바꾸기</b><br>★'+(h.st+1)+' '+nmOf(h.k)+(h.lb?' '+h.lb+'돌':'')+' → <b style="color:#ffd23f">전설 조각 '+v+'개</b><br><span class="mut">바꾼 영웅은 사라져요 · 가진 조각 '+(S.lgs|0)+'개</span><div style="display:flex;gap:6px;justify-content:center;margin-top:10px"><button class="bt main" id="shY">바꾸기</button><button class="bt gray" id="shN">그만두기</button></div></div>',o=>{
     o.querySelector('#shN').onclick=()=>heroDetail(h);o.querySelector('#shY').onclick=()=>{rmHero(h);S.lgs=(S.lgs|0)+v;save();SFX.up();toast('전설 조각 +'+v+' (가진 것 '+S.lgs+')');closeModal();try{show(CUR)}catch(e){}}})}
@@ -2012,11 +2012,11 @@ function shShop(back){const L=POOL.filter(k=>GRD[k]===4).sort((a,b)=>(S.seen[b]?
     o.querySelectorAll('[data-k].itr').forEach(e=>e.onclick=()=>{if((S.lgs|0)<SHPICK){SFX.no();toast('조각이 '+SHPICK+'개 있어야 해요');return}const k=e.dataset.k;
       modal('<div style="text-align:center">★1 <b class="k">'+nmOf(k)+'</b> 을(를) 데려올까요?<br><span class="mut">전설 조각 '+SHPICK+'개</span><div style="display:flex;gap:6px;justify-content:center;margin-top:8px"><button class="bt main" id="pY">데려오기</button><button class="bt gray" id="pN">다시 고르기</button></div></div>',q=>{q.querySelector('#pN').onclick=()=>shShop(back);q.querySelector('#pY').onclick=()=>{if((S.lgs|0)<SHPICK)return;S.lgs-=SHPICK;const h=addHero(k,0);save();SFX.up();toast(nmOf(k)+' 이(가) 왔어요');heroDetail(h)}})})})}
 window.kLegShop=shShop;
-const _d=heroDetail;heroDetail=function(h,k0){const r=_d.apply(this,arguments);try{if(h&&isLeg(h)&&S.heroes.includes(h)){const o=document.querySelector('#modal>.pn');const G=o&&o.querySelector('.hdG');if(G){
+const _d=heroDetail;heroDetail=function(h,k0){const r=_d.apply(this,arguments);try{if(h&&S.heroes.includes(h)){const o=document.querySelector('#modal>.pn');const G=o&&o.querySelector('.hdG');if(G){
     const D=dupsOf(h).length,lb=h.lb|0,cap=lbCap(h);
-    G.insertAdjacentHTML('beforeend','<div class="bt'+(D&&lb<cap?' main':'')+'" id="lbB">돌파 '+(cap?lb+' / '+cap:'잠김')+'<small>'+(!cap?'★6이 되면 열려요 · 같은 영웅 '+D+'마리':lb>=cap?'최대 · 능력치 +'+Math.round(LBP*lb*100)+'%':'같은 영웅 '+D+'마리 · +'+Math.round(LBP*100)+'%')+'</small></div><div class="bt" id="shB">조각으로 바꾸기<small>전설 조각 +'+shVal(h)+'</small></div><div class="bt" id="shS">조각 교환<small>가진 조각 '+(S.lgs|0)+'</small></div>');
-    G.querySelector('#lbB').onclick=()=>lbGo(h);G.querySelector('#shB').onclick=()=>shGo(h);G.querySelector('#shS').onclick=()=>shShop(()=>heroDetail(h));
-    const st=o.querySelector('.hdS');if(st&&lb)st.insertAdjacentHTML('beforeend',' <span style="color:#ff8a4a;font-size:13px">'+lb+'돌</span>')}}}catch(e){console.warn(e)}return r};
+    G.insertAdjacentHTML('beforeend','<div class="bt'+(D&&lb<cap?' main':'')+'" id="lbB">초월 '+lb+' / '+cap+'<small>'+(lb>=cap?'최대':'같은 영웅 '+D+'마리')+' · '+(h.st>=5?'능력치 +'+Math.round(LBP*lb*100)+'%':'효과는 ★6부터')+'</small></div>'+(isLeg(h)?'<div class="bt" id="shB">조각으로 바꾸기<small>전설 조각 +'+shVal(h)+'</small></div><div class="bt" id="shS">조각 교환<small>가진 조각 '+(S.lgs|0)+'</small></div>':''));
+    G.querySelector('#lbB').onclick=()=>lbGo(h);if(isLeg(h)){G.querySelector('#shB').onclick=()=>shGo(h);G.querySelector('#shS').onclick=()=>shShop(()=>heroDetail(h))}
+    const st=o.querySelector('.hdS');if(st&&lb)st.insertAdjacentHTML('beforeend',' <span style="color:#ff8a4a;font-size:13px">'+lb+'초월'+(h.st>=5?'':' (★6부터)')+'</span>')}}}catch(e){console.warn(e)}return r};
 })();
 </script>
 <script>window.__CG5='00,01,02,03,04,05,06,07,08,09,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66';</script>
@@ -2303,10 +2303,10 @@ function synOpen(back){BUSY=0;const cnt=[0,1,2,3].map(g=>mats(g).length),g=G0,n=
     if(el>=dur){R0.classList.remove('spin');fin.style.visibility='visible';cv.forEach(c=>c.remove());R0.style.borderColor=GC[res.tg];R0.style.boxShadow='inset 0 0 0 2px #1b130b,0 0 14px '+GC[res.tg];R0.classList.add('win');
      if(res.jp){J.textContent='대박! '+GN[res.tg];SFX.up();setTimeout(()=>SFX.up(),300)}else if(!res.ok){J.innerHTML='<span style="color:#ff6a5a">실패</span> <span class="mut" style="font-size:11px">'+GN[res.tg]+' 1명만 남았어요</span>';SFX.no()}else{J.innerHTML='<span style="color:'+GC[res.tg]+'">성공 · '+GN[res.tg]+'</span>';SFX.ok()}setTimeout(done,700);return}
     const c=cv[i++%cv.length];c.style.visibility='visible';R0.style.borderColor=GC[GRD[c._k]]||'#6b4a24';SFX.tap();d=45+Math.pow(el/dur,2.2)*320;setTimeout(tick,d)})()}
-  o.querySelector('#synGo').onclick=()=>{if(BUSY)return;const res=synOne(g);if(!res){SFX.no();toast(GN[g]+' ★1 영웅이 '+n+'명 있어야 해요');return}save();
+  o.querySelector('#synGo').onclick=()=>{if(BUSY)return;const res=synOne(g);if(!res){SFX.no();(window.kGuide?kGuide(GN[g]+' ★1 영웅이 '+n+'명 있어야 합성할 수 있어요',()=>synOpen(back)):toast(GN[g]+' ★1 영웅이 '+n+'명 있어야 해요'));return}save();
    spin(res,2300,()=>{BUSY=0;toast((res.jp?'<b style="color:#ffd34a">대박</b> · ':res.ok?'':'<b style="color:#ff6a5a">실패</b> · ')+'<b style="color:'+GC[res.tg]+'">'+GN[res.tg]+' '+nmOf(res.h.k)+'</b> 나왔어요'+(res.ex?' · 경험치 +'+nf(res.ex)+' 돌려받음':''));
     const gb=o.querySelector('#synGo');if(gb){gb.textContent='한 번 더';gb.onclick=()=>synOpen(back)}})};
-  o.querySelector('#synAll').onclick=()=>{if(BUSY)return;if(can<1){SFX.no();toast(GN[g]+' ★1 영웅이 '+n+'명 있어야 해요');return}const out=[];let r;while((r=synOne(g)))out.push(r);save();
+  o.querySelector('#synAll').onclick=()=>{if(BUSY)return;if(can<1){SFX.no();(window.kGuide?kGuide(GN[g]+' ★1 영웅이 '+n+'명 있어야 합성할 수 있어요',()=>synOpen(back)):toast(GN[g]+' ★1 영웅이 '+n+'명 있어야 해요'));return}const out=[];let r;while((r=synOne(g)))out.push(r);save();
    const best=out.slice().sort((a,b)=>b.tg-a.tg)[0];
    spin(best,1500,()=>{BUSY=0;const jp=out.filter(x=>x.jp).length,ex=out.reduce((t,x)=>t+x.ex,0);
     modal(sty+'<b class="k" style="font-size:16px">합성 '+out.length+'번 결과</b>'+' <span class="mut">성공 '+out.filter(x=>x.ok).length+' · 실패 '+out.filter(x=>!x.ok).length+'</span>'+(jp?' <b style="color:#ffd34a">대박 '+jp+'번!</b>':'')+'<div id="synL" style="margin-top:8px;display:flex;flex-wrap:wrap;gap:4px;max-height:170px;overflow:auto;background:#1b130b;border:2px solid #6b4a24;padding:4px"></div><div class="mut" style="margin-top:6px">경험치 +'+nf(ex)+' 돌려받음</div><div style="text-align:right;margin-top:10px"><span class="bt main" id="synB">확인</span></div>',p=>{
@@ -2529,5 +2529,70 @@ const st=()=>!S||!S.opt?0:S.opt.mute?2:S.opt.nobgm?1:0,L=['소리 켬','음악 �
 const draw=()=>{const k=st();b.textContent=L[k];b.className='bt'+(k?' gray':'')};
 b.onclick=e=>{e.stopPropagation();const k=(st()+1)%3;S.opt.nobgm=k>=1?1:0;S.opt.mute=k===2?1:0;save();draw();if(k===0)try{SFX.tap()}catch(_){}};
 setInterval(()=>{if(CUR==='bat')draw()},800)})();
+</script>
+<script>
+/* 12/11 재료 먹이기 — 남는 영웅을 골라 먹이면 바로 레벨이 올라요 · 같은 영웅은 초월 +1 (효과는 ★6부터)
+   - 영웅 창 「재료 먹이기」: 등급을 고르면 남는 영웅을 알아서 골라요 (팀 · 덱 · 잠금 · 각성 · 장비 낀 영웅 · 다른 전설 이상은 빼요)
+   - 「새로 얻은 남는 영웅 자동 먹이기」를 켜면 같은 영웅은 가진 것 중 가장 좋은 영웅의 초월로, 나머지는 팀에서 레벨이 가장 낮은 영웅에게 들어가요
+   - 경험치가 모자라거나 합성이 안 될 때 무엇을 하면 되는지 창이 떠요 */
+(function(){
+const LBMAX=12;
+const free=x=>!inAnyDeck(x.id)&&!S.team.includes(x.id)&&!x.lock&&!x.aw&&!SLK.some(sl=>(x.eq||{})[sl]);
+const root=x=>x.r||x.k,same=(a,b)=>root(a)===root(b)||a.k===b.k;
+const FV=x=>Math.round((100*Math.pow(3,x.st)+expTo(1,x.lv))*1.2);
+const GL=[[0,'일반만'],[1,'고급까지'],[2,'희귀까지'],[3,'영웅까지']];
+function cand(h,fg){const sm=S.heroes.filter(x=>x!==h&&same(x,h)&&free(x)).sort((a,b)=>a.st-b.st||a.lv-b.lv),need=Math.max(0,LBMAX-(h.lb|0));
+ const lb=sm.slice(0,need),rest=sm.slice(need);
+ const ot=S.heroes.filter(x=>x!==h&&!same(x,h)&&free(x)&&hg(x)<4&&hg(x)<=fg&&x.st<=1);
+ return{lb,ex:rest.concat(ot)}}
+function levelUp(h){let c=0;while(h.lv<lvCap(h)&&S.exp>=lvCost(h.lv)){S.exp-=lvCost(h.lv);h.lv++;c++;const e=evoOf(h);if(e&&h.lv>=e.lv){const old=nmOf(h.k);h.k=e.k;S.seen[h.k]=1;toast(old+' → <b style="color:'+GC[GRD[h.k]]+'">'+nmOf(h.k)+'</b> 모습이 바뀌었어요')}}return c}
+function sim(h,add){let lv=h.lv,e=S.exp+add;while(lv<lvCap(h)&&e>=lvCost(lv)){e-=lvCost(lv);lv++}return lv}
+function eat(h,L,lbL){const ids=new Set(L.concat(lbL).map(x=>x.id));let ex=0,mat=0,gold=0;L.forEach(x=>{ex+=FV(x);mat+=Math.pow(2,x.st);gold+=100*(x.st+1)});lbL.forEach(x=>{ex+=expTo(1,x.lv)});
+ S.heroes=S.heroes.filter(x=>!ids.has(x.id));S.exp+=ex;S.mat[0]+=mat;S.gold+=gold;h.lb=Math.min(LBMAX,(h.lb|0)+lbL.length);const up=levelUp(h);save();return{ex,up,lb:lbL.length}}
+let FG=1;
+function feedOpen(h,back){const C=cand(h,FG),add=C.ex.reduce((t,x)=>t+FV(x),0)+C.lb.reduce((t,x)=>t+expTo(1,x.lv),0),to=sim(h,add),cap=lvCap(h);
+ modal('<b class="k" style="font-size:16px">재료 먹이기</b> <span class="mut">'+nmOf(h.k)+' · Lv '+h.lv+' / '+cap+' · 초월 '+(h.lb|0)+' / '+LBMAX+(h.st>=5?'':' (효과는 ★6부터)')+'</span>'+
+  '<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><b class="k">먹일 등급</b>'+GL.map(([g,t])=>'<span class="bt '+(FG===g?'main':'')+'" data-fg="'+g+'" style="font-size:12px">'+t+'</span>').join('')+'<span class="mut" style="font-size:11px">★1 · ★2 남는 영웅만</span></div>'+
+  '<div class="itr" style="margin-top:8px;display:block;line-height:1.8">'+
+   (C.lb.length?'<b style="color:#ff8a4a">같은 영웅 '+C.lb.length+'마리 → 초월 +'+C.lb.length+'</b><br>':'')+
+   '다른 영웅 <b class="k">'+C.ex.length+'명</b> → 경험치 <b class="up">+'+nf(add)+'</b> → <b class="k">Lv '+h.lv+' → '+to+'</b>'+(to>=cap&&cap<70?' <span class="mut">(최대 레벨 · 남는 경험치는 모아 둬요)</span>':'')+
+   '<br><span class="mut">팀 · 덱 · 잠금 · 각성 · 장비 낀 영웅 · 다른 전설 이상은 빼고 골라요</span></div>'+
+  '<div id="fdG" style="margin-top:6px;max-height:84px;overflow:auto;display:flex;flex-wrap:wrap;gap:2px;background:#1b130b;border:2px solid #6b4a24;padding:3px"></div>'+
+  (h.lv>=cap&&h.st<5?'<div class="itr" style="margin-top:6px;display:block">최대 레벨이에요 · <b>성급 진화</b>를 하면 더 올릴 수 있어요 <span class="bt" id="fdEvo" style="font-size:11px">성급 진화 보기</span></div>':'')+
+  '<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><b class="k">새로 얻은 남는 영웅 자동 먹이기</b><span class="bt '+(S.opt.feedA?'main':'')+'" id="fdA" style="font-size:11px">'+(S.opt.feedA?'켜짐 · '+GL[S.opt.feedA-1][1]:'꺼짐')+'</span></div>'+
+  '<div style="text-align:right;margin-top:10px"><span class="bt main" id="fdGo" style="min-width:110px">먹이기</span> <span class="bt gray" id="fdX">닫기</span></div>',o=>{
+  const G=o.querySelector('#fdG');C.lb.concat(C.ex).slice(0,120).forEach(x=>{const d=document.createElement('span');d.style.cssText='display:inline-flex;width:34px;height:34px;align-items:center;justify-content:center;border:1px solid '+(same(x,h)?'#ff8a4a':GC[hg(x)]);try{d.appendChild(sprEl(x.k,30,0,1))}catch(e){}G.appendChild(d)});
+  if(!C.lb.length&&!C.ex.length)G.innerHTML='<span class="mut" style="padding:6px">먹일 남는 영웅이 없어요 · 등급을 더 넓히거나 소환 · 사냥으로 모아요</span>';
+  o.querySelectorAll('[data-fg]').forEach(b=>b.onclick=()=>{SFX.tap();FG=+b.dataset.fg;feedOpen(h,back)});
+  const ev=o.querySelector('#fdEvo');if(ev)ev.onclick=()=>{SFX.tap();evoOpen(h)};
+  o.querySelector('#fdA').onclick=()=>{SFX.tap();S.opt.feedA=((S.opt.feedA|0)+1)%(GL.length+1);save();feedOpen(h,back)};
+  o.querySelector('#fdX').onclick=()=>{SFX.tap();if(back)back();else heroDetail(h)};
+  o.querySelector('#fdGo').onclick=()=>{if(!C.lb.length&&!C.ex.length){SFX.no();toast('먹일 남는 영웅이 없어요');return}const r=eat(h,C.ex,C.lb);SFX.up();
+   toast(nmOf(h.k)+(r.lb?' 초월 +'+r.lb:'')+(r.up?' · 레벨 +'+r.up+' (Lv '+h.lv+')':'')+' · 경험치 +'+nf(r.ex));heroDetail(h)}})}
+window.kFeedOpen=feedOpen;
+/* 누구에게 먹일까요 */
+function feedPick(back){const T=teamH().filter(Boolean),L=T.length?T:S.heroes.slice().sort((a,b)=>hg(b)-hg(a)||b.lv-a.lv).slice(0,8);
+ modal('<b class="k" style="font-size:16px">누구에게 먹일까요?</b> <span class="mut">남는 영웅을 재료로 먹여 레벨 · 초월을 올려요</span><div id="fpL" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div><div style="text-align:right;margin-top:10px"><span class="bt" id="fpH">다른 영웅 고르기</span> <span class="bt gray" id="fpX">닫기</span></div>',o=>{
+  const W=o.querySelector('#fpL');L.forEach(h=>{const d=document.createElement('div');d.className='itr';d.style.cssText='display:block;margin:0;text-align:center;cursor:pointer;width:84px';d.innerHTML='<b style="font-size:11px;color:'+GC[hg(h)]+'">'+nmOf(h.k)+'</b><br><span class="mut" style="font-size:10px">Lv '+h.lv+' / '+lvCap(h)+'</span>';try{d.insertBefore(sprEl(h.k,56,0,1.6),d.firstChild)}catch(e){}d.onclick=()=>{SFX.tap();feedOpen(h,()=>feedPick(back))};W.appendChild(d)});
+  o.querySelector('#fpH').onclick=()=>{SFX.tap();closeModal();show('hero')};o.querySelector('#fpX').onclick=()=>{SFX.tap();closeModal();if(back)back()}})}
+window.kFeedPick=feedPick;
+/* 막혔을 때 안내 창 */
+window.kGuide=function(msg,back){SFX.no();modal('<div style="text-align:center"><b class="k" style="font-size:15px">'+msg+'</b><div class="mut" style="margin:6px 0">이렇게 해 보세요</div><div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap"><span class="bt main" id="gdF">남는 영웅 재료로 먹이기</span><span class="bt" id="gdS">소환하러 가기</span><span class="bt" id="gdA">모험에서 모으기</span><span class="bt gray" id="gdX">돌아가기</span></div></div>',o=>{
+ o.querySelector('#gdF').onclick=()=>{SFX.tap();feedPick(back)};o.querySelector('#gdS').onclick=()=>{SFX.tap();closeModal();show('sum')};o.querySelector('#gdA').onclick=()=>{SFX.tap();closeModal();show('adv')};o.querySelector('#gdX').onclick=()=>{SFX.tap();if(back)back();else closeModal()}})};
+/* 영웅 창: 재료 먹이기 단추 · 경험치가 모자라면 먹이기 창으로 */
+const _d=heroDetail;heroDetail=function(h,k0){const r=_d.apply(this,arguments);try{if(h&&S.heroes.includes(h)){const o=document.querySelector('#modal>.pn');const G=o&&o.querySelector('.hdG');
+  if(G&&!G.querySelector('#fdB')){const C=cand(h,FG);G.insertAdjacentHTML('afterbegin','<div class="bt'+(C.lb.length||C.ex.length?' main':'')+'" id="fdB">재료 먹이기<small>남는 영웅 '+(C.lb.length+C.ex.length)+'명'+(C.lb.length?' · 초월 +'+C.lb.length:'')+'</small></div>');G.querySelector('#fdB').onclick=()=>{SFX.tap();feedOpen(h)}}
+  ['#dLv','#dLvM'].forEach(id=>{const b=o&&o.querySelector(id);if(!b)return;const f=b.onclick;b.onclick=e=>{if(h.lv<lvCap(h)&&S.exp<lvCost(h.lv)){toast('경험치가 모자라요 · 남는 영웅을 먹여서 올려요');feedOpen(h);return}return f&&f.call(b,e)}})}}catch(e){console.warn('feed',e)}return r};
+/* 소환 화면: 남는 영웅 먹이기 단추 */
+setInterval(()=>{try{const r=document.getElementById('sRate');if(r&&!document.getElementById('sFeed')){r.insertAdjacentHTML('afterend','<div class="bt" id="sFeed">남는 영웅 먹이기</div>');document.getElementById('sFeed').onclick=()=>{SFX.tap();feedPick(()=>show('sum'))}}}catch(e){}},1000);
+/* 새로 얻은 남는 영웅 자동 먹이기 */
+window.kAutoFeed=function(L){const a=S.opt.feedA|0;if(!a||!L||!L.length)return 0;const fg=GL[a-1][0];let n=0;
+ L.forEach(x=>{if(!S.heroes.includes(x)||!free(x))return;const best=S.heroes.filter(y=>y!==x&&same(y,x)).sort((p,q)=>q.st-p.st||q.lv-p.lv)[0];
+  if(best&&(best.lb|0)<LBMAX){S.heroes=S.heroes.filter(y=>y!==x);best.lb=(best.lb|0)+1;n++;return}
+  if(hg(x)>=4||hg(x)>fg||x.st>1||!best)return;
+  const t=teamH().filter(y=>y&&y.lv<lvCap(y)).sort((p,q)=>p.lv-q.lv)[0];if(!t)return;S.heroes=S.heroes.filter(y=>y!==x);S.exp+=FV(x);levelUp(t);n++});
+ if(n)save();return n};
+const _rw=reward;reward=function(){const o=_rw.apply(this,arguments);try{if(o&&o.cards&&o.cards.length){const n=kAutoFeed(o.cards.slice());if(n)setTimeout(()=>toast('남는 영웅 '+n+'명 자동으로 먹였어요'),900)}}catch(e){console.warn('af',e)}return o};
+})();
 </script>
 </body></html>
