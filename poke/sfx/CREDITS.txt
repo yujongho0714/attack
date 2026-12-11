@@ -10,3 +10,6 @@ k2_*.mp3 (2026-12-10, 포켓 나이츠 타격음 · 타입 소리) — 모두 CC
 el_*.mp3 (2026-12-10) — ElevenLabs 효과음 생성으로 유종호 님이 직접 만든 소리 (무료 요금제 · ElevenLabs 표기). 소리 크기 맞추고 앞 무음을 자름.
 
 poke/bgm2/*.mp3 (2026-12-10) — 제미나이 앱(Lyria 3)으로 만든 배경음악: town(Orchard at Noon), forest(Beneath the Ancient Boughs), temple(Beneath the Carved Archway), battle(A Waltz for the Hero). 소리 크기 맞추고 처음 · 끝을 부드럽게.
+
+poke/bgm2/rb*.mp3 (2026-12-11) — yujongho0714/rpg 저장소의 스테이지 배경음악(직접 만든 오리지널 곡 10개) · 소리 크기만 맞춤
+dl_*.mp3 (2026-12-11) — yujongho0714/rpg 저장소 효과음 = 듀얼리스트 오픈소스 https://github.com/open-duelyst/duelyst (CC0) · mp3 로 바꾸고 소리 크기 맞춤

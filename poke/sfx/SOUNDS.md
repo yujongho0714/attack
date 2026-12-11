@@ -44,3 +44,9 @@ explosion, splash, zap, leaf, … (예전 소리, 대부분 안 씀)
 ## 12/10 오후에 더 받은 el_* (원본, 길이 그대로)
 el_bat2~4 방망이 · el_mallet1 · el_heavy4 · el_crit4 · el_shield1~4 · el_mhit1~4 · el_slash1~4 · el_hslash1~4 · el_dual0~4 · el_sword1~4 ·
 el_cast1~4 · el_fball1~4 · el_ishard1~4 · el_ispear1~4(1b) · el_icrush3·4 · el_bolt1~4 · el_orb1~4 · el_pcombo/scombo/mcombo1~4 · el_gulp1~4, gulpb2·4, gulpc1·2 · el_cork1·4
+
+## dl_* — 듀얼리스트(CC0) 효과음 22개 (12/11, rpg 저장소에서)
+dl_swing1~3 칼 휘두르기(나이츠 근접 공격) · dl_hit1~3 타격 · dl_crit · dl_heal · dl_ult · dl_boss(나이츠 보스 전투 시작) · dl_spawn(나이츠 전투 시작) · dl_warn · dl_slam · dl_spin · dl_roll · dl_hurt · dl_mdie·2 · dl_coin · dl_loot · dl_clear · dl_ui
+
+## 배경음악 poke/bgm2
+town · forest · temple (제미나이) · battle(안 씀, 졸림) · rb01~rb46 (rpg 저장소 오리지널 10곡, 나이츠 전투: 지역별 rb01~21 · 보스 rb26 · 던전 rb31 · 결투장 rb36 · 탑 rb41 · 월드보스 rb46)
