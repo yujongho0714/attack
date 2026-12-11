@@ -125,7 +125,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026121104;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026121105;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -2631,4 +2631,13 @@ setInterval(()=>{try{if(!B||!B.units||S&&S.opt.noemo)return;if(B!==LB){LB=B;M={s
  for(const u of B.units){if(u.dead&&!M.dead.has(u)){M.dead.add(u);if(!u.side&&!B.over){const L=A.filter(x=>!x.dead);if(L.length)emo(L[(Math.random()*L.length)|0],'anger',250)}}}
  if(B.over&&!M.end){M.end=1;const aA=A.filter(u=>!u.dead),eA=E.filter(u=>!u.dead);if(aA.length&&!eA.length){const P=['note','star','heart'];aA.forEach((u,i)=>emo(u,P[(i+((Math.random()*3)|0))%3],80+i*110))}else if(eA.length&&!aA.length)eA.slice(0,3).forEach((u,i)=>emo(u,'note',80+i*120))}
 }catch(e){}},150)})();</script>
+<script>/* 12/11 바깥을 누르면 닫혀요: 오늘 할 일 목록 · 떠 있는 창들(채팅 · 진화 · 안내 창 등) */
+(function(){const SKIP=new Set(['modal','dlg','gate','ucine']);
+function closeOv(o){const b=[...o.querySelectorAll('.bt,button,span,b')].find(x=>/^(닫기|×|X|✕|그만|취소)$/.test((x.textContent||'').trim())||/X$/.test(x.id||''));if(b){b.click();if(!document.body.contains(o)||getComputedStyle(o).display==='none')return}o.remove()}
+document.addEventListener('pointerdown',e=>{try{const tg=e.target;
+ const L=document.getElementById('lobL');if(L&&L.style.display!=='none'&&!L.contains(tg)&&!(tg.closest&&tg.closest('#dayChip,#hallDay')))L.style.display='none';
+ if(tg&&tg.nodeType===1&&tg.parentNode===document.body&&!SKIP.has(tg.id)){const s=getComputedStyle(tg);if(s.position==='fixed'&&+s.zIndex>=40&&tg.children.length){const r=tg.getBoundingClientRect();if(r.width>=innerWidth-2&&r.height>=innerHeight-2){e.preventDefault();e.stopPropagation();tg.__oc=1;closeOv(tg)}}}
+}catch(er){}},true);
+/* 큰 창(#modal) 은 원래 바깥(어두운 곳)을 누르면 닫혀요 · 위아래가 꽉 차서 바깥이 안 보이는 창은 테두리 밖 어디든 */
+})();</script>
 </body></html>
