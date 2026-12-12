@@ -125,7 +125,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026121213;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026121214;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -2728,7 +2728,7 @@ let U=null;const last=new Map();
 /* 궁극기 동안에는 예전 타입 타격 그림(BEAMFX 타입 타격 · 충격)을 끄고 새 그림 하나만 보여요 — 여러 겹이 더해져 화면이 하얗게 날아가던 것 */
 try{if(window.PKFX&&PKFX.FX2&&PKFX.FX2.flash){const f0=PKFX.FX2.flash;PKFX.FX2.flash=function(c,a){return f0.call(this,c,(a||0)*.3)}}}catch(e){}/* 기술 연출의 화면 전체 하얀 번쩍임도 약하게 (최대 0.8 → 0.24) */
 try{if(window.BEAMFX){const th=BEAMFX.typeHit,pi=BEAMFX.pimpact;if(th)BEAMFX.typeHit=function(){if(U)return;return th.apply(this,arguments)};if(pi)BEAMFX.pimpact=function(){if(U)return;return pi.apply(this,arguments)}}}catch(e){}
-const a0=act;act=async function(u,sk){const ult=sk&&sk.ult;if(ult)U=u;try{return await a0.apply(this,arguments)}finally{if(ult&&U===u)U=null}};
-const h0=hurt;hurt=function(v,d){try{if(U&&v&&B&&v.side!==U.side&&d>0&&!(S&&S.opt.nofx)){const now=performance.now();if(!last.has(v)||now-last.get(v)>350){last.set(v,now);const n=pick(U),k=(v.boss?2.8:2.15)*(n==='void_purple'?1.12:1),sz=86*B.sc*k,dur=(GND[n]?1.15:.95)/((S&&S.opt.spd)||1),my=B;B.fx.push({im:im(n),x:v.x+(GND[n]?0:(U.side?-1:1)*14*B.sc),y:GND[n]?v.y+12*B.sc-sz*.34:v.y-12*B.sc,t:0,dur,k,g:[0,12,1],hd:1,add:0,fade:4});/* 가장 센 순간(3~5번째 장면)에 화면이 흔들려요 */setTimeout(()=>{if(B===my)B.shake=Math.max(B.shake||0,v.boss?.42:.3)},dur*1000*.3)}}}catch(e){}return h0.apply(this,arguments)};
+let A=null;const a0=act;act=async function(u,sk){const ult=sk&&sk.ult;if(ult)U=u;else if(sk&&sk.i)A=u;try{return await a0.apply(this,arguments)}finally{if(ult&&U===u)U=null;if(A===u)A=null}};
+const h0=hurt;hurt=function(v,d){try{/* 12/12 일반 기술(평타 말고 기술)도 같은 그림을 작고 짧게 */if(!U&&A&&v&&B&&v.side!==A.side&&d>0&&!(S&&S.opt.nofx)){const now=performance.now();if(!last.has(v)||now-last.get(v)>500){last.set(v,now);const n=pick(A),k=(v.boss?1.5:1.05),sz=86*B.sc*k,dur=(GND[n]?.7:.55)/((S&&S.opt.spd)||1);B.fx.push({im:im(n),x:v.x,y:GND[n]?v.y+10*B.sc-sz*.34:v.y-10*B.sc,t:0,dur,k,g:[0,12,1],hd:1,fade:3})}}}catch(e){}try{if(U&&v&&B&&v.side!==U.side&&d>0&&!(S&&S.opt.nofx)){const now=performance.now();if(!last.has(v)||now-last.get(v)>350){last.set(v,now);const n=pick(U),k=(v.boss?2.8:2.15)*(n==='void_purple'?1.12:1),sz=86*B.sc*k,dur=(GND[n]?1.15:.95)/((S&&S.opt.spd)||1),my=B;B.fx.push({im:im(n),x:v.x+(GND[n]?0:(U.side?-1:1)*14*B.sc),y:GND[n]?v.y+12*B.sc-sz*.34:v.y-12*B.sc,t:0,dur,k,g:[0,12,1],hd:1,add:0,fade:4});/* 가장 센 순간(3~5번째 장면)에 화면이 흔들려요 */setTimeout(()=>{if(B===my)B.shake=Math.max(B.shake||0,v.boss?.42:.3)},dur*1000*.3)}}}catch(e){}return h0.apply(this,arguments)};
 })();</script>
 </body></html>
