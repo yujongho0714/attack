@@ -125,7 +125,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026121105;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026121201;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -2639,5 +2639,19 @@ document.addEventListener('pointerdown',e=>{try{const tg=e.target;
  if(tg&&tg.nodeType===1&&tg.parentNode===document.body&&!SKIP.has(tg.id)){const s=getComputedStyle(tg);if(s.position==='fixed'&&+s.zIndex>=40&&tg.children.length){const r=tg.getBoundingClientRect();if(r.width>=innerWidth-2&&r.height>=innerHeight-2){e.preventDefault();e.stopPropagation();tg.__oc=1;closeOv(tg)}}}
 }catch(er){}},true);
 /* 큰 창(#modal) 은 원래 바깥(어두운 곳)을 누르면 닫혀요 · 위아래가 꽉 차서 바깥이 안 보이는 창은 테두리 밖 어디든 */
+})();</script>
+<script>/* 12/12 카드 · 로비 그림을 실제 몸 크기에 맞춰 크게: 아르세우스 · 게노세크트처럼 그림 칸이 크고 몸이 작은 포켓몬이 점처럼 작게 보이던 것 고침
+   (서 있는 그림의 빈 칸을 빼고, 몸이 있는 부분만 칸에 꽉 차게) */
+(function(){const BB={};
+function bb(k,row){const key=k+'|'+row;if(key in BB)return BB[key];const sh=sheet(k,'idle');if(!sh||!sh.im.complete||!sh.im.naturalWidth)return null;
+ const rows=Math.max(1,Math.round(sh.im.naturalHeight/sh.h)),r=Math.min(row,rows-1),W=sh.w*sh.n;const c=document.createElement('canvas');c.width=W;c.height=sh.h;const g=c.getContext('2d');g.drawImage(sh.im,0,r*sh.h,W,sh.h,0,0,W,sh.h);
+ let d;try{d=g.getImageData(0,0,W,sh.h).data}catch(e){return BB[key]=0}
+ let x0=sh.w,y0=sh.h,x1=-1,y1=-1;for(let y=0;y<sh.h;y++)for(let x=0;x<W;x++)if(d[(y*W+x)*4+3]>10){const fx=x%sh.w;if(fx<x0)x0=fx;if(fx>x1)x1=fx;if(y<y0)y0=y;if(y>y1)y1=y}
+ if(x1<0)return BB[key]=0;if(rows===1&&row>=4){const a=sh.w-1-x1,b=sh.w-1-x0;x0=a;x1=b}return BB[key]={x0,y0,x1:x1+1,y1:y1+1,w:sh.w,h:sh.h}}
+const s0=sprEl;sprEl=function(k,box,row,maxSc){const c=s0.apply(this,arguments);row=row||0;
+ const fit=()=>{const b=bb(k,row);if(b===null)return false;if(!b)return true;const bw=b.x1-b.x0,bh=b.y1-b.y0;if(bw>=b.w*.8&&bh>=b.h*.8)return true;
+  const sc=Math.min(box/bw,box/bh,(maxSc||9)*1.6);c.width=Math.max(1,Math.round(bw*sc));c.height=Math.max(1,Math.round(bh*sc));c._sc=sc;c._dx=(b.w/2-(b.x0+bw/2))*sc;c._dy=(b.h/2-(b.y0+bh/2))*sc;paintLive(c,0);return true};
+ if(!fit()){const sh=sheet(k,'idle');if(sh&&sh.im)sh.im.addEventListener('load',()=>{try{fit()}catch(e){}},{once:true})}return c};
+const p0=paintLive;paintLive=function(c,t){if(c._dx==null)return p0(c,t);const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.clearRect(0,0,c.width,c.height);drawSpr(g,c._k,'idle',c._row,t+c._o,c.width/2+c._dx,c.height/2+c._dy,c._sc)};
 })();</script>
 </body></html>
