@@ -125,7 +125,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026121207;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026121208;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -2571,9 +2571,9 @@ function feedOpen(h,back){const C=cand(h,FG),add=C.ex.reduce((t,x)=>t+FV(x),0)+C
    toast(nmOf(h.k)+(r.lb?' 초월 +'+r.lb:'')+(r.up?' · 레벨 +'+r.up+' (Lv '+h.lv+')':'')+' · 경험치 +'+nf(r.ex));heroDetail(h)}})}
 window.kFeedOpen=feedOpen;
 /* 누구에게 먹일까요 */
-function feedPick(back){const T=teamH().filter(Boolean),L=T.length?T:S.heroes.slice().sort((a,b)=>hg(b)-hg(a)||b.lv-a.lv).slice(0,8);
- modal('<b class="k" style="font-size:16px">누구에게 먹일까요?</b> <span class="mut">남는 영웅을 재료로 먹여 레벨 · 초월을 올려요</span><div id="fpL" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div><div style="text-align:right;margin-top:10px"><span class="bt" id="fpH">다른 영웅 고르기</span> <span class="bt gray" id="fpX">닫기</span></div>',o=>{
-  const W=o.querySelector('#fpL');L.forEach(h=>{const d=document.createElement('div');d.className='itr';d.style.cssText='display:block;margin:0;text-align:center;cursor:pointer;width:84px';d.innerHTML='<b style="font-size:11px;color:'+GC[hg(h)]+'">'+nmOf(h.k)+'</b><br><span class="mut" style="font-size:10px">Lv '+h.lv+' / '+lvCap(h)+'</span>';try{d.insertBefore(sprEl(h.k,56,0,1.6),d.firstChild)}catch(e){}d.onclick=()=>{SFX.tap();feedOpen(h,()=>feedPick(back))};W.appendChild(d)});
+function feedPick(back){/* 12/12 추천: 초월 많고 별(성급) 높고 등급 높은 영웅 순 · 레벨이 꽉 찬 영웅은 뒤로 */const L=S.heroes.slice().sort((a,b)=>((b.lv<lvCap(b))-(a.lv<lvCap(a)))||((b.lb|0)-(a.lb|0))||(b.st-a.st)||(hg(b)-hg(a))||(b.lv-a.lv)).slice(0,10);
+ modal('<b class="k" style="font-size:16px">누구에게 먹일까요?</b> <span class="mut">추천 · 초월 많고 별 · 등급 높은 영웅부터</span><div id="fpL" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div><div style="text-align:right;margin-top:10px"><span class="bt" id="fpH">다른 영웅 고르기</span> <span class="bt gray" id="fpX">닫기</span></div>',o=>{
+  const W=o.querySelector('#fpL');L.forEach(h=>{const d=document.createElement('div');d.className='itr';d.style.cssText='display:block;margin:0;text-align:center;cursor:pointer;width:84px';d.innerHTML='<b style="font-size:11px;color:'+GC[hg(h)]+'">'+nmOf(h.k)+'</b><br><span style="font-size:10px;color:#ffd23f">★'+starsOf(h)+((h.lb|0)?' · 초월 '+h.lb:'')+'</span><br><span class="mut" style="font-size:10px">'+GN[hg(h)]+' · Lv '+h.lv+' / '+lvCap(h)+'</span>';try{d.insertBefore(sprEl(h.k,56,0,1.6),d.firstChild)}catch(e){}d.onclick=()=>{SFX.tap();feedOpen(h,()=>feedPick(back))};W.appendChild(d)});
   o.querySelector('#fpH').onclick=()=>{SFX.tap();closeModal();show('hero')};o.querySelector('#fpX').onclick=()=>{SFX.tap();closeModal();if(back)back()}})}
 window.kFeedPick=feedPick;
 /* 막혔을 때 안내 창 */
