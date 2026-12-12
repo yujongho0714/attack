@@ -125,7 +125,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026121203;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026121204;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -2662,4 +2662,8 @@ function run(){try{if(!S||!S.heroes||!POOL.length||S.gx1)return;let n=0,dia=0;co
  S.gx1=1;if(!n){save();return}S.gxBak=bak;S.stone+=dia;S.ticket=(S.ticket||0)+Math.min(10,Math.ceil(n/3));const tk=Math.min(10,Math.ceil(n/3));save();try{REN&&REN.lobby&&REN.lobby()}catch(e){}
  setTimeout(()=>{try{modal('<b class="k" style="font-size:16px">등급 정리 안내</b><div style="margin-top:8px;line-height:1.7">등급을 새로 나눌 때 원래 가지고 있던 영웅 <b style="color:#ffd23f">'+n+'명</b>이 신화 · 유일로 저절로 올라갔어요.<br>원래 등급으로 되돌리고, 대신 선물을 드려요.<br>'+(cnt[6]?'<span style="color:'+GC[6]+'">유일</span> '+cnt[6]+'명 ':'')+(cnt[5]?'<span style="color:'+GC[5]+'">신화</span> '+cnt[5]+'명':'')+'<br><b style="color:#7ff0ff">다이아 +'+nf(dia)+'</b> · <b style="color:#ffd23f">소환권 +'+tk+'</b><br><span class="mut">앞으로 소환에서 새로 나오는 같은 영웅은 신화 · 유일이에요.</span></div><div class="bt main" id="gxOk" style="margin-top:10px;width:100%">확인</div>',p=>{p.querySelector('#gxOk').onclick=()=>{try{SFX.ok()}catch(e){}closeModal()}})}catch(e){}},1800)}catch(e){}}
 let tries=0;const iv=setInterval(()=>{tries++;if(S&&POOL.length){clearInterval(iv);run()}else if(tries>120)clearInterval(iv)},500);window.kGxRun=run;})();</script>
+<script>/* 12/12 켜 둔 채로도 새 버전 받기: 2분마다 · 앱으로 돌아올 때 확인 → 전투 중이 아니면 바로 새로 고침 (전투 중이면 끝나고) */
+(function(){let NV=0;async function chk(){try{const v=await (await fetch('ver.json?'+Date.now(),{cache:'no-store'})).json();if(v.v>VER)NV=v.v}catch(e){}go()}
+function go(){if(!NV)return;try{if(typeof CUR!=='undefined'&&CUR==='bat')return;if(document.querySelector('#modal.on'))return;save()}catch(e){}location.replace(location.pathname+'?v='+NV)}
+setInterval(chk,120000);setInterval(go,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script>
 </body></html>
