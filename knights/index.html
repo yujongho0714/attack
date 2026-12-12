@@ -125,7 +125,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026121204;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026121205;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -420,7 +420,7 @@ const DXRG=[['관동',1,151,'atk'],['성도',152,251,'hp'],['호연',252,386,'de
 const DXRV={atk:[1,2,4],hp:[1,2,4],def:[1,2,4],crt:[1,2,3],cdm:[3,6,10],spd:[2,4,6]},DXRP=[.3,.6,1];
 const DXSET0=[['관동의 세 친구',['VENUSAUR','CHARIZARD','BLASTOISE'],'atk',1],['전설의 새',['ARTICUNO','ZAPDOS','MOLTRES'],'spd',2],['피카츄 가족',['PICHU','PIKACHU','RAICHU'],'crt',1],['이브이의 진화',['VAPOREON','JOLTEON','FLAREON','ESPEON','UMBREON','LEAFEON','GLACEON','SYLVEON'],'hp',2],['뮤와 뮤츠',['MEW','MEWTWO'],'cdm',3],['성도의 전설',['LUGIA','HOOH'],'def',2],['하늘 · 바다 · 땅',['KYOGRE','GROUDON','RAYQUAZA'],'atk',2],['시간과 공간의 신',['DIALGA','PALKIA','GIRATINA'],'hp',2],['아구몬의 진화',['NC_nd_0003','NC_nd_0005','NC_nd_0085','NC_nd_0151'],'atk',1],['천사 디지몬',['NC_nd_0051','NC_nd_0121','NC_nd_0192','NC_nd_0105','NC_nd_0176'],'def',2],['피요몬의 진화',['NC_nd_0029','NC_nd_0080','NC_nd_0120'],'spd',2],['브이몬과 길몬',['NC_nd_0007','NC_nd_0042','NC_nd_0233','NC_nd_0158'],'crt',1]];
 let DXC=null,DXCK='';
-function dxFx(){const own=new Set(S.heroes.map(h=>h.r||h.k)),key=own.size+'|'+S.heroes.length;if(DXC&&DXCK===key)return DXC;DXCK=key;
+function dxFx(){const own=new Set(S.heroes.map(h=>h.r||h.k));if(S.got)for(const k in S.got)own.add(k);const key=own.size+'|'+S.heroes.length;if(DXC&&DXCK===key)return DXC;DXCK=key;
   const all={atk:0,hp:0,def:0,crt:0,cdm:0,spd:0},ty={},R={type:[],grade:[],set:[],reg:[]},tierOf=(n,goals)=>goals.filter(g=>n>=g).length;
   Object.keys(TYK).forEach(t=>{const tot=POOL.filter(k=>DEX[k][2].includes(t)),n=tot.filter(k=>own.has(k)).length,ti=tierOf(n,DXTY[0]),v=ti?DXTY[1][ti-1]:0;ty[t]=v;R.type.push({t,n,tot:tot.length,ti,v,next:DXTY[0][ti],nv:DXTY[1][ti]})});
   DXGD.forEach(([g,st,goals,vals])=>{const tot=POOL.filter(k=>GRD[k]===g).length,n=POOL.filter(k=>GRD[k]===g&&own.has(k)).length,ti=tierOf(n,goals),v=ti?vals[ti-1]:0;all[st]+=v;R.grade.push({g,st,n,tot,ti,v,next:goals[ti],nv:vals[ti]})});
@@ -2666,4 +2666,24 @@ let tries=0;const iv=setInterval(()=>{tries++;if(S&&POOL.length){clearInterval(i
 (function(){let NV=0;async function chk(){try{const v=await (await fetch('ver.json?'+Date.now(),{cache:'no-store'})).json();if(v.v>VER)NV=v.v}catch(e){}go()}
 function go(){if(!NV)return;try{if(typeof CUR!=='undefined'&&CUR==='bat')return;if(document.querySelector('#modal.on'))return;save()}catch(e){}location.replace(location.pathname+'?v='+NV)}
 setInterval(chk,120000);setInterval(go,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script>
+<script>/* 12/12 자동 초월: 같은 영웅이 여러 마리면 가장 좋은 한 마리에 저절로 합쳐요 (초월 +1씩, 12까지 · 넘는 건 경험치 · 정수 · 골드)
+   소환 · 보상 뒤, 영웅이 꽉 찼을 때 자동 · 팀 · 덱 · 잠금 · 각성 · 장비 낀 영웅과 지킬 영웅보다 별이 높은 영웅은 건드리지 않아요
+   도감은 한 번 가졌던 영웅을 계속 세어요 (S.got) · 먹이거나 합쳐도 도감 효과가 줄지 않아요 */
+(function(){const LBMAX=12;
+const busy=x=>inAnyDeck(x.id)||S.team.includes(x.id)||x.lock||x.aw||SLK.some(sl=>(x.eq||{})[sl]);
+const root=x=>x.r||x.k;
+function gotAll(){if(!S)return;S.got=S.got||{};S.heroes.forEach(h=>{S.got[root(h)]=1})}
+const a0=addHero;addHero=function(k){const h=a0.apply(this,arguments);try{S.got=S.got||{};S.got[root(h)]=1}catch(e){}return h};
+window.kAutoLB=function(quiet){if(!S||!S.heroes)return 0;if(S.opt.noALB)return 0;gotAll();const G={};S.heroes.forEach(h=>{(G[root(h)]=G[root(h)]||[]).push(h)});let n=0,ex=0,lbN=0;const rm=new Set();
+ for(const r in G){const L=G[r];if(L.length<2)continue;L.sort((a,b)=>(busy(b)-busy(a))||(b.st-a.st)||((b.lb|0)-(a.lb|0))||(b.lv-a.lv));const K=L[0];
+  for(const x of L.slice(1)){if(busy(x)||x.st>K.st)continue;rm.add(x.id);n++;if((K.lb|0)<LBMAX){K.lb=(K.lb|0)+1;lbN++;S.exp+=expTo(1,x.lv)}else{const v=Math.round((100*Math.pow(3,x.st)+expTo(1,x.lv))*1.2);S.exp+=v;ex+=v;S.mat[0]+=Math.pow(2,x.st);S.gold+=100*(x.st+1)}}}
+ if(!n)return 0;S.heroes=S.heroes.filter(h=>!rm.has(h.id));save();if(!quiet)setTimeout(()=>toast('같은 영웅 '+n+'마리 자동 합치기 · 초월 +'+lbN+(ex?' · 경험치 +'+nf(ex):'')),600);try{if(CUR==='hero')REN.hero&&REN.hero()}catch(e){}return n};
+/* 소환: 꽉 찼으면 먼저 합치고, 뽑은 뒤에도 합쳐요 */
+function room(n){/* 그래도 모자라면 팀 밖의 낮은 영웅(일반 · 고급, ★1 이하)부터 경험치로 바꿔 자리를 만들어요 (도감은 그대로) */
+ const need=S.heroes.length+n-HMAX;if(need<=0)return 0;const L=S.heroes.filter(x=>!busy(x)&&hg(x)<=1&&x.st<=1).sort((a,b)=>hg(a)-hg(b)||a.st-b.st||a.lv-b.lv).slice(0,need);if(!L.length)return 0;
+ const ids=new Set(L.map(x=>x.id));let ex=0;L.forEach(x=>{const v=Math.round((100*Math.pow(3,x.st)+expTo(1,x.lv))*1.2);ex+=v;S.mat[0]+=Math.pow(2,x.st);S.gold+=100*(x.st+1)});S.exp+=ex;S.heroes=S.heroes.filter(x=>!ids.has(x.id));save();toast('자리를 만들려고 낮은 영웅 '+L.length+'명을 경험치 +'+nf(ex)+'로 바꿨어요');return L.length}
+const s0=summon;summon=async function(n,tk){try{if(S.heroes.length+n>HMAX)kAutoLB(1);if(S.heroes.length+n>HMAX)room(n)}catch(e){}const r=await s0.apply(this,arguments);try{setTimeout(()=>{if(!document.querySelector('#gate.on'))kAutoLB();else{const iv=setInterval(()=>{if(!document.querySelector('#gate.on')){clearInterval(iv);kAutoLB()}},700)}},400)}catch(e){}return r};
+const rw=reward;reward=function(){const o=rw.apply(this,arguments);try{if(o&&o.cards&&o.cards.length)setTimeout(()=>kAutoLB(typeof REP!=='undefined'&&REP),300)}catch(e){}return o};
+let t0=0;const iv=setInterval(()=>{t0++;if(S&&POOL.length){clearInterval(iv);gotAll();if(!S.alb1){S.alb1=1;kAutoLB()}}else if(t0>120)clearInterval(iv)},500);
+})();</script>
 </body></html>
