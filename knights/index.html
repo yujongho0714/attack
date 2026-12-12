@@ -125,7 +125,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026121202;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026121203;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -189,7 +189,7 @@ const GBON=[1,1.05,1.1,1.16,1.24,1.33,1.45],GPAS=[null,null,null,'싸움 시작 
 const AURA=[['atk','맹공의 기운','모두 공격력 +12%',u=>{u.atk=Math.round(u.atk*1.12)}],['hp','생명의 기운','모두 체력 +15%',u=>{u.mhp=Math.round(u.mhp*1.15);u.hp=u.mhp}],['def','철벽의 기운','모두 방어력 +18%',u=>{u.def=Math.round(u.def*1.18)}],['spd','질풍의 기운','모두 속도 +8',u=>{u.spd+=8}],['crt','필중의 기운','모두 치명타 확률 +10%',u=>{u.crt+=10}],['dr','수호의 기운','모두 받는 피해 -8%',u=>{u.fx.dr=(u.fx.dr||0)+8}],
   ['im1','정화의 기운','모두 화상 · 중독 면역',u=>{Object.assign(u.imm,{burn:1,poison:1})}],['im2','부동의 기운','모두 기절 · 빙결 · 감전 면역',u=>{Object.assign(u.imm,{stun:1,frz:1,para:1})}],['im3','명경의 기운','모두 암흑 · 봉인 · 능력치 낮추기 면역',u=>{Object.assign(u.imm,{blind:1,seal:1,defdn:1,atkdn:1})}]];
 const auraOf=(k,g)=>{if(g<5)return[];const a=hsh(k+'au')%AURA.length;if(g<6)return[AURA[a]];let b=(hsh(k+'au2')>>>3)%(AURA.length-1);if(b>=a)b++;return[AURA[a],AURA[b]]},auraTxt=L=>L.map(a=>'<b style="color:#ffd23f">'+a[1]+'</b> '+a[2]).join(' · ');
-const hg=h=>h&&h.gx!=null?h.gx:(GRD[h.r]!=null?GRD[h.r]:hg(h));/* 12/12 h.gx: 등급 재조정 전에 가지고 있던 영웅은 예전 등급 그대로 */
+const hg=h=>h&&h.gx!=null?h.gx:(GRD[h.r]!=null?GRD[h.r]:GRD[h.k]);/* 12/12 h.gx: 등급 재조정 전에 가지고 있던 영웅은 예전 등급 그대로 */
 function calc(k,lv,st,mul,g){g=g==null?GRD[k]:g;const b=DEX[k][3],m=(1+(lv-1)*.06)*(1+(st||0)*.15)*(mul||1)*GBON[g];const o={atk:Math.round(Math.max(b[1],b[3])*2*m),hp:Math.round(b[0]*12*m),def:Math.round((b[2]+b[4])/2*1.2*m),spd:b[5]};o.crt=15+(g>=5?10:g>=4?5:0);o.cdm=50+(g>=6?30:g>=5?20:0);o.g=g;o.cp=Math.round((o.atk*4*(1+.15*.5)/1.075+o.hp/3+o.def*1.5+o.spd*5));return o}
 const cpOf=o=>Math.round(o.atk*4*(1+(o.crt/100)*(o.cdm/100))/1.075+o.hp/3+o.def*1.5+o.spd*5);
 const OPT={atk:['공격력','%'],hp:['체력','%'],def:['방어력','%'],spd:['속도',''],crt:['치명타 확률','%'],cdm:['치명타 피해','%']};
