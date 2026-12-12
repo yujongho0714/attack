@@ -125,7 +125,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026121209;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026121210;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -2721,9 +2721,11 @@ const rw=reward;reward=function(){const o=rw.apply(this,arguments);try{if(S.hero
 })();</script>
 <script>/* 12/12 궁극기 타격 효과: 제미나이로 뽑은 12장 스프라이트 시트 (knights/fx/*.webp · 가로 12칸) — 궁극기에 맞는 적마다 한 번씩
    검은 배경은 밝기만큼 투명하게 바꿔 둬서 화면 위에 빛처럼 겹쳐요 · 나중에 기술 그림이 늘면 FXK 에 타입별로 넣으면 돼요 */
-(function(){const FXK={def:'slash_blue'},IM={};const im=n=>IM[n]||(IM[n]=img('fx/'+n+'.webp'));im('slash_blue');
+(function(){const FXK={ICE:'ice_spike',WATER:'ice_spike',ELECTRIC:'bolt_purple',PSYCHIC:'bolt_purple',GHOST:'void_purple',DARK:'void_purple',POISON:'void_purple',DRAGON:'void_purple',FAIRY:'holy_gold',NORMAL:'holy_gold',STEEL:'holy_gold',def:'slash_blue'},GND={ice_spike:1,bolt_purple:1,holy_gold:1},IM={};const im=n=>IM[n]||(IM[n]=img('fx/'+n+'.webp'));
+/* 타입 → 그림: 얼음·물 = 얼음 가시 · 전기·에스퍼 = 보라 번개 기둥 · 고스트·악·독·드래곤 = 보라 블랙홀 · 페어리·노말·강철 = 금빛 고리 · 나머지 = 푸른 베기 (바닥에서 솟는 그림은 발밑에 맞춰요) */
+const pick=u=>{const T=[].concat(u.ty||[]);for(const x of T)if(FXK[x])return FXK[x];return FXK.def};
 let U=null;const last=new Map();
 const a0=act;act=async function(u,sk){const ult=sk&&sk.ult;if(ult)U=u;try{return await a0.apply(this,arguments)}finally{if(ult&&U===u)U=null}};
-const h0=hurt;hurt=function(v,d){try{if(U&&v&&B&&v.side!==U.side&&d>0&&!(S&&S.opt.nofx)){const now=performance.now();if(!last.has(v)||now-last.get(v)>350){last.set(v,now);const n=FXK[U.ty]||FXK.def;B.fx.push({im:im(n),x:v.x+(U.side?-1:1)*16*B.sc,y:v.y-12*B.sc,t:0,dur:.62/((S&&S.opt.spd)||1)*1.6,k:(v.boss?1.9:1.35),g:[0,12,1]})}}}catch(e){}return h0.apply(this,arguments)};
+const h0=hurt;hurt=function(v,d){try{if(U&&v&&B&&v.side!==U.side&&d>0&&!(S&&S.opt.nofx)){const now=performance.now();if(!last.has(v)||now-last.get(v)>350){last.set(v,now);const n=pick(U),k=(v.boss?1.9:1.35)*(n==='void_purple'?1.15:1),sz=86*B.sc*k;B.fx.push({im:im(n),x:v.x+(GND[n]?0:(U.side?-1:1)*16*B.sc),y:GND[n]?v.y+10*B.sc-sz*.34:v.y-12*B.sc,t:0,dur:(GND[n]?.85:.62)/((S&&S.opt.spd)||1)*1.6,k,g:[0,12,1]})}}}catch(e){}return h0.apply(this,arguments)};
 })();</script>
 </body></html>
