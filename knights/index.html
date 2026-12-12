@@ -125,7 +125,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026121216;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026121300;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -2753,4 +2753,21 @@ setInterval(()=>{try{if(!B||!B.units||(S&&S.opt.nofx))return;if(B!==LB){LB=B;M={
 function pick(){const d=new Date(),h=d.getHours(),m=d.getMonth();if(h>=19||h<6)return 'night';if(h>=17)return 'sunset';if(m===11||m<=1)return 'snow';return ''}
 function go(){try{const e=document.getElementById('plz');if(!e)return;const n=pick(),u=n&&OK[n]?'ui/plaza_'+n+'.webp?v='+VER:'ui/plaza.webp';if(e.__u!==u){e.__u=u;e.style.backgroundImage='url('+u+')'}}catch(er){}}
 setInterval(go,60000);setTimeout(go,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)go()});})();</script>
+<style>/* 12/13 별 표시: 별 개수 = 성급 · 초월 N 이면 앞에서 N개 별에 초록 테두리(6까지) · 각성하면 별이 보라 · 각성 후 7초월부터는 앞에서 (초월-6)개가 빨강 */
+.st.kS img,.hdS.kS img{filter:none}
+.kS img.g{filter:drop-shadow(0 0 .6px #6dff8c) drop-shadow(0 0 .6px #6dff8c) drop-shadow(0 0 .8px #06380f) drop-shadow(0 0 .8px #06380f)!important}
+.kS img.p{filter:hue-rotate(235deg) saturate(3) brightness(.95)!important}
+.kS img.p.g{filter:hue-rotate(235deg) saturate(3) brightness(.95) drop-shadow(0 0 .6px #6dff8c) drop-shadow(0 0 .6px #6dff8c) drop-shadow(0 0 .8px #06380f)!important}
+.kS img.r{filter:hue-rotate(-42deg) saturate(5) brightness(.9) drop-shadow(0 0 .6px #ff3020)!important}
+.st.kS .lbN{display:none}
+</style><script>
+(function(){
+function paint(el,n,lb,aw){if(!el)return;el.classList.remove('stA','stR','stL');el.classList.add('kS');const keep=el.querySelector('.lbN.det');
+ let h='';const red=aw?Math.max(0,Math.min(n,lb-6)):0,grn=red?0:Math.min(n,lb,6);
+ for(let i=0;i<n;i++){const c=[];if(i<red)c.push('r');else{if(aw)c.push('p');if(i<grn)c.push('g')}h+='<img src="'+PK+'ui/star.webp"'+(c.length?' class="'+c.join(' ')+'"':'')+'>'}
+ el.innerHTML=h;if(el.classList.contains('hdS')&&lb>0)el.insertAdjacentHTML('beforeend','<i class="lbN det">'+lb+'초월</i>')}
+window.kStarPaint=paint;
+const _c=card;card=function(k,o){const e=_c.apply(this,arguments);try{o=o||{};if(o.st)paint(e.querySelector('.st'),o.st|0,o.lb|0,!!o.aw)}catch(er){}return e};
+const _d=heroDetail;heroDetail=function(h){const r=_d.apply(this,arguments);try{if(h)paint(document.querySelector('#modal .hdS'),starsOf(h),h.lb|0,!!h.aw)}catch(er){}return r};
+})();</script>
 </body></html>
