@@ -1,1 +1,1 @@
-slash_blue / holy_gold / ice_spike / bolt_purple / void_purple / fire_burst / leaf_storm / rock_spike .webp - Gemini(나노바나나)로 직접 생성한 12장 스프라이트 시트 (2026-12-12) · 검은 배경을 밝기만큼 투명 처리
+slash_blue / holy_gold / ice_spike / bolt_purple / void_purple / fire_burst / leaf_storm / rock_spike / water_geyser / wind_blade .webp - Gemini(나노바나나)로 직접 생성한 12장 스프라이트 시트 (2026-12-12) · 검은 배경을 밝기만큼 투명 처리
