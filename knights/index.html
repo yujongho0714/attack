@@ -125,7 +125,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026121214;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026121215;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -2730,5 +2730,21 @@ try{if(window.PKFX&&PKFX.FX2&&PKFX.FX2.flash){const f0=PKFX.FX2.flash;PKFX.FX2.f
 try{if(window.BEAMFX){const th=BEAMFX.typeHit,pi=BEAMFX.pimpact;if(th)BEAMFX.typeHit=function(){if(U)return;return th.apply(this,arguments)};if(pi)BEAMFX.pimpact=function(){if(U)return;return pi.apply(this,arguments)}}}catch(e){}
 let A=null;const a0=act;act=async function(u,sk){const ult=sk&&sk.ult;if(ult)U=u;else if(sk&&sk.i)A=u;try{return await a0.apply(this,arguments)}finally{if(ult&&U===u)U=null;if(A===u)A=null}};
 const h0=hurt;hurt=function(v,d){try{/* 12/12 일반 기술(평타 말고 기술)도 같은 그림을 작고 짧게 */if(!U&&A&&v&&B&&v.side!==A.side&&d>0&&!(S&&S.opt.nofx)){const now=performance.now();if(!last.has(v)||now-last.get(v)>500){last.set(v,now);const n=pick(A),k=(v.boss?1.5:1.05),sz=86*B.sc*k,dur=(GND[n]?.7:.55)/((S&&S.opt.spd)||1);B.fx.push({im:im(n),x:v.x,y:GND[n]?v.y+10*B.sc-sz*.34:v.y-10*B.sc,t:0,dur,k,g:[0,12,1],hd:1,fade:3})}}}catch(e){}try{if(U&&v&&B&&v.side!==U.side&&d>0&&!(S&&S.opt.nofx)){const now=performance.now();if(!last.has(v)||now-last.get(v)>350){last.set(v,now);const n=pick(U),k=(v.boss?2.8:2.15)*(n==='void_purple'?1.12:1),sz=86*B.sc*k,dur=(GND[n]?1.15:.95)/((S&&S.opt.spd)||1),my=B;B.fx.push({im:im(n),x:v.x+(GND[n]?0:(U.side?-1:1)*14*B.sc),y:GND[n]?v.y+12*B.sc-sz*.34:v.y-12*B.sc,t:0,dur,k,g:[0,12,1],hd:1,add:0,fade:4});/* 가장 센 순간(3~5번째 장면)에 화면이 흔들려요 */setTimeout(()=>{if(B===my)B.shake=Math.max(B.shake||0,v.boss?.42:.3)},dur*1000*.3)}}}catch(e){}return h0.apply(this,arguments)};
+})();</script>
+<script>/* 12/12 보스 연출: 보스가 나오면 화면이 어두워지고 이름 띠가 지나가며 발밑에서 블랙홀이 열려요 · 보스를 쓰러뜨리면 금빛 기둥과 「보스 처치」 띠
+   (레이드 · 월드보스 · 스테이지 보스 모두 · 월드보스는 더 크게) */
+(function(){const st=document.createElement('style');st.textContent=`#bsBn{position:absolute;left:0;right:0;top:38%;z-index:7;pointer-events:none;display:flex;justify-content:center;transform:translateX(110%);opacity:0}
+#bsBn.on{animation:bsIn 1.9s cubic-bezier(.2,.8,.2,1) forwards}#bsBn b{display:block;padding:8px 40px;background:linear-gradient(90deg,transparent,rgba(20,4,10,.88) 15%,rgba(20,4,10,.88) 85%,transparent);border-top:2px solid #c9302c;border-bottom:2px solid #c9302c;font:900 22px G,sans-serif;color:#ffd9d0;letter-spacing:2px;text-shadow:0 0 10px #ff3b30,0 2px 0 #000;white-space:nowrap}
+#bsBn b small{display:block;font-size:11px;letter-spacing:4px;color:#ff8a80}#bsBn.win b{border-color:#ffd23f;color:#fff6d0;text-shadow:0 0 10px #ffb300,0 2px 0 #000}#bsBn.win b small{color:#ffd23f}
+@keyframes bsIn{0%{transform:translateX(110%);opacity:0}18%{transform:translateX(0);opacity:1}78%{transform:translateX(0);opacity:1}100%{transform:translateX(-110%);opacity:0}}`;document.head.appendChild(st);
+const IM={};const im=n=>IM[n]||(IM[n]=img('fx/'+n+'.webp'));
+function bn(txt,sub,win){const bat=document.getElementById('bat');if(!bat)return;let e=document.getElementById('bsBn');if(!e){e=document.createElement('div');e.id='bsBn';bat.appendChild(e)}e.className='';void e.offsetWidth;e.innerHTML='<b><small>'+sub+'</small>'+txt+'</b>';e.className=win?'on win':'on'}
+function fx(n,u,k,dur,gnd){const sz=86*B.sc*k;B.fx.push({im:im(n),x:u.x,y:gnd?u.y+14*B.sc-sz*.34:u.y-14*B.sc,t:0,dur:dur/((S&&S.opt.spd)||1),k,g:[0,12,1],hd:1,fade:3})}
+let LB=null,M=null;
+setInterval(()=>{try{if(!B||!B.units||(S&&S.opt.nofx))return;if(B!==LB){LB=B;M={seen:new Set(),dead:new Set()}}const wb=!!(B.df&&B.df.wb),K=wb?1.5:1;
+ for(const u of B.units){if(!u.side||!u.boss)continue;
+  if(!u.dead&&!M.seen.has(u)){M.seen.add(u);B.dark=Math.max(B.dark||0,2.4);B.shake=Math.max(B.shake||0,.45);im('void_purple');setTimeout(()=>{if(!u.dead&&B)fx('void_purple',u,3.2*K,1.6,0)},250);bn(u.name||nmOf(u.k),wb?'WORLD BOSS':'BOSS',0)}
+  if(u.dead&&!M.dead.has(u)&&M.seen.has(u)){M.dead.add(u);B.shake=Math.max(B.shake||0,.6);fx('holy_gold',u,3.4*K,1.5,1);fx('fire_burst',u,2.6*K,1.1,0);bn('보스 처치',wb?'WORLD BOSS':'BOSS',1)}}
+}catch(e){}},120);
 })();</script>
 </body></html>
