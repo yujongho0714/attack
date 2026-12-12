@@ -125,7 +125,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026121206;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026121207;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -2284,7 +2284,7 @@ function synOne(g){const M=mats(g).slice(0,NEED[g]);if(M.length<NEED[g])return n
  const r=R(),jp=r<JP[g],ok=jp||r<JP[g]+OK[g],tg=Math.min(6,g+(jp?2:ok?1:0)),k=pick(tg)||pick(g),h=addHero(k,0);return{h,jp,ok,tg,ex,used:M}}
 let G0=0,BUSY=0;
 const sty='<style>#synR{width:112px;height:112px;margin:0 auto;position:relative;background:radial-gradient(#2c2014,#120c06);border:4px solid #6b4a24;box-shadow:inset 0 0 0 2px #1b130b,0 0 0 2px #2a1c0e;display:flex;align-items:center;justify-content:center;overflow:hidden}#synR canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);image-rendering:pixelated}#synR.spin canvas{filter:blur(.6px)}#synR .q{font:900 44px/1 sans-serif;color:#6b4a24}#synR.win{animation:synW .5s ease-out 2}@keyframes synW{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}#synJ{font-weight:900;color:#ffd34a;text-shadow:0 0 6px #ff8a00,0 2px 0 #5a2b00;letter-spacing:1px;min-height:20px}.synM{display:inline-flex;width:40px;height:40px;align-items:center;justify-content:center;background:#1b130b;border:2px solid #6b4a24}</style>';
-function synOpen(back){BUSY=0;const cnt=[0,1,2,3].map(g=>mats(g).length),g=G0,n=NEED[g],can=Math.floor(cnt[g]/n),M=mats(g).slice(0,n);
+window.kSynOpen=(...a)=>synOpen(...a);function synOpen(back){BUSY=0;const cnt=[0,1,2,3].map(g=>mats(g).length),g=G0,n=NEED[g],can=Math.floor(cnt[g]/n),M=mats(g).slice(0,n);
  modal(sty+'<b class="k" style="font-size:16px">등급 합성</b> <span class="mut">같은 등급 ★1 영웅을 넣고 돌려요 · 높은 등급일수록 어려워요</span>'+
   '<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">'+[0,1,2,3].map(x=>'<span class="bt '+(G0===x?'main':'')+'" data-sg="'+x+'" style="font-size:12px"><b style="color:'+GC[x]+'">'+GN[x]+'</b> '+NEED[x]+'명 → <b style="color:'+GC[x+1]+'">'+GN[x+1]+'</b> <span class="mut">('+cnt[x]+')</span></span>').join('')+'</div>'+
   '<div style="display:flex;align-items:center;justify-content:center;gap:14px;margin-top:10px">'+
@@ -2682,9 +2682,41 @@ window.kAutoLB=function(quiet){if(!S||!S.heroes)return 0;if(S.opt.noALB)return 0
 function room(n){/* 그래도 모자라면 팀 밖의 낮은 영웅(일반 · 고급, ★1 이하)부터 경험치로 바꿔 자리를 만들어요 (도감은 그대로) */
  const need=S.heroes.length+n-HMAX;if(need<=0)return 0;const L=S.heroes.filter(x=>!busy(x)&&hg(x)<=1&&x.st<=1).sort((a,b)=>hg(a)-hg(b)||a.st-b.st||a.lv-b.lv).slice(0,need);if(!L.length)return 0;
  const ids=new Set(L.map(x=>x.id));let ex=0;L.forEach(x=>{const v=Math.round((100*Math.pow(3,x.st)+expTo(1,x.lv))*1.2);ex+=v;S.mat[0]+=Math.pow(2,x.st);S.gold+=100*(x.st+1)});S.exp+=ex;S.heroes=S.heroes.filter(x=>!ids.has(x.id));save();toast('자리를 만들려고 낮은 영웅 '+L.length+'명을 경험치 +'+nf(ex)+'로 바꿨어요');return L.length}
-const s0=summon;summon=async function(n,tk){try{if(S.heroes.length+n>HMAX)kAutoLB(1);if(S.heroes.length+n>HMAX)room(n)}catch(e){}const r=await s0.apply(this,arguments);try{setTimeout(()=>{if(!document.querySelector('#gate.on'))kAutoLB();else{const iv=setInterval(()=>{if(!document.querySelector('#gate.on')){clearInterval(iv);kAutoLB()}},700)}},400)}catch(e){}return r};
+const s0=summon;summon=async function(n,tk){try{if(S.heroes.length+n>HMAX)kAutoLB(1);if(S.heroes.length+n>HMAX)room(n)}catch(e){}if(S.heroes.length+n>HMAX&&window.kBagOpen){SFX.no();toast('영웅이 꽉 찼어요 ('+S.heroes.length+' / '+HMAX+') · 합성 · 초월 · 재료 먹이기로 자리를 만들어요');kBagOpen('syn');return}const r=await s0.apply(this,arguments);try{setTimeout(()=>{if(!document.querySelector('#gate.on'))kAutoLB();else{const iv=setInterval(()=>{if(!document.querySelector('#gate.on')){clearInterval(iv);kAutoLB()}},700)}},400)}catch(e){}return r};
 const rw=reward;reward=function(){const o=rw.apply(this,arguments);try{if(o&&o.cards&&o.cards.length)setTimeout(()=>kAutoLB(typeof REP!=='undefined'&&REP),300)}catch(e){}return o};
 let t0=0;const iv=setInterval(()=>{t0++;if(S&&POOL.length){clearInterval(iv);gotAll();if(!S.alb1){S.alb1=1;kAutoLB()}}else if(t0>120)clearInterval(iv)},500);
 })();</script>
 <style>/* 12/12 영웅 목록: 역할 · 타입 띠 빼고 이름 · 별 · 레벨만 */#hgrid .card .gd,#hgrid .card .ty{display:none}</style>
+<script>/* 12/12 영웅 가방 정리 창: 합성 · 초월 · 재료 먹이기 탭 — 탭은 위에 늘 붙어 있어서 안에서 무엇을 눌러도 자유롭게 오가요 · 닫기를 누르면 닫혀요
+   (안쪽 화면은 원래 있던 등급 합성 · 재료 합치기 · 재료 먹이기 창을 그대로 써요) */
+(function(){let TAB=null;const TABS=[['syn','합성','등급 합성 · 별 합치기'],['lb','초월','같은 영웅 합치기'],['feed','재료 먹이기','남는 영웅으로 레벨 올리기']];
+const sty='<style>.bgT{display:flex;gap:4px;margin:-2px 0 8px;align-items:stretch}.bgT .bt{flex:1;min-width:0;font-size:13px;border-width:6px 8px}.bgT .bt small{display:block;font-size:10px;opacity:.8}.bgT .x{flex:0 0 auto}</style>';
+function bar(){return sty+'<div class="bgT">'+TABS.map(([k,n,d])=>'<div class="bt '+(TAB===k?'main':'')+'" data-bgt="'+k+'">'+n+'<small>'+d+'</small></div>').join('')+'<div class="bt gray x" id="bgX">닫기</div></div><div class="mut" style="font-size:11px;margin:-4px 0 6px">가진 영웅 <b class="k">'+S.heroes.length+' / '+HMAX+'</b></div>'}
+const m0=modal;modal=function(html,bind){if(!TAB)return m0.apply(this,arguments);return m0.call(this,bar()+html,o=>{o.querySelectorAll('[data-bgt]').forEach(b=>b.onclick=e=>{e.stopPropagation();SFX.tap();go(b.dataset.bgt)});o.querySelector('#bgX').onclick=e=>{e.stopPropagation();SFX.tap();TAB=null;closeModal()};if(bind)bind(o);/* 안쪽 닫기 단추는 숨겨요 (위 닫기 하나로) */o.querySelectorAll('.bt,button').forEach(x=>{if(x.id!=='bgX'&&/^(닫기|돌아가기)$/.test((x.textContent||'').trim()))x.style.display='none'})})};
+const c0=closeModal;closeModal=function(){if(TAB&&!closeModal.__real){/* 안쪽 창이 스스로 닫으려 해도 탭 창은 남겨요 */setTimeout(()=>{if(TAB&&!document.querySelector('#modal.on'))go(TAB)},0)}return c0.apply(this,arguments)};
+/* 바깥(어두운 곳)을 눌러도 닫혀요 */
+document.addEventListener('pointerdown',e=>{const m=document.getElementById('modal');if(TAB&&m&&e.target===m)TAB=null},true);
+function lbView(){const root=x=>x.r||x.k,busy=x=>inAnyDeck(x.id)||S.team.includes(x.id)||x.lock||x.aw||SLK.some(sl=>(x.eq||{})[sl]);const G={};S.heroes.forEach(h=>{(G[root(h)]=G[root(h)]||[]).push(h)});
+ const L=Object.values(G).map(a=>{a.sort((p,q)=>(busy(q)-busy(p))||(q.st-p.st)||((q.lb|0)-(p.lb|0))||(q.lv-p.lv));const K=a[0],m=a.slice(1).filter(x=>!busy(x)&&x.st<=K.st);return{K,m}}).filter(r=>r.m.length).sort((a,b)=>b.m.length-a.m.length);
+ const tot=L.reduce((s,r)=>s+r.m.length,0);
+ modal('<b class="k" style="font-size:15px">초월</b> <span class="mut">같은 영웅을 가장 좋은 한 마리에 합쳐 초월을 올려요 (최대 12 · 넘는 건 경험치로)</span>'+
+  '<div id="lbG" style="margin-top:8px;max-height:190px;overflow:auto;display:flex;flex-wrap:wrap;gap:4px"></div>'+
+  (L.length?'':'<div class="itr" style="display:block;margin-top:6px">합칠 같은 영웅이 없어요 · 합성이나 재료 먹이기로 자리를 만들어요</div>')+
+  '<div style="display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap"><span class="mut" style="font-size:11px">팀 · 덱 · 잠금 · 각성 · 장비 낀 영웅은 그대로 둬요</span><span style="flex:1"></span><span class="bt '+(S.opt.noALB?'':'main')+'" id="lbA" style="font-size:11px">자동 초월 '+(S.opt.noALB?'꺼짐':'켜짐')+'</span><span class="bt main" id="lbGo" style="min-width:120px">모두 합치기 ('+tot+'마리)</span></div>',o=>{
+  const W=o.querySelector('#lbG');L.slice(0,60).forEach(r=>{const d=document.createElement('div');d.className='itr';d.style.cssText='display:flex;align-items:center;gap:4px;margin:0;padding:3px 6px;width:150px';const lb=r.K.lb|0,to=Math.min(12,lb+r.m.length);d.innerHTML='<div style="flex:1;min-width:0;font-size:11px;line-height:1.3"><b style="color:'+GC[hg(r.K)]+'">'+nmOf(r.K.k)+'</b> <span class="mut">x'+(r.m.length+1)+'</span><br>초월 '+lb+' → <b class="up">'+to+'</b></div>';try{d.insertBefore(sprEl(r.K.k,34,0,1.2),d.firstChild)}catch(e){}W.appendChild(d)});
+  o.querySelector('#lbA').onclick=()=>{SFX.tap();S.opt.noALB=S.opt.noALB?0:1;save();lbView()};
+  o.querySelector('#lbGo').onclick=()=>{if(!tot){SFX.no();toast('합칠 같은 영웅이 없어요');return}const was=S.opt.noALB;S.opt.noALB=0;const n=kAutoLB();S.opt.noALB=was;SFX.up();try{if(CUR==='hero')REN.hero()}catch(e){}lbView()}})}
+function go(k){TAB=k;try{if(k==='syn')kSynOpen();else if(k==='lb')lbView();else kFeedPick()}catch(e){console.warn('bag',e);TAB=null}
+ /* 합성 탭 안에 별 합치기도 */
+ if(k==='syn')setTimeout(()=>{const o=document.querySelector('#modal>.pn');if(o&&TAB==='syn'&&!o.querySelector('#bgMg')){const b=o.querySelector('.bgT');b&&b.insertAdjacentHTML('afterend','<div style="display:flex;gap:6px;margin:-2px 0 6px"><span class="bt main" style="font-size:11px">등급 합성</span><span class="bt" id="bgMg" style="font-size:11px">별 합치기 (★ 6명 → 1명)</span></div>');const g=o.querySelector('#bgMg');g&&(g.onclick=()=>{SFX.tap();mgOpen()})}},0)}
+window.kBagOpen=k=>{go(k||'syn')};
+/* 탭 창 안에서는 영웅 큰 창 대신 그 영웅 먹이기 창으로 돌아와요 */const hd0=heroDetail;heroDetail=function(h){if(TAB&&h&&window.kFeedOpen){TAB='feed';return kFeedOpen(h,()=>go('feed'))}return hd0.apply(this,arguments)};
+/* 영웅 창처럼 다른 방식으로 열리는 창에도 탭을 붙여요 */
+function ensure(){if(!TAB)return;const m=document.getElementById('modal');if(!m||!m.classList.contains('on'))return;const o=m.firstElementChild;if(!o||o.querySelector('.bgT'))return;o.insertAdjacentHTML('afterbegin',bar());o.querySelectorAll('[data-bgt]').forEach(b=>b.onclick=e=>{e.stopPropagation();SFX.tap();go(b.dataset.bgt)});o.querySelector('#bgX').onclick=e=>{e.stopPropagation();SFX.tap();TAB=null;closeModal()};o.querySelectorAll('.bt,button').forEach(x=>{if(x.id!=='bgX'&&/^(닫기|돌아가기)$/.test((x.textContent||'').trim()))x.style.display='none'})}
+new MutationObserver(()=>ensure()).observe(document.getElementById('modal'),{childList:true});
+/* 영웅 화면: 가방 정리 단추 · 꽉 차면 강조 */
+setInterval(()=>{try{const r=document.getElementById('hSyn');if(r&&!document.getElementById('hBag')){r.insertAdjacentHTML('beforebegin','<div class="bt" id="hBag" style="min-width:76px;font-size:11px;margin-left:4px">가방 정리</div>');document.getElementById('hBag').onclick=()=>{SFX.tap();kBagOpen('syn')}}const b=document.getElementById('hBag');if(b)b.classList.toggle('main',S.heroes.length>=HMAX)}catch(e){}},800);
+/* 보상을 받을 때 가방이 꽉 찼으면 (반복 전투 중이 아닐 때) 정리 창 */
+const rw=reward;reward=function(){const o=rw.apply(this,arguments);try{if(S.heroes.length>=HMAX&&!(typeof REP!=='undefined'&&REP)&&!S.__bgW){S.__bgW=1;setTimeout(()=>{S.__bgW=0},60000);setTimeout(()=>toast('영웅 가방이 꽉 찼어요 · 영웅 화면의 「가방 정리」에서 합성 · 초월 · 재료 먹이기를 할 수 있어요'),1500)}}catch(e){}return o};
+})();</script>
 </body></html>
