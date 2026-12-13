@@ -125,7 +125,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026121303;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026121305;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -2830,21 +2830,25 @@ async function open(pw,quiet){if(busy)return false;busy=1;try{
 try{const pw=localStorage.getItem(KEY);if(pw)open(pw,1)}catch(e){}
 window.kDPon=()=>!!IMG;
 /* 타입별 그림: at = 적 위치 · beam = 내 쪽에서 적까지 쭉 · fly = 날아가서 맞기 */
-const W='water_dragon',T={
- FIRE:{u:[['at','fire_wall','b',2.7,1.1],['at','fire_boom','b',1.7,.8,.35]],n:[['at','fire_boom','b',1.35,.6]]},
- WATER:{u:[['at',W,'b',3,1.3]],n:[['at','geyser','b',1.45,.6]]},
- ICE:{u:[['beam','ice_dragon',1.3,1.3]],n:[['at','ice_head','c',1.45,.6]]},
- ELECTRIC:{u:[['beam','bolt',1,.65],['at','spark','c',2.3,.7,.3]],n:[['at','spark','c',1.25,.45]]},
- FLYING:{u:[['at','wind_orb','c',2.7,1.25]],n:[['fly','teal_blast',.9,.5]]},
- PSYCHIC:{u:[['at','psy_pillar','b',3.1,1.4]],n:[['at','void_orb','c',1.15,.5]]},
- GHOST:{u:[['at','void_orb','c',2.9,1]],n:[['at','void_orb','c',1.15,.5]]},
- DRAGON:{u:[['beam','blue_beam',1.15,1]],n:[['fly','blue_fireball',.95,.55]]},
- FAIRY:{u:[['at','star','c',2.5,.7],['at','rose','c',2.3,1,.25]],n:[['at','rose','c',1.25,.7]]},
- NORMAL:{u:[['beam','red_blast',1.05,.9]],n:[['at','crescent','b',1.35,.45]]},
- GRASS:{u:[['beam','teal_blast',1.05,.7]]},
- def:{n:[['at','crescent','b',1.35,.45]]}};
-T.DARK=T.POISON=T.GHOST;T.FIGHTING=T.STEEL=T.NORMAL;T.BUG=T.GRASS;
-const pick=(u,ult)=>{for(const x of [].concat(u.ty||[])){const e=T[x]&&T[x][ult?'u':'n'];if(e)return e}return null};
+/* 타입마다 그림 몇 가지 중 하나가 무작위로 나와요 */
+const T={
+ FIRE:{u:[[['at','f_burst','b',2.9,1.1]],[['at','f_tornado','c',2.8,1.3]],[['at','f_pillar','b',2.9,1.2]],[['at','f_orb','c',2.6,.9],['at','fire_boom','b',1.6,.7,.45]]],n:[[['at','fire_boom','b',1.35,.6]],[['fly','f_ball',.9,.55]],[['at','f_strike','c',1.5,.6]]]},
+ WATER:{u:[[['at','w_dragon2','b',3.1,1.5]],[['at','w_tornado','b',3,1.4]],[['at','w_tornado2','b',2.6,1.1]],[['at','water_dragon','b',3,1.3]]],n:[[['at','geyser','b',1.45,.6]]]},
+ ICE:{u:[[['beam','ice_dragon',1.3,1.3]],[['at','i_burst','c',2.6,1.1]],[['at','b_pillar','b',2.9,1.2]]],n:[[['at','i_star','c',1.4,.55]],[['at','i_spear','c',1.6,.8]],[['at','ice_head','c',1.45,.6]]]},
+ ELECTRIC:{u:[[['at','e_dragon','c',2.9,1.5]],[['beam','bolt',1,.65],['at','spark','c',2.3,.7,.3]]],n:[[['at','e_sphere','c',1.4,.6]],[['at','y_pillar','b',1.6,.55]],[['at','y_bolt','c',1.5,.6]],[['at','spark','c',1.25,.45]]]},
+ FLYING:{u:[[['at','wind_orb','c',2.7,1.25]],[['at','w_tornado2','b',2.6,1.1]]],n:[[['fly','shuriken',.8,.5]],[['fly','teal_blast',.9,.5]]]},
+ PSYCHIC:{u:[[['at','p_pillar','b',3.1,1.3]],[['at','psy_pillar','b',3.1,1.4]]],n:[[['at','void_orb','c',1.15,.5]]]},
+ GHOST:{u:[[['at','ink','b',2.9,1.6]],[['at','d_orb','c',2.6,1.1],['at','void_orb','c',2.4,.8,.6]],[['at','void_orb','c',2.9,1]]],n:[[['at','d_slash','c',1.5,.5]],[['at','b_flame','b',1.4,.6]],[['at','void_orb','c',1.15,.5]]]},
+ DRAGON:{u:[[['beam','blue_beam',1.15,1]]],n:[[['fly','blue_fireball',.95,.55]]]},
+ FAIRY:{u:[[['at','star','c',2.5,.7],['at','rose','c',2.3,1,.25]],[['at','y_ring','c',2.6,1]]],n:[[['at','rose','c',1.25,.7]]]},
+ NORMAL:{u:[[['beam','red_blast',1.05,.9]],[['at','y_ring','c',2.6,1]]],n:[[['at','r_slash','c',1.4,.55]],[['at','y_spark','c',1.3,.4]],[['at','crescent','b',1.35,.45]]]},
+ STEEL:{u:[[['at','s_dome','b',2.2,1.3]]],n:[[['at','y_spark','c',1.3,.4]]]},
+ GROUND:{u:[[['at','g_crater','b',2.9,1.2]],[['at','r_spikes','b',2.8,1.1]],[['at','s_tornado','b',2.7,1.1]]]},
+ POISON:{u:[[['at','g_sphere','c',1.9,1.1]],[['at','ink','b',2.6,1.5]]],n:[[['at','void_orb','c',1.15,.5]]]},
+ GRASS:{u:[[['beam','teal_blast',1.05,.7]],[['at','gr_beam','b',3,1.4]]]},
+ def:{n:[[['at','crescent','b',1.35,.45]]]}};
+T.DARK=T.GHOST;T.FIGHTING=T.NORMAL;T.BUG=T.GRASS;T.ROCK=T.GROUND;
+const pick=(u,ult)=>{for(const x of [].concat(u.ty||[])){const e=T[x]&&T[x][ult?'u':'n'];if(e){const a=e.filter(al=>al.every(s=>META[s[1]]));if(a.length)return a[Math.floor(Math.random()*a.length)]}}return null};
 function cell(n,fi){const m=META[n];return [Math.min(m.n-1,fi)*m.w,0,m.w,m.h]}
 function push(spec,src,v){const sc=B.sc,spd=(S&&S.opt.spd)||1,[kind,n]=spec,m=META[n];if(!m)return;const im=IMG[n];
  const go=()=>{if(!B)return;
