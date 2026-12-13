@@ -125,7 +125,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026121309;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026121310;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -2848,7 +2848,7 @@ const T={
  GRASS:{u:[[['beam','teal_blast',1.05,.7]],[['at','gr_beam','b',3,1.4]]]},
  def:{n:[[['at','crescent','b',1.35,.45]]]}};
 T.DARK=T.GHOST;T.FIGHTING=T.NORMAL;T.BUG=T.GRASS;T.ROCK=T.GROUND;
-const pick=(u,ult)=>{for(const x of [].concat(u.ty||[])){const e=T[x]&&T[x][ult?'u':'n'];if(e){const a=e.filter(al=>al.every(s=>META[s[1]]));if(a.length){/* 같은 영웅은 늘 같은 그림 */let h=0;for(const c of String(u.k||''))h=(h*31+c.charCodeAt(0))|0;return a[Math.abs(h)%a.length]}}}return null};
+window.kDPtable=()=>T;const pick=(u,ult)=>{for(const x of [].concat(u.ty||[])){const e=T[x]&&T[x][ult?'u':'n'];if(e){const a=e.filter(al=>al.every(s=>META[s[1]]));if(a.length){/* 같은 영웅은 늘 같은 그림 */let h=0;for(const c of String(u.k||''))h=(h*31+c.charCodeAt(0))|0;return a[Math.abs(h)%a.length]}}}return null};
 function cell(n,fi){const m=META[n];return [Math.min(m.n-1,fi)*m.w,0,m.w,m.h]}
 function push(spec,src,v){const sc=B.sc,spd=(S&&S.opt.spd)||1,[kind,n]=spec,m=META[n];if(!m)return;const im=IMG[n];
  const go=()=>{if(!B)return;
@@ -2898,5 +2898,54 @@ setInterval(()=>{try{if(!B||!B.units||!window.kDPon||!kDPon()||(S&&S.opt.nofx))r
   if(e&&e.n===want)continue;if(e){e.t=e.dur;E.delete(u)}
   if(!want)continue;const o=kDPimg(want);if(!o)continue;const sc=B.sc,big=want==='st_shield'||want==='st_frz'?1.05:.9,ne={n:want,t:0,dur:1e9,cust(g,p,sx,sy){if(u.dead||!B){ne.t=ne.dur;return}const H=64*sc*big*(u.boss?1.3:1),Wd=H*o.m.w/o.m.h,fi=Math.floor(ne.t*10)%o.m.n;g.globalAlpha=Math.min(1,ne.t*4)*.9*(u.al==null?1:u.al);g.globalCompositeOperation='lighter';g.drawImage(o.im,fi*o.m.w,0,o.m.w,o.m.h,u.x-Wd/2+sx,u.y+16*sc-H+sy,Wd,H);g.globalCompositeOperation='source-over';g.globalAlpha=1}};
   E.set(u,ne);B.fx.push(ne)}}catch(e){}},150);
+})();</script>
+<script>/* 12/13 기술 효과 한눈에 보기 (설정 → 기술 효과 보기) — 도장 효과팩이 열려 있어야 보여요
+   타입별 필살기 · 일반 기술 · 상태 표시를 눌러서 하나씩, 또는 「모두 차례로」 */
+(function(){
+const TN={FIRE:'불꽃',WATER:'물',ICE:'얼음',ELECTRIC:'전기',FLYING:'비행',PSYCHIC:'에스퍼',GHOST:'고스트 · 악',DRAGON:'드래곤',FAIRY:'페어리',NORMAL:'노말 · 격투',STEEL:'강철',GROUND:'땅 · 바위',POISON:'독',GRASS:'풀 · 벌레',def:'기본'};
+const STN={st_frz:'빙결',st_para:'감전',st_stun:'기절',st_seal:'봉인',st_burn:'화상',st_poison:'중독',st_bleed:'출혈',st_shield:'보호막',st_taunt:'도발',st_atk:'공격 강화',st_def:'방어 강화',st_healb:'회복',st_cross:'부활'};
+const st=document.createElement('style');st.textContent=`#fxv{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center}
+#fxv .pn{width:min(96vw,900px);height:min(94vh,420px);display:flex;flex-direction:column;gap:6px;padding:10px}
+#fxv .row{display:flex;gap:8px;flex:1;min-height:0}#fxv canvas{flex:1.4;min-width:0;height:100%;background:#141822;border:2px solid #6b4a2a;border-radius:4px}
+#fxv .ls{flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px}#fxv .g b{display:block;font-size:12px;color:#ffd98a;margin:2px 0}
+#fxv .g .bt{min-width:0;padding:5px 8px;font-size:11px;margin:0 4px 4px 0;display:inline-block}#fxv .tb{display:flex;gap:6px;align-items:center}#fxv .tb .bt{min-width:0;padding:6px 10px;font-size:12px}
+#fxv .nm{flex:1;color:#fff;font-size:13px;text-align:right}`;document.head.appendChild(st);
+function open(){if(!window.kDPon||!kDPon()){toast('설정에서 도장 효과팩을 먼저 열어 주세요');return}
+ const T=kDPtable(),L=[];let tab='u';
+ const m=document.createElement('div');m.id='fxv';m.innerHTML='<div class="pn"><div class="tb"><b class="k">기술 효과 보기</b><span class="bt main" data-t="u">필살기</span><span class="bt" data-t="n">일반 기술</span><span class="bt" data-t="s">상태</span><span class="bt" id="fxAll">모두 차례로</span><span class="nm" id="fxNm"></span><span class="bt gray" id="fxX">닫기</span></div><div class="row"><canvas></canvas><div class="ls"></div></div></div>';document.body.appendChild(m);
+ const cv=m.querySelector('canvas'),g=cv.getContext('2d'),ls=m.querySelector('.ls'),nm=m.querySelector('#fxNm');let run=[],auto=null,alive=1;
+ const fit=()=>{cv.width=cv.clientWidth*devicePixelRatio;cv.height=cv.clientHeight*devicePixelRatio};fit();
+ const sc=()=>cv.height/300,src=()=>({x:cv.width*.22,y:cv.height*.72}),dst=()=>({x:cv.width*.72,y:cv.height*.72});
+ function play(spec,label){nm.textContent=label;run=[];spec.forEach(s=>{const o=kDPimg(s[1]);if(!o)return;const dl=(s[0]==='at'?s[5]:s[4])||0;run.push({s,o,t:-dl,dur:(s[0]==='at'?s[4]:s[3])})})}
+ function playSt(n){nm.textContent=STN[n];const o=kDPimg(n);if(o)run=[{s:['st',n],o,t:0,dur:n==='st_cross'||n==='st_healb'?1.2:3}]}
+ function list(){ls.innerHTML='';m.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('main',b.dataset.t===tab));L.length=0;
+  if(tab==='s'){const d=document.createElement('div');d.className='g';d.innerHTML='<b>상태 · 회복</b>';Object.keys(STN).forEach(n=>{const b=document.createElement('span');b.className='bt';b.textContent=STN[n];b.onclick=()=>playSt(n);d.appendChild(b);L.push(()=>playSt(n))});ls.appendChild(d);return}
+  Object.keys(T).forEach(k=>{const v=T[k][tab];if(!v||!TN[k])return;const d=document.createElement('div');d.className='g';d.innerHTML='<b>'+TN[k]+'</b>';
+   v.forEach((al,i)=>{if(!al.every(s=>kDPimg(s[1])))return;const lb=TN[k]+' '+(i+1),b=document.createElement('span');b.className='bt';b.textContent=(i+1)+'번';b.onclick=()=>{stopAuto();play(al,lb)};d.appendChild(b);L.push(()=>play(al,lb))});ls.appendChild(d)})}
+ function stopAuto(){if(auto){clearInterval(auto);auto=null}}
+ m.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{stopAuto();tab=b.dataset.t;list()});
+ m.querySelector('#fxAll').onclick=()=>{stopAuto();let i=0;if(L[0])L[0]();auto=setInterval(()=>{i++;if(i>=L.length)return stopAuto();L[i]()},1800)};
+ m.querySelector('#fxX').onclick=()=>{alive=0;stopAuto();m.remove()};m.onclick=e=>{if(e.target===m)m.querySelector('#fxX').click()};
+ let last=performance.now();
+ (function loop(now){if(!alive)return;const dt=Math.min(.05,(now-last)/1000);last=now;const k=sc(),A=src(),D=dst();g.clearRect(0,0,cv.width,cv.height);
+  g.fillStyle='#202634';g.beginPath();g.ellipse(A.x,A.y,34*k,9*k,0,0,7);g.ellipse(D.x,D.y,34*k,9*k,0,0,7);g.fill();g.fillStyle='#5a6378';g.beginPath();g.arc(A.x,A.y-24*k,16*k,0,7);g.arc(D.x,D.y-24*k,16*k,0,7);g.fill();
+  run.forEach(r=>{r.t+=dt;if(r.t<0)return;const p=Math.min(1,r.t/r.dur),M=r.o.m,im=r.o.im,s=r.s;const fi=s[0]==='st'?Math.floor(r.t*10)%M.n:s[0]==='fly'?Math.floor(p*M.n*2)%M.n:Math.min(M.n-1,Math.floor(p*M.n));
+   g.globalAlpha=s[0]==='st'?1:(p>.85?(1-p)/.15:1);g.globalCompositeOperation='lighter';
+   if(s[0]==='st'){const H=64*k*1.6,W=H*M.w/M.h;g.drawImage(im,fi*M.w,0,M.w,M.h,D.x-W/2,D.y+16*k-H,W,H)}
+   else if(s[0]==='at'){const H=70*k*s[3],W=H*M.w/M.h,y=s[2]==='b'?D.y+16*k-H:D.y-8*k-H/2;g.drawImage(im,fi*M.w,0,M.w,M.h,D.x-W/2,y,W,H)}
+   else if(s[0]==='beam'){const L2=D.x-A.x+24*k,H=Math.min(L2*M.h/M.w,62*k*s[2]);g.drawImage(im,fi*M.w,0,M.w,M.h,A.x,A.y-30*k-H/2,L2,H)}
+   else{const q=Math.min(1,p/.8),x=A.x+(D.x-A.x)*q,H=40*k*s[2],W=H*M.w/M.h;g.drawImage(im,fi*M.w,0,M.w,M.h,x-W*.8,A.y-30*k-H/2,W,H)}
+   g.globalAlpha=1;g.globalCompositeOperation='source-over'});
+  run=run.filter(r=>r.s[0]==='st'||r.t<r.dur);requestAnimationFrame(loop)})(last);
+ list();if(L[0])L[0]()}
+window.kFxView=open;
+new MutationObserver(()=>{try{const o=document.getElementById('modal'),b=o&&o.querySelector('#dpB');if(!b||o.querySelector('#fxvB'))return;b.insertAdjacentHTML('afterend','<button class="bt" id="fxvB">기술 효과 보기</button>');o.querySelector('#fxvB').onclick=()=>{SFX.tap();closeModal();open()}}catch(e){}}).observe(document.getElementById('modal'),{childList:true,subtree:true});
+})();</script>
+<script>/* 12/13 효과팩을 켜면 기술 쓸 때 예전 「날아가는 그림」 · 고유 공격 그림 · 궁극기 시작 빛도 끄고, 타입 효과 하나만 */
+(function(){const on=()=>window.kDPon&&kDPon();
+const s0=sigOf;sigOf=function(u,sk){if(on()&&sk&&sk.i)return null;return s0.apply(this,arguments)};
+const f0=sheetFly;sheetFly=async function(u,sk){if(on()&&sk&&sk.i)return;return f0.apply(this,arguments)};
+const r0=sheetRun;sheetRun=async function(u,sk){if(on()&&sk&&sk.i)return;return r0.apply(this,arguments)};
+const d0=dtFx;dtFx=function(n){if(on()&&n==='Ultimate_FX')return;return d0.apply(this,arguments)};
 })();</script>
 </body></html>
