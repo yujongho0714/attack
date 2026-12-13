@@ -125,7 +125,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026121302;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026121303;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -2849,15 +2849,16 @@ function cell(n,fi){const m=META[n];return [Math.min(m.n-1,fi)*m.w,0,m.w,m.h]}
 function push(spec,src,v){const sc=B.sc,spd=(S&&S.opt.spd)||1,[kind,n]=spec,m=META[n];if(!m)return;const im=IMG[n];
  const go=()=>{if(!B)return;
  if(kind==='at'){const [, ,anc,k,dur]=spec,boss=v.boss?1.25:1,H=70*sc*k*boss,Wd=H*m.w/m.h,x=v.x,y=anc==='b'?v.y+16*sc:v.y-8*sc;
-  B.fx.push({t:0,dur:dur/spd,cust(g,p,sx,sy){const [cx,cy,cw,ch]=cell(n,Math.floor(p*m.n));g.globalAlpha=p>.85?(1-p)/.15:1;g.drawImage(im,cx,cy,cw,ch,x-Wd/2+sx,(anc==='b'?y-H:y-H/2)+sy,Wd,H);g.globalAlpha=1}})}
+  B.fx.push({t:0,dur:dur/spd,cust(g,p,sx,sy){const [cx,cy,cw,ch]=cell(n,Math.floor(p*m.n));g.globalAlpha=(p>.85?(1-p)/.15:1)*(n==='fire_wall'?.8:1);if(n==='fire_wall')g.globalCompositeOperation='lighter';g.drawImage(im,cx,cy,cw,ch,x-Wd/2+sx,(anc==='b'?y-H:y-H/2)+sy,Wd,H);g.globalAlpha=1;g.globalCompositeOperation='source-over'}})}
  else if(kind==='beam'){const [, ,k,dur]=spec,x0=src.x,y0=src.y-6*sc,x1=v.x,y1=v.y-6*sc,dir=x1>=x0?1:-1,L=Math.max(60*sc,Math.abs(x1-x0)+24*sc),Hn=L*m.h/m.w,H=Math.min(Hn,62*sc*k),ang=Math.atan2(y1-y0,Math.abs(x1-x0));
   B.fx.push({t:0,dur:dur/spd,cust(g,p,sx,sy){const [cx,cy,cw,ch]=cell(n,Math.floor(p*m.n));g.save();g.translate(x0+sx,y0+sy);g.scale(dir,1);g.rotate(ang*dir);g.globalAlpha=p>.85?(1-p)/.15:1;g.drawImage(im,cx,cy,cw,ch,0,-H/2,L,H);g.restore()}})}
  else if(kind==='fly'){const [, ,k,dur]=spec,x0=src.x,y0=src.y-8*sc,x1=v.x,y1=v.y-8*sc,dir=x1>=x0?1:-1,H=40*sc*k,Wd=H*m.w/m.h,ang=Math.atan2(y1-y0,Math.abs(x1-x0));
   B.fx.push({t:0,dur:dur/spd,cust(g,p,sx,sy){const q=Math.min(1,p/.8),x=x0+(x1-x0)*q,y=y0+(y1-y0)*q,[cx,cy,cw,ch]=cell(n,Math.floor(p*m.n*2)%m.n);g.save();g.translate(x+sx,y+sy);g.scale(dir,1);g.rotate(ang*dir);g.globalAlpha=p>.85?(1-p)/.15:1;g.drawImage(im,cx,cy,cw,ch,-Wd*.8,-H/2,Wd,H);g.restore()}})}};
  const dl=spec[kind==='at'?5:4];if(dl){const my=B;setTimeout(()=>{if(B===my)go()},dl*1000/spd)}else go()}
-const lastB=new Map();
+const lastB=new Map(),CNT=new Map();
 window.kDPfx=function(src,v,ult){try{if(!IMG||!B||!src||!v||(S&&S.opt.nofx))return false;const L=pick(src,ult);if(!L)return false;
  const now=performance.now();
+ if(ult){const c=CNT.get(src);if(c&&now-c.t<2500){if(c.n>=3)return true;c.n++}else CNT.set(src,{t:now,n:1})}
  L.forEach(s=>{if(s[0]==='beam'){const k=src.uid||src;if(lastB.has(k)&&now-lastB.get(k)<700)return;lastB.set(k,now)}push(s,src,v)});
  if(ult){const my=B;setTimeout(()=>{if(B===my)B.shake=Math.max(B.shake||0,v.boss?.42:.3)},250)}
  return true}catch(e){return false}};
@@ -2866,5 +2867,14 @@ new MutationObserver(()=>{try{const o=document.getElementById('modal');const m=o
  m.parentElement.insertAdjacentHTML('beforeend','<button class="bt'+(IMG?' main':'')+'" id="dpB">도장 효과팩 '+(IMG?'켜짐':'잠김')+'</button>');
  o.querySelector('#dpB').onclick=()=>{SFX.tap();if(IMG){modal('<b class="k">도장 효과팩</b><br><span class="mut">이 기기에서 열려 있어요 · 끄면 원래 그림으로 돌아가요</span><div style="display:flex;gap:6px;margin-top:10px"><button class="bt" id="dpOff">끄기</button><button class="bt gray" onclick="closeModal()">닫기</button></div>',x=>{x.querySelector('#dpOff').onclick=()=>{IMG=null;META=null;try{localStorage.removeItem(KEY)}catch(e){}closeModal();toast('도장 효과팩을 껐어요')}});return}
   modal('<b class="k">도장 효과팩</b><br><span class="mut">도장 기기에서만 쓰는 기술 그림이에요 · 비밀번호를 넣으면 이 기기에서 열려요</span><div style="display:flex;gap:6px;margin-top:10px;align-items:center"><input id="dpP" type="password" autocomplete="off" style="flex:1;font-size:16px;padding:8px;background:#2a1d12;color:#ffe9c0;border:2px solid #8a6a3a"><button class="bt main" id="dpGo">열기</button><button class="bt gray" onclick="closeModal()">닫기</button></div>',x=>{const go=async()=>{const v=x.querySelector('#dpP').value.trim();if(!v)return;if(await open(v))closeModal()};x.querySelector('#dpGo').onclick=go;x.querySelector('#dpP').onkeydown=e=>{if(e.key==='Enter')go()};setTimeout(()=>x.querySelector('#dpP').focus(),50)})}}catch(e){}}).observe(document.getElementById('modal'),{childList:true,subtree:true});
+})();</script>
+<script>/* 12/13 필살기 겹침 줄이기: 필살기 때는 컷인 → 타입 효과 하나만
+   - 기술 애니메이션(레조넌스 · 시트 · 포켓몬 기술 그림)은 필살기 때 끄고 타입 효과 그림만 보여요 (일반 기술은 그대로)
+   - 여러 명을 때리는 필살기는 앞의 3명에게만 효과 그림 · 화면 전체 하얀 번쩍임 없음 */
+(function(){
+const b0=bfRun;bfRun=async function(u,sk){if(sk&&sk.ult)return 1;return b0.apply(this,arguments)};
+const p0=pkRun;pkRun=function(u,sk){if(sk&&sk.ult)return Promise.resolve();return p0.apply(this,arguments)};
+const r0=ultRz;ultRz=async function(u,sk){if(sk&&sk.ult)return;return r0.apply(this,arguments)};
+setInterval(()=>{try{if(B&&B.wf>.25&&B.cine===null)B.wf=Math.min(B.wf,.12)}catch(e){}},60);
 })();</script>
 </body></html>
