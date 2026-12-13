@@ -125,7 +125,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026121306;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026121308;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -2828,21 +2828,21 @@ async function open(pw,quiet){if(busy)return false;busy=1;try{
  try{localStorage.setItem(KEY,pw)}catch(e){}if(!quiet)toast('도장 효과팩을 열었어요 · 기술 그림이 바뀌어요');return true}
  catch(e){if(!quiet)toast('비밀번호가 맞지 않아요');return false}finally{busy=0}}
 try{const pw=localStorage.getItem(KEY);if(pw)open(pw,1)}catch(e){}
-window.kDPon=()=>!!IMG;
+window.kDPon=()=>!!IMG;window.kDPimg=n=>IMG&&META&&META[n]?{im:IMG[n],m:META[n]}:null;
 /* 타입별 그림: at = 적 위치 · beam = 내 쪽에서 적까지 쭉 · fly = 날아가서 맞기 */
 /* 타입마다 그림 몇 가지 중 하나가 무작위로 나와요 */
 const T={
  FIRE:{u:[[['at','f_burst','b',2.9,1.1]],[['at','f_column','b',2.6,1.2]],[['at','f_tornado','c',2.8,1.3]],[['at','f_pillar','b',2.9,1.2]],[['at','f_orb','c',2.6,.9],['at','fire_boom','b',1.6,.7,.45]]],n:[[['at','fire_boom','b',1.35,.6]],[['fly','f_ball',.9,.55]],[['at','f_strike','c',1.5,.6]]]},
  WATER:{u:[[['at','w_dragon2','b',3.1,1.5]],[['at','w_tornado','b',3,1.4]],[['at','w_tornado2','b',2.6,1.1]],[['at','water_dragon','b',3,1.3]]],n:[[['at','geyser','b',1.45,.6]]]},
  ICE:{u:[[['beam','ice_dragon',1.3,1.3]],[['at','i_burst','c',2.6,1.1]],[['at','b_pillar','b',2.9,1.2]]],n:[[['at','i_star','c',1.4,.55]],[['fly','blue_arrow',.9,.5]],[['at','i_spear','c',1.6,.8]],[['at','ice_head','c',1.45,.6]]]},
- ELECTRIC:{u:[[['at','e_dragon','c',2.9,1.5]],[['beam','bolt',1,.65],['at','spark','c',2.3,.7,.3]]],n:[[['at','e_sphere','c',1.4,.6]],[['at','y_pillar','b',1.6,.55]],[['at','y_bolt','c',1.5,.6]],[['at','spark','c',1.25,.45]]]},
- FLYING:{n0:1,u:[[['at','wind_orb','c',2.7,1.25]],[['at','w_tornado2','b',2.6,1.1]]],n:[[['fly','shuriken',.8,.5]],[['fly','wind_gust',1,.6]],[['fly','teal_blast',.9,.5]]]},
- PSYCHIC:{u:[[['at','p_pillar','b',3.1,1.3]],[['at','psy_pillar','b',3.1,1.4]]],n:[[['at','m_square','b',1.5,.8]],[['at','void_orb','c',1.15,.5]]]},
- GHOST:{u:[[['at','ink','b',2.9,1.6]],[['at','d_orb','c',2.6,1.1],['at','void_orb','c',2.4,.8,.6]],[['at','void_orb','c',2.9,1]]],n:[[['at','d_slash','c',1.5,.5]],[['at','b_flame','b',1.4,.6]],[['at','void_orb','c',1.15,.5]]]},
+ ELECTRIC:{u:[[['at','e_dragon','c',2.9,1.5]],[['at','x_strike','b',3.4,1.1]],[['beam','bolt',1,.65],['at','spark','c',2.3,.7,.3]]],n:[[['at','e_sphere','c',1.4,.6]],[['at','y_pillar','b',1.6,.55]],[['at','y_bolt','c',1.5,.6]],[['at','spark','c',1.25,.45]]]},
+ FLYING:{n0:1,u:[[['at','wind_orb','c',2.7,1.25]],[['at','x_arrows','b',3.4,1.1]],[['at','w_tornado2','b',2.6,1.1]]],n:[[['fly','shuriken',.8,.5]],[['fly','wind_gust',1,.6]],[['fly','teal_blast',.9,.5]]]},
+ PSYCHIC:{u:[[['at','p_pillar','b',3.1,1.3]],[['at','x_fusion','c',3,1.1]],[['at','x_pstorm','b',3.4,1.2]],[['at','psy_pillar','b',3.1,1.4]]],n:[[['at','m_square','b',1.5,.8]],[['at','void_orb','c',1.15,.5]]]},
+ GHOST:{u:[[['at','ink','b',2.9,1.6]],[['at','x_eclipse','c',2.4,1.1]],[['at','d_orb','c',2.6,1.1],['at','void_orb','c',2.4,.8,.6]],[['at','void_orb','c',2.9,1]]],n:[[['at','d_slash','c',1.5,.5]],[['at','b_flame','b',1.4,.6]],[['at','void_orb','c',1.15,.5]]]},
  DRAGON:{u:[[['beam','blue_beam',1.15,1]]],n:[[['fly','blue_fireball',.95,.55]]]},
- FAIRY:{u:[[['at','star','c',2.5,.7],['at','rose','c',2.3,1,.25]],[['at','y_ring','c',2.6,1]]],n:[[['at','rose','c',1.25,.7]]]},
- NORMAL:{u:[[['beam','red_blast',1.05,.9]],[['at','y_ring','c',2.6,1]]],n:[[['at','r_slash','c',1.4,.55]],[['at','y_spark','c',1.3,.4]],[['at','crescent','b',1.35,.45]]]},
- STEEL:{u:[[['at','s_dome','b',2.2,1.3]]],n:[[['at','y_spark','c',1.3,.4]]]},
+ FAIRY:{u:[[['at','star','c',2.5,.7],['at','rose','c',2.3,1,.25]],[['at','x_hsword','b',3.4,1.2]],[['at','y_ring','c',2.6,1]]],n:[[['at','rose','c',1.25,.7]]]},
+ NORMAL:{u:[[['beam','red_blast',1.05,.9]],[['at','x_hsword','b',3.4,1.2]],[['at','y_ring','c',2.6,1]]],n:[[['at','r_slash','c',1.4,.55]],[['at','x_rslash','c',1.6,.5]],[['at','x_wslash','c',1.6,.5]],[['at','y_spark','c',1.3,.4]],[['at','crescent','b',1.35,.45]]]},
+ STEEL:{u:[[['at','s_dome','b',2.2,1.3]],[['at','x_hsword','b',3.4,1.2]]],n:[[['at','y_spark','c',1.3,.4]]]},
  GROUND:{u:[[['at','g_crater','b',2.9,1.2]],[['at','r_spikes','b',2.8,1.1]],[['at','s_tornado','b',2.7,1.1]]]},
  POISON:{u:[[['at','g_sphere','c',1.9,1.1]],[['at','ink','b',2.6,1.5]]],n:[[['at','void_orb','c',1.15,.5]]]},
  GRASS:{u:[[['beam','teal_blast',1.05,.7]],[['at','gr_beam','b',3,1.4]]]},
@@ -2880,5 +2880,23 @@ const b0=bfRun;bfRun=async function(u,sk){if(sk&&(sk.ult||(sk.i&&window.kDPon&&k
 const p0=pkRun;pkRun=function(u,sk){if(sk&&(sk.ult||(sk.i&&window.kDPon&&kDPon())))return Promise.resolve();return p0.apply(this,arguments)};
 const r0=ultRz;ultRz=async function(u,sk){if(sk&&sk.ult)return;return r0.apply(this,arguments)};
 setInterval(()=>{try{if(B&&B.wf>.25&&B.cine===null)B.wf=Math.min(B.wf,.12)}catch(e){}},60);
+})();</script>
+<script>/* 12/13 상태 표시 (도장 효과팩): 걸린 상태가 영웅 몸에 계속 보여요 · 한 명에게 하나만 (중요한 순서)
+   빙결 · 감전 · 기절 · 봉인 → 화상 · 중독 · 출혈 → 보호막 → 도발 → 공격력 올림 → 방어력 올림
+   회복하면 초록 빛, 되살아나면 금빛 십자가 */
+(function(){
+const S2=u=>{const c=u.cc||{};if(c.frz)return 'st_frz';if(c.para)return 'st_para';if(c.stun)return 'st_stun';if(c.seal)return 'st_seal';
+ const D=(u.dots||[]).map(d=>d.n);if(D.includes('화상'))return 'st_burn';if(D.includes('중독'))return 'st_poison';if(D.includes('출혈'))return 'st_bleed';
+ if(u.shield>0)return 'st_shield';if(u.taunt>0)return 'st_taunt';const b=u.bf||{};if(b.atk&&b.atk.m>1)return 'st_atk';if(b.def&&b.def.m>1)return 'st_def';return null};
+let LB=null,E=new Map(),HP=new Map();
+function one(n,u,k,dur){const o=kDPimg(n);if(!o||!B)return;const sc=B.sc,H=64*sc*k*(u.boss?1.3:1),Wd=H*o.m.w/o.m.h;
+ B.fx.push({t:0,dur:dur/((S&&S.opt.spd)||1),cust(g,p,sx,sy){const fi=Math.min(o.m.n-1,Math.floor(p*o.m.n));g.globalAlpha=p>.8?(1-p)/.2:1;g.globalCompositeOperation='lighter';g.drawImage(o.im,fi*o.m.w,0,o.m.w,o.m.h,u.x-Wd/2+sx,u.y+16*sc-H+sy,Wd,H);g.globalCompositeOperation='source-over';g.globalAlpha=1}})}
+const d0=dtFx;dtFx=function(n,x,y,k){if(n==='Heal_FX'&&window.kDPon&&kDPon()&&B){const u=B.units.find(v=>Math.abs(v.x-x)<2&&!v.dead);if(u){one('st_healb',u,1.2,.9);return}}return d0.apply(this,arguments)};
+setInterval(()=>{try{if(!B||!B.units||!window.kDPon||!kDPon()||(S&&S.opt.nofx))return;if(B!==LB){LB=B;E=new Map();HP=new Map()}
+ for(const u of B.units){const was=HP.get(u);HP.set(u,u.dead?-1:1);if(was===-1&&!u.dead)one('st_cross',u,1.6,1.2);
+  const want=u.dead?null:S2(u),e=E.get(u);
+  if(e&&e.n===want)continue;if(e){e.t=e.dur;E.delete(u)}
+  if(!want)continue;const o=kDPimg(want);if(!o)continue;const sc=B.sc,big=want==='st_shield'||want==='st_frz'?1.05:.9,ne={n:want,t:0,dur:1e9,cust(g,p,sx,sy){if(u.dead||!B){ne.t=ne.dur;return}const H=64*sc*big*(u.boss?1.3:1),Wd=H*o.m.w/o.m.h,fi=Math.floor(ne.t*10)%o.m.n;g.globalAlpha=Math.min(1,ne.t*4)*.9*(u.al==null?1:u.al);g.globalCompositeOperation='lighter';g.drawImage(o.im,fi*o.m.w,0,o.m.w,o.m.h,u.x-Wd/2+sx,u.y+16*sc-H+sy,Wd,H);g.globalCompositeOperation='source-over';g.globalAlpha=1}};
+  E.set(u,ne);B.fx.push(ne)}}catch(e){}},150);
 })();</script>
 </body></html>
