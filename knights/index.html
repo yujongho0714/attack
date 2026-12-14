@@ -125,7 +125,7 @@ hr{border:0;border-top:1px solid #54432c;margin:6px 0}
 <script src="../poke/beamfx.js?v=2612070722"></script>
 <script src="../poke/pkfx.js?v=2612070714"></script>
 <script>
-'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026121310;
+'use strict';try{PKFX.host(document.getElementById('bat'))}catch(e){}const VER=2026121500;
 const PK='../poke/',$=s=>document.querySelector(s),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYK={NORMAL:'노말',FIRE:'불꽃',WATER:'물',ELECTRIC:'전기',GRASS:'풀',ICE:'얼음',FIGHTING:'격투',POISON:'독',GROUND:'땅',FLYING:'비행',PSYCHIC:'에스퍼',BUG:'벌레',ROCK:'바위',GHOST:'고스트',DRAGON:'드래곤',DARK:'악',STEEL:'강철',FAIRY:'페어리'};
 const TYC={FIRE:'#e8583a',WATER:'#3a8ae8',GRASS:'#3aa84a',ELECTRIC:'#c8a010',PSYCHIC:'#d85a9a',DRAGON:'#6a5ae8',ICE:'#3ab0c0',FIGHTING:'#b8502a',GHOST:'#6a4a9a',STEEL:'#7a8a9a',DARK:'#5a4a4a',FAIRY:'#d870b0',FLYING:'#6a8ae8',NORMAL:'#8a8a6a',ROCK:'#a08040',GROUND:'#b08050',POISON:'#9a4ab8',BUG:'#7a982a'};
@@ -205,7 +205,7 @@ const EVM=[5,10,20,40,80],EVG=[1000,3000,8000,20000,50000],AWN=30,AWG=100000;
 const MATS=[{n:'진화의 정수',em:'19',ty:['NORMAL','FIRE','WATER','GRASS','ELECTRIC','ICE','FIGHTING','POISON','GROUND','FLYING','PSYCHIC','BUG','ROCK','GHOST','DRAGON','DARK','STEEL','FAIRY'],bg:'h_star'}];
 const matOf=k=>0;
 const matImg=i=>'<img src="'+PK+'ui/gm/emblem_type/emblem_type_'+MATS[0].em+'.webp" style="width:16px;height:16px;vertical-align:-3px">';
-const starsOf=h=>1+h.st;const HMAX=400,IMAX=300;
+const starsOf=h=>1+h.st;const HMAX=2000,IMAX=300;
 const teamH=()=>S.team.map(id=>S.heroes.find(h=>h.id===id)||null);
 const teamCP=()=>teamH().reduce((s,h)=>s+(h?hst(h).cp:0),0);
 function evoOf(h){const e=(D(h)[5]||[]).filter(x=>DEX[x[0]]&&DEX[x[0]][6].idle);if(!e.length)return null;const x=e[h.id%e.length];return{k:x[0],lv:Math.min(30,Math.max(10,(x[1]|0)||20))}}
@@ -281,7 +281,7 @@ REN.hero=()=>{$('#hMg').onclick=()=>{SFX.tap();mgOpen()};$('#hGold').textContent
   {const F=$('#hFil');F.innerHTML='';F.appendChild(chips(GCH().filter(c=>c[0]<0||S.heroes.some(h=>hg(h)===c[0])),HFG,v=>{HFG=v;REN.hero()}))}
   const T=$('#team');T.innerHTML='';teamH().forEach((h,i)=>{let e;if(h)e=card(h.k,{lv:h.lv,st:starsOf(h),sel:SLOT===i||!!PICK,tm:SLN[i],aw:h.aw,lb:h.lb,g:hg(h)});else{e=document.createElement('div');e.className='card'+(SLOT===i||PICK?' sel':'');e.innerHTML='<div class="in"></div><img class="fr" src="'+PK+'cardpack/frame0.webp"><span class="nm" style="bottom:50px" >빈칸</span><span class="tm">'+SLN[i]+'</span>'}e.onclick=()=>{if(PICK){const from=S.team.indexOf(PICK);if(from>=0)S.team[from]=S.team[i];S.team[i]=PICK;PICK=0;SLOT=-1;SFX.ok();save();REN.hero();return}SLOT=SLOT===i?-1:i;SFX.tap();REN.hero()};T.appendChild(e)});
   const SO=[['전투력순',(a,b)=>hst(b).cp-hst(a).cp],['별순',(a,b)=>b.st-a.st||hst(b).cp-hst(a).cp],['이름순',(a,b)=>nmOf(a.k).localeCompare(nmOf(b.k),'ko')||b.st-a.st||(b.lb|0)-(a.lb|0)||b.lv-a.lv],['태생 등급순',(a,b)=>hg(b)-hg(a)||b.st-a.st],['타입순',(a,b)=>DEX[a.k][2][0].localeCompare(DEX[b.k][2][0])||hst(b).cp-hst(a).cp]],so=S.opt.sort|0;$('#hSort').textContent=SO[so][0];$('#hSort').onclick=()=>{S.opt.sort=(so+1)%SO.length;SFX.tap();save();REN.hero()};
-  const G=$('#hgrid');G.innerHTML='';S.heroes.filter(h=>HFG<0||hg(h)===HFG).sort((a,b)=>((b.aw?100:0)+(b.lb|0))-((a.aw?100:0)+(a.lb|0))||SO[so][1](a,b)).forEach(h=>{const ti=S.team.indexOf(h.id);const e=card(h.k,{lv:h.lv,st:starsOf(h),tm:ti>=0?'팀':h.lock?'잠금':h.bnd?'귀속':'',aw:h.aw,lb:h.lb,g:hg(h)});e.onclick=()=>{if(SLOT>=0){const from=S.team.indexOf(h.id);if(from>=0)S.team[from]=S.team[SLOT];S.team[SLOT]=h.id;SLOT=-1;SFX.ok();save();REN.hero()}else heroDetail(h)};G.appendChild(e)});/* 12/12 아래 목록은 차분한 테두리 (불꽃 · 날개는 팀 줄과 각성만) */G.querySelectorAll('.card .fr.nf').forEach(f=>{if(/awaken/.test(f.src))return;const g=+(f.src.match(/fr_g(\d)/)||[0,0])[1];f.src=PK+'cardpack/frame'+g+'.webp';f.classList.remove('nf')})};
+  const G=$('#hgrid');G.innerHTML='';S.heroes.filter(h=>HFG<0||hg(h)===HFG).sort((a,b)=>((b.aw?100:0)+(b.lb|0))-((a.aw?100:0)+(a.lb|0))||SO[so][1](a,b)).forEach((h,ix)=>{if(ix>=(window.__hLim||240))return;const ti=S.team.indexOf(h.id);const e=card(h.k,{lv:h.lv,st:starsOf(h),tm:ti>=0?'팀':h.lock?'잠금':h.bnd?'귀속':'',aw:h.aw,lb:h.lb,g:hg(h)});e.onclick=()=>{if(SLOT>=0){const from=S.team.indexOf(h.id);if(from>=0)S.team[from]=S.team[SLOT];S.team[SLOT]=h.id;SLOT=-1;SFX.ok();save();REN.hero()}else heroDetail(h)};G.appendChild(e)});/* 12/12 아래 목록은 차분한 테두리 (불꽃 · 날개는 팀 줄과 각성만) */G.querySelectorAll('.card .fr.nf').forEach(f=>{if(/awaken/.test(f.src))return;const g=+(f.src.match(/fr_g(\d)/)||[0,0])[1];f.src=PK+'cardpack/frame'+g+'.webp';f.classList.remove('nf')})};
 function statRows(a,b){const L=[['공격','atk'],['체력','hp'],['방어','def'],['속도','spd'],['치명타','crt'],['치명타 피해 +','cdm']];return L.map(([n,k])=>n+' <b>'+nf(a[k])+'</b>'+(b&&b[k]!==a[k]?' <span class="up">→ '+nf(b[k])+'</span>':'')).join(' · ')}
 function skillHtml(k){return skills(k).map((x,i)=>'<span style="color:'+(x.ult?'#ff8a6a':'#9be8ff')+'">'+(i===0?'기본':x.ult?'필살기':'기술 '+i)+' · '+x.n+'</span> <span class="tag" style="background:'+TYC[x.t]+'">'+TYK[x.t]+'</span> '+x.d+(x.cd?' <span class="mut">('+x.cd+'턴마다)</span>':'')).join('<br>')}
 // 카드를 누르면 나오는 창 (가진 영웅 h, 또는 종류 k만)
@@ -2948,4 +2948,9 @@ const f0=sheetFly;sheetFly=async function(u,sk){if(on()&&sk&&sk.i)return;return 
 const r0=sheetRun;sheetRun=async function(u,sk){if(on()&&sk&&sk.i)return;return r0.apply(this,arguments)};
 const d0=dtFx;dtFx=function(n){if(on()&&n==='Ultimate_FX')return;return d0.apply(this,arguments)};
 })();</script>
+<script>/* 12/15 영웅 보관함 2000명 · 많아도 느리지 않게 240명씩 보여 주고, 아래로 내리면 더 보여요 */
+(function(){window.__hLim=240;let busy=0;
+document.addEventListener('scroll',e=>{try{const G=document.getElementById('hgrid');if(!G||busy)return;const sc=e.target.nodeType===1?e.target:document.scrollingElement;if(!sc.contains(G))return;
+ if(sc.scrollTop+sc.clientHeight<sc.scrollHeight-300)return;if(G.children.length<window.__hLim)return;busy=1;const top=sc.scrollTop;window.__hLim+=240;REN.hero();sc.scrollTop=top;setTimeout(()=>busy=0,300)}catch(er){busy=0}},true);
+const s0=show;show=function(n){if(n==='hero')window.__hLim=240;return s0.apply(this,arguments)};})();</script>
 </body></html>
