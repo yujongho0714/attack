@@ -21,8 +21,9 @@ function load(){
   if (ready) return ready;
   ready = (async () => {
     const [m, l, z, d, fm] = await Promise.all([j('rzmoves.json'), j('rzlearn.json'), j('rzmap.json'), j('rzdex.json'), j('fxmap.json')]);
-    addScript(HB + 'pkfx.js?v=2612161200');   // 어드벤처 기술 연출 엔진
-    setTimeout(() => myPre(), 1500);
+    /* 12/16 관장님 요청: 제미타에서는 기술 그림(번개 · 독 구슬 · 불줄기 · 잎 · 디지털 테이머즈 신화 그림)을 전부 뺐어요. 맞는 처리만 해요.
+       기술 연출 엔진(pkfx)을 안 불러오고, 그 자리에 그림 없는 대역만 둬요. 되돌리려면 이 두 줄을 예전처럼 (addScript pkfx · myPre) */
+    if (!window.PKFX) window.PKFX = { busy: 0, off: true, run(id, ax, ay, bx, by, o){ const d = Math.hypot((bx || 0) - (ax || 0), (by || 0) - (ay || 0)); if (o && o.onhit) setTimeout(() => { try { o.onhit(); } catch(e){} }, Math.min(320, 80 + d * .5)); return Promise.resolve(); } };
     MV = m || {}; LN = (l && l.l) || {}; MAP = z || {}; DEX = d || {}; FXM = fm || {};
     return true;
   })();
@@ -110,7 +111,7 @@ function myImg(k){ if (MYI[k]) return MYI[k]; const i = new Image(); i.decoding 
 function myPick(t){ const L = MYT[t] || MYT.NORMAL, ok = L.filter(e => MYI[e[0]] && MYI[e[0]].complete && MYI[e[0]].naturalWidth); const A = ok.length ? ok : L; return A[Math.random() * A.length | 0]; }
 // 게임이 시작되면 타입마다 하나씩만 미리 받아 둬요 (처음 맞을 때 멈칫하지 않게 · 약한 태블릿 메모리 아끼게 18장만)
 function myPre(types){ try { (types || Object.keys(MYT)).forEach(t => { const L = MYT[t]; if (L && !L.some(e => MYI[e[0]])) myImg(L[Math.random() * L.length | 0][0]); }); } catch(e){} }
-function myth(t, x, y, big){
+function myth(t, x, y, big){ return false; /* 12/16 신화 기술 그림도 뺌 */
   const now = performance.now(); if (MYL || now - MYT0 < 1500) return false;
   const [k, n] = myPick(t), im = myImg(k); if (!(im.complete && im.naturalWidth)) return false;
   MYT0 = now; const S = Math.max(160, Math.min(420, Math.min(innerWidth, innerHeight) * (big ? .62 : .5)));
@@ -151,7 +152,7 @@ function arDraw(c, dt){ for (let i = ARA.length - 1; i >= 0; i--){ const f = ARA
   c.save(); c.translate(f.x, f.y - f.up * u); c.rotate(f.rot + f.spin * f.t); c.globalAlpha = al; c.drawImage(I, -w / 2, -h / 2, w, h); c.restore(); } }
 /* 크고 화려한 신화 기술 (레이드 · 사냥 보스용) — 여러 개 겹쳐도 돼요 (최대 4개) */
 let MYA = [];
-function mythAt(t, x, y, S, o){ o = o || {}; const [k, n] = myPick(t), im = myImg(k); if (!(im.complete && im.naturalWidth)){ myPre([t]); return false; }
+function mythAt(t, x, y, S, o){ return false; /* 12/16 */ o = o || {}; const [k, n] = myPick(t), im = myImg(k); if (!(im.complete && im.naturalWidth)){ myPre([t]); return false; }
   MYA.push({ im, n, x, y, S, t: -(o.delay || 0), rot: o.rot || 0, add: o.add !== false }); if (MYA.length > 4) MYA.shift();
   if (o.flash) FL.push({ k: 'flash', c: o.flash, a: .35, t: 0, d: .25 }); kick(); return true; }
 function maDraw(c, dt){ for (let i = MYA.length - 1; i >= 0; i--){ const f = MYA[i]; f.t += dt; if (f.t < 0) continue; const k = Math.floor(f.t * 26); if (k >= f.n){ MYA.splice(i, 1); continue; }
@@ -170,6 +171,7 @@ function sheet(f){ if (IMG[f]) return IMG[f]; const i = new Image(); i.crossOrig
 /** 기술 이펙트: 화면 (ax,ay) → (bx,by). 작은 탄이 날아가고, 맞는 곳에서 그 기술 그림이 재생돼요. 맞는 순간 o.onhit() */
 function fx(id, ax, ay, bx, by, o){
   o = o || {};
+  { const d = Math.hypot(bx - ax, by - ay); if (o.onhit) setTimeout(() => { try { o.onhit(); } catch(e){} }, Math.min(320, 80 + d * .5)); return {}; }   /* 12/16 기술 그림 없이 맞는 것만 */
   { const mg = MV && MV[id], ty0 = (mg && mg.t) || o.type; if (ty0 === 'GRASS'){ try { o.onhit && o.onhit(); } catch(e){} return {}; } }   /* 12/16 풀 기술 그림은 화면을 덮어서 뺐어요 */
   { const m1 = MV && MV[id], p1 = (m1 && m1.p) || o.power || 0, t1 = (m1 && m1.t) || o.type || 'NORMAL';
     if (!o.nomyth && (o.myth || o.big || p1 >= 100)){ const oh = o.onhit; o = Object.assign({}, o, { onhit(){ try { myth(t1, bx, by, p1 >= 120 || o.big); } catch(e){} try { oh && oh(); } catch(e){} } }); } }
