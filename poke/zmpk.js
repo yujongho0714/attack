@@ -170,6 +170,7 @@ function sheet(f){ if (IMG[f]) return IMG[f]; const i = new Image(); i.crossOrig
 /** 기술 이펙트: 화면 (ax,ay) → (bx,by). 작은 탄이 날아가고, 맞는 곳에서 그 기술 그림이 재생돼요. 맞는 순간 o.onhit() */
 function fx(id, ax, ay, bx, by, o){
   o = o || {};
+  { const mg = MV && MV[id], ty0 = (mg && mg.t) || o.type; if (ty0 === 'GRASS'){ try { o.onhit && o.onhit(); } catch(e){} return {}; } }   /* 12/16 풀 기술 그림은 화면을 덮어서 뺐어요 */
   { const m1 = MV && MV[id], p1 = (m1 && m1.p) || o.power || 0, t1 = (m1 && m1.t) || o.type || 'NORMAL';
     if (!o.nomyth && (o.myth || o.big || p1 >= 100)){ const oh = o.onhit; o = Object.assign({}, o, { onhit(){ try { myth(t1, bx, by, p1 >= 120 || o.big); } catch(e){} try { oh && oh(); } catch(e){} } }); } }
   // 포켓몬 어드벤처와 같은 기술 연출 (PKFX). 동시에 3개 넘으면 그림 없이 맞는 것만 (렉 방지)
