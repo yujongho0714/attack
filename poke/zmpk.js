@@ -21,7 +21,7 @@ function load(){
   if (ready) return ready;
   ready = (async () => {
     const [m, l, z, d, fm] = await Promise.all([j('rzmoves.json'), j('rzlearn.json'), j('rzmap.json'), j('rzdex.json'), j('fxmap.json')]);
-    addScript(HB + 'pkfx.js?v=2612031830');   // 어드벤처 기술 연출 엔진
+    addScript(HB + 'pkfx.js?v=2612161200');   // 어드벤처 기술 연출 엔진
     setTimeout(() => myPre(), 1500);
     MV = m || {}; LN = (l && l.l) || {}; MAP = z || {}; DEX = d || {}; FXM = fm || {};
     return true;
