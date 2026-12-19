@@ -43,7 +43,7 @@ main{padding:0 16px 40px;max-width:1240px;margin:0 auto}
 <header id="top">
   <div id="who"><div class="belt"></div><div><small id="meNo" style="font-size:12px">출결번호</small><br><b class="h" id="meName">&nbsp;</b></div><button id="meSw" class="sw">바꾸기</button></div>
     <span class="tools"><a id="modeSw" href="#game">게임 화면</a><button id="snd" class="on" aria-pressed="true">소리 켜짐</button></span>
-    <div class="stat"><img class="si" src="ui/ic/coin.webp" alt=""><div><small>골드</small><span id="gold">0</span></div></div>
+    <div class="stat"><img class="si" src="ui/ic/coin.webp" alt=""><div><small id="goldLbl">골드</small><span id="gold">0</span></div></div>
   <div class="stat kg" id="kgStat" hidden><img class="si" src="ui/ic/coin.webp" alt=""><div><small>보관함 골드</small><span id="kgold">0</span></div></div>
   <div class="stat"><img class="si" src="ui/ic/cards.webp" alt=""><div><small>카드 자산</small><span id="asset">0</span></div></div>
 </header>
@@ -337,8 +337,8 @@ main{padding:0 16px 40px;max-width:1240px;margin:0 auto}
   <div id="result"></div>
 </div>
 
-<link rel="stylesheet" href="theme.css?v=20261219i">
-<script src="net.js?v=20261219i"></script>
+<link rel="stylesheet" href="theme.css?v=20261219j">
+<script src="net.js?v=20261219j"></script>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -404,11 +404,14 @@ function draw(pack){const R=rateOf(pack);
 function renderShelf(){$('#shelf').innerHTML=`<button class="pack rnd${sel<0?' sel':''}" data-i="-1"><div class="art"><img src="ui/ic/pack.webp" alt=""><b class="q">?</b></div><div class="nm">랜덤 팩</div><small class="rs">${packs.length}종 중 하나</small></button>`+packs.map((p,i)=>{const g=prog(p);return `<button class="pack${i===sel?' sel':''}" data-i="${i}"><div class="art"><img src="packs/${esc(p.img)}" alt="" loading="lazy"></div><div class="nm">${esc(p.label)}</div><div class="bar"><i style="width:${g.pct}%"></i></div><small>도감 ${g.have}/${g.all}</small></button>`}).join('');
   $('#shelf').querySelectorAll('.pack').forEach(b=>b.onclick=()=>{sel=+b.dataset.i;$$('.pack').forEach(x=>x.classList.toggle('sel',x===b));play('el_bpop1',.6);upd()});upd()}
 const KG=()=>{try{return window.JDKiosk?Math.max(0,JDKiosk.gold()|0):null}catch(e){return null}};
-function showKG(){const k=KG();const el=$('#kgStat');if(!el)return;el.hidden=k===null;if(k!==null)$('#kgold').textContent=k.toLocaleString()}
+function showKG(){let k=null;try{k=KG()}catch(e){return}const el=$('#kgStat');if(el)el.hidden=true;if(k!==null){$('#gold').textContent=(S.gold+k).toLocaleString();$('#goldLbl').textContent=`골드 · 카드 ${S.gold.toLocaleString()} + 보관함 ${k.toLocaleString()}`}}
 let paying=false;
-function showPrice(){showKG();const c=cost(),k=KG()||0,need=Math.max(0,c-S.gold);$('#price').innerHTML=(freeOk()?(c?`오늘 1팩 무료 · ${c}골드`:'오늘 무료'):`${c}골드`)+(need&&k>=need?`<br><small>보관함 골드 ${need} 사용</small>`:'');$('#buyBtn').disabled=paying||S.gold+k<c;$('#buyBtn').classList.toggle('free',freeOk())}
+const totalGold=()=>S.gold+(KG()||0);
+function topUp(n){return new Promise(res=>{const need=Math.max(0,n-S.gold);if(!need)return res(true);const k=KG();if(k===null||k<need)return res(false);
+  window.__kgCb=(ok,left)=>{if(ok){S.gold+=need;save()}showKG();res(!!ok)};try{JDKiosk.spend(need,'__kgCb')}catch(e){res(false)}})}
+function showPrice(){showKG();const c=cost(),k=KG()||0,need=Math.max(0,c-S.gold);$('#price').innerHTML=(freeOk()?(c?`오늘 1팩 무료 · ${c}골드`:'오늘 무료'):`${c}골드`);$('#buyBtn').disabled=paying||totalGold()<c;$('#buyBtn').classList.toggle('free',freeOk())}
 const todayN=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};const freeOk=()=>S.freeDay!==todayN();const cost=()=>PRICE*qty-(freeOk()?PRICE:0);
-function upd(){const p=packs[sel];$('#gold').textContent=S.gold.toLocaleString();$('#asset').textContent=S.own.reduce((s,o)=>s+market(o.id,o.g),0).toLocaleString();
+function upd(){const p=packs[sel];$('#gold').textContent=S.gold.toLocaleString();showKG();$('#asset').textContent=S.own.reduce((s,o)=>s+market(o.id,o.g),0).toLocaleString();
   if(sel<0){$('#shopnote').textContent=`팩 ${packs.length}종 중 하나가 무작위로 나와요. 어떤 팩인지는 뜯을 때 알 수 있어요`;showPrice();$('#miles').innerHTML='';$('#odds').innerHTML='팩마다 다섯째 칸 확률은 그 팩과 같아요';return}
   if(!p)return;const g=prog(p);$('#shopnote').textContent=`${p.label} · 카드 ${g.all}종 중 ${g.have}종 모음`;
   showPrice();
@@ -606,7 +609,8 @@ function bidSheet(a,buy){if(!a)return;const c=byId[a.o.id];const min=a.b?a.b+Mat
     el.querySelector('#bGo').onclick=async()=>{const v=buy?a.bn:(+el.querySelector('#bAm').value|0);const E=el.querySelector('#bErr');
       if(v<min&&!buy){E.textContent=`최소 ${min.toLocaleString()}G부터 부를 수 있어요`;return}
       if(NET.op){E.textContent='운영자 계정은 실험용이라 경매에 참여하지 않아요';return}
-      if(v>S.gold){E.textContent='골드가 모자라요';return}
+      if(v>totalGold()){E.textContent='골드가 모자라요';return}
+      if(v>S.gold&&!(await topUp(v))){E.textContent='골드가 모자라요';return}
       S.gold-=v;save();upd();
       let r;try{r=await NET.bid(a.id,v)}catch(e){r={ok:false}}
       if(!r.ok){S.gold+=v;save();upd();E.textContent='그 사이에 값이 바뀌었어요. 다시 확인해 주세요';renderAuction();return}
@@ -657,10 +661,8 @@ $$('#aucSeg button').forEach(b=>b.onclick=()=>{aucView=b.dataset.v;drawAuction()
 window.__P={draw,rollGrade,preload,ci,paint,slab,commit,claimMiles,prog,play,
   pack:()=>{try{return cur||packs[Math.max(0,sel)]}catch(e){return packs[Math.max(0,sel)]}},randPack:()=>packs[Math.random()*packs.length|0],tier:id=>TIER[byId[id].r],isRare:id=>RARE(byId[id].r),r:id=>byId[id].r,rname:id=>RNAME[byId[id].r],glow:id=>GLOW[byId[id].r]||'#ffffff',
   has:id=>!!S.dex[id],mk:o=>market(o.id,o.g),sp:o=>sellPrice(o),addGold:n=>{S.gold+=n;save();upd()},renderShelf};
-$('#buyBtn').onclick=()=>{const c=cost();const need=Math.max(0,c-S.gold);if(paying)return;
-  if(need){const k=KG();if(k===null||k<need)return;paying=true;showPrice();
-    window.__kgCb=(ok,left)=>{paying=false;if(!ok){showPrice();$('#price').innerHTML='보관함 골드가 모자라요';return}const c2=cost();if(freeOk())S.freeDay=todayN();S.gold=Math.max(0,S.gold+need-c2);save();upd();play('el_coin',.7);window.startRip(sel<0?null:packs[sel],qty)};
-    try{JDKiosk.spend(need,'__kgCb')}catch(e){paying=false;showPrice()}return}
+$('#buyBtn').onclick=async()=>{const c=cost();if(paying||totalGold()<c)return;
+  if(c>S.gold){paying=true;showPrice();const ok=await topUp(c);paying=false;if(!ok||S.gold<c){showPrice();$('#price').innerHTML='골드가 모자라요';return}}
   if(freeOk())S.freeDay=todayN();S.gold-=c;save();upd();play('el_coin',.7);window.startRip(sel<0?null:packs[sel],qty)};
 fetch('data.json').then(r=>r.json()).then(d=>{D=d;cards=d.cards.map((c,i)=>({id:c[0],r:c[1],n:c[2],d:c[3],k:c[4],p:c[5],i}));cards.forEach(c=>byId[c.id]=c);
   const feat={Charizard:'리자몽',Mewtwo:'뮤츠',Pikachu:'피카츄',Dialga:'디아루가',Palkia:'펄기아',Lunala:'루나아라',Solgaleo:'솔가레오','Ho-Oh':'칠색조',Lugia:'루기아','Mega Altaria':'메가파비코리','Mega Blaziken':'메가번치코','Mega Gyarados':'메가갸라도스','Dual Fusion Mega Mewtwo X':'메가뮤츠X','Dual Fusion Pikachu':'피카츄'};
