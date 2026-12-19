@@ -510,7 +510,7 @@ const newKey=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const PKT={C:0,U:0,R:1,RR:2,AR:2,S:2,SR:3,SSR:3,AN:3,SAR:4,IM:5,UR:6};
 const PKN=['일반','희귀','영웅','전설','신화','환상','유일'];
 const LVB={10:10,9:5,8:0,7:-3};
-function pokeSpec(o){const c=byId[o.id];if(!c||!c.d||c.k!=='P')return null;
+function pokeSpec(o){const c=byId[o.id];if(!c||!c.d||c.k!=='p')return null;
   const sh=c.r==='S'||c.r==='SSR'||(o.g===10&&Math.random()<.01)?1:0;
   return{d:c.d,tier:PKT[c.r]??0,lvB:LVB[o.g]||0,iv:o.g===10?1:0,sh,form:c.r==='AR'?'art':'',pre:(LIMIT[c.r]&&o.no===1)?'최초':'',name:c.n}}
 async function giveMon(o){try{const sp=pokeSpec(o);if(!sp)return;const ok=await NET.grantPokemon(o,sp);if(ok)toastMon(o,sp)}catch(e){}}
