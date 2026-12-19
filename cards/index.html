@@ -631,7 +631,7 @@ function loginUI(){return new Promise(res=>{const o=document.createElement('div'
 async function boot(){await NET.probe();
   if(!NET.online&&!NET.me)NET.setMe('0714',{tok:'demo',n:'김도윤'});
   try{const q=new URLSearchParams(location.search),qn=(q.get('no')||'').replace(/\D/g,''),qt=q.get('tk')||'';
-    if(qn&&qt&&NET.online&&!(NET.me&&NET.me.no===qn&&NET.me.tok===qt)){const L=await NET.findNo(qn);const x=L.find(v=>v.tok===qt);if(x)NET.setMe(qn,x)}
+    if(qn&&qt&&!(NET.me&&NET.me.no===qn&&NET.me.tok===qt)){let x=null;if(NET.online){try{x=(await NET.findNo(qn)).find(v=>v.tok===qt)}catch(e){}}const qn2=(q.get('n')||'').trim();if(!x&&qn2)x={tok:qt,n:qn2};if(x)NET.setMe(qn,x)}
     if(qn)history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
   if(!NET.me)await loginUI();
   $('#meName').textContent=NET.me.n;$('#meNo').textContent='출결번호 '+NET.me.no;
