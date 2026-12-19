@@ -54,9 +54,12 @@ async function probe(){try{const c=new AbortController();const t=setTimeout(()=>
 let me=null;try{me=JSON.parse(localStorage.getItem(UKEY)||'null')}catch(e){}
 async function findNo(no){/* 출결 키오스크 기록에서 이름 찾기 (끝말 오락실과 같은 방식) */
   if(!online)return[{tok:'demo',n:'김도윤',lv:7}];
-  const r=await fetch(FS(no));if(r.status===404||r.status===403)return[];if(!r.ok)throw new Error('net');
-  const j=await r.json(),m=((((j.fields||{}).s||{}).mapValue||{}).fields)||{};
-  return Object.entries(m).map(([tok,v])=>{const f=(v.mapValue||{}).fields||{};const num=k=>+(((f[k]||{}).integerValue)||((f[k]||{}).doubleValue)||0);return{tok,n:(f.n||{}).stringValue||'',lv:num('lv'),t:num('t')}})}
+  const out={};let ok=false;
+  try{const w=await DB.get('arc/'+enc(no))||{};ok=true;for(const[tok,v]of Object.entries(w))if(v)out[tok]={tok,n:v.n||'',lv:+v.lv||0,t:+v.t||0}}catch(e){}
+  try{const r=await fetch(FS(no));if(r.ok){ok=true;const j=await r.json(),m=((((j.fields||{}).s||{}).mapValue||{}).fields)||{};
+    for(const[tok,v]of Object.entries(m)){const f=(v.mapValue||{}).fields||{};const num=k=>+(((f[k]||{}).integerValue)||((f[k]||{}).doubleValue)||0);const x={tok,n:(f.n||{}).stringValue||'',lv:num('lv'),t:num('t')};
+      if(!out[tok])out[tok]=x;else out[tok].t=Math.max(out[tok].t,x.t)}}else if(r.status===404||r.status===403)ok=true}catch(e){}
+  if(!ok)throw new Error('net');return Object.values(out)}
 const OPS=['0714'];const isOp=()=>!!me&&OPS.includes(String(me.no).padStart(4,'0'));
 function setName(n){if(me&&n){me.n=n;try{localStorage.setItem(UKEY,JSON.stringify(me))}catch(e){}}}
 function setMe(no,x){me={uid:enc(no+'-'+x.tok),no,n:x.n,tok:x.tok};try{localStorage.setItem(UKEY,JSON.stringify(me))}catch(e){}return me}
