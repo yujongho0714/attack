@@ -4,7 +4,8 @@
 (function(){
 const RTDB='https://taekwondo-wordgame-default-rtdb.asia-southeast1.firebasedatabase.app/cardz';
 const FS=no=>`https://firestore.googleapis.com/v1/projects/jungdo-attend-c2f06/databases/(default)/documents/pokeRank/arc-${no}`;
-const LKEY='jd_rip_net_v1',UKEY='jd_rip_me_v1';
+const SIM=window.JD_SIM=/[?&]sim=1/.test(location.search)||!/(^|\.)yujongho0714\.github\.io$/.test(location.hostname)&&!/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const LKEY=SIM?'jd_sim_net_v1':'jd_rip_net_v1',UKEY=SIM?'jd_sim_me_v1':'jd_rip_me_v1';
 const today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
 const enc=s=>String(s).replace(/[.#$\[\]\/]/g,'_');
 let online=false,ready=null;
@@ -48,7 +49,7 @@ function seed(){/* 미리보기용 예시 친구들 */
 const DB=new Proxy({},{get:(_,k)=>(online?R:L)[k]});
 
 /* ---------- 연결 확인 ---------- */
-async function probe(){try{const c=new AbortController();const t=setTimeout(()=>c.abort(),3500);const r=await fetch(`${RTDB}/ping.json`,{signal:c.signal});clearTimeout(t);online=r.ok}catch(e){online=false}return online}
+async function probe(){if(SIM){online=false;return false}try{const c=new AbortController();const t=setTimeout(()=>c.abort(),3500);const r=await fetch(`${RTDB}/ping.json`,{signal:c.signal});clearTimeout(t);online=r.ok}catch(e){online=false}return online}
 
 /* ---------- 나(로그인) ---------- */
 let me=null;try{me=JSON.parse(localStorage.getItem(UKEY)||'null')}catch(e){}

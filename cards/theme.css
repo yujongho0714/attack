@@ -210,3 +210,9 @@ html.kiosk #meSw{display:none}
 #buyBtn.free{background:linear-gradient(#9cf3b0,#2fbf63);box-shadow:0 5px 0 #1c8a44}
 #buyBtn.free #price{color:#0b4d22;font-weight:800}
 .stat[hidden]{display:none!important}
+
+#simBar{position:relative;z-index:1;display:flex;align-items:center;gap:10px;padding:7px 14px;background:linear-gradient(90deg,#1d2350,#3b2a6b);color:#f2ecff;font-size:13px;letter-spacing:-.2px}
+#simBar b{background:#ffd34d;color:#2a1d00;border-radius:6px;padding:2px 8px;font-size:12px}
+#simBar span{flex:1;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#simBar button{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;border-radius:8px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer}
+#simBar[hidden]{display:none}

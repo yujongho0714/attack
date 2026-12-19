@@ -40,6 +40,7 @@ nav button[aria-selected=true]{background:#232c5a;color:#fff;border-bottom-color
 main{padding:0 16px 40px;max-width:1240px;margin:0 auto}
 .note{font-size:13px;color:var(--dim);margin:8px 2px}
 </style>
+<div id="simBar" hidden><b>체험판</b><span>골드 무제한 · 실제 도장 카드 기록과 상관없어요</span><button type="button" id="simReset">처음부터</button></div>
 <header id="top">
   <div id="who"><div class="belt"></div><div><small id="meNo" style="font-size:12px">출결번호</small><br><b class="h" id="meName">&nbsp;</b></div><button id="meSw" class="sw">바꾸기</button></div>
     <span class="tools"><a id="modeSw" href="#game">게임 화면</a><button id="snd" class="on" aria-pressed="true">소리 켜짐</button></span>
@@ -338,7 +339,7 @@ main{padding:0 16px 40px;max-width:1240px;margin:0 auto}
 </div>
 
 <link rel="stylesheet" href="theme.css?v=20261219p">
-<script src="net.js?v=20261219r"></script>
+<script src="net.js?v=20261219s"></script>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -355,10 +356,11 @@ const MILES=[[10,30],[25,60],[50,150],[75,300],[100,1000]];
 const GAME=location.hash.startsWith('#game');const GKEY=(location.hash.split('-')[1]||'word');const GNAME2={word:'오락실 골드',poke:'포켓몬 게임 돈'};
 let D,cards=[],byId={},packs=[],sel=0,qty=1;
 const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+const SIMM=!!window.JD_SIM,SKEY=SIMM?'jd_sim_v1':'jd_rip_v1';
 let S={gold:300,own:[],issued:{},dex:{},ms:{}};
-try{const t=JSON.parse(localStorage.getItem('jd_rip_v1'));if(t&&t.own)S=Object.assign(S,t)}catch(e){}
+try{const t=JSON.parse(localStorage.getItem(SKEY));if(t&&t.own)S=Object.assign(S,t)}catch(e){}
 S.dex=S.dex||{};S.ms=S.ms||{};S.own.forEach(o=>S.dex[o.id]=1);
-const save=()=>{try{localStorage.setItem('jd_rip_v1',JSON.stringify(S))}catch(e){}try{window.NET&&NET.saveState(S,o=>market(o.id,o.g))}catch(e){}};
+const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}try{window.NET&&NET.saveState(S,o=>market(o.id,o.g))}catch(e){}};
 
 /* sound */
 const SFX={};let sndOn=true;try{sndOn=localStorage.getItem('jd_rip_snd')!=='0'}catch(e){}
@@ -410,8 +412,8 @@ const totalGold=()=>S.gold+(KG()||0);
 function topUp(n){return new Promise(res=>{const need=Math.max(0,n-S.gold);if(!need)return res(true);const k=KG();if(k===null||k<need)return res(false);
   window.__kgCb=(ok,left)=>{if(ok){S.gold+=need;save()}showKG();res(!!ok)};try{JDKiosk.spend(need,'__kgCb')}catch(e){res(false)}})}
 function showPrice(){showKG();const c=cost(),k=KG()||0,need=Math.max(0,c-S.gold);$('#price').innerHTML=(freeOk()?(c?`오늘 1팩 무료 · ${c}골드`:'오늘 무료'):`${c}골드`);$('#buyBtn').disabled=paying||NET.blocked||totalGold()<c;$('#buyBtn').classList.toggle('free',freeOk())}
-const todayN=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};const freeOk=()=>S.freeDay!==todayN();const cost=()=>PRICE*qty-(freeOk()?PRICE:0);
-function upd(){const p=packs[sel];$('#gold').textContent=S.gold.toLocaleString();showKG();$('#asset').textContent=S.own.reduce((s,o)=>s+market(o.id,o.g),0).toLocaleString();
+const todayN=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};const freeOk=()=>!SIMM&&S.freeDay!==todayN();const cost=()=>PRICE*qty-(freeOk()?PRICE:0);
+function upd(){const p=packs[sel];if(SIMM&&S.gold<500000)S.gold=999999;$('#gold').textContent=SIMM?'무제한':S.gold.toLocaleString();showKG();$('#asset').textContent=S.own.reduce((s,o)=>s+market(o.id,o.g),0).toLocaleString();
   if(sel<0){$('#shopnote').textContent=`팩 ${packs.length}종 중 하나가 무작위로 나와요. 어떤 팩인지는 뜯을 때 알 수 있어요`;showPrice();$('#miles').innerHTML='';$('#odds').innerHTML='팩마다 다섯째 칸 확률은 그 팩과 같아요';return}
   if(!p)return;const g=prog(p);$('#shopnote').textContent=`${p.label} · 카드 ${g.all}종 중 ${g.have}종 모음`;
   showPrice();
@@ -662,7 +664,7 @@ function loginUI(){return new Promise(res=>{const o=document.createElement('div'
   o.querySelector('#lgGo').onclick=go;o.querySelector('#lgNo').onkeydown=e=>{if(e.key==='Enter')go()};setTimeout(()=>o.querySelector('#lgNo').focus(),100)})}
 
 async function boot(){await NET.probe();
-  if(!NET.online&&!NET.me)NET.setMe('0001',{tok:'demo',n:'김도윤'});
+  if(!NET.online&&!NET.me)NET.setMe('0001',{tok:'demo',n:SIMM?'체험생':'김도윤'});
   try{const q=new URLSearchParams(location.search),qn=(q.get('no')||'').replace(/\D/g,''),qt=q.get('tk')||'';
     if(qn&&qt&&!(NET.me&&NET.me.no===qn&&NET.me.tok===qt)){let x=null;if(NET.online){try{x=(await NET.findNo(qn)).find(v=>v.tok===qt)}catch(e){}}const qn2=(q.get('n')||'').trim();if(x&&qn2)x={...x,n:qn2};if(!x&&qn2)x={tok:qt,n:qn2};if(x)NET.setMe(qn,x)}
     if(qn)history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
@@ -797,5 +799,7 @@ function result(){const R=$('#result');$('#hudT').textContent='';$('#hudS').text
   sum()}
 }
 </script>
+<script>(function(){if(!window.JD_SIM)return;const b=document.getElementById('simBar');b.hidden=false;document.documentElement.classList.add('sim');
+document.getElementById('simReset').onclick=()=>{if(!confirm('모은 카드를 다 지우고 처음부터 할까요?'))return;['jd_sim_v1','jd_sim_net_v1','jd_sim_me_v1'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});location.reload()}})()</script>
 </body>
 </html>
