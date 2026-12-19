@@ -224,3 +224,69 @@ html.kiosk #meSw{display:none}
 .dsec.why .wl em{font-style:normal;font-size:12px;opacity:.8;grid-column:2/4}
 
 .slab .tx em.rd{display:block;font-style:normal;font-size:11px;opacity:.75;margin-top:2px}
+
+/* ===== 책상·커팅매트 뜯기 화면 ===== */
+#stage{background:#2a180c url(ui/desk.webp) center/cover no-repeat}
+#stage .rays{display:none}
+#stage #hud .t,#stage #hud .s{text-shadow:0 2px 6px #000,0 0 2px #000}
+#acc{position:absolute;left:50%;top:31%;transform:translate(-50%,-50%) scale(.8);padding:6px 16px;border-radius:999px;background:#0b1a12d9;border:2px solid #9fe0b5;color:#eafff0;font:20px "Black Han Sans";opacity:0;pointer-events:none;z-index:9;transition:opacity .25s,transform .25s}
+#acc.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#acc.p{border-color:#ffd54a;color:#fff6cf;background:#2a1d00e6}
+#stamp{position:absolute;right:7%;top:18%;width:min(34vw,170px);aspect-ratio:1;opacity:0;pointer-events:none;z-index:9;transform:rotate(-14deg) scale(2.4)}
+#stamp img{width:100%;height:100%;filter:drop-shadow(0 8px 14px #000a)}
+#stamp b{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font:clamp(15px,4.4vw,24px)/1.05 "Black Han Sans";color:#6b4600;text-shadow:0 1px 0 #fff3b0,0 -1px 0 #8a5c00;letter-spacing:.02em}
+#stamp.on{animation:stampIn 1.9s cubic-bezier(.2,.9,.3,1) forwards}
+@keyframes stampIn{0%{opacity:0;transform:rotate(-14deg) scale(2.4)}14%{opacity:1;transform:rotate(-14deg) scale(.92)}20%{transform:rotate(-14deg) scale(1.04)}26%,80%{opacity:1;transform:rotate(-14deg) scale(1)}100%{opacity:0;transform:rotate(-14deg) scale(1)}}
+
+/* ===== 감정 우편함 ===== */
+.mailbox{margin:14px auto 0;max-width:620px;padding:12px 14px;border-radius:16px;background:linear-gradient(180deg,#3a2616ee,#2a1a0eee);border:2px solid #8a5a2e;color:#fff2df;box-shadow:0 8px 20px #0004}
+.mailbox[hidden]{display:none}
+.mailbox .mh{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+.mailbox .mh b{font:18px "Black Han Sans"}
+.mailbox .mh small{opacity:.75;font-size:12px}
+.mailbox .mrow{display:flex;gap:10px;flex-wrap:wrap}
+.mitem{flex:1;min-width:180px;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:#0000002e;border:1px solid #ffffff22;color:inherit;font:inherit;text-align:left;position:relative}
+.mitem img{width:64px;height:52px;object-fit:contain;filter:drop-shadow(0 4px 6px #0008)}
+.mitem b{display:block;font:16px "Black Han Sans"}
+.mitem small{opacity:.8;font-size:12px}
+.mitem.ready{cursor:pointer;background:linear-gradient(180deg,#fff3d6,#f2dcae);color:#4a2c00;border-color:#ffd88a;animation:mailBob 1.4s ease-in-out infinite}
+.mitem.ready i{position:absolute;right:10px;top:-8px;min-width:24px;height:24px;border-radius:12px;background:#e0354a;color:#fff;font:800 13px/24px sans-serif;text-align:center;font-style:normal}
+@keyframes mailBob{50%{transform:translateY(-3px)}}
+.envOpen{display:grid;place-items:center;height:70px;margin-bottom:-10px}
+.envOpen .ev{width:110px;animation:envUp .7s ease-out forwards}
+@keyframes envUp{0%{transform:translateY(30px) scale(.7);opacity:0}60%{opacity:1}100%{transform:translateY(-6px) scale(1) rotate(-6deg);opacity:.9}}
+.case.sm.rg{width:min(56vw,220px);margin:0 auto}
+.rgRes{text-align:center;font:18px "Black Han Sans";margin:10px 0 4px}
+.rgRes b{font-size:24px}
+.rgRes.up b{color:#e0435c}.rgRes.dn b{color:#2f7ee8}
+.rgRes small{font:600 13px "Gothic A1",sans-serif;opacity:.8}
+.rgOdds{display:flex;gap:8px;justify-content:center;margin:6px 0}
+.rgOdds span{padding:4px 10px;border-radius:999px;background:#eef1fb;font-weight:800;font-size:13px}
+.rgOdds .up{background:#ffe3e8;color:#c42a45}.rgOdds .dn{background:#e2edff;color:#2462c9}
+.act.act2{margin-top:-2px}
+.act.act2 button small{opacity:.75;font-size:.75em}
+#toastM{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);max-width:90vw;padding:10px 16px;border-radius:12px;background:#1b1f3bf0;color:#fff;font-weight:700;font-size:14px;opacity:0;pointer-events:none;z-index:200;transition:.3s}
+#toastM.on{opacity:1;transform:translate(-50%,0)}
+
+/* ===== 슬랩 진열장 ===== */
+.vault{margin:6px 0 14px}
+.vault .vh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 4px 6px}
+.vault .vh b{font:19px "Black Han Sans"}
+.vault .vh span{font-size:13px;opacity:.85}
+.vault .vh em{font-style:normal;color:#e0435c;font-weight:800}
+.vault .cab{position:relative;max-width:620px;margin:0 auto;filter:drop-shadow(0 10px 18px #0005)}
+.vault .cab>img{display:block;width:100%}
+.vault .vs{position:absolute;width:18%;display:flex;justify-content:center;align-items:flex-end}
+.vault .vs .case.mini{height:100%;width:auto;aspect-ratio:720/1224;padding:0;border:0;background:none;animation:none;filter:drop-shadow(0 4px 5px #000a);cursor:pointer}
+.vault .vs .case.mini::after{display:none}
+.vault .vs .case.mini .lab{font-size:3px;padding:1px 2px}
+.vault .vs .case.mini .lab *{font-size:3px!important}
+.vault .vn{display:block;text-align:center;font-size:12px;opacity:.7;margin-top:6px}
+
+/* ===== 확률표 ===== */
+.pack .oddsB{display:inline-block;margin-top:4px;padding:2px 9px;border-radius:999px;border:1px solid #7c86c7;font-size:11px;font-weight:800;color:#3b4590;background:#ffffffb0}
+.oddsT{overflow-x:auto}
+.oddsT table{border-collapse:collapse;width:100%;font-size:12px;text-align:center}
+.oddsT th,.oddsT td{padding:5px 3px;border-bottom:1px solid #dde2f3;white-space:nowrap}
+.oddsT thead th{font-size:11px;color:#59608f}
+.oddsT tbody th{text-align:left;font-weight:800}
