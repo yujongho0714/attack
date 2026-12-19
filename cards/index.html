@@ -629,14 +629,14 @@ function renderMail(){const box=$('#mailbox');if(!box)return;const L=S.own.filte
    ${ready.length?`<button class="mitem ready" id="mailOpen"><img src="ui/env.webp" alt=""><div><b>봉투 ${ready.length}통 도착</b><small>눌러서 열어요</small></div><i>${ready.length}</i></button>`:''}</div>`;
   if($('#mailOpen'))$('#mailOpen').onclick=openMail;
   if(wait.length)mailT=setTimeout(renderMail,Math.min(1000,next+50))}
-function openMail(){const now=Date.now();const L=S.own.filter(o=>o.lock&&o.lock<=now);if(!L.length)return;
+function openMail(done){const now=Date.now();const L=S.own.filter(o=>o.lock&&o.lock<=now);if(!L.length){done&&done();return}
   const res=L.map(o=>{const from=o.rgFrom||o.g,to=rollRegrade(from);o.g=to;delete o.lock;delete o.rgFrom;return{o,from,to}});save();upd();renderMail();
   let i=0;const step=()=>{const r=res[i];const c=byId[r.o.id];const d=r.to-r.from;
     sheet(`<div class="envOpen"><img class="ev" src="ui/env.webp" alt=""></div><div class="case sm rg">${caseHTML(r.o)}</div>
     <div class="rgRib ${d>0?'up':d<0?'dn':'eq'}"><img src="ui/${d>0?'ribbon_red':'ribbon_gold'}.webp" alt=""><b>${d>0?'등급 상승':d<0?'한 칸 하락':'등급 유지'}</b></div>
     <div class="rgGrades"><div class="gbox"><small>${GNAME[r.from]}</small><b>${r.from}</b></div><span class="arr ${d>0?'up':d<0?'dn':''}"></span><div class="gbox new"><small>${GNAME[r.to]}</small><b>${r.to}</b></div></div>
     <p class="rgName">${esc(c.n)} · 시세 ${market(r.o.id,r.to).toLocaleString()}G</p>
-    <div class="act">${i<res.length-1?`<button class="bbtn" id="rgNext">다음 봉투 (${i+2}/${res.length})</button>`:'<button class="bbtn" data-x>확인</button>'}</div>`,el=>{paint(el);if(el.querySelector('#rgNext'))el.querySelector('#rgNext').onclick=()=>{i++;step()}});
+    <div class="act">${i<res.length-1?`<button class="bbtn" id="rgNext">다음 봉투 (${i+2}/${res.length})</button>`:'<button class="bbtn" id="rgDone">확인</button>'}</div>`,el=>{paint(el);if(el.querySelector('#rgNext'))el.querySelector('#rgNext').onclick=()=>{i++;step()};if(el.querySelector('#rgDone'))el.querySelector('#rgDone').onclick=()=>{closeSheet();done&&done()}});
     play(d>0?'el_grand1':d<0?'el_tick1':'el_card',.7)};step()}
 function renderVault(){const v=$('#vault');if(!v)return;const ALL=slabs(),pages=Math.max(1,Math.ceil(ALL.length/VSLOTS));vPage=Math.max(0,Math.min(vPage,pages-1));const L=ALL.slice(vPage*VSLOTS,vPage*VSLOTS+VSLOTS);const b=vaultBonus();
   const comps=[[13.6,48.2],[50.8,88.7]],cx=[24.8,50.5,76.3];let cells='';
@@ -750,7 +750,8 @@ async function boot(){await NET.probe();
   if(NET.online){try{const st=await NET.loadState();if(st){if(st.n&&!st.n.includes('*')&&String(NET.me.n).includes('*')){NET.setName(st.n);$('#meName').textContent=st.n}S=Object.assign({gold:0,own:[],issued:{},dex:{},ms:{}},st);S.own=S.own||[];S.dex=S.dex||{};S.ms=S.ms||{}}else{S={gold:90,own:[],issued:{},dex:{},ms:{},gameMoney:0}}}catch(e){NET.block();S={gold:0,own:[],issued:{},dex:{},ms:{}};setTimeout(()=>{$('#price').innerHTML='서버에 연결이 안 돼요. 닫았다가 다시 열어 주세요';$('#buyBtn').disabled=true},800)}
     try{ISS=await NET.issuedMap()}catch(e){}}
   S.own.forEach(o=>{if(!o.k)o.k=newKey()});if(String(NET.me.n).includes('*'))NET.findNo(NET.me.no).then(L=>{const x=L.find(v=>v.tok===NET.me.tok&&v.n&&!v.n.includes('*'));if(x){NET.setName(x.n);$('#meName').textContent=x.n;save()}}).catch(()=>{});NET.allTrades().then(t=>{PXC=t||{};upd()}).catch(()=>{});NET.primeHold(S);NET.opClean(S).then(()=>{if(NET.op)save()});
-  {let tries=0;const rs=()=>{if(!(S.pend&&S.pend.length))return;if(!packs.length&&tries++<40)return setTimeout(rs,250);if(!$('#stage').classList.contains('on'))window.resumeRip(S.pend)};setTimeout(rs,700)}
+  {let tries=0;const rs=()=>{if(!(S.pend&&S.pend.length))return;if(!packs.length&&tries++<40)return setTimeout(rs,250);if(!$('#stage').classList.contains('on'))window.resumeRip(S.pend)};
+   const first=()=>{if(!packs.length&&tries++<40)return setTimeout(first,250);if(S.own.some(o=>o.lock&&o.lock<=Date.now())){toastMsg('감정 회사에서 봉투가 도착했어요');setTimeout(()=>openMail(()=>setTimeout(rs,300)),500)}else rs()};setTimeout(first,700)}
   const ag=await NET.attendanceGold(S);if(ag){S.gold+=ag;play('el_coin');setTimeout(()=>sheet(`<div class="sh-h"><img src="ui/ic/coin.webp" alt=""><b>오늘 출석 보상</b></div><p class="big">+${ag}G</p><div class="act"><button class="bbtn" data-x>받기</button></div>`),400)}
   save();upd();renderShelf();await pullInbox();setInterval(pullInbox,45000)}
 $('#meSw').onclick=()=>{NET.logout();location.reload()};
