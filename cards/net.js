@@ -99,6 +99,7 @@ async function issuedMap(){return await DB.get('iss')||{}}
 async function holders(id){const h=await DB.get('hold/'+enc(id))||{};return Object.entries(h).map(([uid,v])=>({uid,...v})).sort((a,b)=>b.g-a.g||b.c-a.c)}
 
 /* ---------- 시세 기록 ---------- */
+async function allTrades(){const r=await DB.get('px')||{};const o={};for(const[k,v]of Object.entries(r))o[k]=v;return o}
 async function trades(id){return await DB.get('px/'+enc(id))||{}}
 async function recordTrade(id,g,price){const d=today();await DB.put(`px/${enc(id)}/${d}`,{p:price,g,t:Date.now()})}
 
@@ -120,7 +121,7 @@ async function cancelAuction(aid){let ok=false,a0=null;await DB.tx('auc/'+aid,a=
 async function settle(list){const now=Date.now();for(const a of list){if(a.done||now<a.end)continue;let won=null;
   await DB.tx('auc/'+a.id,x=>{if(!x||x.done||Date.now()<x.end)return undefined;x.done=1;won=x;return x});
   if(!won)continue;
-  if(won.b&&won.bu){await DB.push('inbox/'+won.bu,{type:'card',o:won.o,why:'won',price:won.b,from:won.sn});await DB.push('inbox/'+won.s,{type:'gold',n:won.b,why:'sold',card:won.o.id,to:won.bun});await recordTrade(won.o.id,won.o.g,won.b)}
+  if(won.b&&won.bu){await DB.push('inbox/'+won.bu,{type:'card',o:won.o,why:'won',price:won.b,from:won.sn});await DB.push('inbox/'+won.s,{type:'gold',n:won.b,why:'sold',card:won.o.id,to:won.bun});if(String(won.s).split('-')[0]!==String(won.bu).split('-')[0])await recordTrade(won.o.id,won.o.g,won.b)}
   else await DB.push('inbox/'+won.s,{type:'card',o:won.o,why:'unsold'});
   if(now-won.end>3*864e5)await DB.del('auc/'+a.id)}}
 
@@ -139,5 +140,5 @@ async function toGame(game,cardGold){if(!me)return 0;let R={word:100,poke:1000}[
   const v=Math.round(cardGold*R);await DB.tx(`gm/${me.uid}/${game}`,c=>(c||0)+v);return v}
 async function opClean(S){if(!isOp())return;try{const u=await DB.get('u/'+me.uid)||{};if(u.opFix||S.opFix){S.opFix=1;return}S.opFix=1;const cnt={};(S.own||[]).forEach(o=>cnt[o.id]=(cnt[o.id]||0)+1);
   for(const id in cnt)await DB.tx('iss/'+enc(id),c=>Math.max(0,(c||0)-cnt[id]));await DB.put('u/'+me.uid+'/opFix',1)}catch(e){console.log('opClean',e)}}
-window.NET={editAuction,setName,block,get blocked(){return blocked},get op(){return isOp()},opClean,toGame,probe,get online(){return online},get me(){return me},findNo,setMe,logout,loadState,saveState,primeHold,takeInbox,issue,issuedMap,holders,trades,recordTrade,rank,auctions,listAuction,bid,cancelAuction,settle,grantPokemon,attendanceGold,today};
+window.NET={allTrades,editAuction,setName,block,get blocked(){return blocked},get op(){return isOp()},opClean,toGame,probe,get online(){return online},get me(){return me},findNo,setMe,logout,loadState,saveState,primeHold,takeInbox,issue,issuedMap,holders,trades,recordTrade,rank,auctions,listAuction,bid,cancelAuction,settle,grantPokemon,attendanceGold,today};
 })();
