@@ -8,6 +8,8 @@ const LKEY='jd_rip_net_v1',UKEY='jd_rip_me_v1';
 const today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
 const enc=s=>String(s).replace(/[.#$\[\]\/]/g,'_');
 let online=false,ready=null;
+/* 키오스크(여러 아이가 같이 쓰는 기기): 앞사람 기록이 안 보이게 지움 */
+try{if(/[?&]kiosk=1/.test(location.search)){localStorage.removeItem('jd_rip_v1');localStorage.removeItem(UKEY)}}catch(e){}
 
 /* ---------- 바깥 서버(REST) ---------- */
 const R={
