@@ -1,0 +1,123 @@
+/* 정도 카드 서버 연결
+   - 진짜 주소(깃허브 페이지): Firebase taekwondo-wordgame 실시간 DB(REST)와 출결 Firestore(이름 찾기)를 씀
+   - 미리보기(claude.ai)처럼 바깥 서버가 막힌 곳: 이 기기 안에 예시 자료로 똑같이 돌아감 */
+(function(){
+const RTDB='https://taekwondo-wordgame-default-rtdb.asia-southeast1.firebasedatabase.app/cardz';
+const FS=no=>`https://firestore.googleapis.com/v1/projects/jungdo-attend-c2f06/databases/(default)/documents/pokeRank/arc-${no}`;
+const LKEY='jd_rip_net_v1',UKEY='jd_rip_me_v1';
+const today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
+const enc=s=>String(s).replace(/[.#$\[\]\/]/g,'_');
+let online=false,ready=null;
+
+/* ---------- 바깥 서버(REST) ---------- */
+const R={
+  async get(p){const r=await fetch(`${RTDB}/${p}.json`);if(!r.ok)throw new Error('get '+r.status);return r.json()},
+  async put(p,v){const r=await fetch(`${RTDB}/${p}.json`,{method:'PUT',body:JSON.stringify(v)});if(!r.ok)throw new Error('put '+r.status);return r.json()},
+  async patch(o){const r=await fetch(`${RTDB}.json`,{method:'PATCH',body:JSON.stringify(o)});if(!r.ok)throw new Error('patch '+r.status);return r.json()},
+  async push(p,v){const r=await fetch(`${RTDB}/${p}.json`,{method:'POST',body:JSON.stringify(v)});if(!r.ok)throw new Error('push '+r.status);return (await r.json()).name},
+  async del(p){await fetch(`${RTDB}/${p}.json`,{method:'DELETE'})},
+  async tx(p,fn){for(let i=0;i<8;i++){const r=await fetch(`${RTDB}/${p}.json`,{headers:{'X-Firebase-ETag':'true'}});const tag=r.headers.get('ETag');const cur=await r.json();const nv=fn(cur);if(nv===undefined)return cur;
+      const w=await fetch(`${RTDB}/${p}.json`,{method:'PUT',headers:{'if-match':tag},body:JSON.stringify(nv)});if(w.ok)return nv;if(w.status!==412)throw new Error('tx '+w.status)}throw new Error('tx busy')}
+};
+/* ---------- 이 기기 안(미리보기) ---------- */
+const L=(()=>{let root;try{root=JSON.parse(localStorage.getItem(LKEY)||'null')}catch(e){}
+  if(!root)root=seed();
+  const sv=()=>{try{localStorage.setItem(LKEY,JSON.stringify(root))}catch(e){}};
+  const at=(p,mk)=>{const ks=p.split('/').filter(Boolean);let o=root;for(let i=0;i<ks.length-1;i++){if(o[ks[i]]==null){if(!mk)return[null,null];o[ks[i]]={}}o=o[ks[i]]}return[o,ks.at(-1)]};
+  const cl=v=>v==null?null:JSON.parse(JSON.stringify(v));
+  return{
+    async get(p){if(!p)return cl(root);const[o,k]=at(p);return o?cl(o[k]??null):null},
+    async put(p,v){const[o,k]=at(p,1);if(v==null)delete o[k];else o[k]=cl(v);sv();return v},
+    async patch(m){for(const[p,v]of Object.entries(m)){const[o,k]=at(p,1);if(v==null)delete o[k];else o[k]=cl(v)}sv()},
+    async push(p,v){const id='-L'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await this.put(p+'/'+id,v);return id},
+    async del(p){await this.put(p,null)},
+    async tx(p,fn){const cur=await this.get(p);const nv=fn(cur);if(nv===undefined)return cur;await this.put(p,nv);return nv}}
+})();
+function seed(){/* 미리보기용 예시 친구들 */
+  const kids=[['이서준','a1-284',10,48200],['박하윤','a1-251',10,39100],['최지호','a1-286',9,26750],['정민서','a1-281',9,19800],['강예준','a1-262',8,14100],['윤채원','a1-36',10,9900],['임도현','a1-96',9,7200],['한지우','a1-33',8,4600],['오시우','a1-1',10,2300]];
+  const rank={},hold={},auc={};const now=Date.now();
+  kids.forEach(([n,id,g,v],i)=>{const uid='demo'+i;rank[uid]={n,v,c:12+i*3,top:{id,g}};(hold[id]=hold[id]||{})[uid]={n,c:1,g}});
+  [['a1-1','오시우',8],['a1-33','한지우',9],['a1-4','이서준',10],['a1-96','윤채원',9]].forEach(([id,n,g])=>{const u='demo'+kids.findIndex(k=>k[0]===n);(hold[id]=hold[id]||{})[u]={n,c:1,g}});
+  auc['-Ldemo1']={s:'demo2',sn:'최지호',o:{id:'a1-281',g:9,no:0,k:'d1'},st:300,bn:900,b:420,bu:'demo4',bun:'강예준',end:now+5*3600e3,t:now-3600e3};
+  auc['-Ldemo2']={s:'demo6',sn:'임도현',o:{id:'a1-96',g:10,no:0,k:'d2'},st:20,bn:80,b:0,end:now+20*3600e3,t:now-600e3};
+  auc['-Ldemo3']={s:'demo0',sn:'이서준',o:{id:'a1-262',g:9,no:0,k:'d3'},st:150,bn:0,b:210,bu:'demo5',bun:'윤채원',end:now+50*60e3,t:now-7200e3};
+  return{rank,hold,auc,iss:{},px:{}}}
+
+const DB=new Proxy({},{get:(_,k)=>(online?R:L)[k]});
+
+/* ---------- 연결 확인 ---------- */
+async function probe(){try{const c=new AbortController();const t=setTimeout(()=>c.abort(),3500);const r=await fetch(`${RTDB}/ping.json`,{signal:c.signal});clearTimeout(t);online=r.ok}catch(e){online=false}return online}
+
+/* ---------- 나(로그인) ---------- */
+let me=null;try{me=JSON.parse(localStorage.getItem(UKEY)||'null')}catch(e){}
+async function findNo(no){/* 출결 키오스크 기록에서 이름 찾기 (끝말 오락실과 같은 방식) */
+  if(!online)return[{tok:'demo',n:'김도윤',lv:7}];
+  const r=await fetch(FS(no));if(r.status===404)return[];if(!r.ok)throw new Error('net');
+  const j=await r.json(),m=((((j.fields||{}).s||{}).mapValue||{}).fields)||{};
+  return Object.entries(m).map(([tok,v])=>{const f=(v.mapValue||{}).fields||{};const num=k=>+(((f[k]||{}).integerValue)||((f[k]||{}).doubleValue)||0);return{tok,n:(f.n||{}).stringValue||'',lv:num('lv'),t:num('t')}})}
+function setMe(no,x){me={uid:enc(no+'-'+x.tok),no,n:x.n,tok:x.tok};try{localStorage.setItem(UKEY,JSON.stringify(me))}catch(e){}return me}
+function logout(){me=null;try{localStorage.removeItem(UKEY)}catch(e){}}
+
+/* ---------- 내 기록 ---------- */
+async function loadState(){if(!me)return null;return await DB.get('u/'+me.uid)}
+let saveT=null,lastHold={};
+function saveState(S,val){if(!me)return;clearTimeout(saveT);saveT=setTimeout(async()=>{try{
+  const doc={n:me.n,no:me.no,gold:S.gold,gameMoney:S.gameMoney||0,own:S.own,dex:S.dex,ms:S.ms,att:S.att||0,xc:S.xc||{},upd:Date.now()};
+  const cnt={},best={};S.own.forEach(o=>{cnt[o.id]=(cnt[o.id]||0)+1;best[o.id]=Math.max(best[o.id]||0,o.g)});
+  const m={['u/'+me.uid]:doc};
+  const ids=new Set([...Object.keys(cnt),...Object.keys(lastHold)]);
+  for(const id of ids){const a=cnt[id]?{n:me.n,c:cnt[id],g:best[id]}:null;const b=lastHold[id]||null;if(JSON.stringify(a)!==JSON.stringify(b))m[`hold/${enc(id)}/${me.uid}`]=a}
+  const top=[...S.own].sort((a,b)=>val(b)-val(a))[0];
+  m['rank/'+me.uid]={n:me.n,v:S.own.reduce((s,o)=>s+val(o),0),c:S.own.length,top:top?{id:top.id,g:top.g}:null};
+  await DB.patch(m);lastHold={};for(const id in cnt)lastHold[id]={n:me.n,c:cnt[id],g:best[id]};
+ }catch(e){console.log('save',e)}},600)}
+function primeHold(S){lastHold={};const cnt={},best={};S.own.forEach(o=>{cnt[o.id]=(cnt[o.id]||0)+1;best[o.id]=Math.max(best[o.id]||0,o.g)});for(const id in cnt)lastHold[id]={n:me.n,c:cnt[id],g:best[id]}}
+
+/* ---------- 받은 편지함(경매로 받은 골드·카드) ---------- */
+async function takeInbox(){if(!me)return[];const box=await DB.get('inbox/'+me.uid)||{};const out=Object.entries(box).map(([k,v])=>({k,...v}));
+  if(out.length){const m={};out.forEach(x=>m[`inbox/${me.uid}/${x.k}`]=null);await DB.patch(m)}return out}
+
+/* ---------- 발행 수 ---------- */
+async function issue(id){let no=0;await DB.tx('iss/'+enc(id),c=>{no=(c||0)+1;return no});return no}
+async function issuedMap(){return await DB.get('iss')||{}}
+
+/* ---------- 보유자 ---------- */
+async function holders(id){const h=await DB.get('hold/'+enc(id))||{};return Object.entries(h).map(([uid,v])=>({uid,...v})).sort((a,b)=>b.g-a.g||b.c-a.c)}
+
+/* ---------- 시세 기록 ---------- */
+async function trades(id){return await DB.get('px/'+enc(id))||{}}
+async function recordTrade(id,g,price){const d=today();await DB.put(`px/${enc(id)}/${d}`,{p:price,g,t:Date.now()})}
+
+/* ---------- 랭킹 ---------- */
+async function rank(){const r=await DB.get('rank')||{};return Object.entries(r).map(([uid,v])=>({uid,...v,me:me&&uid===me.uid})).sort((a,b)=>b.v-a.v)}
+
+/* ---------- 경매 ---------- */
+async function auctions(){const a=await DB.get('auc')||{};return Object.entries(a).map(([id,v])=>({id,...v}))}
+async function listAuction(o,start,buyNow,hours){const v={s:me.uid,sn:me.n,o:{id:o.id,g:o.g,no:o.no||0,k:o.k||''},st:start,bn:buyNow||0,b:0,end:Date.now()+hours*3600e3,t:Date.now()};return await DB.push('auc',v)}
+async function bid(aid,amt){let ok=false,prev=null,res=null;
+  await DB.tx('auc/'+aid,a=>{if(!a||a.done||Date.now()>a.end||a.s===me.uid)return undefined;const min=a.b?a.b+Math.max(1,Math.ceil(a.b*.05)):a.st;if(amt<min)return undefined;
+    prev=a.bu?{u:a.bu,b:a.b}:null;a.b=amt;a.bu=me.uid;a.bun=me.n;if(a.bn&&amt>=a.bn){a.b=a.bn;a.end=Date.now()}ok=true;res=a;return a});
+  if(ok&&prev&&prev.u!==me.uid)await DB.push('inbox/'+prev.u,{type:'gold',n:prev.b,why:'outbid',card:res.o.id});
+  if(ok&&prev&&prev.u===me.uid)return{ok,res,refund:prev.b};
+  return{ok,res,refund:0}}
+async function cancelAuction(aid){let ok=false,a0=null;await DB.tx('auc/'+aid,a=>{if(!a||a.done||a.s!==me.uid||a.b)return undefined;a.done=1;a.cancel=1;ok=true;a0=a;return a});return ok?a0:null}
+/* 끝난 경매 정리: 아무나 열어 보면 처리 (한 번만) */
+async function settle(list){const now=Date.now();for(const a of list){if(a.done||now<a.end)continue;let won=null;
+  await DB.tx('auc/'+a.id,x=>{if(!x||x.done||Date.now()<x.end)return undefined;x.done=1;won=x;return x});
+  if(!won)continue;
+  if(won.b&&won.bu){await DB.push('inbox/'+won.bu,{type:'card',o:won.o,why:'won',price:won.b,from:won.sn});await DB.push('inbox/'+won.s,{type:'gold',n:won.b,why:'sold',card:won.o.id,to:won.bun});await recordTrade(won.o.id,won.o.g,won.b)}
+  else await DB.push('inbox/'+won.s,{type:'card',o:won.o,why:'unsold'});
+  if(now-won.end>3*864e5)await DB.del('auc/'+a.id)}}
+
+/* ---------- 포켓몬 어드벤처로 보내기 ---------- */
+/* 카드 한 장(k)은 같은 아이에게 한 번만 포켓몬을 줌. 주인이 바뀌면 새 주인은 받음 */
+async function grantPokemon(o,spec){if(!me||!spec)return false;let fresh=false;
+  await DB.tx(`pg/${enc(o.k)}/${me.uid}`,c=>{if(c)return undefined;fresh=true;return Date.now()});
+  if(!fresh)return false;await DB.push('pq/'+enc(me.no)+'/'+enc(me.tok),{...spec,card:o.id,k:o.k,t:Date.now()});return true}
+
+/* ---------- 출석 보상 ---------- */
+async function attendanceGold(S){if(!online||!me)return 0;try{const L=await findNo(me.no);const x=L.find(v=>v.tok===me.tok);if(!x||!x.t)return 0;
+  const d=new Date(x.t>1e12?x.t:x.t*1000);const day=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();if(day!==today()||S.att===day)return 0;S.att=day;return 30}catch(e){return 0}}
+
+window.NET={probe,get online(){return online},get me(){return me},findNo,setMe,logout,loadState,saveState,primeHold,takeInbox,issue,issuedMap,holders,trades,recordTrade,rank,auctions,listAuction,bid,cancelAuction,settle,grantPokemon,attendanceGold,today};
+})();
