@@ -349,7 +349,7 @@ const GLOW={AR:'#fff1a8',SR:'#ffd54a',SAR:'#ff9de2',IM:'#b07cff',S:'#7af0ff',SSR
 const TIER={C:0,U:1,R:2,RR:3,AR:4,S:4,SR:5,SAR:6,SSR:6,IM:7,UR:8,AN:5};
 const GM={10:3,9:1.5,8:1,7:.8};
 const MILES=[[10,30],[25,60],[50,150],[75,300],[100,1000]];
-const GAME=location.hash==='#game';
+const GAME=location.hash.startsWith('#game');const GKEY=(location.hash.split('-')[1]||'word');const GNAME2={word:'오락실 골드',poke:'포켓몬 게임 돈'};
 let D,cards=[],byId={},packs=[],sel=0,qty=1;
 const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
 let S={gold:300,own:[],issued:{},dex:{},ms:{}};
@@ -362,7 +362,7 @@ const SFX={};let sndOn=true;try{sndOn=localStorage.getItem('jd_rip_snd')!=='0'}c
 ['el_card','el_slap1','el_swoosh1','el_swoosh2','el_whoosh1','el_reveal','el_reveal2','el_spark1','el_coin','el_lvup','el_chime3','el_drama3','el_grand1','el_bpop1','el_ding1','el_tick1','el_aura'].forEach(n=>{const a=new Audio('sfx/'+n+'.mp3');a.preload='auto';SFX[n]=a});
 const play=(n,v=1)=>{if(!sndOn||!SFX[n])return null;try{const a=SFX[n].cloneNode();a.volume=v;a.play().catch(()=>{});return a}catch(e){return null}};
 const sndBtn=()=>{$('#snd').classList.toggle('on',sndOn);$('#snd').textContent=sndOn?'소리 켜짐':'소리 꺼짐';$('#snd').setAttribute('aria-pressed',sndOn)};
-if(location.hash==='#game'){const m=document.getElementById('modeSw');m.href='#';m.textContent='출결 키오스크 화면'}
+if(location.hash.startsWith('#game')){const m=document.getElementById('modeSw');m.href='#';m.textContent='출결 키오스크 화면'}
 addEventListener('hashchange',()=>location.reload());
 $('#snd').onclick=()=>{sndOn=!sndOn;try{localStorage.setItem('jd_rip_snd',sndOn?'1':'0')}catch(e){}sndBtn();play('el_bpop1')};sndBtn();
 
@@ -400,7 +400,7 @@ function draw(pack){const R=rateOf(pack);
 
 function renderShelf(){$('#shelf').innerHTML=packs.map((p,i)=>{const g=prog(p);return `<button class="pack${i===sel?' sel':''}" data-i="${i}"><div class="art"><img src="packs/${esc(p.img)}" alt="" loading="lazy"></div><div class="nm">${esc(p.label)}</div><div class="bar"><i style="width:${g.pct}%"></i></div><small>도감 ${g.have}/${g.all}</small></button>`}).join('');
   $('#shelf').querySelectorAll('.pack').forEach(b=>b.onclick=()=>{sel=+b.dataset.i;$$('.pack').forEach(x=>x.classList.toggle('sel',x===b));play('el_bpop1',.6);upd()});upd()}
-function upd(){const p=packs[sel];$('#gold').textContent=(GAME?(S.gameMoney||0):S.gold).toLocaleString();$('#asset').textContent=S.own.reduce((s,o)=>s+market(o.id,o.g),0).toLocaleString();
+function upd(){const p=packs[sel];$('#gold').textContent=S.gold.toLocaleString();$('#asset').textContent=S.own.reduce((s,o)=>s+market(o.id,o.g),0).toLocaleString();
   if(!p)return;const g=prog(p);$('#shopnote').textContent=`${p.label} · 카드 ${g.all}종 중 ${g.have}종 모음`;
   $('#price').textContent=`${PRICE*qty}골드`;$('#buyBtn').disabled=S.gold<PRICE*qty;
   const got=S.ms[p.pack]||[];$('#miles').innerHTML=MILES.map(([m,r])=>`<span class="${got.includes(m)?'ok':''}">도감 ${m}% 보상 ${r}G</span>`).join('');
@@ -429,7 +429,7 @@ function openDetail(id){const copies=S.own.map((o,i)=>({...o,i})).filter(o=>o.id
     $('#dClose').onclick=()=>{$('#det').classList.remove('on')};if($('#dNext'))$('#dNext').onclick=()=>{play('el_card',.5);show((k+1)%copies.length)};
     $('#dSell').onclick=e=>{const b=e.currentTarget;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='한 번 더 누르면 팔려요';return}
       const idx=S.own.findIndex(x=>o.k?x.k===o.k:(x.t===o.t&&x.id===o.id&&x.g===o.g));if(idx<0)return;S.own.splice(idx,1);S.issued[o.id]=Math.max(0,(S.issued[o.id]||0)-1);
-      if(GAME){try{parent.postMessage({type:'jd-card-sold',id:o.id,gold:sp},'*')}catch(err){}S.gameMoney=(S.gameMoney||0)+sp}else S.gold+=sp;
+      if(GAME){try{parent.postMessage({type:'jd-card-sold',id:o.id,gold:sp},'*')}catch(err){}NET.toGame(GKEY,sp).then(v=>{if(v)sheet(`<div class="sh-h"><img src="ui/ic/coin.webp" alt=""><b>팔았어요</b></div><p class="big">+${v.toLocaleString()}</p><p class="dn2" style="text-align:center">${GNAME2[GKEY]||'게임머니'}로 들어가요. 게임으로 돌아가면 바로 받아요</p><div class="act"><button class="bbtn" data-x>확인</button></div>`)})}else S.gold+=sp;
       play('el_coin');save();upd();$('#det').classList.remove('on');renderBinder()}};
   show(0);$('#det').classList.add('on');play('el_reveal',.5)}
 $('#det').addEventListener('click',e=>{if(e.target.id==='det')$('#det').classList.remove('on')});
@@ -604,7 +604,7 @@ function bidSheet(a,buy){if(!a)return;const c=byId[a.o.id];const min=a.b?a.b+Mat
 
 /* 받은 편지함: 경매로 받은 카드 · 골드 */
 async function pullInbox(){let got=[];try{got=await NET.takeInbox()}catch(e){return}if(!got.length)return;const msg=[];
-  for(const x of got){if(x.type==='gold'){S.gold+=x.n;msg.push(x.why==='sold'?`${esc(x.to||'')} 님이 ${esc(byId[x.card]?.n||'')} 카드를 ${x.n.toLocaleString()}G에 샀어요`:x.why==='outbid'?`${esc(byId[x.card]?.n||'')} 경매에서 더 높은 값이 나와 ${x.n.toLocaleString()}G를 돌려받았어요`:`${x.n.toLocaleString()}G를 받았어요`)}
+  for(const x of got){if(x.type==='gold'&&(x.why==='exchange'||x.why==='togame')){S.gold=Math.max(0,S.gold+x.n);msg.push(x.n>0?`${esc(x.game||'게임')}에서 카드 골드 ${x.n}을 바꿔 왔어요`:`카드 골드 ${-x.n}을 ${esc(x.game||'게임')}로 보냈어요`);continue}if(x.type==='gold'){S.gold+=x.n;msg.push(x.why==='sold'?`${esc(x.to||'')} 님이 ${esc(byId[x.card]?.n||'')} 카드를 ${x.n.toLocaleString()}G에 샀어요`:x.why==='outbid'?`${esc(byId[x.card]?.n||'')} 경매에서 더 높은 값이 나와 ${x.n.toLocaleString()}G를 돌려받았어요`:`${x.n.toLocaleString()}G를 받았어요`)}
     else if(x.type==='card'){const o={...x.o,t:Date.now()};if(!o.k)o.k=newKey();S.own.push(o);S.dex[o.id]=1;msg.push(x.why==='won'?`경매에서 ${esc(byId[o.id]?.n||'')} 카드를 ${x.price.toLocaleString()}G에 샀어요`:`${esc(byId[o.id]?.n||'')} 카드가 안 팔려서 돌아왔어요`);if(x.why==='won')giveMon(o)}}
   save();upd();play('el_chime3',.6);sheet(`<div class="sh-h"><img src="ui/ic/coin.webp" alt=""><b>경매 소식</b></div><div class="news">${msg.map(m=>`<p>${m}</p>`).join('')}</div><div class="act"><button class="bbtn" data-x>확인</button></div>`)}
 
@@ -630,6 +630,9 @@ function loginUI(){return new Promise(res=>{const o=document.createElement('div'
 
 async function boot(){await NET.probe();
   if(!NET.online&&!NET.me)NET.setMe('0714',{tok:'demo',n:'김도윤'});
+  try{const q=new URLSearchParams(location.search),qn=(q.get('no')||'').replace(/\D/g,''),qt=q.get('tk')||'';
+    if(qn&&qt&&NET.online&&!(NET.me&&NET.me.no===qn&&NET.me.tok===qt)){const L=await NET.findNo(qn);const x=L.find(v=>v.tok===qt);if(x)NET.setMe(qn,x)}
+    if(qn)history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
   if(!NET.me)await loginUI();
   $('#meName').textContent=NET.me.n;$('#meNo').textContent='출결번호 '+NET.me.no;
   if(NET.online){try{const st=await NET.loadState();if(st){S=Object.assign({gold:0,own:[],issued:{},dex:{},ms:{}},st);S.own=S.own||[];S.dex=S.dex||{};S.ms=S.ms||{}}else{S={gold:90,own:[],issued:{},dex:{},ms:{},gameMoney:0}}}catch(e){}
@@ -647,7 +650,7 @@ $('#buyBtn').onclick=()=>{if(S.gold<PRICE*qty)return;S.gold-=PRICE*qty;save();up
 fetch('data.json').then(r=>r.json()).then(d=>{D=d;cards=d.cards.map((c,i)=>({id:c[0],r:c[1],n:c[2],d:c[3],k:c[4],p:c[5],i}));cards.forEach(c=>byId[c.id]=c);
   const feat={Charizard:'리자몽',Mewtwo:'뮤츠',Pikachu:'피카츄',Dialga:'디아루가',Palkia:'펄기아',Lunala:'루나아라',Solgaleo:'솔가레오','Ho-Oh':'칠색조',Lugia:'루기아','Mega Altaria':'메가파비코리','Mega Blaziken':'메가번치코','Mega Gyarados':'메가갸라도스','Dual Fusion Mega Mewtwo X':'메가뮤츠X','Dual Fusion Pikachu':'피카츄'};
   packs=d.packs.filter(p=>!p.promo&&p.set!=='sp1').map(p=>({...p,label:feat[p.pack]?`${p.setKo} · ${feat[p.pack]}`:p.setKo}));
-  renderShelf();boot();if(GAME){$('#tabs button[data-v="shop"]').remove();$('#tabs button[data-v="binder"]').click();$('#gold').previousElementSibling.textContent='게임머니';$('#gold').textContent=(S.gameMoney||0).toLocaleString()}}).catch(()=>{$('#shopnote').textContent='카드 정보를 불러오지 못했어요'});
+  renderShelf();boot();if(GAME){$('#tabs button[data-v="shop"]').remove();$('#tabs button[data-v="binder"]').click()}}).catch(()=>{$('#shopnote').textContent='카드 정보를 불러오지 못했어요'});
 }
 </script>
 <script>

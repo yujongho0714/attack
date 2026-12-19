@@ -23,8 +23,19 @@ if(typeof useGift==='function'){const u0=useGift;window.useGift=useGift=async fu
 if(typeof mkMon==='function'){const m0=mkMon;window.mkMon=mkMon=function(n,lv){const m=m0.apply(this,arguments);
   try{if(cur&&cur.card){const base=typeof rarOf==='function'?rarOf(n):0;if((cur.cax|0)>base)m.ax=cur.cax|0;if(cur.civ&&Array.isArray(m.iv))m.iv=m.iv.map(()=>31);if(cur.cpre)m.cpre=cur.cpre;m.fromCard=1}}catch(e){}
   return m}}
+/* 한정 카드 1번으로 받은 포켓몬: 이름 앞에 '최초' */
+try{if(typeof nm==='function'){const n0=nm;nm=function(m){const r=n0.apply(this,arguments);return(m&&m.cpre&&typeof r==='string'&&r.indexOf(m.cpre)!==0)?m.cpre+' '+r:r}}}catch(e){}
 /* 선물 가방 이름표에 카드 표시 */
 if(typeof giftLabel==='function'){const g0=giftLabel;window.giftLabel=giftLabel=function(g){const s=g0.apply(this,arguments);if(g&&g.card){const RN=['일반','희귀','영웅','전설','신화','환상','유일'];return (g.cpre?g.cpre+' ':'')+s+' · 카드 '+RN[g.cax|0]}return s}}
 setTimeout(pull,2500);setInterval(pull,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
 window.JDCARDS={pull};
+/* 정도 카드 골드 ↔ 게임 돈 (메뉴 → 선물 아래에 단추) */
+(function(){const sc=document.createElement('script');sc.src='../cards/cardx.js?v=20261219b';sc.onload=()=>{try{
+  JDCX.init({game:'poke',name:'포켓몬 게임 돈',button:false,
+    get:()=>(typeof G!=='undefined'&&G)?(G.money||0):0,
+    add:n=>{if(typeof G==='undefined'||!G)return;G.money=(G.money||0)+n;try{save()}catch(e){}},
+    spend:n=>{if(typeof G==='undefined'||!G||(G.money||0)<n)return false;G.money-=n;try{save()}catch(e){}return true}});
+  new MutationObserver(()=>{const g=document.getElementById('oGift');if(g&&!document.getElementById('oCardx')){const b=document.createElement('button');b.className='it';b.id='oCardx';b.style.cssText='width:100%;background:linear-gradient(110deg,#ffd6f2,#d8e6ff,#c9fff1,#fff3c4);margin-top:6px';b.textContent='정도 카드 · 골드 바꾸기';b.onclick=()=>{try{closePanel(1)}catch(e){}JDCX.open()};g.after(b)}}).observe(document.body,{childList:true,subtree:true});
+}catch(e){}};document.head.append(sc)})();
+
 })();

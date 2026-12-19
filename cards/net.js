@@ -119,5 +119,8 @@ async function grantPokemon(o,spec){if(!me||!spec)return false;let fresh=false;
 async function attendanceGold(S){if(!online||!me)return 0;try{const L=await findNo(me.no);const x=L.find(v=>v.tok===me.tok);if(!x||!x.t)return 0;
   const d=new Date(x.t>1e12?x.t:x.t*1000);const day=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();if(day!==today()||S.att===day)return 0;S.att=day;return 30}catch(e){return 0}}
 
-window.NET={probe,get online(){return online},get me(){return me},findNo,setMe,logout,loadState,saveState,primeHold,takeInbox,issue,issuedMap,holders,trades,recordTrade,rank,auctions,listAuction,bid,cancelAuction,settle,grantPokemon,attendanceGold,today};
+/* 게임 모드에서 판 카드 → 그 게임 머니로 (비율: cfg/rate) */
+async function toGame(game,cardGold){if(!me)return 0;let R={word:100,poke:1000}[game]||100;try{const c=await DB.get('cfg/rate/'+game);if(+c>0)R=+c}catch(e){}
+  const v=Math.round(cardGold*R);await DB.tx(`gm/${me.uid}/${game}`,c=>(c||0)+v);return v}
+window.NET={toGame,probe,get online(){return online},get me(){return me},findNo,setMe,logout,loadState,saveState,primeHold,takeInbox,issue,issuedMap,holders,trades,recordTrade,rank,auctions,listAuction,bid,cancelAuction,settle,grantPokemon,attendanceGold,today};
 })();
