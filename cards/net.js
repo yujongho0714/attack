@@ -67,7 +67,7 @@ async function loadState(){if(!me)return null;return await DB.get('u/'+me.uid)}
 let saveT=null,lastHold={};
 let blocked=false;function block(){blocked=true}
 function saveState(S,val){if(!me||blocked)return;clearTimeout(saveT);saveT=setTimeout(async()=>{try{
-  const doc={n:me.n,no:me.no,gold:S.gold,gameMoney:S.gameMoney||0,own:S.own,dex:S.dex,ms:S.ms,att:S.att||0,freeDay:S.freeDay||0,xc:S.xc||{},upd:Date.now()};if(S.opFix)doc.opFix=1;
+  const doc={n:me.n,no:me.no,gold:S.gold,gameMoney:S.gameMoney||0,own:S.own,dex:S.dex,ms:S.ms,att:S.att||0,freeDay:S.freeDay||0,xc:S.xc||{},pend:S.pend||[],upd:Date.now()};if(S.opFix)doc.opFix=1;
   const cnt={},best={};S.own.forEach(o=>{cnt[o.id]=(cnt[o.id]||0)+1;best[o.id]=Math.max(best[o.id]||0,o.g)});
   const m={['u/'+me.uid]:doc};
   if(isOp()){for(const id of new Set([...Object.keys(cnt),...Object.keys(lastHold)]))m[`hold/${enc(id)}/${me.uid}`]=null;m['rank/'+me.uid]=null;await DB.patch(m);lastHold={};return}

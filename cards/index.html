@@ -337,8 +337,8 @@ main{padding:0 16px 40px;max-width:1240px;margin:0 auto}
   <div id="result"></div>
 </div>
 
-<link rel="stylesheet" href="theme.css?v=20261219k">
-<script src="net.js?v=20261219k"></script>
+<link rel="stylesheet" href="theme.css?v=20261219m">
+<script src="net.js?v=20261219m"></script>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -429,6 +429,9 @@ function slab(o){const c=byId[o.id],v=market(o.id,o.g),t=trend(o.id),l=LIMIT[c.r
   return `<div class="slab"><div class="gr"><small>${GNAME[o.g]}</small>${o.g}</div><div class="tx"><b>${esc(c.n)}</b><span>${SYM[c.r]} ${RNAME[c.r]}${l?` · 한정 #${issued(o.id)+1}/${l}`:''} · 도장에 ${issued(o.id)}장</span></div><div class="pr">${v.toLocaleString()}G<small class="${t>=0?'up':'dn'}">${t>=0?'▲':'▼'} ${Math.abs(t)}%</small></div></div>`}
 function caseHTML(o){const c=byId[o.id];const num=o.id.split('-').pop();
   return `<div class="win">${ci(o.id)}</div><img class="pl" src="ui/slab.webp" alt=""><div class="lab"><div class="l1">2026 P.M. POCKET KR · ${esc(setName(o.id))}</div><div class="nm">${esc(c.n)}</div><div class="l3">#${esc(num)} ${RNAME[c.r]}${o.no?` · ${o.no}/${LIMIT[c.r]}`:''}</div><div><span class="logo">JD</span><span class="bar" style="display:inline-block;width:62%;vertical-align:middle"></span></div><div class="gd"><small>${GNAME[o.g]}</small><b>${o.g}</b><i>${cert(o)}</i></div></div>`}
+function commitOwn(list){for(const o of list){S.dex[o.id]=1;S.issued[o.id]=(S.issued[o.id]||0)+1;const no=LIMIT[byId[o.id].r]&&!NET.op?issued(o.id)+(NET.online?1:0):0;const x={id:o.id,g:o.g,no,t:Date.now(),k:newKey()};o.k=x.k;o.no=no;S.own.push(x);giveMon(x);ISS[o.id]=(ISS[o.id]||0)+(NET.op?0:1);NET.issue(o.id).catch(()=>{})}
+  save();upd()}
+function sellOwned(list){let n=0;for(const o of list){if(!o.sell||!o.k)continue;const i=S.own.findIndex(x=>x.k===o.k);if(i<0)continue;S.own.splice(i,1);S.gold+=sellPrice(o);n++}save();upd();return n}
 function commit(list){const before=new Set(Object.keys(S.dex));for(const o of list){S.dex[o.id]=1;if(o.sell){S.gold+=sellPrice(o)}if(!o.sell){S.issued[o.id]=(S.issued[o.id]||0)+1;const no=LIMIT[byId[o.id].r]&&!NET.op?issued(o.id)+(NET.online?1:0):0;const x={id:o.id,g:o.g,no,t:Date.now(),k:newKey()};S.own.push(x);giveMon(x)}else{giveMon({id:o.id,g:o.g,no:0,k:newKey()})}ISS[o.id]=(ISS[o.id]||0)+(o.sell||NET.op?0:1);if(!o.sell)NET.issue(o.id).catch(()=>{})}
   save();upd();return before}
 function claimMiles(p){const g=prog(p),got=S.ms[p.pack]=S.ms[p.pack]||[];const out=[];for(const[m,r]of MILES)if(g.pct>=m&&!got.includes(m)){got.push(m);S.gold+=r;out.push([m,r])}save();upd();return out}
@@ -653,13 +656,14 @@ async function boot(){await NET.probe();
   if(NET.online){try{const st=await NET.loadState();if(st){if(st.n&&!st.n.includes('*')&&String(NET.me.n).includes('*')){NET.setName(st.n);$('#meName').textContent=st.n}S=Object.assign({gold:0,own:[],issued:{},dex:{},ms:{}},st);S.own=S.own||[];S.dex=S.dex||{};S.ms=S.ms||{}}else{S={gold:90,own:[],issued:{},dex:{},ms:{},gameMoney:0}}}catch(e){NET.block();S={gold:0,own:[],issued:{},dex:{},ms:{}};setTimeout(()=>{$('#price').innerHTML='서버에 연결이 안 돼요. 닫았다가 다시 열어 주세요';$('#buyBtn').disabled=true},800)}
     try{ISS=await NET.issuedMap()}catch(e){}}
   S.own.forEach(o=>{if(!o.k)o.k=newKey()});NET.primeHold(S);NET.opClean(S).then(()=>{if(NET.op)save()});
+  {let tries=0;const rs=()=>{if(!(S.pend&&S.pend.length))return;if(!packs.length&&tries++<40)return setTimeout(rs,250);if(!$('#stage').classList.contains('on'))window.resumeRip(S.pend)};setTimeout(rs,700)}
   const ag=await NET.attendanceGold(S);if(ag){S.gold+=ag;play('el_coin');setTimeout(()=>sheet(`<div class="sh-h"><img src="ui/ic/coin.webp" alt=""><b>오늘 출석 보상</b></div><p class="big">+${ag}G</p><div class="act"><button class="bbtn" data-x>받기</button></div>`),400)}
   save();upd();renderShelf();await pullInbox();setInterval(pullInbox,45000)}
 $('#meSw').onclick=()=>{NET.logout();location.reload()};
 $$('#aucSeg button').forEach(b=>b.onclick=()=>{aucView=b.dataset.v;drawAuction()});
 
-window.__P={draw,rollGrade,preload,ci,paint,slab,commit,claimMiles,prog,play,
-  pack:()=>{try{return cur||packs[Math.max(0,sel)]}catch(e){return packs[Math.max(0,sel)]}},randPack:()=>packs[Math.random()*packs.length|0],tier:id=>TIER[byId[id].r],isRare:id=>RARE(byId[id].r),r:id=>byId[id].r,rname:id=>RNAME[byId[id].r],glow:id=>GLOW[byId[id].r]||'#ffffff',
+window.__P={commitOwn,sellOwned,draw,rollGrade,preload,ci,paint,slab,commit,claimMiles,prog,play,
+  packBy:k=>packs.find(p=>p.pack===k),setPend:l=>{S.pend=l;save()},shiftPend:()=>{if(S.pend&&S.pend.length)S.pend.shift()},pack:()=>{try{return cur||packs[Math.max(0,sel)]}catch(e){return packs[Math.max(0,sel)]}},randPack:()=>packs[Math.random()*packs.length|0],tier:id=>TIER[byId[id].r],isRare:id=>RARE(byId[id].r),r:id=>byId[id].r,rname:id=>RNAME[byId[id].r],glow:id=>GLOW[byId[id].r]||'#ffffff',
   has:id=>!!S.dex[id],mk:o=>market(o.id,o.g),sp:o=>sellPrice(o),addGold:n=>{S.gold+=n;save();upd()},renderShelf};
 $('#buyBtn').onclick=async()=>{const c=cost();if(paying||totalGold()<c)return;
   if(c>S.gold){paying=true;showPrice();const ok=await topUp(c);paying=false;if(!ok||S.gold<c){showPrice();$('#price').innerHTML='골드가 모자라요';return}}
@@ -686,7 +690,10 @@ const pop=(el,txt)=>{el.textContent=txt;el.classList.remove('show');void el.offs
 const clearPops=()=>{for(const id of ['#judge','#banner']){const e=$(id);e.classList.remove('show');e.textContent=''}};
 const hint=t=>{$('#tapHint').textContent=t;$('#tapHint').style.display=t?'block':'none'};
 
+window.resumeRip=function(list){clearPops();queue=list.map(e=>({ids:e.ids,god:e.god,rnd:e.rnd,pk:P().packBy(e.p)})).filter(d=>d.pk);if(!queue.length){P().setPend([]);return}cur=queue[0].pk;picks=[];
+  st.classList.add('on');$('#result').classList.remove('on');openPack()};
 window.startRip=function(pack,n){clearPops();const rnd=!pack;queue=Array.from({length:n},()=>{const pk=pack||P().randPack();const d=P().draw(pk);d.pk=pk;d.rnd=rnd;return d});cur=queue[0].pk;picks=[];
+  P().setPend(queue.map(d=>({p:d.pk.pack,ids:d.ids,god:!!d.god,rnd:!!d.rnd})));
   st.classList.add('on');$('#result').classList.remove('on');openPack()};
 function openPack(){clearPops();if(queue[0]&&queue[0].pk)cur=queue[0].pk;$$('#pk img').forEach(i=>i.src='packs/'+cur.img);
   $('#packWrap').classList.remove('gone');$('#pkTop').classList.remove('fly');pk.className='';st.classList.remove('hot','god');
@@ -713,7 +720,7 @@ function finishTear(){const d=drag;drag=null;const avg=d.n?d.dev/d.n:1;const ski
   const bonus=[0,1,3][skill];if(bonus){P().addGold(bonus);$('#hudS').textContent=`깔끔하게 뜯어서 보너스 +${bonus}골드 · 감정 10 확률 상승`}
   const q=queue.shift();setTimeout(()=>{$('#packWrap').classList.add('gone');$('#hudT').textContent='카드를 꺼내는 중';Promise.resolve(q.ready).then(()=>deal(q,skill))},650)}
 
-function deal(q,skill){stack=q.ids.map((id,k)=>({id,g:P().rollGrade(skill),k,isNew:!P().has(id)&&!picks.some(o=>o.id===id)}));idx=0;
+function deal(q,skill){stack=q.ids.map((id,k)=>({id,g:P().rollGrade(skill),k,isNew:!P().has(id)&&!picks.some(o=>o.id===id)}));idx=0;P().shiftPend();P().commitOwn(stack);
   deck.innerHTML=stack.map((o,k)=>{const rare=P().isRare(o.id);return `<div class="cd rise${k?' hid':''}" style="z-index:${10-k};animation-delay:${k*60}ms;--gc:${P().glow(o.id)}" data-k="${k}">${rare?'<div class="hal"></div>':''}<div class="tl">${P().ci(o.id)}${rare?'<div class="holo"></div>':''}</div><div class="new">NEW</div></div>`}).join('');
   P().paint(deck);deck.classList.add('on');P().play('el_card',.8);
   $('#hudT').textContent='카드를 확인해요';$('#hudS').textContent='';setTimeout(()=>focusCard(0),500)}
@@ -767,7 +774,7 @@ function result(){const R=$('#result');$('#hudT').textContent='';$('#hudS').text
   const sum=()=>{const s=picks.filter(o=>o.sell).reduce((a,o)=>a+P().sp(o),0);$('#sumline').textContent=s?`도장에 팔면 +${s}골드 (시세의 70%) · 판 카드도 도감에는 남아요`:`모두 바인더에 넣어요 · 이번 카드 시세 합계 ${picks.reduce((a,o)=>a+P().mk(o),0).toLocaleString()}G`};
   R.querySelectorAll('.rc').forEach(el=>el.querySelector('.k').onclick=()=>{const o=picks[el.dataset.i];o.sell=!o.sell;el.classList.toggle('sell',o.sell);el.querySelector('.k').textContent=o.sell?`팔기 +${P().sp(o)}G`:'바인더에 보관';P().play('el_bpop1',.5);sum()});
   $('#sellLow').onclick=()=>{R.querySelectorAll('.rc').forEach(el=>{const o=picks[el.dataset.i];const low=['C','U','R'].includes(P().r(o.id));if(o.sell!==low)el.querySelector('.k').click()})};
-  $('#done').onclick=()=>{const sold=picks.some(o=>o.sell);P().commit(picks);if(sold)P().play('el_coin');
+  $('#done').onclick=()=>{const sold=picks.some(o=>o.sell);P().sellOwned(picks);if(sold)P().play('el_coin');
     const pa=P().prog(cur);$('#pgTxt').textContent=`${pa.have}/${pa.all}`;$('#pgBar').style.width=pa.pct+'%';
     const got=P().claimMiles(cur);const act=R.querySelector('.act');
     if(got.length){P().play('el_lvup');rain(['#ffd54a','#ffffff'],80);act.insertAdjacentHTML('beforebegin',got.map(([m,r])=>`<div class="reward">도감 ${m}% 달성! 보상 +${r}골드</div>`).join(''))}
