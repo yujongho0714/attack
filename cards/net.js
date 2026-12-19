@@ -13,7 +13,7 @@ try{if(/[?&]kiosk=1/.test(location.search)){document.documentElement.classList.a
 
 /* ---------- 바깥 서버(REST) ---------- */
 const R={
-  async get(p){const r=await fetch(`${RTDB}/${p}.json`);if(!r.ok)throw new Error('get '+r.status);return r.json()},
+  async get(p,o){const r=await fetch(`${RTDB}/${p}.json${o&&o.shallow?'?shallow=true':''}`);if(!r.ok)throw new Error('get '+r.status);return r.json()},
   async put(p,v){const r=await fetch(`${RTDB}/${p}.json`,{method:'PUT',body:JSON.stringify(v)});if(!r.ok)throw new Error('put '+r.status);return r.json()},
   async patch(o){const r=await fetch(`${RTDB}.json`,{method:'PATCH',body:JSON.stringify(o)});if(!r.ok)throw new Error('patch '+r.status);return r.json()},
   async push(p,v){const r=await fetch(`${RTDB}/${p}.json`,{method:'POST',body:JSON.stringify(v)});if(!r.ok)throw new Error('push '+r.status);return (await r.json()).name},
@@ -56,6 +56,8 @@ async function findNo(no){/* 출결 키오스크 기록에서 이름 찾기 (끝
   if(!online)return[{tok:'demo',n:'김도윤',lv:7}];
   const out={};let ok=false;
   try{const w=await DB.get('arc/'+enc(no))||{};ok=true;for(const[tok,v]of Object.entries(w))if(v)out[tok]={tok,n:v.n||'',lv:+v.lv||0,t:+v.t||0}}catch(e){}
+  try{const keys=Object.keys(await DB.get('u',{shallow:1})||{}).filter(k=>k.startsWith(enc(no)+'-'));ok=true;
+    for(const k of keys){const tok=k.slice(enc(no).length+1);if(out[tok])continue;const d=await DB.get('u/'+k+'/n');out[tok]={tok,n:d||'',lv:0,t:0}}}catch(e){}
   try{const r=await fetch(FS(no));if(r.ok){ok=true;const j=await r.json(),m=((((j.fields||{}).s||{}).mapValue||{}).fields)||{};
     for(const[tok,v]of Object.entries(m)){const f=(v.mapValue||{}).fields||{};const num=k=>+(((f[k]||{}).integerValue)||((f[k]||{}).doubleValue)||0);const x={tok,n:(f.n||{}).stringValue||'',lv:num('lv'),t:num('t')};
       if(!out[tok])out[tok]=x;else out[tok].t=Math.max(out[tok].t,x.t)}}else if(r.status===404||r.status===403)ok=true}catch(e){}
