@@ -197,6 +197,7 @@ nav button[aria-selected=true] img{transform:scale(1.12) rotate(-4deg)}
   #who .sw{padding:3px 8px;font-size:11px}
   .stat{padding:4px 8px;gap:6px}
   .stat small{display:none}
+  .stat.kg small{display:block;font-size:9px;line-height:1}
   .stat .si{width:24px;height:24px}
   .stat span{font-size:17px}
 }
@@ -208,3 +209,4 @@ html.kiosk #meSw{display:none}
 
 #buyBtn.free{background:linear-gradient(#9cf3b0,#2fbf63);box-shadow:0 5px 0 #1c8a44}
 #buyBtn.free #price{color:#0b4d22;font-weight:800}
+.stat[hidden]{display:none!important}
