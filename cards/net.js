@@ -81,7 +81,9 @@ function primeHold(S){lastHold={};const cnt={},best={};S.own.forEach(o=>{cnt[o.i
 
 /* ---------- 받은 편지함(경매로 받은 골드·카드) ---------- */
 async function takeInbox(){if(!me)return[];const box=await DB.get('inbox/'+me.uid)||{};const out=Object.entries(box).map(([k,v])=>({k,...v}));
-  if(out.length){const m={};out.forEach(x=>m[`inbox/${me.uid}/${x.k}`]=null);await DB.patch(m)}return out}
+  if(out.length){const m={};out.forEach(x=>m[`inbox/${me.uid}/${x.k}`]=null);await DB.patch(m)}
+  if(me.n&&!String(me.n).includes('*')){try{const g=await DB.get('grant/'+me.no)||{};for(const[k,v]of Object.entries(g)){if(!v||v.name!==me.n)continue;let took=null;await DB.tx(`grant/${me.no}/${k}`,c=>{if(!c||c.name!==me.n)return undefined;took=c;return null});if(took)out.push({k,type:'gold',n:took.n,why:'gift',note:took.note||''})}}catch(e){}}
+  return out}
 
 /* ---------- 발행 수 ---------- */
 async function issue(id){if(isOp())return 0;let no=0;await DB.tx('iss/'+enc(id),c=>{no=(c||0)+1;return no});return no}

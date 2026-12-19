@@ -337,8 +337,8 @@ main{padding:0 16px 40px;max-width:1240px;margin:0 auto}
   <div id="result"></div>
 </div>
 
-<link rel="stylesheet" href="theme.css?v=20261219m">
-<script src="net.js?v=20261219m"></script>
+<link rel="stylesheet" href="theme.css?v=20261219n">
+<script src="net.js?v=20261219n"></script>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -622,9 +622,9 @@ function bidSheet(a,buy){if(!a)return;const c=byId[a.o.id];const min=a.b?a.b+Mat
 
 /* 받은 편지함: 경매로 받은 카드 · 골드 */
 async function pullInbox(){let got=[];try{got=await NET.takeInbox()}catch(e){return}if(!got.length)return;const msg=[];
-  for(const x of got){if(x.type==='gold'&&(x.why==='exchange'||x.why==='togame')){S.gold=Math.max(0,S.gold+x.n);msg.push(x.n>0?`${esc(x.game||'게임')}에서 카드 골드 ${x.n}을 바꿔 왔어요`:`카드 골드 ${-x.n}을 ${esc(x.game||'게임')}로 보냈어요`);continue}if(x.type==='gold'){S.gold+=x.n;msg.push(x.why==='sold'?`${esc(x.to||'')} 님이 ${esc(byId[x.card]?.n||'')} 카드를 ${x.n.toLocaleString()}G에 샀어요`:x.why==='outbid'?`${esc(byId[x.card]?.n||'')} 경매에서 더 높은 값이 나와 ${x.n.toLocaleString()}G를 돌려받았어요`:`${x.n.toLocaleString()}G를 받았어요`)}
+  for(const x of got){if(x.type==='gold'&&(x.why==='exchange'||x.why==='togame')){S.gold=Math.max(0,S.gold+x.n);msg.push(x.n>0?`${esc(x.game||'게임')}에서 카드 골드 ${x.n}을 바꿔 왔어요`:`카드 골드 ${-x.n}을 ${esc(x.game||'게임')}로 보냈어요`);continue}if(x.type==='gold'){S.gold+=x.n;msg.push(x.why==='sold'?`${esc(x.to||'')} 님이 ${esc(byId[x.card]?.n||'')} 카드를 ${x.n.toLocaleString()}G에 샀어요`:x.why==='outbid'?`${esc(byId[x.card]?.n||'')} 경매에서 더 높은 값이 나와 ${x.n.toLocaleString()}G를 돌려받았어요`:x.why==='gift'?`관장님이 ${x.n.toLocaleString()}골드를 보냈어요${x.note?' · '+esc(x.note):''}`:`${x.n.toLocaleString()}G를 받았어요`)}
     else if(x.type==='card'){const o={...x.o,t:Date.now()};if(!o.k)o.k=newKey();S.own.push(o);S.dex[o.id]=1;msg.push(x.why==='won'?`경매에서 ${esc(byId[o.id]?.n||'')} 카드를 ${x.price.toLocaleString()}G에 샀어요`:`${esc(byId[o.id]?.n||'')} 카드가 안 팔려서 돌아왔어요`);if(x.why==='won')giveMon(o)}}
-  save();upd();play('el_chime3',.6);sheet(`<div class="sh-h"><img src="ui/ic/coin.webp" alt=""><b>경매 소식</b></div><div class="news">${msg.map(m=>`<p>${m}</p>`).join('')}</div><div class="act"><button class="bbtn" data-x>확인</button></div>`)}
+  save();upd();play('el_chime3',.6);sheet(`<div class="sh-h"><img src="ui/ic/coin.webp" alt=""><b>새 소식</b></div><div class="news">${msg.map(m=>`<p>${m}</p>`).join('')}</div><div class="act"><button class="bbtn" data-x>확인</button></div>`)}
 
 /* 랭킹 */
 async function renderRankNet(){const P=$('#rkPod'),L=$('#rkList');if(!L)return;let all=[];try{all=await NET.rank()}catch(e){}
