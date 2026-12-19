@@ -132,7 +132,7 @@ html #det{background:#1a0f08e6 url(ui/desk.webp) center/cover!important;backgrou
 html .cert .detInfo{width:100%!important;margin-top:16px!important;gap:10px!important}
 html .cert .detInfo .act{display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important}
 html .cert .detInfo .act.act2{grid-template-columns:1fr}
-html .cert .detInfo .act button{width:100%;font-size:16px!important;padding:12px 6px!important;border-radius:8px!important;border:0!important;box-shadow:0 4px 0 #0003!important}
+html .cert .detInfo .act button{width:100%;font-size:16px!important;padding:12px 6px!important}
 html .cert .bbtn{background:linear-gradient(#d23a4f,#a8172c)!important}
 html .cert .gbtn{background:linear-gradient(#e8c44f,#b8891c)!important}
 html .cert .cbtn{background:#fffaf0!important;color:#3a2a10!important;border:2px solid #c9b88d!important;box-shadow:none!important}
@@ -166,3 +166,25 @@ html .cert .case .lab .gd small,html .cert .case .lab .gd i,html .cert .case .la
 html .cert .case .lab .gd b{font-size:clamp(13px,4vw,21px)!important}
 html .cert .case .lab .bar{height:clamp(3px,1vw,6px)!important}
 html .seg{background:#0b0f24!important;border:2px solid var(--nv3)!important}
+/* === 제미나이 그림 틀 (9-slice) === */
+html .bbtn,html .gbtn,html .cbtn,html nav#tabs button{border-style:solid!important;border-width:11px 13px 15px!important;border-radius:0!important;box-shadow:none!important;background:none!important;background-clip:padding-box!important;padding:2px 4px!important}
+html .bbtn{border-image:url(ui/b_red.webp) 44 48 58 48 fill / 11px 13px 15px stretch!important}
+html .gbtn{border-image:url(ui/b_gold.webp) 44 48 58 48 fill / 11px 13px 15px stretch!important}
+html .cbtn,html nav#tabs button{border-image:url(ui/b_navy.webp) 44 48 58 48 fill / 11px 13px 15px stretch!important}
+html nav#tabs button[aria-selected=true]{border-image:url(ui/b_gold.webp) 44 48 58 48 fill / 11px 13px 15px stretch!important;box-shadow:none!important;filter:drop-shadow(0 0 8px #ffcc4a99)}
+html .bbtn:active,html .gbtn:active,html .cbtn:active{box-shadow:none!important;transform:translateY(2px);filter:brightness(.92)}
+html #binder .sum>div,html .ac,html .rr,html .sh,html .mtoast{border:22px solid transparent!important;border-image:url(ui/f_panel.webp) 96 fill / 22px stretch!important;background:none!important;box-shadow:0 8px 18px #0007!important;border-radius:0!important;padding:4px!important}
+html .sh{border-width:30px!important;border-image-width:30px!important}
+html #binder .sum>div::before,html .ac::before,html .rr::before,html #binder .sum>div::after,html .ac::after,html .rr::after{display:none!important}
+html nav#tabs{border-top:0!important;background:linear-gradient(180deg,#121842,#070a1c)!important;box-shadow:0 -2px 0 #c9a24a,0 -8px 20px #0009!important}
+.cert{border:44px solid transparent!important;border-image:url(ui/f_cert.webp) 100 fill / 44px stretch!important;background:none!important;padding:6px 4px 4px!important;border-radius:0!important;box-shadow:0 20px 44px #000c!important}
+html .cert .bbtn,html .cert .gbtn,html .cert .cbtn{border-radius:0!important}
+html .cert .bbtn{border-image:url(ui/b_red.webp) 44 48 58 48 fill / 11px 13px 15px stretch!important;background:none!important}
+html .cert .gbtn{border-image:url(ui/b_gold.webp) 44 48 58 48 fill / 11px 13px 15px stretch!important;background:none!important}
+html .cert .cbtn{border-image:url(ui/b_navy.webp) 44 48 58 48 fill / 11px 13px 15px stretch!important;background:none!important;color:#e8ecff!important}
+html .cert .cbtn small{color:#c9d0ff}
+html .cert .detInfo .act button{border-width:11px 13px 15px!important;border-style:solid!important;padding:2px 4px!important;box-shadow:none!important}
+.cert{box-sizing:border-box!important;width:min(100vw - 8px,560px)!important}
+html .cert .detInfo .act button{padding:6px 4px!important;min-height:52px}
+.cert::before{display:none!important}
+.cert{padding:8px 8px 6px!important}
