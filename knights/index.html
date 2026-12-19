@@ -2954,7 +2954,7 @@ document.addEventListener('scroll',e=>{try{const G=document.getElementById('hgri
  if(sc.scrollTop+sc.clientHeight<sc.scrollHeight-300)return;if(G.children.length<window.__hLim)return;busy=1;const top=sc.scrollTop;window.__hLim+=240;REN.hero();sc.scrollTop=top;setTimeout(()=>busy=0,300)}catch(er){busy=0}},true);
 const s0=show;show=function(n){if(n==='hero')window.__hLim=240;return s0.apply(this,arguments)};})();</script>
 <!-- 정도 카드 (12/19): 팩 뜯기 · 도감 · 경매 · 랭킹을 게임 안에서, 카드 골드 ↔ 나이츠 골드 -->
-<script src="../cards/cardx.js?v=20261219c"></script>
+<script src="../cards/cardx.js?v=20261219d"></script>
 <script>(function(){var n=0;function rf(){try{if(typeof REN!=='undefined'&&REN[CUR])REN[CUR]()}catch(e){}}
 function go(){if(typeof S==='undefined'||!S||!window.JDCX){if(n++<60)setTimeout(go,1000);return}
 JDCX.init({game:'knights',name:'나이츠 골드',button:false,get:function(){return S.gold||0},add:function(v){S.gold=(S.gold||0)+v;save();rf()},spend:function(v){if((S.gold||0)<v)return false;S.gold-=v;save();rf();return true}});
