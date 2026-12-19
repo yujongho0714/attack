@@ -337,8 +337,8 @@ main{padding:0 16px 40px;max-width:1240px;margin:0 auto}
   <div id="result"></div>
 </div>
 
-<link rel="stylesheet" href="theme.css?v=20261219h">
-<script src="net.js?v=20261219h"></script>
+<link rel="stylesheet" href="theme.css?v=20261219i">
+<script src="net.js?v=20261219i"></script>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -712,7 +712,7 @@ function finishTear(){const d=drag;drag=null;const avg=d.n?d.dev/d.n:1;const ski
   const q=queue.shift();setTimeout(()=>{$('#packWrap').classList.add('gone');$('#hudT').textContent='카드를 꺼내는 중';Promise.resolve(q.ready).then(()=>deal(q,skill))},650)}
 
 function deal(q,skill){stack=q.ids.map((id,k)=>({id,g:P().rollGrade(skill),k,isNew:!P().has(id)&&!picks.some(o=>o.id===id)}));idx=0;
-  deck.innerHTML=stack.map((o,k)=>{const rare=P().isRare(o.id);return `<div class="cd rise${k?' hid':''}" style="z-index:${10-k};animation-delay:${k*60}ms;--gc:${P().glow(o.id)}" data-k="${k}">${rare?`<div class="glow" style="background:${P().glow(o.id)};opacity:0"></div><div class="hal"></div>`:''}<div class="tl">${P().ci(o.id)}${rare?'<div class="holo"></div><div class="bk"></div><div class="edge"></div>':''}</div><div class="new">NEW</div></div>`}).join('');
+  deck.innerHTML=stack.map((o,k)=>{const rare=P().isRare(o.id);return `<div class="cd rise${k?' hid':''}" style="z-index:${10-k};animation-delay:${k*60}ms;--gc:${P().glow(o.id)}" data-k="${k}">${rare?'<div class="hal"></div>':''}<div class="tl">${P().ci(o.id)}${rare?'<div class="holo"></div>':''}</div><div class="new">NEW</div></div>`}).join('');
   P().paint(deck);deck.classList.add('on');P().play('el_card',.8);
   $('#hudT').textContent='카드를 확인해요';$('#hudS').textContent='';setTimeout(()=>focusCard(0),500)}
 function topEl(){return deck.querySelector(`.cd[data-k="${idx}"]`)}
@@ -721,7 +721,7 @@ function focusCard(k){if(k!==idx)return;const o=stack[k],el=topEl();if(!o||!el){
   if(el.querySelector('.bk')){$('#tag').innerHTML=`<div class="slab q"><div class="gr"><small>감정 전</small>?</div><div class="tx"><b>무언가 숨어 있다</b><span>카드를 위로 문질러서 열어요</span></div></div>`;$('#tag').classList.add('on');
     const g=el.querySelector('.glow');if(g)g.style.opacity='.45';el.classList.add('wobble');setTimeout(()=>el.classList.remove('wobble'),400);P().play('el_drama3',.7);hint('위로 쓱 문질러요');
     if(k===stack.length-1)$('#hudT').textContent='마지막 한 장...!'}
-  else{opened(el,o,false)}}
+  else{const big=P().isRare(o.id);if(big){const h=el.querySelector('.hal');if(h){h.classList.add('on');setTimeout(()=>h.classList.add('out'),900)}}opened(el,o,big)}}
 function opened(el,o,big){el.classList.add('open');if(!o.isNew)el.querySelector('.new').remove();
   $('#tag').innerHTML=P().slab(o);$('#tag').classList.add('on');hint('카드를 잡아서 옆으로 넘겨요');
   if(o.isNew)P().play('el_chime3',.5);
