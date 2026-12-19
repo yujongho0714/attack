@@ -269,19 +269,46 @@ html.kiosk #meSw{display:none}
 #toastM.on{opacity:1;transform:translate(-50%,0)}
 
 /* ===== 슬랩 진열장 ===== */
-.vault{margin:6px 0 14px}
-.vault .vh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 4px 6px}
-.vault .vh b{font:19px "Black Han Sans"}
-.vault .vh span{font-size:13px;opacity:.85}
-.vault .vh em{font-style:normal;color:#e0435c;font-weight:800}
-.vault .cab{position:relative;max-width:620px;margin:0 auto;filter:drop-shadow(0 10px 18px #0005)}
+.vault{margin:6px auto 16px;max-width:460px}
+.vault .vtop{display:flex;align-items:center;gap:10px;margin:0 6px 8px}
+.vplate{flex:1;aspect-ratio:700/235;max-height:72px;background:url(ui/plate.webp) center/100% 100% no-repeat;display:grid;place-items:center;filter:drop-shadow(0 4px 6px #0005)}
+.vplate span{font:clamp(17px,4.6vw,23px) "Black Han Sans";color:#5a3d0c;letter-spacing:.06em;text-shadow:0 1px 0 #fff1b8,0 -1px 0 #7a5410a0}
+.vtag{width:76px;aspect-ratio:295/300;border:0;background:url(ui/tag.webp) center/contain no-repeat;display:grid;align-content:center;justify-items:center;padding-top:12px;color:#5a3d0c;filter:drop-shadow(0 4px 6px #0005);cursor:pointer}
+.vtag b{font:22px/1 "Black Han Sans";text-shadow:0 1px 0 #fff1b8}
+.vtag small{font:800 10px/1.2 "Gothic A1",sans-serif;opacity:.85}
+.vault .cab{position:relative;filter:drop-shadow(0 14px 22px #0007)}
 .vault .cab>img{display:block;width:100%}
-.vault .vs{position:absolute;width:18%;display:flex;justify-content:center;align-items:flex-end}
-.vault .vs .case.mini{height:100%;width:auto;aspect-ratio:720/1224;padding:0;border:0;background:none;animation:none;filter:drop-shadow(0 4px 5px #000a);cursor:pointer}
+.vault .vs{position:absolute;transform:translateX(-50%);display:flex}
+.vault .vs .case.mini{width:100%!important;height:100%;aspect-ratio:auto;padding:0;border:0;background:none;animation:none;filter:drop-shadow(0 6px 6px #000b);cursor:pointer;transition:transform .2s}
+.vault .vs .case.mini:active{transform:scale(.97)}
 .vault .vs .case.mini::after{display:none}
-.vault .vs .case.mini .lab{font-size:3px;padding:1px 2px}
-.vault .vs .case.mini .lab *{font-size:3px!important}
-.vault .vn{display:block;text-align:center;font-size:12px;opacity:.7;margin-top:6px}
+.vault .vs .lab{font-size:clamp(3px,.9vw,5px)!important;padding:1% 3%}
+.vault .vs .lab *{font-size:inherit!important}
+.vault .vs .lab .gd b{font-size:clamp(7px,2.4vw,12px)!important}
+.vault .vs.empty i{position:absolute;inset:0;border-radius:6%;background:linear-gradient(160deg,#ffffff14,#ffffff05);border:1px solid #ffffff26;box-shadow:inset 0 0 14px #ffffff0d}
+.vault .vcount{position:absolute;left:50%;bottom:3.2%;transform:translateX(-50%);padding:2px 12px;border-radius:4px;background:linear-gradient(180deg,#e8c879,#b88a35);color:#4a300a;font:800 12px "Gothic A1",sans-serif;box-shadow:0 2px 4px #0006,inset 0 1px 0 #fff3c4}
+.vinfo{display:grid;gap:10px;margin:6px 0 4px}
+.vinfo>div{display:flex;gap:12px;align-items:center;padding:8px 10px;border-radius:12px;background:#f3f5fc}
+.vinfo img{width:54px;height:40px;object-fit:contain}
+.vinfo p{margin:0;display:grid;gap:2px}
+.vinfo b{font:16px "Black Han Sans"}
+.vinfo span{font-size:13px;color:#4a5170}
+/* 재감정 결과 */
+.rgRib{position:relative;width:min(80vw,300px);margin:8px auto 0;display:grid;place-items:center}
+.rgRib img{width:100%;filter:drop-shadow(0 4px 6px #0004)}
+.rgRib b{position:absolute;top:30%;font:clamp(18px,5vw,24px) "Black Han Sans";color:#fff;text-shadow:0 2px 0 #7a1020,0 0 6px #0006;letter-spacing:.04em}
+.rgRib.eq b,.rgRib.dn b{color:#5a3d0c;text-shadow:0 1px 0 #fff3c4}
+.rgRib.dn img{filter:grayscale(.65) brightness(.95) drop-shadow(0 4px 6px #0004)}
+.rgGrades{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0}
+.rgGrades .gbox{width:72px;padding:6px 0;border:3px solid #c8102e;border-radius:6px;background:#fff;display:grid;justify-items:center;box-shadow:0 3px 6px #0002}
+.rgGrades .gbox small{font:800 10px "Roboto Condensed",sans-serif;color:#222}
+.rgGrades .gbox b{font:800 30px/1 "Roboto Condensed",sans-serif;color:#111}
+.rgGrades .gbox:not(.new){opacity:.55;transform:scale(.88)}
+.rgGrades .gbox.new{animation:gPop .6s .25s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes gPop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+.rgGrades .arr{width:28px;height:18px;background:#9aa3c7;clip-path:polygon(0 30%,60% 30%,60% 0,100% 50%,60% 100%,60% 70%,0 70%)}
+.rgGrades .arr.up{background:#e0435c}.rgGrades .arr.dn{background:#2f7ee8}
+.rgName{text-align:center;font:800 14px "Gothic A1",sans-serif;color:#4a5170;margin:2px 0 6px}
 
 /* ===== 확률표 ===== */
 .pack .oddsB{display:inline-block;margin-top:4px;padding:2px 9px;border-radius:999px;border:1px solid #7c86c7;font-size:11px;font-weight:800;color:#3b4590;background:#ffffffb0}
