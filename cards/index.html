@@ -337,8 +337,8 @@ main{padding:0 16px 40px;max-width:1240px;margin:0 auto}
   <div id="result"></div>
 </div>
 
-<link rel="stylesheet" href="theme.css?v=20261219n">
-<script src="net.js?v=20261219n"></script>
+<link rel="stylesheet" href="theme.css?v=20261219p">
+<script src="net.js?v=20261219p"></script>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -558,6 +558,20 @@ async function detExtra(o){const box=$('#detMore');if(!box)return;box.innerHTML=
   <div class="hl">${hs.length?hs.slice(0,30).map(h=>`<div class="${NET.me&&h.uid===NET.me.uid?'me':''}"><b>${esc(h.n)}</b><span>${h.c}장 · 최고 ${h.g}등급</span></div>`).join(''):'<p class="dn2">아직 아무도 없어요</p>'}</div></div>`}
 
 /* 경매 올리기 */
+function editList(a){const o=a.o,c=byId[o.id];if(!c)return;const v=market(o.id,o.g);
+  sheet(`<div class="sh-h"><img src="ui/ic/gavel.webp" alt=""><b>경매 수정</b></div>
+  <div class="sh-card">${ci(o.id)}<div><b>${esc(c.n)}</b><small>${SYM[c.r]} ${RNAME[c.r]} · ${o.g}등급</small><small>도장 시세 ${v.toLocaleString()}G</small></div></div>
+  <label class="fl"><span>시작 가격</span><input id="eSt" type="number" inputmode="numeric" min="1" value="${a.st}"></label>
+  <label class="fl"><span>즉시 구매 가격 <small>0이면 없음</small></span><input id="eBn" type="number" inputmode="numeric" min="0" value="${a.bn||0}"></label>
+  <div class="fl"><span>남은 시간</span><div class="seg" id="eHr"><button data-h="0" class="on">그대로</button><button data-h="3">3시간</button><button data-h="24">하루</button><button data-h="72">3일</button></div></div>
+  <p class="err" id="eErr"></p>
+  <div class="act"><button class="cbtn" data-x>닫기</button><button class="bbtn" id="eGo">바꾸기</button></div>`,el=>{
+    el.querySelectorAll('#eHr button').forEach(b=>b.onclick=()=>{el.querySelectorAll('#eHr button').forEach(x=>x.classList.toggle('on',x===b))});
+    el.querySelector('#eGo').onclick=async()=>{const st=Math.max(1,+el.querySelector('#eSt').value|0),bn=Math.max(0,+el.querySelector('#eBn').value|0),h=+el.querySelector('#eHr .on').dataset.h,E=el.querySelector('#eErr');
+      if(bn&&bn<=st){E.textContent='즉시 구매 가격은 시작 가격보다 커야 해요';return}
+      let ok=false;try{ok=await NET.editAuction(a.id,st,bn,h)}catch(e){}
+      if(!ok){E.textContent='그 사이에 입찰이 들어왔거나 끝난 경매예요';renderAuction();return}
+      play('el_bpop1',.6);closeSheet();renderAuction()}})}
 function openList(o){const v=market(o.id,o.g);const c=byId[o.id];
   sheet(`<div class="sh-h"><img src="ui/ic/gavel.webp" alt=""><b>경매에 올리기</b></div>
   <div class="sh-card">${ci(o.id)}<div><b>${esc(c.n)}</b><small>${SYM[c.r]} ${RNAME[c.r]} · ${o.g}등급</small><small>도장 시세 ${v.toLocaleString()}G</small></div></div>
@@ -596,10 +610,11 @@ function drawAuction(){const L=$('#aucList');const now=Date.now();const meU=NET.
     <div class="ai"><b>${esc(c.n)}</b><small>${SYM[c.r]} ${RNAME[c.r]} · 올린 사람 ${esc(a.sn)}</small>
     <div class="ap"><span><small>${a.b?'지금 최고가':'시작 가격'}</small><b>${cur.toLocaleString()}G</b></span>${a.bn?`<span><small>즉시 구매</small><b>${a.bn.toLocaleString()}G</b></span>`:''}<span><small>남은 시간</small><b data-end="${a.end}">${left(a.end-now)}</b></span></div>
     <small class="aw">${a.b?`${top?'내가 1등이에요':esc(a.bun)+' 님이 1등'}`:'아직 입찰이 없어요'}</small></div>
-    <div class="ab">${mine?(a.b?'<span class="tag">입찰 중</span>':`<button class="cbtn" data-cancel="${esc(a.id)}">내리기</button>`):`<button class="bbtn" data-bid="${esc(a.id)}">입찰</button>${a.bn?`<button class="gbtn sm" data-buy="${esc(a.id)}">바로 사기</button>`:''}`}</div></div>`}).join(''):`<div class="empty"><img src="ui/ic/gavel.webp" alt=""><p>${aucView==='mine'?'내가 올리거나 입찰한 경매가 없어요':'지금 열린 경매가 없어요'}</p><small>도감에서 카드를 누르면 경매에 올릴 수 있어요</small></div>`;
+    <div class="ab">${mine?(a.b?'<span class="tag">입찰이 들어와서 바꿀 수 없어요</span>':`<button class="bbtn" data-edit="${esc(a.id)}">수정</button><button class="cbtn" data-cancel="${esc(a.id)}">등록 취소</button>`):`<button class="bbtn" data-bid="${esc(a.id)}">입찰</button>${a.bn?`<button class="gbtn sm" data-buy="${esc(a.id)}">바로 사기</button>`:''}`}</div></div>`}).join(''):`<div class="empty"><img src="ui/ic/gavel.webp" alt=""><p>${aucView==='mine'?'내가 올리거나 입찰한 경매가 없어요':'지금 열린 경매가 없어요'}</p><small>도감에서 카드를 누르면 경매에 올릴 수 있어요</small></div>`;
   paint(L);
   L.querySelectorAll('[data-bid]').forEach(b=>b.onclick=()=>bidSheet(AUC.find(a=>a.id===b.dataset.bid),false));
   L.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>bidSheet(AUC.find(a=>a.id===b.dataset.buy),true));
+  L.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{const a=AUC.find(x=>x.id===b.dataset.edit);if(a)editList(a)});
   L.querySelectorAll('[data-cancel]').forEach(b=>b.onclick=async()=>{const a=await NET.cancelAuction(b.dataset.cancel);if(a){S.own.push({...a.o,t:Date.now()});save();upd();play('el_card',.5)}renderAuction()});
   L.querySelectorAll('.acard').forEach(b=>b.onclick=()=>{const a=AUC.find(x=>x.id===b.dataset.v);if(a)peekCard(a.o)})}
 function peekCard(o){sheet(`<div class="case sm">${caseHTML(o)}</div><div id="detMore"></div><div class="act"><button class="cbtn" data-x>닫기</button></div>`);detExtra(o)}

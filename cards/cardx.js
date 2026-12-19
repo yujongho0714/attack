@@ -12,6 +12,7 @@ const DEF={word:100,poke:1000,knights:100},CAP=90;
 const enc=s=>String(s).replace(/[.#$\[\]\/]/g,'_');
 const today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
 const me=()=>{try{return JSON.parse(localStorage.getItem('jd_rip_me_v1')||'null')}catch(e){return null}};
+const linkQ=()=>{if(me())return '';let l=null;try{l=(A&&A.link&&A.link())||JSON.parse(localStorage.getItem('wg_att')||'null')}catch(e){}if(!l||!l.no||!l.tok)return '';return `?no=${encodeURIComponent(l.no)}&tk=${encodeURIComponent(l.tok)}&n=${encodeURIComponent(l.n||'')}`};
 const get=p=>fetch(`${RT}/${p}.json`).then(r=>r.json());
 async function tx(p,fn){for(let i=0;i<8;i++){const r=await fetch(`${RT}/${p}.json`,{headers:{'X-Firebase-ETag':'true'}});const tag=r.headers.get('ETag');const cur=await r.json();const nv=fn(cur);if(nv===undefined)return{ok:false,cur};
   const w=await fetch(`${RT}/${p}.json`,{method:'PUT',headers:{'if-match':tag},body:JSON.stringify(nv)});if(w.ok)return{ok:true,cur,nv};if(w.status!==412)throw new Error('tx')}throw new Error('busy')}
@@ -65,7 +66,7 @@ async function open(){const M=me();const o=document.createElement('div');o.class
     A.add(n*R);note(`${(n*R).toLocaleString()} ${A.name} 받았어요`);o.remove();open()}}
 /* 정도 카드 화면을 게임 안에서 그대로 (팩 뜯기 · 도감 · 경매 · 랭킹 · 보유자) */
 function cards(){if(document.querySelector('.jdcx-cv'))return;const c=document.createElement('div');c.className='jdcx-cv';
-  c.innerHTML=`<div class="jdcx-bar"><button data-ex>골드 바꾸기</button><button class="jdcx-x" data-cl>닫기</button></div><iframe src="${BASE}#game-${A?A.game:'word'}" title="정도 카드" allow="autoplay"></iframe>`;
+  c.innerHTML=`<div class="jdcx-bar"><button data-ex>골드 바꾸기</button><button class="jdcx-x" data-cl>닫기</button></div><iframe src="${BASE}${linkQ()}#game-${A?A.game:'word'}" title="정도 카드" allow="autoplay"></iframe>`;
   c.querySelector('[data-cl]').onclick=()=>{c.remove();pull()};c.querySelector('[data-ex]').onclick=()=>open();document.body.append(c)}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 window.JDCX={init(a){A=a;if(!document.getElementById('jdcx-css')){const s=document.createElement('style');s.id='jdcx-css';s.textContent=css;document.head.append(s)}

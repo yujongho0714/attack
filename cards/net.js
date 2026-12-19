@@ -108,6 +108,7 @@ async function bid(aid,amt){if(isOp())return {ok:false};let ok=false,prev=null,r
   if(ok&&prev&&prev.u!==me.uid)await DB.push('inbox/'+prev.u,{type:'gold',n:prev.b,why:'outbid',card:res.o.id});
   if(ok&&prev&&prev.u===me.uid)return{ok,res,refund:prev.b};
   return{ok,res,refund:0}}
+async function editAuction(aid,st,bn,hours){let ok=false;await DB.tx('auc/'+aid,a=>{if(!a||a.done||a.s!==me.uid||a.b||Date.now()>a.end)return undefined;a.st=st;a.bn=bn||0;if(hours)a.end=Date.now()+hours*3600e3;ok=true;return a});return ok}
 async function cancelAuction(aid){let ok=false,a0=null;await DB.tx('auc/'+aid,a=>{if(!a||a.done||a.s!==me.uid||a.b)return undefined;a.done=1;a.cancel=1;ok=true;a0=a;return a});return ok?a0:null}
 /* 끝난 경매 정리: 아무나 열어 보면 처리 (한 번만) */
 async function settle(list){const now=Date.now();for(const a of list){if(a.done||now<a.end)continue;let won=null;
@@ -132,5 +133,5 @@ async function toGame(game,cardGold){if(!me)return 0;let R={word:100,poke:1000}[
   const v=Math.round(cardGold*R);await DB.tx(`gm/${me.uid}/${game}`,c=>(c||0)+v);return v}
 async function opClean(S){if(!isOp())return;try{const u=await DB.get('u/'+me.uid)||{};if(u.opFix||S.opFix){S.opFix=1;return}S.opFix=1;const cnt={};(S.own||[]).forEach(o=>cnt[o.id]=(cnt[o.id]||0)+1);
   for(const id in cnt)await DB.tx('iss/'+enc(id),c=>Math.max(0,(c||0)-cnt[id]));await DB.put('u/'+me.uid+'/opFix',1)}catch(e){console.log('opClean',e)}}
-window.NET={setName,block,get blocked(){return blocked},get op(){return isOp()},opClean,toGame,probe,get online(){return online},get me(){return me},findNo,setMe,logout,loadState,saveState,primeHold,takeInbox,issue,issuedMap,holders,trades,recordTrade,rank,auctions,listAuction,bid,cancelAuction,settle,grantPokemon,attendanceGold,today};
+window.NET={editAuction,setName,block,get blocked(){return blocked},get op(){return isOp()},opClean,toGame,probe,get online(){return online},get me(){return me},findNo,setMe,logout,loadState,saveState,primeHold,takeInbox,issue,issuedMap,holders,trades,recordTrade,rank,auctions,listAuction,bid,cancelAuction,settle,grantPokemon,attendanceGold,today};
 })();

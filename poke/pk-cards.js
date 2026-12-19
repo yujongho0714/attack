@@ -30,7 +30,7 @@ if(typeof giftLabel==='function'){const g0=giftLabel;window.giftLabel=giftLabel=
 setTimeout(pull,2500);setInterval(pull,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
 window.JDCARDS={pull};
 /* 정도 카드 골드 ↔ 게임 돈 (메뉴 → 선물 아래에 단추) */
-(function(){const sc=document.createElement('script');sc.src='../cards/cardx.js?v=20261219d';sc.onload=()=>{try{
+(function(){const sc=document.createElement('script');sc.src='../cards/cardx.js?v=20261219p';sc.onload=()=>{try{
   JDCX.init({game:'poke',name:'포켓몬 게임 돈',button:false,
     get:()=>(typeof G!=='undefined'&&G)?(G.money||0):0,
     add:n=>{if(typeof G==='undefined'||!G)return;G.money=(G.money||0)+n;try{save()}catch(e){}},
