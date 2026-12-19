@@ -160,11 +160,6 @@ html .cert .dload{color:#8a7650}
 .certX::before,.certX::after{content:"";position:absolute;left:50%;top:50%;width:16px;height:3px;background:#b8102e;border-radius:2px;transform:translate(-50%,-50%) rotate(45deg)}
 .certX::after{transform:translate(-50%,-50%) rotate(-45deg)}
 html .cert #dClose{display:none}
-html .cert .case .lab{font-size:clamp(5px,1.45vw,7.5px)!important;padding:1.6% 3%!important}
-html .cert .case .lab .nm{font-size:clamp(6px,1.75vw,9px)!important}
-html .cert .case .lab .gd small,html .cert .case .lab .gd i,html .cert .case .lab .logo{font-size:clamp(5px,1.4vw,7.5px)!important}
-html .cert .case .lab .gd b{font-size:clamp(13px,4vw,21px)!important}
-html .cert .case .lab .bar{height:clamp(3px,1vw,6px)!important}
 html .seg{background:#0b0f24!important;border:2px solid var(--nv3)!important}
 /* === 제미나이 그림 틀 (9-slice) === */
 html .bbtn,html .gbtn,html .cbtn,html nav#tabs button{border-style:solid!important;border-width:11px 13px 15px!important;border-radius:0!important;box-shadow:none!important;background:none!important;background-clip:padding-box!important;padding:2px 4px!important}
@@ -188,3 +183,17 @@ html .cert .detInfo .act button{border-width:11px 13px 15px!important;border-sty
 html .cert .detInfo .act button{padding:6px 4px!important;min-height:52px}
 .cert::before{display:none!important}
 .cert{padding:8px 8px 6px!important}
+/* 슬랩 라벨: 고정 크기로 짜고 통째로 축소 (작은 화면·최소 글씨 설정에서도 안 겹치게) */
+html body .case .lab{width:220px!important;height:55px!important;padding:4px 7px 3px!important;gap:0 6px!important;font:700 8.5px/1.1 "Roboto Condensed","Gothic A1",sans-serif!important;letter-spacing:.02em!important;transform:scale(var(--ls,1));transform-origin:0 0;-webkit-text-size-adjust:none;text-size-adjust:none}
+html body .case .lab *{-webkit-text-size-adjust:none}
+html body .case .lab .l1,html body .case .lab .l3{font-size:8px!important;line-height:1.2!important}
+html body .case .lab .nm{font:800 13px/1.1 "Gothic A1",sans-serif!important}
+html body .case .lab .gd small{font:800 8px/1 "Roboto Condensed",sans-serif!important;letter-spacing:.04em}
+html body .case .lab .gd b{font:800 30px/.88 "Roboto Condensed",sans-serif!important}
+html body .case .lab .gd i{font:700 7.5px/1 "Roboto Condensed",sans-serif!important}
+html body .case .lab .logo{font:800 7.5px/1.35 "Roboto Condensed",sans-serif!important;padding:0 4px!important}
+html body .case .lab .bar{height:5px!important}
+
+html body .case .lab .l1{font-size:7.5px!important}
+html body .case .lab .gd{gap:0!important}
+html body .case .lab{text-align:left!important;justify-items:stretch!important}html body .case .lab .gd{text-align:right!important;justify-items:end!important}
