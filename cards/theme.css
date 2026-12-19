@@ -184,3 +184,22 @@ nav button[aria-selected=true] img{transform:scale(1.12) rotate(-4deg)}
 
 .detInfo .act button{font-size:16px;padding:12px 8px;white-space:nowrap}
 #top .tools{order:0;margin-left:auto}
+
+.pack.rnd .art{position:relative;display:grid;place-items:center}
+.pack.rnd .art img{width:88%;animation:rndF 2.4s ease-in-out infinite}
+.pack.rnd .q{position:absolute;inset:0;display:grid;place-items:center;font:64px "Black Han Sans";color:#fff;text-shadow:0 0 18px #b08cff,0 3px 0 #7a5cd6}
+.pack.rnd .rs{display:block;color:var(--dim);font-weight:800;font-size:12px}
+@keyframes rndF{50%{transform:translateY(-6px) rotate(3deg)}}
+#who b,#who small,#who .sw,.stat span,.stat small{white-space:nowrap}
+#who{min-width:0;flex:0 1 auto}
+@media(max-width:600px){
+  #top{gap:6px;padding:8px 10px}
+  #who .sw{padding:3px 8px;font-size:11px}
+  .stat{padding:4px 8px;gap:6px}
+  .stat small{display:none}
+  .stat .si{width:24px;height:24px}
+  .stat span{font-size:17px}
+}
+@media(max-width:600px){#who br{display:none}#who{gap:6px;flex-wrap:nowrap}}
+html.kiosk #meSw{display:none}
+#who>div,#who b{flex:none;overflow:visible}
