@@ -339,7 +339,7 @@ main{padding:0 16px 40px;max-width:1240px;margin:0 auto}
 </div>
 
 <link rel="stylesheet" href="theme.css?v=20261219s">
-<script src="net.js?v=20261219s"></script>
+<script src="net.js?v=20261219t"></script>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -799,7 +799,10 @@ function result(){const R=$('#result');$('#hudT').textContent='';$('#hudS').text
   sum()}
 }
 </script>
-<script>(function(){if(!window.JD_SIM)return;const b=document.getElementById('simBar');b.hidden=false;document.documentElement.classList.add('sim');
+<script>(async function(){if(!window.JD_SIM)return;
+if(/(^|\.)github\.io$/.test(location.hostname)){const k=(new URLSearchParams(location.search).get('sim')||'');let h='';try{const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(k));h=[...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){}
+  if(h!=='cedf841d2698ec0d3be1922f78bd4f2ab98a241ef936ff0c4dbd5a067f2f60bf'){document.body.innerHTML='<div style="min-height:100vh;display:grid;place-items:center;background:#11142b;color:#e9e6ff;font:16px/1.6 Gothic A1,sans-serif;text-align:center;padding:24px"><div><b style="font-size:22px">정도 카드 체험판</b><p>받은 링크로 들어와 주세요.</p></div></div>';return}}
+const b=document.getElementById('simBar');b.hidden=false;document.documentElement.classList.add('sim');
 document.getElementById('simReset').onclick=()=>{if(!confirm('모은 카드를 다 지우고 처음부터 할까요?'))return;['jd_sim_v1','jd_sim_net_v1','jd_sim_me_v1'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});location.reload()}})()</script>
 </body>
 </html>

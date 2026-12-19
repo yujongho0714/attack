@@ -4,7 +4,7 @@
 (function(){
 const RTDB='https://taekwondo-wordgame-default-rtdb.asia-southeast1.firebasedatabase.app/cardz';
 const FS=no=>`https://firestore.googleapis.com/v1/projects/jungdo-attend-c2f06/databases/(default)/documents/pokeRank/arc-${no}`;
-const SIM=window.JD_SIM=/[?&]sim=1/.test(location.search)||!/(^|\.)yujongho0714\.github\.io$/.test(location.hostname)&&!/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const SIM=window.JD_SIM=/[?&]sim=/.test(location.search)||!/(^|\.)yujongho0714\.github\.io$/.test(location.hostname)&&!/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const LKEY=SIM?'jd_sim_net_v1':'jd_rip_net_v1',UKEY=SIM?'jd_sim_me_v1':'jd_rip_me_v1';
 const today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
 const enc=s=>String(s).replace(/[.#$\[\]\/]/g,'_');
