@@ -203,3 +203,5 @@ nav button[aria-selected=true] img{transform:scale(1.12) rotate(-4deg)}
 @media(max-width:600px){#who br{display:none}#who{gap:6px;flex-wrap:nowrap}}
 html.kiosk #meSw{display:none}
 #who>div,#who b{flex:none;overflow:visible}
+.stat{flex:none}
+@media(max-width:520px){#top .tools{display:none}#who .sw{display:none}}

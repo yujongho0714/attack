@@ -651,7 +651,7 @@ $('#buyBtn').onclick=()=>{if(S.gold<PRICE*qty)return;S.gold-=PRICE*qty;save();up
 fetch('data.json').then(r=>r.json()).then(d=>{D=d;cards=d.cards.map((c,i)=>({id:c[0],r:c[1],n:c[2],d:c[3],k:c[4],p:c[5],i}));cards.forEach(c=>byId[c.id]=c);
   const feat={Charizard:'리자몽',Mewtwo:'뮤츠',Pikachu:'피카츄',Dialga:'디아루가',Palkia:'펄기아',Lunala:'루나아라',Solgaleo:'솔가레오','Ho-Oh':'칠색조',Lugia:'루기아','Mega Altaria':'메가파비코리','Mega Blaziken':'메가번치코','Mega Gyarados':'메가갸라도스','Dual Fusion Mega Mewtwo X':'메가뮤츠X','Dual Fusion Pikachu':'피카츄'};
   packs=d.packs.filter(p=>!p.promo&&p.set!=='sp1').map(p=>({...p,label:feat[p.pack]?`${p.setKo} · ${feat[p.pack]}`:p.setKo}));
-  renderShelf();boot();if(GAME){$('#tabs button[data-v="shop"]').remove();$('#tabs button[data-v="binder"]').click()}}).catch(()=>{$('#shopnote').textContent='카드 정보를 불러오지 못했어요'});
+  renderShelf();boot();}).catch(()=>{$('#shopnote').textContent='카드 정보를 불러오지 못했어요'});
 }
 </script>
 <script>

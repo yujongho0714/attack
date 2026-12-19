@@ -30,12 +30,12 @@ if(typeof giftLabel==='function'){const g0=giftLabel;window.giftLabel=giftLabel=
 setTimeout(pull,2500);setInterval(pull,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
 window.JDCARDS={pull};
 /* 정도 카드 골드 ↔ 게임 돈 (메뉴 → 선물 아래에 단추) */
-(function(){const sc=document.createElement('script');sc.src='../cards/cardx.js?v=20261219b';sc.onload=()=>{try{
+(function(){const sc=document.createElement('script');sc.src='../cards/cardx.js?v=20261219c';sc.onload=()=>{try{
   JDCX.init({game:'poke',name:'포켓몬 게임 돈',button:false,
     get:()=>(typeof G!=='undefined'&&G)?(G.money||0):0,
     add:n=>{if(typeof G==='undefined'||!G)return;G.money=(G.money||0)+n;try{save()}catch(e){}},
     spend:n=>{if(typeof G==='undefined'||!G||(G.money||0)<n)return false;G.money-=n;try{save()}catch(e){}return true}});
-  setInterval(()=>{const g=document.getElementById('oGift');if(g&&!document.getElementById('oCardx')){const b=document.createElement('button');b.className='it';b.id='oCardx';b.style.cssText='width:100%;background:linear-gradient(110deg,#ffd6f2,#d8e6ff,#c9fff1,#fff3c4);margin-top:6px';b.textContent='정도 카드 · 골드 바꾸기';b.onclick=()=>{try{closePanel(1)}catch(e){}JDCX.open()};g.after(b)}},700);
+  setInterval(()=>{const g=document.getElementById('oGift');if(g&&!document.getElementById('oCardx')){const b=document.createElement('button');b.className='it';b.id='oCardx';b.style.cssText='width:100%;background:linear-gradient(110deg,#ffd6f2,#d8e6ff,#c9fff1,#fff3c4);margin-top:6px';b.textContent='정도 카드 (팩 · 도감 · 경매 · 랭킹)';b.onclick=()=>{try{closePanel(1)}catch(e){}JDCX.cards()};g.after(b)}},700);
 }catch(e){}};document.head.append(sc)})();
 
 })();
