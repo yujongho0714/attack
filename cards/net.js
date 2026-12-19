@@ -52,7 +52,7 @@ async function probe(){try{const c=new AbortController();const t=setTimeout(()=>
 let me=null;try{me=JSON.parse(localStorage.getItem(UKEY)||'null')}catch(e){}
 async function findNo(no){/* 출결 키오스크 기록에서 이름 찾기 (끝말 오락실과 같은 방식) */
   if(!online)return[{tok:'demo',n:'김도윤',lv:7}];
-  const r=await fetch(FS(no));if(r.status===404)return[];if(!r.ok)throw new Error('net');
+  const r=await fetch(FS(no));if(r.status===404||r.status===403)return[];if(!r.ok)throw new Error('net');
   const j=await r.json(),m=((((j.fields||{}).s||{}).mapValue||{}).fields)||{};
   return Object.entries(m).map(([tok,v])=>{const f=(v.mapValue||{}).fields||{};const num=k=>+(((f[k]||{}).integerValue)||((f[k]||{}).doubleValue)||0);return{tok,n:(f.n||{}).stringValue||'',lv:num('lv'),t:num('t')}})}
 function setMe(no,x){me={uid:enc(no+'-'+x.tok),no,n:x.n,tok:x.tok};try{localStorage.setItem(UKEY,JSON.stringify(me))}catch(e){}return me}
