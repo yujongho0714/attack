@@ -35,7 +35,7 @@ window.JDCARDS={pull};
     get:()=>(typeof G!=='undefined'&&G)?(G.money||0):0,
     add:n=>{if(typeof G==='undefined'||!G)return;G.money=(G.money||0)+n;try{save()}catch(e){}},
     spend:n=>{if(typeof G==='undefined'||!G||(G.money||0)<n)return false;G.money-=n;try{save()}catch(e){}return true}});
-  new MutationObserver(()=>{const g=document.getElementById('oGift');if(g&&!document.getElementById('oCardx')){const b=document.createElement('button');b.className='it';b.id='oCardx';b.style.cssText='width:100%;background:linear-gradient(110deg,#ffd6f2,#d8e6ff,#c9fff1,#fff3c4);margin-top:6px';b.textContent='정도 카드 · 골드 바꾸기';b.onclick=()=>{try{closePanel(1)}catch(e){}JDCX.open()};g.after(b)}}).observe(document.body,{childList:true,subtree:true});
+  setInterval(()=>{const g=document.getElementById('oGift');if(g&&!document.getElementById('oCardx')){const b=document.createElement('button');b.className='it';b.id='oCardx';b.style.cssText='width:100%;background:linear-gradient(110deg,#ffd6f2,#d8e6ff,#c9fff1,#fff3c4);margin-top:6px';b.textContent='정도 카드 · 골드 바꾸기';b.onclick=()=>{try{closePanel(1)}catch(e){}JDCX.open()};g.after(b)}},700);
 }catch(e){}};document.head.append(sc)})();
 
 })();
