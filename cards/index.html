@@ -6,7 +6,7 @@
 <title>정도 카드</title>
 <meta name="claude:search" content="태권도장 출석 키오스크에서 포켓몬 카드팩을 손가락으로 뜯어 카드를 모으는 게임 시안. 팩을 사서 점선을 따라 찢고, 카드를 손으로 잡아 넘기고, 희귀 카드는 뒷면을 문질러 연다. 감정 등급과 도장 시세가 붙은 카드를 바인더에 모으고 팩별 도감을 채우면 보상을 받는다. 팩 오프닝, 카드 수집, 바인더, 자산 랭킹.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Roboto+Condensed:wght@700;800&family=Gothic+A1:wght@400;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Batang:wght@700&family=Roboto+Condensed:wght@700;800&family=Gothic+A1:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0b0f1e;--ink:#eef1ff;--dim:#9aa3c7;--gold:#ffc83d;--red:#ff4d5e;--line:#2a3360}
 *{box-sizing:border-box;min-width:0}
@@ -319,7 +319,7 @@ main{padding:0 16px 40px;max-width:1240px;margin:0 auto}
 .detInfo .act button{flex:1}
 .cbtn{border:2px solid var(--line);background:#121833;border-radius:12px;padding:12px;font:18px "Black Han Sans"}
 </style>
-<div id="det"><div style="display:grid;justify-items:center"><div class="case" id="detCase"></div><div class="detInfo" id="detInfo"></div></div></div>
+<div id="det"><div class="cert"><div class="certHd"><div><small>JUNGDO GRADING CERTIFICATE</small><b>정도 카드 감정서</b></div><i id="certNo"></i><button class="certX" id="certX" aria-label="닫기"></button></div><div class="certTop"><div class="case" id="detCase"></div><div class="certF" id="certF"></div></div><div class="detInfo" id="detInfo"></div></div></div>
 <div id="stage" aria-live="polite">
   <div class="rays"></div>
   <div id="hud"><div class="t" id="hudT"></div><div class="s" id="hudS"></div></div>
@@ -460,12 +460,16 @@ function claimMiles(p){const g=prog(p),got=S.ms[p.pack]=S.ms[p.pack]||[];const o
 /* detail: graded case */
 function openDetail(id){const copies=S.own.map((o,i)=>({...o,i})).filter(o=>o.id===id).sort((a,b)=>b.g-a.g||market(b.id,b.g)-market(a.id,a.g));
   const show=k=>{const o=copies[k];$('#detCase').innerHTML=caseHTML(o);paint($('#detCase'));const v=market(o.id,o.g),sp=sellPrice(o);
-    $('#detInfo').innerHTML=`<div class="row"><span>도장 시세</span><b>${v.toLocaleString()}G</b></div><div class="row"><span>도장에 있는 수</span><span>${issued(o.id)}장${copies.length>1?` · 내 것 ${copies.length}장 (${k+1}/${copies.length})`:''}</span></div>
-    <div class="act">${copies.length>1?'<button class="cbtn" id="dNext">다른 한 장</button>':''}<button class="bbtn" id="dSell">${GAME?'팔아서 게임머니':'도장에 팔기'} +${sp}</button><button class="gbtn sm" id="dAuc">경매에 올리기</button><button class="cbtn" id="dClose">닫기</button></div>
+    {const c=byId[o.id],t=trend(o.id);$('#certNo').innerHTML=`CERT No.<br>${cert(o)}`;
+     $('#certF').innerHTML=`<div class="f"><span>카드</span><b>${esc(c.n)}</b></div><div class="f"><span>희귀도</span><b>${SYM[c.r]} ${RNAME[c.r]}</b></div><div class="f"><span>감정 등급</span><b>${GNAME[o.g]} ${o.g}</b></div>
+     <div class="f"><span>도장 시세</span><b class="pr">${v.toLocaleString()}G</b><em class="${t>0?'up':t<0?'dn':''}">${t?`${t>0?'▲':'▼'} ${Math.abs(t)}%`:'거래 없음'}</em></div>
+     <div class="f"><span>도장에 있는 수</span><b>${issued(o.id)}장</b>${copies.length>1?`<em>내 것 ${copies.length}장 중 ${k+1}번째</em>`:''}</div>
+     <div class="certSeal"><img src="ui/seal.webp" alt=""><b>도장<br>공인</b></div>`}
+    $('#detInfo').innerHTML=`<div class="act">${copies.length>1?'<button class="cbtn" id="dNext">다른 한 장</button>':''}<button class="bbtn" id="dSell">${GAME?'팔아서 게임머니':'도장에 팔기'} +${sp}</button><button class="gbtn sm" id="dAuc">경매에 올리기</button><button class="cbtn" id="dClose">닫기</button></div>
     <div class="act act2">${locked(o)?`<button class="cbtn" disabled>재감정 중 · ${Math.max(1,Math.ceil((o.lock-Date.now())/60e3))}분 뒤 도착</button>`:`<button class="cbtn" id="dRe">재감정 맡기기 <small>${regradeCost(o)}G</small></button>`}</div><div id="detMore"></div>`;
     $('#dAuc').onclick=()=>{if(locked(o)||inVault(o)){$('#dAuc').textContent=locked(o)?'감정 중이에요':'진열장에서 빼야 해요';return}openList(o)};detExtra(o);
     if($('#dRe'))$('#dRe').onclick=()=>regradeSheet(o);
-    $('#dClose').onclick=()=>{$('#det').classList.remove('on')};if($('#dNext'))$('#dNext').onclick=()=>{play('el_card',.5);show((k+1)%copies.length)};
+    $('#dClose').onclick=$('#certX').onclick=()=>{$('#det').classList.remove('on')};if($('#dNext'))$('#dNext').onclick=()=>{play('el_card',.5);show((k+1)%copies.length)};
     $('#dSell').onclick=e=>{const b=e.currentTarget;if(locked(o)){b.textContent='감정 중이라 못 팔아요';return}if(inVault(o)){b.textContent='진열장에서 빼야 팔 수 있어요';return}if(!b.dataset.ok){b.dataset.ok=1;b.textContent='한 번 더 누르면 팔려요';return}
       const idx=S.own.findIndex(x=>o.k?x.k===o.k:(x.t===o.t&&x.id===o.id&&x.g===o.g));if(idx<0)return;S.own.splice(idx,1);S.issued[o.id]=Math.max(0,(S.issued[o.id]||0)-1);
       if(GAME){try{parent.postMessage({type:'jd-card-sold',id:o.id,gold:sp},'*')}catch(err){}NET.toGame(GKEY,sp).then(v=>{if(v)sheet(`<div class="sh-h"><img src="ui/ic/coin.webp" alt=""><b>팔았어요</b></div><p class="big">+${v.toLocaleString()}</p><p class="dn2" style="text-align:center">${GNAME2[GKEY]||'게임머니'}로 들어가요. 게임으로 돌아가면 바로 받아요</p><div class="act"><button class="bbtn" data-x>확인</button></div>`)})}else S.gold+=sp;
@@ -613,7 +617,7 @@ function regradeSheet(o){const c=byId[o.id],cost=regradeCost(o);
   <p class="dn2">감정 회사에 다시 보내요. 결과는 오를 수도, 그대로일 수도, 내려갈 수도 있어요 (한 칸까지). 감정 중에는 팔거나 경매에 올릴 수 없어요.</p>
   <div class="rgOdds">${o.g>=10?'<span>그대로 75%</span><span class="dn">9등급 25%</span>':o.g<=7?'<span class="up">8등급 30%</span><span>그대로 70%</span>':`<span class="up">${o.g+1}등급 30%</span><span>그대로 45%</span><span class="dn">${o.g-1}등급 25%</span>`}</div>
   <p class="err" id="rgErr"></p>
-  <div class="act"><button class="cbtn" data-x>닫기</button><button class="bbtn" id="rgGo">${cost}G 내고 보내기</button></div>`,el=>{
+  <div class="act"><button class="cbtn" data-x>닫기</button><button class="bbtn" id="rgGo">보내기 ${cost}G</button></div>`,el=>{
     el.querySelector('#rgGo').onclick=async()=>{const E=el.querySelector('#rgErr');if(totalGold()<cost){E.textContent='골드가 모자라요';return}
       if(cost>S.gold&&!(await topUp(cost))){E.textContent='골드가 모자라요';return}
       const x=S.own.find(y=>y.k===o.k);if(!x||x.lock){closeSheet();return}
@@ -889,5 +893,6 @@ if(/(^|\.)github\.io$/.test(location.hostname)){
   try{localStorage.setItem('jd_sim_ok',H)}catch(e){}}
 const b=document.getElementById('simBar');b.hidden=false;document.documentElement.classList.add('sim');
 document.getElementById('simReset').onclick=()=>{if(!confirm('모은 카드를 다 지우고 처음부터 할까요?'))return;['jd_sim_v1','jd_sim_net_v1','jd_sim_me_v1'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});location.reload()}})()</script>
+<link rel="stylesheet" href="v3.css?v=2">
 </body>
 </html>

@@ -1,0 +1,168 @@
+/* ===== v3: 시안 A(감정서)·B(게임 아이템창)·C(책상) 섞은 전체 꾸밈 ===== */
+:root{--nv:#0e1433;--nv2:#1a2152;--nv3:#26306b;--gd:#e8c062;--gd2:#b8891c;--gdl:#fff1c2;--ink:#e8ecff;--dim2:#aab3e0}
+
+/* ---------- 공통 배경 (B) ---------- */
+html body{background:#0b0f24;color:var(--ink)}
+html body::before{background:radial-gradient(70% 40% at 50% 0%,#2c3a86 0%,transparent 70%),radial-gradient(60% 40% at 100% 100%,#3a1f5e66,transparent 70%),#0b0f24!important;opacity:1!important}
+main .note,main .dn2{color:var(--dim2)}
+
+/* 큰 제목: 금빛 글씨 */
+main h1.h,#shop h1,.sech h1{font-family:"Black Han Sans",sans-serif;font-weight:400;background:linear-gradient(180deg,#fff6cf 10%,#ffcc4a 60%,#d4941c);-webkit-background-clip:text;background-clip:text;color:transparent!important;filter:drop-shadow(0 2px 0 #3a2400) drop-shadow(0 0 10px #ffcc4a44);letter-spacing:.01em}
+
+/* ---------- 위쪽 머리 (B) ---------- */
+html #top{background:linear-gradient(180deg,#1d2560,#111842)!important;border-bottom:2px solid var(--gd)!important;box-shadow:0 2px 0 #0b0f24,0 8px 20px #0008!important;backdrop-filter:none!important}
+html #who b{font-family:"Black Han Sans",sans-serif;font-weight:400;background:linear-gradient(#fff6cf,#ffcc4a);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+html #who small{color:var(--dim2)!important}
+html #who .sw{background:var(--nv3)!important;border:1px solid var(--gd2)!important;color:var(--gdl)!important}
+html .stat{background:linear-gradient(180deg,#0b0f24,#141b45)!important;border:2px solid var(--gd2)!important;box-shadow:inset 0 2px 6px #000a,0 0 0 1px #0b0f24!important;color:var(--ink)!important}
+html .stat span{font-family:"Black Han Sans",sans-serif!important;font-weight:400;color:#ffd54a!important;text-shadow:0 1px 0 #3a2400}
+html .stat small{color:var(--dim2)!important}
+html .tools a,html #snd{background:var(--nv3)!important;border:1px solid var(--gd2)!important;color:var(--gdl)!important}
+
+/* ---------- 아래 탭 (B) ---------- */
+html nav#tabs{background:linear-gradient(180deg,#161d4d,#0b0f24)!important;border-top:2px solid var(--gd)!important;box-shadow:0 -8px 20px #0009!important;backdrop-filter:none!important}
+html nav#tabs button{background:linear-gradient(180deg,#232b66,#151b45)!important;border:2px solid #0b0f24!important;box-shadow:inset 0 1px 0 #ffffff22,0 3px 0 #05081a!important;color:var(--dim2)!important;font-family:"Black Han Sans",sans-serif!important;font-weight:400}
+html nav#tabs button[aria-selected=true]{background:linear-gradient(180deg,#ffe07a,#c9901c)!important;color:#3a2400!important;box-shadow:0 0 0 2px #fff1c2,0 0 18px #ffcc4a88,0 3px 0 #7a5410!important}
+html nav#tabs button[aria-selected=true] img{filter:drop-shadow(0 2px 2px #7a541088)}
+
+/* ---------- 게임 버튼 (B) ---------- */
+html .bbtn,html .gbtn,html .cbtn{font-family:"Black Han Sans",sans-serif!important;font-weight:400;border:2px solid #0b0f24!important;border-radius:12px!important;box-shadow:0 4px 0 #0b0f24,inset 0 2px 0 #ffffff55!important;text-shadow:0 1px 0 #0004;transition:transform .08s}
+html .bbtn:active,html .gbtn:active,html .cbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #0b0f24,inset 0 2px 0 #ffffff55!important}
+html .bbtn{background:linear-gradient(180deg,#ff6b7f,#c41e3a)!important;color:#fff!important}
+html .gbtn{background:linear-gradient(180deg,#ffe07a,#d49a1c)!important;color:#3a2400!important;text-shadow:0 1px 0 #fff4}
+html .cbtn{background:linear-gradient(180deg,#3a4380,#232a5c)!important;color:#e8ecff!important}
+html .cbtn[disabled]{opacity:.6}
+
+/* ---------- 게임 창 (B) : 아래에서 올라오는 창 ---------- */
+html .sh{background:linear-gradient(180deg,#1a2152,#0f1433)!important;border:2px solid var(--gd)!important;box-shadow:0 0 0 2px #0b0f24,0 0 30px #c9a24a44,0 20px 50px #000c!important;color:var(--ink)!important}
+html .sh-h b{font-family:"Black Han Sans",sans-serif;font-weight:400;background:linear-gradient(#fff6cf,#ffcc4a);-webkit-background-clip:text;background-clip:text;color:transparent}
+html .sh-card{background:#0b0f24!important;border:1px solid var(--nv3)!important}
+html .sh-card b{color:#fff}html .sh-card small{color:var(--dim2)!important}
+html .sh .dn2,html .sh p{color:var(--dim2)}
+html .sh .big{color:#ffd54a}
+html .fl input{background:#0b0f24!important;border:2px solid var(--nv3)!important;color:#fff!important}
+html .fl input:focus{border-color:var(--gd)!important}
+html .seg button{background:var(--nv3)!important;color:var(--dim2)!important;border-color:#0b0f24!important}
+html .seg button.on{background:linear-gradient(#ffe07a,#c9901c)!important;color:#3a2400!important}
+html .oddsT th,html .oddsT td{border-color:#2a3370!important;color:var(--ink)}
+html .oddsT thead th{color:var(--gd)!important}
+html .rgOdds span{background:var(--nv3)!important;color:var(--ink)}
+html .rgOdds .up{background:#5a1a2a!important;color:#ff9fae!important}html .rgOdds .dn{background:#1a2f5a!important;color:#9fc4ff!important}
+html .vinfo>div{background:#0b0f24!important;border:1px solid var(--nv3)}html .vinfo b{color:#ffd54a}html .vinfo span{color:var(--dim2)!important}
+html .rgName{color:var(--dim2)!important}
+html .rgGrades .gbox{background:#fff}
+
+/* 공통 패널: 남색 + 금테 + 모서리 장식 */
+.gp,html #binder .sum>div,html .ac,html .rr,html .mtoast{position:relative;background:linear-gradient(180deg,#1a2152f2,#0f1433f2)!important;border:2px solid var(--gd2)!important;border-radius:12px!important;box-shadow:0 0 0 2px #0b0f24,inset 0 1px 0 #ffffff1f,0 8px 18px #0007!important;color:var(--ink)!important}
+html #binder .sum>div::before,html .ac::before,html .rr::before{content:"";position:absolute;left:-2px;top:-2px;width:14px;height:14px;border:3px solid #ffd76a;border-right:0;border-bottom:0;border-radius:10px 0 0 0;pointer-events:none}
+html #binder .sum>div::after,html .ac::after,html .rr::after{content:"";position:absolute;right:-2px;top:-2px;width:14px;height:14px;border:3px solid #ffd76a;border-left:0;border-bottom:0;border-radius:0 10px 0 0;pointer-events:none}
+
+/* ---------- 도감 (B) ---------- */
+html #binder .sum small{color:var(--dim2)!important}
+html #binder .sum b{font-family:"Black Han Sans",sans-serif!important;font-weight:400;color:#ffd54a!important;text-shadow:0 2px 0 #3a2400}
+html .cover small{color:var(--dim2)!important}html .cover.on small{color:#ffd54a!important}
+html .dexbar span{color:var(--ink)!important}html .dexbar span b{color:#ffd54a!important}
+html .dexbar i{background:#0b0f24!important;border:1px solid var(--nv3);box-shadow:inset 0 2px 4px #000a}
+html .dexbar i b{background:linear-gradient(90deg,#4ad0ff,#ffd54a)!important}
+html .sorts button,html .nav2 button{background:linear-gradient(180deg,#3a4380,#232a5c)!important;border:2px solid #0b0f24!important;color:var(--ink)!important;font-family:"Black Han Sans",sans-serif;font-weight:400;box-shadow:0 3px 0 #0b0f24!important}
+html .sorts button.on{background:linear-gradient(#ffe07a,#c9901c)!important;color:#3a2400!important}
+html .nav2 span{color:var(--ink)!important}
+
+/* ---------- 경매장 (B) ---------- */
+html .ac.mine{border-color:#4ad0ff!important}
+html .ac.top{border-color:#ffd76a!important;box-shadow:0 0 0 2px #0b0f24,0 0 22px #ffcc4a55!important}
+html .ai b{color:#fff!important;font-family:"Black Han Sans",sans-serif;font-weight:400}
+html .ai>small{color:var(--dim2)!important}
+html .ap span{background:#0b0f24!important;border:1px solid var(--nv3)!important;color:var(--ink)!important}
+html .ap small{color:var(--dim2)!important}html .ap b{color:#ffd54a!important}
+html .aw{color:var(--dim2)!important}
+html .tag{background:var(--nv3)!important;color:var(--gdl)!important}
+html .empty p{color:var(--dim2)!important}
+
+/* ---------- 랭킹 (B) ---------- */
+html .rkme{color:var(--dim2)!important}html .rkme b{color:#ffd54a!important}
+html .rr.me{border-color:#4ad0ff!important;box-shadow:0 0 0 2px #0b0f24,0 0 18px #4ad0ff55!important}
+html .rn{font-family:"Black Han Sans",sans-serif!important;color:#ffd54a!important;text-shadow:0 2px 0 #3a2400}
+html .rt b{color:#fff!important;font-family:"Black Han Sans",sans-serif;font-weight:400}
+html .rt small,html .rr small{color:var(--dim2)!important}
+html .rv{color:#ffd54a!important;font-family:"Black Han Sans",sans-serif!important;font-weight:400}
+html .pn b{color:#fff!important}html .pn small{color:#ffd54a!important}
+html .pn{background:linear-gradient(180deg,#1a2152f2,#0f1433f2)!important;border:2px solid var(--gd2)!important}
+
+/* ---------- 팩 상점 (C 책상) ---------- */
+html #shop{position:relative;margin:12px -16px 0;padding:14px 16px 22px;background:#2a180c url(ui/desk.webp) center top/cover;border-top:3px solid #5c3a1c;border-bottom:3px solid #5c3a1c;box-shadow:inset 0 10px 30px #0008}
+html #shop .head{margin-top:4px}
+html #shop .note{color:#f6ead2!important;text-shadow:0 1px 3px #000}
+html #shop .shelf{background:#183d2c;border:3px solid #5c3a1c;border-radius:14px;box-shadow:inset 0 0 0 2px #0e2a1d,inset 0 8px 18px #0006,0 10px 24px #0008;background-image:linear-gradient(#ffffff12 1px,transparent 1px),linear-gradient(90deg,#ffffff12 1px,transparent 1px);background-size:24px 24px;padding:14px 8px 10px!important}
+html .pack .nm{color:#f6ead2!important;text-shadow:0 1px 3px #000;font-family:"Black Han Sans",sans-serif!important;font-weight:400}
+html .pack.sel .nm{color:#ffd54a!important}
+html .pack small,html .pack .rs{color:#d9e9dc!important;text-shadow:0 1px 2px #000}
+html .pack .bar{background:#0e2a1d!important;border:1px solid #ffffff22}
+html .pack .bar i{background:linear-gradient(90deg,#9fe0b5,#ffd54a)!important}
+html .pack .oddsB{background:linear-gradient(180deg,#f1d68a,#c49a3c)!important;color:#4a300a!important;border:1px solid #7a5418!important;box-shadow:0 2px 0 #5c3a1c}
+/* 1·3·5팩 고르기: 황동 단추 */
+html .qty{background:#3a2412!important;border:2px solid #1e1209!important;border-radius:12px!important;padding:4px!important;box-shadow:inset 0 2px 6px #000a}
+html .qty button{background:transparent!important;color:#e6cf9a!important;font-family:"Black Han Sans",sans-serif!important;font-weight:400;border:0!important}
+html .qty button.on{background:linear-gradient(180deg,#f1d68a,#c49a3c)!important;color:#4a300a!important;border-radius:8px;box-shadow:0 2px 0 #5c3a1c,inset 0 1px 0 #fff6d0}
+/* 도감 보상·확률: 황동 꼬리표 */
+html .miles span,html .odds span{background:linear-gradient(180deg,#f1d68a,#c49a3c)!important;color:#4a300a!important;border:1px solid #7a5418!important;box-shadow:0 2px 0 #5c3a1c,inset 0 1px 0 #fff6d0;font-weight:800}
+html .miles span.ok{background:linear-gradient(180deg,#9fe0b5,#4a9a68)!important;color:#0e2a1d!important;border-color:#2a5a3c!important}
+html .odds{color:#f6ead2!important;text-shadow:0 1px 3px #000}
+
+/* ---------- 카드 상세: 감정서 (A) ---------- */
+html #det{background:#1a0f08e6 url(ui/desk.webp) center/cover!important;background-blend-mode:multiply!important;padding:14px 10px 30px!important;place-items:start center!important}
+.cert{position:relative;width:min(94vw,520px);margin:0 auto;background:#f6efdc;border-radius:4px;padding:16px 16px 14px;box-shadow:0 20px 44px #000c,inset 0 0 0 1px #d8c9a3;background-image:repeating-linear-gradient(0deg,transparent 0 27px,#ebe1c6 27px 28px);color:#2a1d08}
+.cert::before{content:"";position:absolute;inset:6px;border:2px solid #b8102e;border-radius:2px;pointer-events:none;box-shadow:inset 0 0 0 3px #f6efdc,inset 0 0 0 4px #b8102e66}
+.certHd{display:flex;align-items:center;gap:10px;border-bottom:2px solid #b8102e;padding:2px 4px 8px}
+.certHd small{display:block;font:800 9px "Roboto Condensed",sans-serif;color:#8a7650;letter-spacing:.22em}
+.certHd b{font:20px "Gowun Batang",serif;color:#3a2a10;letter-spacing:.06em}
+.certHd i{margin-left:auto;font:700 10px/1.3 monospace;color:#8a7650;text-align:right;font-style:normal}
+.certTop{position:relative;display:grid;grid-template-columns:44% 1fr;gap:14px;margin-top:12px;align-items:start}
+.cert .case{width:100%!important;animation:none!important;filter:drop-shadow(0 8px 10px #0006)!important}
+.certF{display:grid;gap:6px;align-content:start}
+.certF .f{border-bottom:1px dashed #c9b88d;padding-bottom:4px}
+.certF .f span{display:block;font:800 9px "Gothic A1",sans-serif;color:#8a7650;letter-spacing:.12em}
+.certF .f b{font:clamp(14px,4vw,18px)/1.25 "Gowun Batang",serif;color:#2a1d08}
+.certF .f b.pr{font:clamp(22px,6.6vw,30px)/1.1 "Black Han Sans",sans-serif;color:#b8102e}
+.certF .f em{display:block;font:800 11px "Gothic A1",sans-serif;font-style:normal;color:#8a7650}
+.certF .f em.up{color:#c42a45}.certF .f em.dn{color:#2462c9}
+.certSeal{position:absolute;right:-6px;bottom:-14px;width:84px;transform:rotate(-12deg);opacity:.92;pointer-events:none}
+.certSeal img{width:100%}
+.certSeal b{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font:14px/1.05 "Black Han Sans",sans-serif;color:#6b4600;text-shadow:0 1px 0 #fff3b0}
+html .cert .detInfo{width:100%!important;margin-top:16px!important;gap:10px!important}
+html .cert .detInfo .act{display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important}
+html .cert .detInfo .act.act2{grid-template-columns:1fr}
+html .cert .detInfo .act button{width:100%;font-size:16px!important;padding:12px 6px!important;border-radius:8px!important;border:0!important;box-shadow:0 4px 0 #0003!important}
+html .cert .bbtn{background:linear-gradient(#d23a4f,#a8172c)!important}
+html .cert .gbtn{background:linear-gradient(#e8c44f,#b8891c)!important}
+html .cert .cbtn{background:#fffaf0!important;color:#3a2a10!important;border:2px solid #c9b88d!important;box-shadow:none!important}
+html .cert .cbtn small{color:#8a7650}
+/* 감정서 안의 근거·시세·보유자: 종이 위 표 */
+html .cert .dsec{background:transparent!important;border:0!important;box-shadow:none!important;padding:6px 2px!important;margin-top:8px!important;color:#2a1d08!important;backdrop-filter:none!important}
+html .cert .dh{border-bottom:0!important;gap:8px!important;align-items:center}
+html .cert .dh img{display:none}
+html .cert .dh b{font:15px "Gowun Batang",serif!important;color:#3a2a10!important;white-space:nowrap}
+html .cert .dh::after{content:"";flex:1;height:1px;background:#b8a676;order:1}
+html .cert .dh span{order:2;color:#8a7650!important;font-weight:800}
+html .cert .dh .up{color:#c42a45!important}html .cert .dh .dn{color:#2462c9!important}
+html .cert .dsec.why .wl{border-top:1px solid #e0d3b0!important;grid-template-columns:70px 1fr!important}
+html .cert .dsec.why .wl span{color:#8a7650!important;opacity:1!important}
+html .cert .dsec.why .wl b{color:#2a1d08!important;text-align:right}
+html .cert .dsec.why .wl em{grid-column:1/3!important;color:#6a5a3a!important;opacity:1!important}
+html .cert .dn2{color:#8a7650!important}
+html .cert .chart .ax,html .cert .chart text{fill:#8a7650!important}
+html .cert .hl div{background:#fffaf0!important;border:1px solid #e0d3b0!important;color:#2a1d08!important}
+html .cert .hl div.me{background:#fff1d6!important;border-color:#c9a24a!important}
+html .cert .hl b{color:#2a1d08!important}html .cert .hl span{color:#8a7650!important}
+html .cert .dload{color:#8a7650}
+@media(max-width:380px){.certTop{grid-template-columns:1fr}.cert .case{width:62%!important;margin:0 auto}}
+.certX{width:34px;height:34px;margin-left:6px;border-radius:50%;border:2px solid #b8102e;background:#fffaf0;position:relative;cursor:pointer;flex:none}
+.certX::before,.certX::after{content:"";position:absolute;left:50%;top:50%;width:16px;height:3px;background:#b8102e;border-radius:2px;transform:translate(-50%,-50%) rotate(45deg)}
+.certX::after{transform:translate(-50%,-50%) rotate(-45deg)}
+html .cert #dClose{display:none}
+html .cert .case .lab{font-size:clamp(5px,1.45vw,7.5px)!important;padding:1.6% 3%!important}
+html .cert .case .lab .nm{font-size:clamp(6px,1.75vw,9px)!important}
+html .cert .case .lab .gd small,html .cert .case .lab .gd i,html .cert .case .lab .logo{font-size:clamp(5px,1.4vw,7.5px)!important}
+html .cert .case .lab .gd b{font-size:clamp(13px,4vw,21px)!important}
+html .cert .case .lab .bar{height:clamp(3px,1vw,6px)!important}
+html .seg{background:#0b0f24!important;border:2px solid var(--nv3)!important}
