@@ -58,13 +58,15 @@ async function findNo(no){/* 출결 키오스크 기록에서 이름 찾기 (끝
   const j=await r.json(),m=((((j.fields||{}).s||{}).mapValue||{}).fields)||{};
   return Object.entries(m).map(([tok,v])=>{const f=(v.mapValue||{}).fields||{};const num=k=>+(((f[k]||{}).integerValue)||((f[k]||{}).doubleValue)||0);return{tok,n:(f.n||{}).stringValue||'',lv:num('lv'),t:num('t')}})}
 const OPS=['0714'];const isOp=()=>!!me&&OPS.includes(String(me.no).padStart(4,'0'));
+function setName(n){if(me&&n){me.n=n;try{localStorage.setItem(UKEY,JSON.stringify(me))}catch(e){}}}
 function setMe(no,x){me={uid:enc(no+'-'+x.tok),no,n:x.n,tok:x.tok};try{localStorage.setItem(UKEY,JSON.stringify(me))}catch(e){}return me}
 function logout(){me=null;try{localStorage.removeItem(UKEY)}catch(e){}}
 
 /* ---------- 내 기록 ---------- */
 async function loadState(){if(!me)return null;return await DB.get('u/'+me.uid)}
 let saveT=null,lastHold={};
-function saveState(S,val){if(!me)return;clearTimeout(saveT);saveT=setTimeout(async()=>{try{
+let blocked=false;function block(){blocked=true}
+function saveState(S,val){if(!me||blocked)return;clearTimeout(saveT);saveT=setTimeout(async()=>{try{
   const doc={n:me.n,no:me.no,gold:S.gold,gameMoney:S.gameMoney||0,own:S.own,dex:S.dex,ms:S.ms,att:S.att||0,freeDay:S.freeDay||0,xc:S.xc||{},upd:Date.now()};if(S.opFix)doc.opFix=1;
   const cnt={},best={};S.own.forEach(o=>{cnt[o.id]=(cnt[o.id]||0)+1;best[o.id]=Math.max(best[o.id]||0,o.g)});
   const m={['u/'+me.uid]:doc};
@@ -75,7 +77,7 @@ function saveState(S,val){if(!me)return;clearTimeout(saveT);saveT=setTimeout(asy
   m['rank/'+me.uid]={n:me.n,v:S.own.reduce((s,o)=>s+val(o),0),c:S.own.length,top:top?{id:top.id,g:top.g}:null};
   await DB.patch(m);lastHold={};for(const id in cnt)lastHold[id]={n:me.n,c:cnt[id],g:best[id]};
  }catch(e){console.log('save',e)}},600)}
-function primeHold(S){lastHold={};const cnt={},best={};S.own.forEach(o=>{cnt[o.id]=(cnt[o.id]||0)+1;best[o.id]=Math.max(best[o.id]||0,o.g)});for(const id in cnt)lastHold[id]={n:me.n,c:cnt[id],g:best[id]}}
+function primeHold(S){lastHold={};const cnt={},best={};S.own.forEach(o=>{cnt[o.id]=(cnt[o.id]||0)+1;best[o.id]=Math.max(best[o.id]||0,o.g)});for(const id in cnt)lastHold[id]={n:'',c:cnt[id],g:best[id]}}
 
 /* ---------- 받은 편지함(경매로 받은 골드·카드) ---------- */
 async function takeInbox(){if(!me)return[];const box=await DB.get('inbox/'+me.uid)||{};const out=Object.entries(box).map(([k,v])=>({k,...v}));
@@ -128,5 +130,5 @@ async function toGame(game,cardGold){if(!me)return 0;let R={word:100,poke:1000}[
   const v=Math.round(cardGold*R);await DB.tx(`gm/${me.uid}/${game}`,c=>(c||0)+v);return v}
 async function opClean(S){if(!isOp())return;try{const u=await DB.get('u/'+me.uid)||{};if(u.opFix||S.opFix){S.opFix=1;return}S.opFix=1;const cnt={};(S.own||[]).forEach(o=>cnt[o.id]=(cnt[o.id]||0)+1);
   for(const id in cnt)await DB.tx('iss/'+enc(id),c=>Math.max(0,(c||0)-cnt[id]));await DB.put('u/'+me.uid+'/opFix',1)}catch(e){console.log('opClean',e)}}
-window.NET={get op(){return isOp()},opClean,toGame,probe,get online(){return online},get me(){return me},findNo,setMe,logout,loadState,saveState,primeHold,takeInbox,issue,issuedMap,holders,trades,recordTrade,rank,auctions,listAuction,bid,cancelAuction,settle,grantPokemon,attendanceGold,today};
+window.NET={setName,block,get blocked(){return blocked},get op(){return isOp()},opClean,toGame,probe,get online(){return online},get me(){return me},findNo,setMe,logout,loadState,saveState,primeHold,takeInbox,issue,issuedMap,holders,trades,recordTrade,rank,auctions,listAuction,bid,cancelAuction,settle,grantPokemon,attendanceGold,today};
 })();
