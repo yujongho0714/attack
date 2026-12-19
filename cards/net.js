@@ -64,7 +64,7 @@ function logout(){me=null;try{localStorage.removeItem(UKEY)}catch(e){}}
 async function loadState(){if(!me)return null;return await DB.get('u/'+me.uid)}
 let saveT=null,lastHold={};
 function saveState(S,val){if(!me)return;clearTimeout(saveT);saveT=setTimeout(async()=>{try{
-  const doc={n:me.n,no:me.no,gold:S.gold,gameMoney:S.gameMoney||0,own:S.own,dex:S.dex,ms:S.ms,att:S.att||0,xc:S.xc||{},upd:Date.now()};
+  const doc={n:me.n,no:me.no,gold:S.gold,gameMoney:S.gameMoney||0,own:S.own,dex:S.dex,ms:S.ms,att:S.att||0,freeDay:S.freeDay||0,xc:S.xc||{},upd:Date.now()};
   const cnt={},best={};S.own.forEach(o=>{cnt[o.id]=(cnt[o.id]||0)+1;best[o.id]=Math.max(best[o.id]||0,o.g)});
   const m={['u/'+me.uid]:doc};
   const ids=new Set([...Object.keys(cnt),...Object.keys(lastHold)]);

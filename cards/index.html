@@ -400,10 +400,12 @@ function draw(pack){const R=rateOf(pack);
 
 function renderShelf(){$('#shelf').innerHTML=`<button class="pack rnd${sel<0?' sel':''}" data-i="-1"><div class="art"><img src="ui/ic/pack.webp" alt=""><b class="q">?</b></div><div class="nm">랜덤 팩</div><small class="rs">${packs.length}종 중 하나</small></button>`+packs.map((p,i)=>{const g=prog(p);return `<button class="pack${i===sel?' sel':''}" data-i="${i}"><div class="art"><img src="packs/${esc(p.img)}" alt="" loading="lazy"></div><div class="nm">${esc(p.label)}</div><div class="bar"><i style="width:${g.pct}%"></i></div><small>도감 ${g.have}/${g.all}</small></button>`}).join('');
   $('#shelf').querySelectorAll('.pack').forEach(b=>b.onclick=()=>{sel=+b.dataset.i;$$('.pack').forEach(x=>x.classList.toggle('sel',x===b));play('el_bpop1',.6);upd()});upd()}
+function showPrice(){const c=cost();$('#price').innerHTML=freeOk()?(c?`오늘 1팩 무료 · ${c}골드`:'오늘 무료'):`${c}골드`;$('#buyBtn').disabled=S.gold<c;$('#buyBtn').classList.toggle('free',freeOk())}
+const todayN=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};const freeOk=()=>S.freeDay!==todayN();const cost=()=>PRICE*qty-(freeOk()?PRICE:0);
 function upd(){const p=packs[sel];$('#gold').textContent=S.gold.toLocaleString();$('#asset').textContent=S.own.reduce((s,o)=>s+market(o.id,o.g),0).toLocaleString();
-  if(sel<0){$('#shopnote').textContent=`팩 ${packs.length}종 중 하나가 무작위로 나와요. 어떤 팩인지는 뜯을 때 알 수 있어요`;$('#price').textContent=`${PRICE*qty}골드`;$('#buyBtn').disabled=S.gold<PRICE*qty;$('#miles').innerHTML='';$('#odds').innerHTML='팩마다 다섯째 칸 확률은 그 팩과 같아요';return}
+  if(sel<0){$('#shopnote').textContent=`팩 ${packs.length}종 중 하나가 무작위로 나와요. 어떤 팩인지는 뜯을 때 알 수 있어요`;showPrice();$('#miles').innerHTML='';$('#odds').innerHTML='팩마다 다섯째 칸 확률은 그 팩과 같아요';return}
   if(!p)return;const g=prog(p);$('#shopnote').textContent=`${p.label} · 카드 ${g.all}종 중 ${g.have}종 모음`;
-  $('#price').textContent=`${PRICE*qty}골드`;$('#buyBtn').disabled=S.gold<PRICE*qty;
+  showPrice();
   const got=S.ms[p.pack]||[];$('#miles').innerHTML=MILES.map(([m,r])=>`<span class="${got.includes(m)?'ok':''}">도감 ${m}% 보상 ${r}G</span>`).join('');
   const R=rateOf(p)['Regular Pack'].slots[5];$('#odds').innerHTML='다섯째 칸 확률 · '+['UR','IM','SR','AR','RR'].filter(k=>R[k]).map(k=>`<span>${SYM[k]} ${R[k]}%</span>`).join('')}
 $$('#qty button').forEach(b=>b.onclick=()=>{qty=+b.dataset.q;$$('#qty button').forEach(x=>x.classList.toggle('on',x===b));play('el_bpop1',.6);upd()});
@@ -647,7 +649,7 @@ $$('#aucSeg button').forEach(b=>b.onclick=()=>{aucView=b.dataset.v;drawAuction()
 window.__P={draw,rollGrade,preload,ci,paint,slab,commit,claimMiles,prog,play,
   pack:()=>{try{return cur||packs[Math.max(0,sel)]}catch(e){return packs[Math.max(0,sel)]}},randPack:()=>packs[Math.random()*packs.length|0],tier:id=>TIER[byId[id].r],isRare:id=>RARE(byId[id].r),r:id=>byId[id].r,rname:id=>RNAME[byId[id].r],glow:id=>GLOW[byId[id].r]||'#ffffff',
   has:id=>!!S.dex[id],mk:o=>market(o.id,o.g),sp:o=>sellPrice(o),addGold:n=>{S.gold+=n;save();upd()},renderShelf};
-$('#buyBtn').onclick=()=>{if(S.gold<PRICE*qty)return;S.gold-=PRICE*qty;save();upd();play('el_coin',.7);window.startRip(sel<0?null:packs[sel],qty)};
+$('#buyBtn').onclick=()=>{const c=cost();if(S.gold<c)return;if(freeOk())S.freeDay=todayN();S.gold-=c;save();upd();play('el_coin',.7);window.startRip(sel<0?null:packs[sel],qty)};
 fetch('data.json').then(r=>r.json()).then(d=>{D=d;cards=d.cards.map((c,i)=>({id:c[0],r:c[1],n:c[2],d:c[3],k:c[4],p:c[5],i}));cards.forEach(c=>byId[c.id]=c);
   const feat={Charizard:'리자몽',Mewtwo:'뮤츠',Pikachu:'피카츄',Dialga:'디아루가',Palkia:'펄기아',Lunala:'루나아라',Solgaleo:'솔가레오','Ho-Oh':'칠색조',Lugia:'루기아','Mega Altaria':'메가파비코리','Mega Blaziken':'메가번치코','Mega Gyarados':'메가갸라도스','Dual Fusion Mega Mewtwo X':'메가뮤츠X','Dual Fusion Pikachu':'피카츄'};
   packs=d.packs.filter(p=>!p.promo&&p.set!=='sp1').map(p=>({...p,label:feat[p.pack]?`${p.setKo} · ${feat[p.pack]}`:p.setKo}));

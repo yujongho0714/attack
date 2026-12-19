@@ -205,3 +205,6 @@ html.kiosk #meSw{display:none}
 #who>div,#who b{flex:none;overflow:visible}
 .stat{flex:none}
 @media(max-width:520px){#top .tools{display:none}#who .sw{display:none}}
+
+#buyBtn.free{background:linear-gradient(#9cf3b0,#2fbf63);box-shadow:0 5px 0 #1c8a44}
+#buyBtn.free #price{color:#0b4d22;font-weight:800}
