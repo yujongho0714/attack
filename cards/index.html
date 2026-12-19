@@ -341,7 +341,7 @@ main{padding:0 16px 40px;max-width:1240px;margin:0 auto}
   <div id="result"></div>
 </div>
 
-<link rel="stylesheet" href="theme.css?v=20261219w">
+<link rel="stylesheet" href="theme.css?v=20261219x">
 <script src="net.js?v=20261219v"></script>
 <script>
 {
@@ -388,8 +388,8 @@ const market=(id,g=8)=>{const m=model8(id),t=tradeInfo(id);let v=m;if(t){const w
 const trend=id=>{const m=model8(id),v=market(id,8)/GM[8];return Math.round((v/m-1)*100)};
 /* 슬랩 진열장: 전시한 10등급 1장당 +5%, 9등급 +2% (최대 30%) — 도장에 팔 때 */
 const VSLOTS=6;
-const inVault=o=>!!(o&&o.k&&(S.vault||[]).includes(o.k));
-const vaultBonus=()=>{let b=0;for(const k of(S.vault||[])){const o=S.own.find(x=>x.k===k);if(!o)continue;b+=o.g===10?.05:o.g===9?.02:0}return Math.min(.3,b)};
+const inVault=o=>false;const slabs=()=>S.own.filter(o=>o.g>=9&&!o.lock).sort((a,b)=>b.g-a.g||market(b.id,b.g)-market(a.id,a.g));let vPage=0;
+const vaultBonus=()=>{let b=0;for(const o of slabs())b+=o.g===10?.05:.02;return Math.min(.3,b)};
 const sellPrice=o=>Math.max(1,Math.floor(market(o.id,o.g)*.7*(1+vaultBonus())));
 /* 재감정 우편 */
 const REGRADE_MS=SIMM?20e3:30*60e3;
@@ -462,10 +462,9 @@ function openDetail(id){const copies=S.own.map((o,i)=>({...o,i})).filter(o=>o.id
   const show=k=>{const o=copies[k];$('#detCase').innerHTML=caseHTML(o);paint($('#detCase'));const v=market(o.id,o.g),sp=sellPrice(o);
     $('#detInfo').innerHTML=`<div class="row"><span>도장 시세</span><b>${v.toLocaleString()}G</b></div><div class="row"><span>도장에 있는 수</span><span>${issued(o.id)}장${copies.length>1?` · 내 것 ${copies.length}장 (${k+1}/${copies.length})`:''}</span></div>
     <div class="act">${copies.length>1?'<button class="cbtn" id="dNext">다른 한 장</button>':''}<button class="bbtn" id="dSell">${GAME?'팔아서 게임머니':'도장에 팔기'} +${sp}</button><button class="gbtn sm" id="dAuc">경매에 올리기</button><button class="cbtn" id="dClose">닫기</button></div>
-    <div class="act act2">${locked(o)?`<button class="cbtn" disabled>재감정 중 · ${Math.max(1,Math.ceil((o.lock-Date.now())/60e3))}분 뒤 도착</button>`:`<button class="cbtn" id="dRe">재감정 맡기기 <small>${regradeCost(o)}G</small></button>`}${o.g>=9||inVault(o)?`<button class="cbtn" id="dVault">${inVault(o)?'진열장에서 빼기':'진열장에 놓기'}</button>`:''}</div><div id="detMore"></div>`;
+    <div class="act act2">${locked(o)?`<button class="cbtn" disabled>재감정 중 · ${Math.max(1,Math.ceil((o.lock-Date.now())/60e3))}분 뒤 도착</button>`:`<button class="cbtn" id="dRe">재감정 맡기기 <small>${regradeCost(o)}G</small></button>`}</div><div id="detMore"></div>`;
     $('#dAuc').onclick=()=>{if(locked(o)||inVault(o)){$('#dAuc').textContent=locked(o)?'감정 중이에요':'진열장에서 빼야 해요';return}openList(o)};detExtra(o);
     if($('#dRe'))$('#dRe').onclick=()=>regradeSheet(o);
-    if($('#dVault'))$('#dVault').onclick=()=>{if(!inVault(o)&&o.g<9)return;S.vault=S.vault||[];const i=S.vault.indexOf(o.k);if(i>=0)S.vault.splice(i,1);else{if(S.vault.length>=VSLOTS){$('#dVault').textContent=`진열장이 가득 찼어요 (${VSLOTS}칸)`;return}S.vault.push(o.k)}play('el_card',.6);save();renderVault();show(k)};
     $('#dClose').onclick=()=>{$('#det').classList.remove('on')};if($('#dNext'))$('#dNext').onclick=()=>{play('el_card',.5);show((k+1)%copies.length)};
     $('#dSell').onclick=e=>{const b=e.currentTarget;if(locked(o)){b.textContent='감정 중이라 못 팔아요';return}if(inVault(o)){b.textContent='진열장에서 빼야 팔 수 있어요';return}if(!b.dataset.ok){b.dataset.ok=1;b.textContent='한 번 더 누르면 팔려요';return}
       const idx=S.own.findIndex(x=>o.k?x.k===o.k:(x.t===o.t&&x.id===o.id&&x.g===o.g));if(idx<0)return;S.own.splice(idx,1);S.issued[o.id]=Math.max(0,(S.issued[o.id]||0)-1);
@@ -479,7 +478,7 @@ const BX=[15.474,32.281,59.048,75.9],BY=[12.283,49.812],BW=14.54,BH=34.062,SPX=5
 const SLOTXY=[[0,0],[1,0],[0,1],[1,1],[2,0],[3,0],[2,1],[3,1]];
 const single=()=>$('#bookWrap').clientWidth<700;
 let bCtx=null;
-function bData(){const cnt={},best={},first={},last={},val={};S.own.forEach(o=>{cnt[o.id]=(cnt[o.id]||0)+1;best[o.id]=Math.max(best[o.id]||0,o.g);first[o.id]=Math.min(first[o.id]??Infinity,o.t);last[o.id]=Math.max(last[o.id]||0,o.t);val[o.id]=Math.max(val[o.id]||0,market(o.id,o.g))});
+function bData(){const cnt={},best={},first={},last={},val={};S.own.filter(o=>o.g<9).forEach(o=>{cnt[o.id]=(cnt[o.id]||0)+1;best[o.id]=Math.max(best[o.id]||0,o.g);first[o.id]=Math.min(first[o.id]??Infinity,o.t);last[o.id]=Math.max(last[o.id]||0,o.t);val[o.id]=Math.max(val[o.id]||0,market(o.id,o.g))});
   let ids=Object.keys(cnt).filter(id=>byId[id]);if(bPack>=0){const set=new Set(poolOf(packs[bPack]).map(c=>c.id));ids=ids.filter(id=>set.has(id))}
   ids.sort(bSort==='price'?(a,b)=>val[b]-val[a]:bSort==='new'?(a,b)=>last[b]-last[a]:(a,b)=>first[a]-first[b]);
   const pool=ids.map(id=>byId[id]);return{pool,cnt,best,spreads:Math.max(1,Math.ceil(pool.length/8))}}
@@ -618,7 +617,7 @@ function regradeSheet(o){const c=byId[o.id],cost=regradeCost(o);
     el.querySelector('#rgGo').onclick=async()=>{const E=el.querySelector('#rgErr');if(totalGold()<cost){E.textContent='골드가 모자라요';return}
       if(cost>S.gold&&!(await topUp(cost))){E.textContent='골드가 모자라요';return}
       const x=S.own.find(y=>y.k===o.k);if(!x||x.lock){closeSheet();return}
-      S.gold-=cost;x.lock=Date.now()+REGRADE_MS;x.rgFrom=x.g;S.vault=(S.vault||[]).filter(k=>k!==x.k);save();upd();renderMail();play('el_swoosh2',.7);closeSheet();$('#det').classList.remove('on');
+      S.gold-=cost;x.lock=Date.now()+REGRADE_MS;x.rgFrom=x.g;save();upd();renderMail();play('el_swoosh2',.7);closeSheet();$('#det').classList.remove('on');
       toastMsg(`${esc(c.n)} 카드를 감정 회사로 보냈어요. ${SIMM?'20초':'30분'} 뒤 팩 상점 우편함으로 와요`)}})}
 function toastMsg(h){let t=$('#toastM');if(!t){t=document.createElement('div');t.id='toastM';document.body.appendChild(t)}t.innerHTML=h;t.classList.remove('on');void t.offsetWidth;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),3600)}
 let mailT=0;
@@ -639,17 +638,18 @@ function openMail(){const now=Date.now();const L=S.own.filter(o=>o.lock&&o.lock<
     <p class="rgName">${esc(c.n)} · 시세 ${market(r.o.id,r.to).toLocaleString()}G</p>
     <div class="act">${i<res.length-1?`<button class="bbtn" id="rgNext">다음 봉투 (${i+2}/${res.length})</button>`:'<button class="bbtn" data-x>확인</button>'}</div>`,el=>{paint(el);if(el.querySelector('#rgNext'))el.querySelector('#rgNext').onclick=()=>{i++;step()}});
     play(d>0?'el_grand1':d<0?'el_tick1':'el_card',.7)};step()}
-function renderVault(){const v=$('#vault');if(!v)return;S.vault=(S.vault||[]).filter(k=>S.own.some(o=>o.k===k&&!o.lock&&o.g>=9)).slice(0,VSLOTS);const L=S.vault.map(k=>S.own.find(o=>o.k===k));const b=vaultBonus();
+function renderVault(){const v=$('#vault');if(!v)return;const ALL=slabs(),pages=Math.max(1,Math.ceil(ALL.length/VSLOTS));vPage=Math.max(0,Math.min(vPage,pages-1));const L=ALL.slice(vPage*VSLOTS,vPage*VSLOTS+VSLOTS);const b=vaultBonus();
   const comps=[[13.6,48.2],[50.8,88.7]],cx=[24.8,50.5,76.3];let cells='';
   for(let i=0;i<VSLOTS;i++){const c=comps[Math.floor(i/3)],x=cx[i%3],h=30,o=L[i];
     cells+=`<div class="vs${o?'':' empty'}" style="left:${x}%;bottom:${100-c[1]-.6}%;height:${h}%;width:${(h*960/720*720/1224).toFixed(2)}%">${o?`<button class="case mini" data-k="${esc(o.k)}" aria-label="${esc(byId[o.id].n)} 크게 보기">${caseHTML(o)}</button>`:'<i></i>'}</div>`}
   v.innerHTML=`<div class="vtop"><div class="vplate"><span>정도 슬랩 진열장</span></div><button class="vtag" id="vInfo" aria-label="진열장 설명"><b>+${Math.round(b*100)}%</b><small>판매 보너스</small></button></div>
-  <div class="cab"><img src="ui/cabinet2.webp" alt="">${cells}<div class="vcount">${L.length} / ${VSLOTS}</div></div>`;
+  <div class="cab"><img src="ui/cabinet2.webp" alt="">${cells}${pages>1?`<button class="vnav l" id="vPrev" aria-label="이전 칸"></button><button class="vnav r" id="vNext" aria-label="다음 칸"></button>`:''}<div class="vcount">${ALL.length?`${vPage+1} / ${pages} · 슬랩 ${ALL.length}장`:'9등급 이상이 나오면 여기 놓여요'}</div></div>`;
+  if($('#vPrev')){$('#vPrev').onclick=()=>{vPage=(vPage-1+pages)%pages;play('el_card',.5);renderVault()};$('#vNext').onclick=()=>{vPage=(vPage+1)%pages;play('el_card',.5);renderVault()}}
   paint(v);v.querySelectorAll('.mini').forEach(bt=>bt.onclick=()=>{const o=S.own.find(x=>x.k===bt.dataset.k);if(o)openDetail(o.id)});
   $('#vInfo').onclick=()=>sheet(`<div class="sh-h"><img src="ui/tag.webp" alt=""><b>슬랩 진열장</b></div>
-   <div class="vinfo"><div><img src="ui/plate.webp" alt=""><p><b>전시하기</b><span>9등급 이상 슬랩만 놓을 수 있어요. 카드를 크게 본 다음 '진열장에 놓기'를 누르면 돼요. 최대 ${VSLOTS}장. 8등급 이하는 바인더에 그대로 있어요</span></p></div>
-   <div><img src="ui/tag.webp" alt=""><p><b>판매 보너스</b><span>전시한 10등급 1장당 +5%, 9등급 1장당 +2% 더 받고 도장에 팔아요 (최대 +30%)</span></p></div>
-   <div><img src="ui/env.webp" alt=""><p><b>주의</b><span>전시 중인 카드는 진열장에서 빼야 팔거나 경매에 올릴 수 있어요</span></p></div></div>
+   <div class="vinfo"><div><img src="ui/plate.webp" alt=""><p><b>전시하기</b><span>9·10등급 카드는 자동으로 여기 진열돼요. 한 칸에 ${VSLOTS}장씩, 많으면 옆으로 넘겨 봐요. 8등급 이하는 바인더에 들어가요</span></p></div>
+   <div><img src="ui/tag.webp" alt=""><p><b>판매 보너스</b><span>진열된 10등급 1장당 +5%, 9등급 1장당 +2% 더 받고 도장에 팔아요 (최대 +30%)</span></p></div>
+   <div><img src="ui/env.webp" alt=""><p><b>재감정</b><span>재감정 맡긴 카드는 결과가 나올 때까지 진열장에서 잠깐 빠져요</span></p></div></div>
    <div class="act"><button class="bbtn" data-x>확인</button></div>`)}
 function openList(o){const v=market(o.id,o.g);const c=byId[o.id];
   sheet(`<div class="sh-h"><img src="ui/ic/gavel.webp" alt=""><b>경매에 올리기</b></div>

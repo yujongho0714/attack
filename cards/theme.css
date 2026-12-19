@@ -317,3 +317,7 @@ html.kiosk #meSw{display:none}
 .oddsT th,.oddsT td{padding:5px 3px;border-bottom:1px solid #dde2f3;white-space:nowrap}
 .oddsT thead th{font-size:11px;color:#59608f}
 .oddsT tbody th{text-align:left;font-weight:800}
+.vault .vnav{position:absolute;top:50%;width:38px;height:54px;border:0;border-radius:8px;background:linear-gradient(180deg,#e8c879,#b88a35);box-shadow:0 3px 6px #0007,inset 0 1px 0 #fff3c4;transform:translateY(-50%);cursor:pointer}
+.vault .vnav::after{content:"";position:absolute;inset:0;margin:auto;width:12px;height:18px;background:#4a300a;clip-path:polygon(100% 0,0 50%,100% 100%)}
+.vault .vnav.l{left:-6px}.vault .vnav.r{right:-6px}
+.vault .vnav.r::after{clip-path:polygon(0 0,100% 50%,0 100%)}
