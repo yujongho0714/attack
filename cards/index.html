@@ -241,7 +241,8 @@ main{padding:0 16px 40px;max-width:1240px;margin:0 auto}
 .cd .ci{position:absolute;inset:0;border-radius:4.5%;background-color:#141b33}
 .cd .holo{position:absolute;inset:0;border-radius:4.5%;pointer-events:none;mix-blend-mode:color-dodge;opacity:.55;background:linear-gradient(115deg,transparent 25%,#fff8 42%,#7af0ff66 48%,#ff9de266 54%,#fff6 60%,transparent 75%);background-size:260% 260%;background-position:var(--hx,50%) var(--hy,50%)}
 .cd .bk{position:absolute;inset:0;border-radius:4.5%;background:#fff8e6 url(ui/halo.webp) center/160% 160% no-repeat;clip-path:inset(0 0 var(--rub,0%) 0);box-shadow:0 0 0 2px #fff6,0 0 24px #ffe7a0}
-.cd .hal{position:absolute;inset:-30%;background:url(ui/halo.webp) center/100% 100% no-repeat;mix-blend-mode:screen;pointer-events:none;z-index:-1;animation:halP 1.6s ease-in-out infinite alternate;transition:opacity .5s,transform .5s}
+.cd .hal{position:absolute;inset:-30%;background:url(ui/halo.webp) center/100% 100% no-repeat;mix-blend-mode:screen;pointer-events:none;z-index:-1;animation:halP 1.6s ease-in-out infinite alternate;transition:opacity .5s,transform .5s;opacity:0}
+.cd .hal.on{opacity:1}
 .cd .hal.out{opacity:0;transform:scale(1.25)}
 @keyframes halP{from{opacity:.75;transform:scale(.97)}to{opacity:1;transform:scale(1.03)}}
 .cd .edge{position:absolute;left:-4%;right:-4%;height:10px;bottom:var(--rub,0%);border-radius:6px;background:#fff;box-shadow:0 0 20px 8px var(--gc,#ffd54a),0 0 60px 20px var(--gc,#ffd54a);opacity:0;pointer-events:none}
@@ -336,8 +337,8 @@ main{padding:0 16px 40px;max-width:1240px;margin:0 auto}
   <div id="result"></div>
 </div>
 
-<link rel="stylesheet" href="theme.css?v=20261219g">
-<script src="net.js?v=20261219g"></script>
+<link rel="stylesheet" href="theme.css?v=20261219h">
+<script src="net.js?v=20261219h"></script>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -690,9 +691,6 @@ function openPack(){clearPops();if(queue[0]&&queue[0].pk)cur=queue[0].pk;$$('#pk
   deck.classList.remove('on');deck.innerHTML='';$('#tag').classList.remove('on');hint('');
   const q=queue[0];const best=Math.max(...q.ids.map(id=>P().tier(id)));
   $('#hudT').textContent='점선을 따라 쭉 밀어서 뜯어요';$('#hudS').textContent=(q.rnd?`랜덤 팩 · ${cur.label}`:cur.label)+(queue.length>1?` · 남은 팩 ${queue.length}개`:'');
-  if(q.god){pk.classList.add('hot');st.classList.add('god');$('#hudS').textContent='팩에서 무지개빛이 새어 나온다...!';setTimeout(()=>P().play('el_aura'),300)}
-  else if(best>=5&&Math.random()<.8){pk.classList.add('hot');st.classList.add('hot');$('#hudS').textContent='팩이 부르르 떨린다...!';setTimeout(()=>P().play('el_aura'),300)}
-  else if(best>=4&&Math.random()<.6){pk.classList.add('aura');$('#hudS').textContent='뭔가 반짝인다...?';setTimeout(()=>P().play('el_spark1',.6),300)}
   q.ready=P().preload(q.ids);setTimeout(sizeCut,50)}
 function sizeCut(){const r=cut.getBoundingClientRect();cut.width=r.width;cut.height=r.height;cut.getContext('2d').clearRect(0,0,cut.width,cut.height)}
 let drag=null,tickT=0;
@@ -716,7 +714,7 @@ function finishTear(){const d=drag;drag=null;const avg=d.n?d.dev/d.n:1;const ski
 function deal(q,skill){stack=q.ids.map((id,k)=>({id,g:P().rollGrade(skill),k,isNew:!P().has(id)&&!picks.some(o=>o.id===id)}));idx=0;
   deck.innerHTML=stack.map((o,k)=>{const rare=P().isRare(o.id);return `<div class="cd rise${k?' hid':''}" style="z-index:${10-k};animation-delay:${k*60}ms;--gc:${P().glow(o.id)}" data-k="${k}">${rare?`<div class="glow" style="background:${P().glow(o.id)};opacity:0"></div><div class="hal"></div>`:''}<div class="tl">${P().ci(o.id)}${rare?'<div class="holo"></div><div class="bk"></div><div class="edge"></div>':''}</div><div class="new">NEW</div></div>`}).join('');
   P().paint(deck);deck.classList.add('on');P().play('el_card',.8);
-  $('#hudT').textContent=q.god?'전설의 팩이다!':'카드를 확인해요';$('#hudS').textContent='';setTimeout(()=>focusCard(0),500)}
+  $('#hudT').textContent='카드를 확인해요';$('#hudS').textContent='';setTimeout(()=>focusCard(0),500)}
 function topEl(){return deck.querySelector(`.cd[data-k="${idx}"]`)}
 window.__rip=()=>({idx,ids:stack.map(o=>o.id)});
 function focusCard(k){if(k!==idx)return;const o=stack[k],el=topEl();if(!o||!el){$('#tag').classList.remove('on');return}
@@ -745,7 +743,7 @@ deck.addEventListener('pointermove',e=>{const el=topEl();
   else{g.el.style.transform=`translate(${g.dx}px,${g.dy*.4}px) rotate(${g.dx*.06}deg)`;g.el.style.setProperty('--ry',`${g.dx*.08}deg`)}});
 deck.addEventListener('pointerup',e=>{if(!g)return;const d=g;g=null;const dt=performance.now()-d.t0,el=d.el,o=stack[idx];
   if(d.rub){const p=Math.max(0,-d.dy/(d.h*.75));el.classList.remove('rubbing');
-    if(p>.55){el.querySelector('.bk').remove();el.querySelector('.edge').remove();el.querySelector('.hal')?.classList.add('out');opened(el,o,true)}
+    if(p>.55){el.querySelector('.bk').remove();el.querySelector('.edge').remove();{const h=el.querySelector('.hal');if(h){h.classList.add('on');setTimeout(()=>h.classList.add('out'),900)}}opened(el,o,true)}
     else{el.classList.add('anim');el.style.setProperty('--rub','0%');if(Math.abs(d.dx)+Math.abs(d.dy)<8){el.classList.add('wobble');setTimeout(()=>el.classList.remove('wobble'),400)}}
     return}
   const fast=Math.abs(d.dx)/Math.max(dt,1)>.5,tap=Math.abs(d.dx)<8&&Math.abs(d.dy)<8;
