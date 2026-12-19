@@ -672,7 +672,7 @@ async function boot(){await NET.probe();
   $('#meName').textContent=NET.me.n;$('#meNo').textContent='출결번호 '+NET.me.no;
   if(NET.online){try{const st=await NET.loadState();if(st){if(st.n&&!st.n.includes('*')&&String(NET.me.n).includes('*')){NET.setName(st.n);$('#meName').textContent=st.n}S=Object.assign({gold:0,own:[],issued:{},dex:{},ms:{}},st);S.own=S.own||[];S.dex=S.dex||{};S.ms=S.ms||{}}else{S={gold:90,own:[],issued:{},dex:{},ms:{},gameMoney:0}}}catch(e){NET.block();S={gold:0,own:[],issued:{},dex:{},ms:{}};setTimeout(()=>{$('#price').innerHTML='서버에 연결이 안 돼요. 닫았다가 다시 열어 주세요';$('#buyBtn').disabled=true},800)}
     try{ISS=await NET.issuedMap()}catch(e){}}
-  S.own.forEach(o=>{if(!o.k)o.k=newKey()});NET.primeHold(S);NET.opClean(S).then(()=>{if(NET.op)save()});
+  S.own.forEach(o=>{if(!o.k)o.k=newKey()});if(String(NET.me.n).includes('*'))NET.findNo(NET.me.no).then(L=>{const x=L.find(v=>v.tok===NET.me.tok&&v.n&&!v.n.includes('*'));if(x){NET.setName(x.n);$('#meName').textContent=x.n;save()}}).catch(()=>{});NET.primeHold(S);NET.opClean(S).then(()=>{if(NET.op)save()});
   {let tries=0;const rs=()=>{if(!(S.pend&&S.pend.length))return;if(!packs.length&&tries++<40)return setTimeout(rs,250);if(!$('#stage').classList.contains('on'))window.resumeRip(S.pend)};setTimeout(rs,700)}
   const ag=await NET.attendanceGold(S);if(ag){S.gold+=ag;play('el_coin');setTimeout(()=>sheet(`<div class="sh-h"><img src="ui/ic/coin.webp" alt=""><b>오늘 출석 보상</b></div><p class="big">+${ag}G</p><div class="act"><button class="bbtn" data-x>받기</button></div>`),400)}
   save();upd();renderShelf();await pullInbox();setInterval(pullInbox,45000)}
