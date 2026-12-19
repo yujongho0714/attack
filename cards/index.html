@@ -738,7 +738,7 @@ function finishTear(){const d=drag;drag=null;const avg=d.n?d.dev/d.n:1;const ski
   const q=queue.shift();setTimeout(()=>{$('#packWrap').classList.add('gone');$('#hudT').textContent='카드를 꺼내는 중';Promise.resolve(q.ready).then(()=>deal(q,skill))},650)}
 
 function deal(q,skill){stack=q.ids.map((id,k)=>({id,g:P().rollGrade(skill),k,isNew:!P().has(id)&&!picks.some(o=>o.id===id)}));idx=0;P().shiftPend();P().commitOwn(stack);
-  deck.innerHTML=stack.map((o,k)=>{const rare=P().isRare(o.id);return `<div class="cd rise${k?' hid':''}" style="z-index:${10-k};animation-delay:${k*60}ms;--gc:${P().glow(o.id)}" data-k="${k}">${rare?'<div class="hal"></div>':''}<div class="tl">${P().ci(o.id)}${rare?'<div class="holo"></div>':''}</div><div class="new">NEW</div></div>`}).join('');
+  deck.innerHTML=stack.map((o,k)=>{const rare=P().isRare(o.id);return `<div class="cd rise${k>1?' hid':''}" style="z-index:${10-k};animation-delay:${k*60}ms;--gc:${P().glow(o.id)}" data-k="${k}">${rare?'<div class="hal"></div>':''}<div class="tl">${P().ci(o.id)}${rare?'<div class="holo"></div>':''}</div><div class="new">NEW</div></div>`}).join('');
   P().paint(deck);deck.classList.add('on');P().play('el_card',.8);
   $('#hudT').textContent='카드를 확인해요';$('#hudS').textContent='';setTimeout(()=>focusCard(0),500)}
 function topEl(){return deck.querySelector(`.cd[data-k="${idx}"]`)}
@@ -774,7 +774,7 @@ deck.addEventListener('pointerup',e=>{if(!g)return;const d=g;g=null;const dt=per
     return}
   const fast=Math.abs(d.dx)/Math.max(dt,1)>.5,tap=Math.abs(d.dx)<8&&Math.abs(d.dy)<8;
   if(Math.abs(d.dx)>90||fast||tap){const dir=tap?-1:Math.sign(d.dx)||-1;el.classList.add('anim');el.style.transform=`translate(${dir*140}%,-8%) rotate(${dir*22}deg)`;el.style.opacity='0';P().play('el_swoosh2',.6);
-    picks.push(o);idx++;{const nx=topEl();if(nx)nx.classList.remove('hid')}$('#tag').classList.remove('on');setTimeout(()=>el.remove(),450);
+    picks.push(o);idx++;deck.querySelectorAll(`.cd[data-k="${idx}"],.cd[data-k="${idx+1}"]`).forEach(e=>e.classList.remove('hid'));$('#tag').classList.remove('on');setTimeout(()=>el.remove(),450);
     if(idx<stack.length){setTimeout(()=>{P().play('el_card',.5);focusCard(idx)},180)}
     else{$('#tag').classList.remove('on');hint('');setTimeout(()=>queue.length?openPack():result(),450)}}
   else{el.classList.add('anim');el.style.transform='';el.style.setProperty('--ry','0deg')}});
