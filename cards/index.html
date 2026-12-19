@@ -236,7 +236,8 @@ main{padding:0 16px 40px;max-width:1240px;margin:0 auto}
 .cd{position:absolute;inset:0;border-radius:4.5%;will-change:transform;touch-action:none}
 .cd.anim{transition:transform .45s cubic-bezier(.3,.7,.3,1),opacity .45s}
 .cd .tl{position:absolute;inset:0;border-radius:4.5%;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .15s;box-shadow:0 18px 40px #000c;transform-style:preserve-3d}
-.cd .ci{position:absolute;inset:0;border-radius:4.5%}
+.cd.hid{visibility:hidden}
+.cd .ci{position:absolute;inset:0;border-radius:4.5%;background-color:#141b33}
 .cd .holo{position:absolute;inset:0;border-radius:4.5%;pointer-events:none;mix-blend-mode:color-dodge;opacity:.55;background:linear-gradient(115deg,transparent 25%,#fff8 42%,#7af0ff66 48%,#ff9de266 54%,#fff6 60%,transparent 75%);background-size:260% 260%;background-position:var(--hx,50%) var(--hy,50%)}
 .cd .bk{position:absolute;inset:0;border-radius:4.5%;background:#fff8e6 url(ui/halo.webp) center/160% 160% no-repeat;clip-path:inset(0 0 var(--rub,0%) 0);box-shadow:0 0 0 2px #fff6,0 0 24px #ffe7a0}
 .cd .hal{position:absolute;inset:-30%;background:url(ui/halo.webp) center/100% 100% no-repeat;mix-blend-mode:screen;pointer-events:none;z-index:-1;animation:halP 1.6s ease-in-out infinite alternate;transition:opacity .5s,transform .5s}
@@ -377,7 +378,7 @@ function art(el,id){const c=byId[id],i=c.i,a=Math.floor(i/100),p=i%100;
   el.style.backgroundImage=`url(atlas/a${String(a).padStart(2,'0')}.webp)`;
   const draw=()=>{const W=el.clientWidth||150;el.style.backgroundSize=`${W*10}px auto`;el.style.backgroundPosition=`${-(p%10)*W}px ${-Math.floor(p/10)*W*418/300}px`};
   draw();requestAnimationFrame(draw)}
-const preload=ids=>{for(const id of ids){const a=Math.floor(byId[id].i/100);const im=new Image();im.src=`atlas/a${String(a).padStart(2,'0')}.webp`}};
+const preload=ids=>{const L=[...new Set(ids.map(id=>Math.floor(byId[id].i/100)))].map(a=>new Promise(res=>{const im=new Image();im.onload=im.onerror=()=>{(im.decode?im.decode().catch(()=>{}):Promise.resolve()).then(res)};im.src=`atlas/a${String(a).padStart(2,'0')}.webp`}));L.push(new Promise(res=>{const im=new Image();im.onload=im.onerror=res;im.src='ui/halo.webp'}));return Promise.race([Promise.all(L),new Promise(r=>setTimeout(r,4000))])};
 window.addEventListener('resize',()=>{$$('[data-art]').forEach(e=>art(e,e.dataset.art));if(!$('#binder').hidden)renderBinder()});
 const ci=id=>`<div class="ci" data-art="${esc(id)}"></div>`;
 const paint=root=>root.querySelectorAll('[data-art]').forEach(e=>art(e,e.dataset.art));
@@ -420,7 +421,7 @@ function slab(o){const c=byId[o.id],v=market(o.id,o.g),t=trend(o.id),l=LIMIT[c.r
   return `<div class="slab"><div class="gr"><small>${GNAME[o.g]}</small>${o.g}</div><div class="tx"><b>${esc(c.n)}</b><span>${SYM[c.r]} ${RNAME[c.r]}${l?` · 한정 #${issued(o.id)+1}/${l}`:''} · 도장에 ${issued(o.id)}장</span></div><div class="pr">${v.toLocaleString()}G<small class="${t>=0?'up':'dn'}">${t>=0?'▲':'▼'} ${Math.abs(t)}%</small></div></div>`}
 function caseHTML(o){const c=byId[o.id];const num=o.id.split('-').pop();
   return `<div class="win">${ci(o.id)}</div><img class="pl" src="ui/slab.webp" alt=""><div class="lab"><div class="l1">2026 P.M. POCKET KR · ${esc(setName(o.id))}</div><div class="nm">${esc(c.n)}</div><div class="l3">#${esc(num)} ${RNAME[c.r]}${o.no?` · ${o.no}/${LIMIT[c.r]}`:''}</div><div><span class="logo">JD</span><span class="bar" style="display:inline-block;width:62%;vertical-align:middle"></span></div><div class="gd"><small>${GNAME[o.g]}</small><b>${o.g}</b><i>${cert(o)}</i></div></div>`}
-function commit(list){const before=new Set(Object.keys(S.dex));for(const o of list){S.dex[o.id]=1;if(o.sell){S.gold+=sellPrice(o)}if(!o.sell){S.issued[o.id]=(S.issued[o.id]||0)+1;const no=LIMIT[byId[o.id].r]?issued(o.id)+(NET.online?1:0):0;const x={id:o.id,g:o.g,no,t:Date.now(),k:newKey()};S.own.push(x);giveMon(x)}else{giveMon({id:o.id,g:o.g,no:0,k:newKey()})}ISS[o.id]=(ISS[o.id]||0)+(o.sell?0:1);if(!o.sell)NET.issue(o.id).catch(()=>{})}
+function commit(list){const before=new Set(Object.keys(S.dex));for(const o of list){S.dex[o.id]=1;if(o.sell){S.gold+=sellPrice(o)}if(!o.sell){S.issued[o.id]=(S.issued[o.id]||0)+1;const no=LIMIT[byId[o.id].r]&&!NET.op?issued(o.id)+(NET.online?1:0):0;const x={id:o.id,g:o.g,no,t:Date.now(),k:newKey()};S.own.push(x);giveMon(x)}else{giveMon({id:o.id,g:o.g,no:0,k:newKey()})}ISS[o.id]=(ISS[o.id]||0)+(o.sell||NET.op?0:1);if(!o.sell)NET.issue(o.id).catch(()=>{})}
   save();upd();return before}
 function claimMiles(p){const g=prog(p),got=S.ms[p.pack]=S.ms[p.pack]||[];const out=[];for(const[m,r]of MILES)if(g.pct>=m&&!got.includes(m)){got.push(m);S.gold+=r;out.push([m,r])}save();upd();return out}
 /* detail: graded case */
@@ -557,6 +558,7 @@ function openList(o){const v=market(o.id,o.g);const c=byId[o.id];
     el.querySelectorAll('#lHr button').forEach(b=>b.onclick=()=>{el.querySelectorAll('#lHr button').forEach(x=>x.classList.toggle('on',x===b))});
     el.querySelector('#lGo').onclick=async()=>{const st=Math.max(1,+el.querySelector('#lSt').value|0),bn=Math.max(0,+el.querySelector('#lBn').value|0),h=+el.querySelector('#lHr .on').dataset.h;
       if(bn&&bn<=st){el.querySelector('#lBn').focus();return}
+      if(NET.op){el.querySelector('#lGo').textContent='운영자 계정은 못 올려요';return}
       const i=S.own.findIndex(x=>x.k?x.k===o.k:(x.t===o.t&&x.id===o.id));if(i<0)return;const[x]=S.own.splice(i,1);if(!x.k)x.k=newKey();
       try{await NET.listAuction(x,st,bn,h)}catch(e){S.own.push(x);return}
       save();upd();play('el_coin',.6);closeSheet();$('#det').classList.remove('on');renderBinder();goTab('auc')}})}
@@ -598,6 +600,7 @@ function bidSheet(a,buy){if(!a)return;const c=byId[a.o.id];const min=a.b?a.b+Mat
   <div class="act"><button class="cbtn" data-x>취소</button><button class="bbtn" id="bGo">${buy?'사기':'입찰'}</button></div>`,el=>{
     el.querySelector('#bGo').onclick=async()=>{const v=buy?a.bn:(+el.querySelector('#bAm').value|0);const E=el.querySelector('#bErr');
       if(v<min&&!buy){E.textContent=`최소 ${min.toLocaleString()}G부터 부를 수 있어요`;return}
+      if(NET.op){E.textContent='운영자 계정은 실험용이라 경매에 참여하지 않아요';return}
       if(v>S.gold){E.textContent='골드가 모자라요';return}
       S.gold-=v;save();upd();
       let r;try{r=await NET.bid(a.id,v)}catch(e){r={ok:false}}
@@ -632,7 +635,7 @@ function loginUI(){return new Promise(res=>{const o=document.createElement('div'
   o.querySelector('#lgGo').onclick=go;o.querySelector('#lgNo').onkeydown=e=>{if(e.key==='Enter')go()};setTimeout(()=>o.querySelector('#lgNo').focus(),100)})}
 
 async function boot(){await NET.probe();
-  if(!NET.online&&!NET.me)NET.setMe('0714',{tok:'demo',n:'김도윤'});
+  if(!NET.online&&!NET.me)NET.setMe('0001',{tok:'demo',n:'김도윤'});
   try{const q=new URLSearchParams(location.search),qn=(q.get('no')||'').replace(/\D/g,''),qt=q.get('tk')||'';
     if(qn&&qt&&!(NET.me&&NET.me.no===qn&&NET.me.tok===qt)){let x=null;if(NET.online){try{x=(await NET.findNo(qn)).find(v=>v.tok===qt)}catch(e){}}const qn2=(q.get('n')||'').trim();if(!x&&qn2)x={tok:qt,n:qn2};if(x)NET.setMe(qn,x)}
     if(qn)history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
@@ -640,7 +643,7 @@ async function boot(){await NET.probe();
   $('#meName').textContent=NET.me.n;$('#meNo').textContent='출결번호 '+NET.me.no;
   if(NET.online){try{const st=await NET.loadState();if(st){S=Object.assign({gold:0,own:[],issued:{},dex:{},ms:{}},st);S.own=S.own||[];S.dex=S.dex||{};S.ms=S.ms||{}}else{S={gold:90,own:[],issued:{},dex:{},ms:{},gameMoney:0}}}catch(e){}
     try{ISS=await NET.issuedMap()}catch(e){}}
-  S.own.forEach(o=>{if(!o.k)o.k=newKey()});NET.primeHold(S);
+  S.own.forEach(o=>{if(!o.k)o.k=newKey()});NET.primeHold(S);NET.opClean(S).then(()=>{if(NET.op)save()});
   const ag=await NET.attendanceGold(S);if(ag){S.gold+=ag;play('el_coin');setTimeout(()=>sheet(`<div class="sh-h"><img src="ui/ic/coin.webp" alt=""><b>오늘 출석 보상</b></div><p class="big">+${ag}G</p><div class="act"><button class="bbtn" data-x>받기</button></div>`),400)}
   save();upd();renderShelf();await pullInbox();setInterval(pullInbox,45000)}
 $('#meSw').onclick=()=>{NET.logout();location.reload()};
@@ -676,13 +679,13 @@ window.startRip=function(pack,n){clearPops();const rnd=!pack;queue=Array.from({l
   st.classList.add('on');$('#result').classList.remove('on');openPack()};
 function openPack(){clearPops();if(queue[0]&&queue[0].pk)cur=queue[0].pk;$$('#pk img').forEach(i=>i.src='packs/'+cur.img);
   $('#packWrap').classList.remove('gone');$('#pkTop').classList.remove('fly');pk.className='';st.classList.remove('hot','god');
-  deck.classList.remove('on');$('#tag').classList.remove('on');hint('');
+  deck.classList.remove('on');deck.innerHTML='';$('#tag').classList.remove('on');hint('');
   const q=queue[0];const best=Math.max(...q.ids.map(id=>P().tier(id)));
   $('#hudT').textContent='점선을 따라 쭉 밀어서 뜯어요';$('#hudS').textContent=(q.rnd?`랜덤 팩 · ${cur.label}`:cur.label)+(queue.length>1?` · 남은 팩 ${queue.length}개`:'');
   if(q.god){pk.classList.add('hot');st.classList.add('god');$('#hudS').textContent='팩에서 무지개빛이 새어 나온다...!';setTimeout(()=>P().play('el_aura'),300)}
   else if(best>=5&&Math.random()<.8){pk.classList.add('hot');st.classList.add('hot');$('#hudS').textContent='팩이 부르르 떨린다...!';setTimeout(()=>P().play('el_aura'),300)}
   else if(best>=4&&Math.random()<.6){pk.classList.add('aura');$('#hudS').textContent='뭔가 반짝인다...?';setTimeout(()=>P().play('el_spark1',.6),300)}
-  P().preload(q.ids);setTimeout(sizeCut,50)}
+  q.ready=P().preload(q.ids);setTimeout(sizeCut,50)}
 function sizeCut(){const r=cut.getBoundingClientRect();cut.width=r.width;cut.height=r.height;cut.getContext('2d').clearRect(0,0,cut.width,cut.height)}
 let drag=null,tickT=0;
 pk.addEventListener('pointerdown',e=>{if(pk.classList.contains('torn'))return;const r=pk.getBoundingClientRect();const ly=r.top+r.height*.13;
@@ -700,14 +703,15 @@ function finishTear(){const d=drag;drag=null;const avg=d.n?d.dev/d.n:1;const ski
   pk.classList.add('torn');$('#pkTop').classList.add('fly');const r=pk.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height*.13,'#ffffff',60,10);
   P().play('el_swoosh1');pop($('#judge'),['뜯었다!','깔끔하게!','완벽하게!'][skill]);
   const bonus=[0,1,3][skill];if(bonus){P().addGold(bonus);$('#hudS').textContent=`깔끔하게 뜯어서 보너스 +${bonus}골드 · 감정 10 확률 상승`}
-  const q=queue.shift();setTimeout(()=>{$('#packWrap').classList.add('gone');deal(q,skill)},650)}
+  const q=queue.shift();setTimeout(()=>{$('#packWrap').classList.add('gone');$('#hudT').textContent='카드를 꺼내는 중';Promise.resolve(q.ready).then(()=>deal(q,skill))},650)}
 
 function deal(q,skill){stack=q.ids.map((id,k)=>({id,g:P().rollGrade(skill),k,isNew:!P().has(id)&&!picks.some(o=>o.id===id)}));idx=0;
-  deck.innerHTML=stack.map((o,k)=>{const rare=P().isRare(o.id);return `<div class="cd rise" style="z-index:${10-k};animation-delay:${k*60}ms;--gc:${P().glow(o.id)}" data-k="${k}">${rare?`<div class="glow" style="background:${P().glow(o.id)};opacity:0"></div><div class="hal"></div>`:''}<div class="tl">${P().ci(o.id)}${rare?'<div class="holo"></div><div class="bk"></div><div class="edge"></div>':''}</div><div class="new">NEW</div></div>`}).join('');
+  deck.innerHTML=stack.map((o,k)=>{const rare=P().isRare(o.id);return `<div class="cd rise${k?' hid':''}" style="z-index:${10-k};animation-delay:${k*60}ms;--gc:${P().glow(o.id)}" data-k="${k}">${rare?`<div class="glow" style="background:${P().glow(o.id)};opacity:0"></div><div class="hal"></div>`:''}<div class="tl">${P().ci(o.id)}${rare?'<div class="holo"></div><div class="bk"></div><div class="edge"></div>':''}</div><div class="new">NEW</div></div>`}).join('');
   P().paint(deck);deck.classList.add('on');P().play('el_card',.8);
   $('#hudT').textContent=q.god?'전설의 팩이다!':'카드를 확인해요';$('#hudS').textContent='';setTimeout(()=>focusCard(0),500)}
 function topEl(){return deck.querySelector(`.cd[data-k="${idx}"]`)}
-function focusCard(k){const o=stack[k],el=topEl();if(!o||!el){$('#tag').classList.remove('on');return}
+window.__rip=()=>({idx,ids:stack.map(o=>o.id)});
+function focusCard(k){if(k!==idx)return;const o=stack[k],el=topEl();if(!o||!el){$('#tag').classList.remove('on');return}
   if(el.querySelector('.bk')){$('#tag').innerHTML=`<div class="slab q"><div class="gr"><small>감정 전</small>?</div><div class="tx"><b>무언가 숨어 있다</b><span>카드를 위로 문질러서 열어요</span></div></div>`;$('#tag').classList.add('on');
     const g=el.querySelector('.glow');if(g)g.style.opacity='.45';el.classList.add('wobble');setTimeout(()=>el.classList.remove('wobble'),400);P().play('el_drama3',.7);hint('위로 쓱 문질러요');
     if(k===stack.length-1)$('#hudT').textContent='마지막 한 장...!'}
@@ -738,7 +742,7 @@ deck.addEventListener('pointerup',e=>{if(!g)return;const d=g;g=null;const dt=per
     return}
   const fast=Math.abs(d.dx)/Math.max(dt,1)>.5,tap=Math.abs(d.dx)<8&&Math.abs(d.dy)<8;
   if(Math.abs(d.dx)>90||fast||tap){const dir=tap?-1:Math.sign(d.dx)||-1;el.classList.add('anim');el.style.transform=`translate(${dir*140}%,-8%) rotate(${dir*22}deg)`;el.style.opacity='0';P().play('el_swoosh2',.6);
-    picks.push(o);idx++;setTimeout(()=>el.remove(),450);
+    picks.push(o);idx++;{const nx=topEl();if(nx)nx.classList.remove('hid')}$('#tag').classList.remove('on');setTimeout(()=>el.remove(),450);
     if(idx<stack.length){setTimeout(()=>{P().play('el_card',.5);focusCard(idx)},180)}
     else{$('#tag').classList.remove('on');hint('');setTimeout(()=>queue.length?openPack():result(),450)}}
   else{el.classList.add('anim');el.style.transform='';el.style.setProperty('--ry','0deg')}});
