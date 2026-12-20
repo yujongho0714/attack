@@ -185,6 +185,66 @@ main{padding:0 16px 40px;max-width:1240px;margin:0 auto}
   <div class="sech"><h1 class="h">경매장</h1><div class="seg" id="aucSeg"><button data-v="all" class="on">전체</button><button data-v="mine">내 경매</button></div></div>
   <div id="aucList" class="aucl"></div>
 </section>
+<style>
+/* 친구 카드 보기 */
+#prof{position:fixed;inset:0;z-index:70;display:none;overflow:auto;background:#1a0f08 url(ui/desk.webp) center/cover;background-blend-mode:multiply;padding:12px 10px 40px;-webkit-overflow-scrolling:touch}
+#prof.on{display:block;animation:pfIn .28s ease-out}
+@keyframes pfIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.pfIn{width:min(100%,560px);margin:0 auto;display:grid;gap:10px}
+.pfLoad{display:grid;justify-items:center;gap:8px;padding:60px 10px;text-align:center}
+.pfLoad img{width:84px;filter:drop-shadow(0 6px 10px #000a)}.pfLoad b{font:22px "Black Han Sans";color:#ffe9a8;text-shadow:0 2px 0 #000}.pfLoad small{color:#e8d9b8;font-weight:700}
+.pfBar{display:grid;grid-template-columns:52px 1fr 60px;align-items:center;gap:6px}
+.pfBack{width:48px;height:52px;border:0;border-radius:8px;background:linear-gradient(180deg,#e8c879,#b88a35);box-shadow:0 3px 6px #0008,inset 0 1px 0 #fff3c4;position:relative;cursor:pointer}
+.pfBack::after{content:"";position:absolute;inset:0;margin:auto;width:13px;height:20px;background:#4a300a;clip-path:polygon(100% 0,0 50%,100% 100%)}
+.pfBack:active{transform:translateY(2px);filter:brightness(.92)}
+.pfPlate{aspect-ratio:700/235;max-height:86px;justify-self:center;width:100%;background:url(ui/plate.webp) center/100% 100% no-repeat;display:grid;place-content:center;justify-items:center;filter:drop-shadow(0 4px 6px #0007);line-height:1.05}
+.pfPlate span{font:clamp(19px,5.4vw,27px) "Black Han Sans";color:#5a3d0c;letter-spacing:.04em;text-shadow:0 1px 0 #fff1b8,0 -1px 0 #7a5410a0;max-width:60vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pfPlate small{font:800 11px "Gothic A1",sans-serif;color:#7a5717;letter-spacing:.12em}
+.pfRank{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#3a4380,#151b45);border:3px solid #e8c062;box-shadow:0 3px 8px #0009;line-height:1}
+.pfRank img{width:48px;height:48px;object-fit:contain}.pfRank b{font:22px "Black Han Sans";color:#ffd54a}.pfRank small{font:800 10px "Gothic A1";color:#e8ecff;margin-top:-10px}
+.pfSum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.pfSum>div{display:flex;align-items:center;gap:6px;padding:6px 6px;border:16px solid transparent;border-image:url(ui/f_panel.webp) 96 fill / 16px stretch;min-height:64px}
+.pfSum img{width:30px;height:30px;object-fit:contain;flex:none;margin:-10px -2px -10px -10px}
+.pfSum span{display:grid;line-height:1.15;margin:-10px -8px}.pfSum small{font:800 10px "Gothic A1";color:#aab3e0;white-space:nowrap}.pfSum b{font:clamp(13px,3.6vw,17px) "Black Han Sans";color:#ffd54a;white-space:nowrap}
+.pfRib{position:relative;width:min(58%,280px);margin:14px auto 0;display:grid;place-items:center}
+.pfRib img{width:100%;display:block;filter:drop-shadow(0 4px 6px #0008)}
+.pfRib b{position:absolute;top:30%;font:clamp(17px,4.8vw,22px) "Black Han Sans";color:#5a3a06;text-shadow:0 1px 0 #fff3c4}
+.pfPod{position:relative;aspect-ratio:900/346;margin-top:clamp(150px,44vw,250px)}
+.pfPod .pod{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.pfS{position:absolute;width:22%;transform:translateX(-50%);border:0;background:none;padding:0;cursor:pointer;display:grid;justify-items:center;gap:4px}
+.pfS.p2{left:22.7%;bottom:70%}.pfS.p1{left:51.3%;bottom:82%;width:25%}.pfS.p3{left:80%;bottom:60%}
+.pfS .case.mini{width:100%!important;animation:none;filter:drop-shadow(0 10px 10px #000c)}
+.pfS:active .case.mini{transform:scale(.97)}
+.pfMd{display:flex;align-items:center;gap:2px;padding:2px 8px 2px 2px;border-radius:999px;background:linear-gradient(180deg,#1a2152f2,#0f1433f2);border:2px solid #b8891c;white-space:nowrap}
+.pfMd img{width:24px;height:24px;object-fit:contain}.pfMd b{font:clamp(11px,3vw,14px) "Black Han Sans";color:#ffd54a}
+.pfTop5{display:grid;gap:6px;margin-top:4px}
+.pfT{display:grid;grid-template-columns:24px 38px 1fr auto;align-items:center;gap:8px;text-align:left;border:16px solid transparent;border-image:url(ui/f_panel.webp) 96 fill / 16px stretch;background:none;padding:0;cursor:pointer;color:#e8ecff}
+.pfT>*{margin:-8px 0}.pfT .ci{width:38px;aspect-ratio:300/418;border-radius:3px;box-shadow:0 2px 4px #0009}
+.pfTn{font:18px "Black Han Sans";color:#ffd54a;text-align:center}
+.pfTi{display:grid;line-height:1.2;min-width:0}.pfTi b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pfTi small{font-size:11px;color:#aab3e0;font-weight:700}
+.pfTv{display:flex;align-items:center;gap:4px;font:15px "Black Han Sans";color:#ffd54a;white-space:nowrap}.pfTv img{width:18px}
+.pfT:active{filter:brightness(1.15)}
+.pfVault{margin:0 auto;width:min(100%,420px)}
+.pfBook{position:relative;margin:4px 6px 0}
+.pfBook .spread{transform:none!important;transition:none}
+.pfBook .vnav{position:absolute;top:50%;width:34px;height:52px;border:0;border-radius:8px;background:linear-gradient(180deg,#e8c879,#b88a35);box-shadow:0 3px 6px #0007,inset 0 1px 0 #fff3c4;transform:translateY(-50%);cursor:pointer;z-index:2}
+.pfBook .vnav::after{content:"";position:absolute;inset:0;margin:auto;width:11px;height:17px;background:#4a300a;clip-path:polygon(100% 0,0 50%,100% 100%)}
+.pfBook .vnav.l{left:-10px}.pfBook .vnav.r{right:-10px}.pfBook .vnav.r::after{clip-path:polygon(0 0,100% 50%,0 100%)}
+.pfBook .slot .x{font-size:clamp(8px,1.1vw,11px);white-space:nowrap}
+.pfP{position:absolute;left:50%;bottom:-3%;transform:translate(-50%,40%);padding:1px 6px;border-radius:5px;background:#0f1433;border:1px solid #b8891c;color:#ffd54a;font:clamp(9px,2.3vw,13px) "Black Han Sans";white-space:nowrap;z-index:1}
+.pfPg{justify-self:center;margin-top:8px;padding:2px 12px;border-radius:4px;background:linear-gradient(180deg,#e8c879,#b88a35);color:#4a300a;font:800 12px "Gothic A1",sans-serif;box-shadow:0 2px 4px #0006,inset 0 1px 0 #fff3c4}
+#prof .act{display:flex;gap:8px;margin-top:16px;justify-content:center}
+.pfBook .slot .gb{bottom:auto;top:6%}
+#rkPod .pc,#rkList .rr{cursor:pointer}
+#rkList .rr:active,#rkPod .pc:active{filter:brightness(1.12)}
+/* 크게 보기 창(경매·친구 카드) 안 정보 칸: 남색 창에 맞게 */
+html .sh .dsec{background:#0b0f24!important;border:1px solid #26306b!important;color:#e8ecff!important;margin-top:8px}
+html .sh .dsec .dh b{color:#ffd54a!important}html .sh .dsec .dh span{color:#aab3e0;font-weight:800}
+html .sh .dsec.why .wl span,html .sh .dsec.why .wl em{color:#aab3e0!important;opacity:1!important}html .sh .dsec.why .wl b{color:#fff!important}
+html .sh .hl div{background:#151b45!important;color:#e8ecff!important}html .sh .hl div.me{background:#3a2f0c!important;border:1px solid #b8891c}
+html .sh .hl span{color:#aab3e0!important}html .sh .chart .ax,html .sh svg text{fill:#aab3e0}
+html .sh .dload{color:#aab3e0}
+</style>
 <section id="rank" hidden>
   <div class="sech"><h1 class="h">카드 자산 랭킹</h1><p id="rkMe" class="rkme"></p></div>
   <div id="rkPod" class="podw"></div>
@@ -342,7 +402,7 @@ main{padding:0 16px 40px;max-width:1240px;margin:0 auto}
 </div>
 
 <link rel="stylesheet" href="theme.css?v=20261219y">
-<script src="net.js?v=20261219v"></script>
+<script src="net.js?v=20261220a"></script>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -729,10 +789,58 @@ async function renderRankNet(){const P=$('#rkPod'),L=$('#rkList');if(!L)return;l
   const meV=S.own.reduce((s,o)=>s+market(o.id,o.g),0);if(NET.me&&!all.some(x=>x.me))all.push({uid:NET.me.uid,n:NET.me.n,v:meV,c:S.own.length,me:true});
   all.forEach(x=>{if(x.me){x.v=meV;x.c=S.own.length;const t=[...S.own].sort((a,b)=>market(b.id,b.g)-market(a.id,a.g))[0];x.top=t?{id:t.id,g:t.g}:null}});all.sort((a,b)=>b.v-a.v);
   const top3=[all[1],all[0],all[2]];const cls=['p2','p1','p3'];const md=['m2','m1','m3'];
-  P.innerHTML=`<img class="pod" src="ui/podium.webp" alt="">${top3.map((k,i)=>k?`<div class="pc ${cls[i]}${k.me?' me':''}"><div class="pn"><img src="ui/ic/${md[i]}.webp" alt=""><span><b>${esc(k.n)}</b><small>${k.v.toLocaleString()}G</small></span></div>${k.top&&byId[k.top.id]?`<div class="pcard">${ci(k.top.id)}</div>`:'<div class="pcard empty"></div>'}</div>`:'').join('')}`;
-  L.innerHTML=all.slice(3,60).map((k,i)=>`<div class="rr${k.me?' me':''}"><span class="rn">${i+4}</span>${k.top&&byId[k.top.id]?`<span class="rc">${ci(k.top.id)}</span>`:'<span class="rc"></span>'}<span class="rt"><b>${esc(k.n)}</b><small>카드 ${k.c}장</small></span><b class="rv"><img src="ui/ic/coin.webp" alt="">${k.v.toLocaleString()}G</b></div>`).join('')||'<p class="note">아직 다른 친구가 없어요</p>';
+  P.innerHTML=`<img class="pod" src="ui/podium.webp" alt="">${top3.map((k,i)=>k?`<div class="pc ${cls[i]}${k.me?' me':''}" role="button" tabindex="0" data-u="${esc(k.uid)}" data-pl="${[2,1,3][i]}" aria-label="${esc(k.n)} 카드 보기"><div class="pn"><img src="ui/ic/${md[i]}.webp" alt=""><span><b>${esc(k.n)}</b><small>${k.v.toLocaleString()}G</small></span></div>${k.top&&byId[k.top.id]?`<div class="pcard">${ci(k.top.id)}</div>`:'<div class="pcard empty"></div>'}</div>`:'').join('')}`;
+  L.innerHTML=all.slice(3,60).map((k,i)=>`<div class="rr${k.me?' me':''}" role="button" tabindex="0" data-u="${esc(k.uid)}" data-pl="${i+4}" aria-label="${esc(k.n)} 카드 보기"><span class="rn">${i+4}</span>${k.top&&byId[k.top.id]?`<span class="rc">${ci(k.top.id)}</span>`:'<span class="rc"></span>'}<span class="rt"><b>${esc(k.n)}</b><small>카드 ${k.c}장</small></span><b class="rv"><img src="ui/ic/coin.webp" alt="">${k.v.toLocaleString()}G</b></div>`).join('')||'<p class="note">아직 다른 친구가 없어요</p>';
   const mi=all.findIndex(x=>x.me);$('#rkMe').innerHTML=mi>=0?`내 순위 <b>${mi+1}위</b> · ${all[mi].v.toLocaleString()}G`:'';
-  paint(P);paint(L)}
+  paint(P);paint(L);RKALL=all;
+  [...P.querySelectorAll('[data-u]'),...L.querySelectorAll('[data-u]')].forEach(el=>{const go=()=>{const k=RKALL.find(x=>x.uid===el.dataset.u);if(k)openProfile(k,+el.dataset.pl)};el.onclick=go;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}})}
+
+/* ===== 친구 카드 보기: 랭킹에서 이름을 누르면 그 친구의 카드 · 비싼 카드 · 슬랩 진열장 · 바인더 ===== */
+let RKALL=[],PF=null;
+/* 미리보기(서버 없음) 전용 예시 카드. 진짜 주소에서는 쓰지 않음 */
+function demoOwn(k){const ids=Object.keys(byId);let h=hash(String(k.uid))||7;const r=()=>{h=(Math.imul(h,1103515245)+12345)&0x7fffffff;return h/0x7fffffff};
+  const n=Math.max(4,Math.min(60,k.c||12)),out=[];if(k.top&&byId[k.top.id])out.push({id:k.top.id,g:k.top.g,t:1,k:'d0'});
+  while(out.length<n){const id=ids[r()*ids.length|0];out.push({id,g:[7,8,8,8,9,9,10][r()*7|0],t:out.length+1,k:'d'+out.length})}return out}
+async function openProfile(k,place){let o=$('#prof');
+  if(!o){o=document.createElement('div');o.id='prof';document.body.append(o);o.addEventListener('click',e=>{if(e.target===o)closeProfile()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#prof.on')&&!$('#sheet.on'))closeProfile()})}
+  o.innerHTML='<div class="pfIn"><div class="pfLoad"><img src="ui/ic/binder.webp" alt=""><b>카드를 꺼내는 중</b></div></div>';o.classList.add('on');o.scrollTop=0;play('el_card',.5);
+  const tk=PF={k,place,n:k.n,own:null,vp:0,bp:0};let own=null,err=false;
+  if(k.me)own=S.own;else{try{const p=await NET.profile(k.uid);if(p){own=p.own;if(p.n&&!String(p.n).includes('*'))tk.n=p.n}}catch(e){err=true}
+    if(!own&&!NET.online)own=demoOwn(k)}
+  if(PF!==tk||!o.classList.contains('on'))return;
+  if(!own){o.querySelector('.pfIn').innerHTML=`<div class="pfLoad"><img src="ui/ic/binder.webp" alt=""><b>${err?'카드를 못 불러왔어요':'아직 카드 기록이 없어요'}</b><small>${err?'인터넷 연결을 보고 다시 눌러 주세요':'이 친구가 카드팩을 뜯으면 여기 나와요'}</small><div class="act">${err?'<button class="bbtn" id="pfRe">다시 불러오기</button>':''}<button class="cbtn" id="pfX">랭킹으로</button></div></div>`;
+    $('#pfX').onclick=closeProfile;if($('#pfRe'))$('#pfRe').onclick=()=>openProfile(k,place);return}
+  tk.own=own.filter(x=>x&&x.id&&byId[x.id]&&x.g).map((x,i)=>({...x,k:x.k||('p'+i)}));drawProfile()}
+function closeProfile(){const o=$('#prof');if(o){o.classList.remove('on');o.innerHTML=''}PF=null}
+function pfPod(top){const pos=[[1,'p2'],[0,'p1'],[2,'p3']];
+  return `<div class="pfPod"><img class="pod" src="ui/podium.webp" alt="">${pos.map(([i,c])=>{const o=top[i];if(!o)return '';return `<button class="pfS ${c}" data-k="${esc(o.k)}" aria-label="${esc(byId[o.id].n)} 크게 보기"><span class="pfMd"><img src="ui/ic/m${i+1}.webp" alt=""><b>${market(o.id,o.g).toLocaleString()}G</b></span><div class="case mini">${caseHTML(o)}</div></button>`}).join('')}</div>`}
+function pfCab(sl){const pages=Math.max(1,Math.ceil(sl.length/VSLOTS));PF.vp=Math.max(0,Math.min(PF.vp,pages-1));const L=sl.slice(PF.vp*VSLOTS,PF.vp*VSLOTS+VSLOTS);
+  const comps=[[13.6,48.2],[50.8,88.7]],cx=[24.8,50.5,76.3];let cells='';
+  for(let i=0;i<VSLOTS;i++){const c=comps[Math.floor(i/3)],x=cx[i%3],h=30,o=L[i];
+    cells+=`<div class="vs${o?'':' empty'}" style="left:${x}%;bottom:${100-c[1]-.6}%;height:${h}%;width:${(h*960/720*720/1224).toFixed(2)}%">${o?`<button class="case mini" data-k="${esc(o.k)}" aria-label="${esc(byId[o.id].n)} 크게 보기">${caseHTML(o)}</button>`:'<i></i>'}</div>`}
+  return `<div class="vault pfVault"><div class="cab"><img src="ui/cabinet2.webp" alt="">${cells}${pages>1?'<button class="vnav l" data-nav="v-1" aria-label="이전 칸"></button><button class="vnav r" data-nav="v1" aria-label="다음 칸"></button>':''}<div class="vcount">${sl.length?`${PF.vp+1} / ${pages} · 슬랩 ${sl.length}장`:'아직 9등급 이상 슬랩이 없어요'}</div></div></div>`}
+function pfBinder(rest){const pages=Math.max(1,Math.ceil(rest.length/8));PF.bp=Math.max(0,Math.min(PF.bp,pages-1));const L=rest.slice(PF.bp*8,PF.bp*8+8);
+  const slots=L.map((o,k)=>{const[cx,cy]=SLOTXY[k],c=byId[o.id];return `<div class="slot have" style="left:${BX[cx]}%;top:${BY[cy]}%;width:${BW}%;height:${BH}%"><div class="sl" style="--sc:${SLEEVE[c.r]}">${ci(o.id)}</div><div class="gl"></div><span class="gb">${o.g}</span>${o.lock?'<span class="x">감정 중</span>':''}<span class="pfP">${market(o.id,o.g).toLocaleString()}G</span><button data-k="${esc(o.k)}" aria-label="${esc(c.n)} 크게 보기"></button></div>`}).join('');
+  return `<div class="pfBook"><div class="spread"><img class="base" src="ui/binder_open.webp" alt="">${slots}</div>${pages>1?'<button class="vnav l" data-nav="b-1" aria-label="앞 장"></button><button class="vnav r" data-nav="b1" aria-label="다음 장"></button>':''}</div>
+   <div class="pfPg">${rest.length?`${PF.bp+1} / ${pages}쪽 · ${rest.length}장 · 비싼 순`:'바인더가 비어 있어요'}</div>`}
+function drawProfile(){const o=$('#prof'),P=PF;if(!o||!P||!P.own)return;const val=x=>market(x.id,x.g);
+  const all=[...P.own].sort((a,b)=>val(b)-val(a));const tot=all.reduce((s,x)=>s+val(x),0);
+  const sl=all.filter(x=>x.g>=9&&!x.lock).sort((a,b)=>b.g-a.g||val(b)-val(a));const slk=new Set(sl.map(x=>x.k));const rest=all.filter(x=>!slk.has(x.k));
+  const kinds=new Set(all.map(x=>x.id)).size,g10=all.filter(x=>x.g===10).length;
+  const md=P.place>=1&&P.place<=3?`<img src="ui/ic/m${P.place}.webp" alt="${P.place}위">`:`<b>${P.place||'-'}</b><small>위</small>`;
+  const mine=!!P.k.me;
+  o.querySelector('.pfIn').innerHTML=`<div class="pfBar"><button class="pfBack" id="pfX" aria-label="랭킹으로 돌아가기"></button><div class="pfPlate"><span>${esc(P.n)}</span><small>${mine?'내 카드 진열장':'카드 진열장'}</small></div><div class="pfRank">${md}</div></div>
+   <div class="pfSum"><div><img src="ui/ic/coin.webp" alt=""><span><small>카드 자산</small><b>${tot.toLocaleString()}G</b></span></div><div><img src="ui/ic/cards.webp" alt=""><span><small>가진 카드</small><b>${all.length}장 · ${kinds}종</b></span></div><div><img src="ui/slab.webp" alt=""><span><small>슬랩 · 10등급</small><b>${sl.length}장 · ${g10}장</b></span></div></div>
+   ${all.length?`<div class="pfRib"><img src="ui/ribbon_gold.webp" alt=""><b>가장 비싼 카드</b></div>${pfPod(all.slice(0,3))}
+   ${all.length>3?`<div class="pfTop5">${all.slice(3,8).map((x,i)=>`<button class="pfT" data-k="${esc(x.k)}"><span class="pfTn">${i+4}</span>${ci(x.id)}<span class="pfTi"><b>${esc(byId[x.id].n)}</b><small>${SYM[byId[x.id].r]} ${RNAME[byId[x.id].r]} · ${x.g}등급</small></span><b class="pfTv"><img src="ui/ic/coin.webp" alt="">${val(x).toLocaleString()}G</b></button>`).join('')}</div>`:''}
+   <div class="pfRib"><img src="ui/ribbon_gold.webp" alt=""><b>슬랩 진열장</b></div>${pfCab(sl)}
+   <div class="pfRib"><img src="ui/ribbon_gold.webp" alt=""><b>바인더</b></div>${pfBinder(rest)}`
+   :`<div class="pfLoad"><img src="ui/ic/binder.webp" alt=""><b>아직 카드가 없어요</b><small>카드팩을 뜯으면 여기 진열돼요</small></div>`}
+   <div class="act"><button class="cbtn" id="pfX2">랭킹으로</button></div>`;
+  paint(o);
+  o.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const x=P.own.find(y=>y.k===b.dataset.k);if(x){play('el_card',.5);peekCard(x)}});
+  o.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{const t=b.dataset.nav,d=+t.slice(1);if(t[0]==='v'){const n=Math.max(1,Math.ceil(sl.length/VSLOTS));P.vp=(P.vp+d+n)%n}else{const n=Math.max(1,Math.ceil(rest.length/8));P.bp=(P.bp+d+n)%n}play('el_card',.5);const y=o.scrollTop;drawProfile();o.scrollTop=y});
+  $('#pfX').onclick=$('#pfX2').onclick=closeProfile}
 
 /* 로그인 (출결번호) */
 function loginUI(){return new Promise(res=>{const o=document.createElement('div');o.id='login';o.innerHTML=`<div class="lg"><img src="ui/ic/pack.webp" alt=""><h2>정도 카드</h2><p>출결번호 4자리를 넣으면 내 카드 기록을 불러와요</p>
