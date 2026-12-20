@@ -48,7 +48,7 @@
       localStorage.setItem(LIVE, JSON.stringify({ sid: Z.sid, at: Date.now(), phase: Z.phase, game: g, run: c ? c.run : 0, vis: document.hidden ? 'hidden' : 'visible', tail: tail }));
     } catch (e) { }
   }
-  var KEYPH = { START: 'LOAD', GO: 'PLAY', BUSY: 'PLAY', END: 'MENU', FINISH: 'RESULT', LEFT: 'MENU', STOP_ALL: 'MENU', LEAVE: 'MENU', OPEN: 'GAME', HIDDEN: 'HIDDEN', VISIBLE: '', FREEZE: 'FREEZE', RESUME: '', MAIN_READY: 'MENU', APP_EXIT_REQ: 'EXIT', PAGEHIDE: 'PAGEHIDE', UNLOCK_OK: 'BOOT' };
+  var KEYPH = { OG_LOAD: 'LOAD', START: 'LOAD', GO: 'PLAY', BUSY: 'PLAY', END: 'MENU', FINISH: 'RESULT', LEFT: 'MENU', STOP_ALL: 'MENU', LEAVE: 'MENU', OPEN: 'GAME', HIDDEN: 'HIDDEN', VISIBLE: '', FREEZE: 'FREEZE', RESUME: '', MAIN_READY: 'MENU', APP_EXIT_REQ: 'EXIT', PAGEHIDE: 'PAGEHIDE', UNLOCK_OK: 'BOOT' };
 
   /* 이벤트 한 줄: [앱 켠 뒤 ms, 시각, 종류, 게임, 판 번호, 내용, Date.now(), 순번] */
   function log(kind, gid, detail, run) {
