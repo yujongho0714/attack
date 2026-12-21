@@ -6,9 +6,19 @@
 const RT='https://taekwondo-wordgame-default-rtdb.asia-southeast1.firebasedatabase.app/cardz/pq/';
 const enc=s=>String(s).replace(/[.#$\[\]\/]/g,'_');
 function me(){try{return JSON.parse(localStorage.getItem('jd_rip_me_v1')||'null')}catch(e){return null}}
+/* 12/21: 키오스크에서만 팩을 뜯은 아이는 이 기기에 카드 로그인이 없어서 포켓몬이 배달함(cardz/pq)에 계속 쌓여 있었음.
+   그래서 (1) 카드 로그인 (2) 키오스크 QR로 저장된 출결 연결표(jd-att-tok) 순서로 누구인지 찾음.
+   카드 창에서 출결번호를 넣으면 몇 초 안에 바로 받아 옴. */
+const BASE=RT.replace(/pq\/$/,'');
+function atTok(){try{const a=localStorage.getItem('jd-att-tok');return a&&/^[0-9A-Z]{11}$/.test(a)?a:null}catch(e){return null}}
+let atMe=null;
+async function who(){const M=me();if(M&&M.no&&M.tok)return M;const a=atTok();if(!a)return null;if(atMe&&atMe.tok===a)return atMe;
+  try{const arc=await (await fetch(BASE+'arc.json?shallow=false')).json()||{};for(const[no,o]of Object.entries(arc))if(o&&o[a]){atMe={no,tok:a};return atMe}}catch(e){}
+  try{const nos=Object.keys(await (await fetch(BASE+'pq.json?shallow=true')).json()||{});for(const no of nos){const t=await (await fetch(RT+no+'.json?shallow=true')).json()||{};if(t[a]){atMe={no,tok:a};return atMe}}}catch(e){}
+  return null}
 let busy=false;
-async function pull(){if(busy)return;const M=me();if(!M||typeof G==='undefined'||!G||typeof BYDEX==='undefined')return;busy=true;
-  try{const url=RT+enc(M.no)+'/'+enc(M.tok);const r=await fetch(url+'.json');if(!r.ok)return;const box=await r.json();if(!box)return;
+async function pull(){if(busy)return;if(typeof G==='undefined'||!G||typeof BYDEX==='undefined')return;busy=true;
+  try{const M=await who();if(!M)return;const url=RT+enc(M.no)+'/'+enc(M.tok);const r=await fetch(url+'.json');if(!r.ok)return;const box=await r.json();if(!box)return;
     G.gifts=G.gifts||[];const got=[];
     for(const[k,x]of Object.entries(box)){if(!x||!x.d||!BYDEX[x.d]){await fetch(url+'/'+k+'.json',{method:'DELETE'});continue}
       const tier=Math.max(0,Math.min(6,x.tier|0));const lv=Math.max(1,5+tier*5+(x.lvB|0));
@@ -28,6 +38,10 @@ try{if(typeof nm==='function'){const n0=nm;nm=function(m){const r=n0.apply(this,
 /* 선물 가방 이름표에 카드 표시 */
 if(typeof giftLabel==='function'){const g0=giftLabel;window.giftLabel=giftLabel=function(g){const s=g0.apply(this,arguments);if(g&&g.card){const RN=['일반','희귀','영웅','전설','신화','환상','유일'];return (g.cpre?g.cpre+' ':'')+s+' · 카드 '+RN[g.cax|0]}return s}}
 setTimeout(pull,2500);setInterval(pull,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
+/* 카드 창(같은 주소)에서 로그인하면 바로 받기 */
+let lastId=(me()||{}).uid||atTok()||'';
+setInterval(()=>{const id=(me()||{}).uid||atTok()||'';if(id&&id!==lastId){lastId=id;pull()}},4000);
+window.addEventListener('storage',e=>{if(e.key==='jd_rip_me_v1'||e.key==='jd-att-tok')setTimeout(pull,500)});
 window.JDCARDS={pull};
 /* 정도 카드 골드 ↔ 게임 돈 (메뉴 → 선물 아래에 단추) */
 (function(){const sc=document.createElement('script');sc.src='../cards/cardx.js?v=20261219p';sc.onload=()=>{try{
@@ -35,7 +49,7 @@ window.JDCARDS={pull};
     get:()=>(typeof G!=='undefined'&&G)?(G.money||0):0,
     add:n=>{if(typeof G==='undefined'||!G)return;G.money=(G.money||0)+n;try{save()}catch(e){}},
     spend:n=>{if(typeof G==='undefined'||!G||(G.money||0)<n)return false;G.money-=n;try{save()}catch(e){}return true}});
-  setInterval(()=>{const g=document.getElementById('oGift');if(g&&!document.getElementById('oCardx')){const b=document.createElement('button');b.className='it';b.id='oCardx';b.style.cssText='width:100%;background:linear-gradient(110deg,#ffd6f2,#d8e6ff,#c9fff1,#fff3c4);margin-top:6px';b.textContent='정도 카드 (팩 · 도감 · 경매 · 랭킹)';b.onclick=()=>{try{closePanel(1)}catch(e){}JDCX.cards()};g.after(b)}},700);
+  setInterval(()=>{const g=document.getElementById('oGift');if(g&&!document.getElementById('oCardx')){const b=document.createElement('button');b.className='it';b.id='oCardx';b.style.cssText='width:100%;background:linear-gradient(110deg,#ffd6f2,#d8e6ff,#c9fff1,#fff3c4);margin-top:6px';b.textContent=(me()||atTok())?'정도 카드 (팩 · 도감 · 경매 · 랭킹)':'정도 카드 · 출결번호 넣으면 뽑은 포켓몬이 와요';b.onclick=()=>{try{closePanel(1)}catch(e){}JDCX.cards()};g.after(b)}},700);
 }catch(e){}};document.head.append(sc)})();
 
 })();
