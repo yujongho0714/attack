@@ -531,7 +531,7 @@ const cert=o=>String(hash(o.id+(o.t||0)+o.g)%90000000+10000000);
 function slab(o){const c=byId[o.id],v=market(o.id,o.g),t=trend(o.id),l=LIMIT[c.r];
   return `<div class="slab"><div class="gr"><small>${GNAME[o.g]}</small>${o.g}</div><div class="tx"><b>${esc(c.n)}</b><span>${SYM[c.r]} ${RNAME[c.r]}${l?` · 한정 #${issued(o.id)+1}/${l}`:''} · 도장에 ${issued(o.id)}장</span><em class="rd">${RDESC[c.r]||''}</em></div><div class="pr">${v.toLocaleString()}G<small class="${t>0?'up':t<0?'dn':''}">${t?`${t>0?'▲':'▼'} ${Math.abs(t)}%`:'거래 없음'}</small></div></div>`}
 function caseHTML(o){const c=byId[o.id];const num=o.id.split('-').pop();
-  return `<div class="win">${ci(o.id)}</div><img class="pl" src="ui/slab2.webp" alt=""><div class="lab"><div class="l1">2026 P.M. POCKET KR · ${esc(setName(o.id))}</div><div class="nm">${esc(c.n)}</div><div class="l3">#${esc(num)} ${RNAME[c.r]}${o.no?` · ${o.no}/${LIMIT[c.r]}`:''}</div><div><span class="logo">JD</span><span class="bar" style="display:inline-block;width:62%;vertical-align:middle"></span></div><div class="gd"><small>${GNAME[o.g]}</small><b>${o.g}</b><i>${cert(o)}</i></div></div>`}
+  return `<div class="win">${ci(o.id)}</div><img class="pl" src="ui/slab2.webp" alt=""><div class="lab"><div class="l1">2026 P.M. POCKET KR · ${o.secret?'어느 팩일까?':esc(setName(o.id))}</div><div class="nm">${esc(c.n)}</div><div class="l3">#${esc(num)} ${RNAME[c.r]}${o.no?` · ${o.no}/${LIMIT[c.r]}`:''}</div><div><span class="logo">JD</span><span class="bar" style="display:inline-block;width:62%;vertical-align:middle"></span></div><div class="gd"><small>${GNAME[o.g]}</small><b>${o.g}</b><i>${cert(o)}</i></div></div>`}
 function commitOwn(list){for(const o of list){S.dex[o.id]=1;S.issued[o.id]=(S.issued[o.id]||0)+1;const no=LIMIT[byId[o.id].r]&&!NET.op?issued(o.id)+(NET.online?1:0):0;const x={id:o.id,g:o.g,no,t:Date.now(),k:newKey()};o.k=x.k;o.no=no;S.own.push(x);giveMon(x);ISS[o.id]=(ISS[o.id]||0)+(NET.op?0:1);NET.issue(o.id).catch(()=>{})}
   save();upd()}
 function sellOwned(list){let n=0;for(const o of list){if(!o.sell||!o.k)continue;const i=S.own.findIndex(x=>x.k===o.k);if(i<0)continue;S.own.splice(i,1);S.gold+=sellPrice(o);n++}save();upd();return n}
@@ -833,7 +833,7 @@ async function pullInbox(){let got=[];try{got=await NET.takeInbox()}catch(e){ret
 
 /* 랭킹 */
 /* 12/22: 비싼 카드 순위 도감 — 도장 시세(10등급 기준)로 모든 카드 줄 세우기 */
-let rkMode='rich',pdHave=true;
+let rkMode='rich',pdHave=false;/* 어느 팩에서 나오는지는 비밀 (12/22 관장님) */
 function renderPriceDex(){const P=$('#rkPod'),L=$('#rkList');
   let ids=Object.keys(byId);if(pdHave)ids=ids.filter(id=>issued(id)>0);
   const rows=ids.map(id=>({id,v:market(id,10),v8:market(id,8),n:issued(id)})).sort((a,b)=>b.v-a.v||a.n-b.n).slice(0,100);
@@ -841,11 +841,11 @@ function renderPriceDex(){const P=$('#rkPod'),L=$('#rkList');
   const top3=[rows[1],rows[0],rows[2]],cls=['p2','p1','p3'],md=['m2','m1','m3'];
   P.innerHTML=`<img class="pod" src="ui/podium.webp" alt="">${top3.map((r,i)=>r?`<div class="pc ${cls[i]}" role="button" tabindex="0" data-c="${esc(r.id)}" aria-label="${esc(byId[r.id].n)} 크게 보기"><div class="pn"><img src="ui/ic/${md[i]}.webp" alt=""><span><b>${esc(byId[r.id].n)}</b><small>${r.v.toLocaleString()}G</small></span></div><div class="pcard">${ci(r.id)}</div></div>`:'').join('')}`;
   L.innerHTML=`<div class="pdBar"><span>${pdHave?'도장에 있는 카드':'모든 카드'} · 10등급 슬랩 시세 · 많이 뽑힐수록 내려가요</span><button class="pdF" id="pdF">${pdHave?'아직 없는 카드도 보기':'도장에 있는 카드만'}</button></div>`+
-    rows.slice(3).map((r,i)=>{const c=byId[r.id];return `<div class="rr pdr${mine.has(r.id)?' me':''}" role="button" tabindex="0" data-c="${esc(r.id)}"><span class="rn">${i+4}</span><span class="rc">${ci(r.id)}</span><span class="rt"><b>${esc(c.n)}</b><small>${SYM[c.r]} ${RNAME[c.r]} · ${r.n?`도장에 ${r.n}장`:'아직 없음'}${mine.has(r.id)?' · 나도 있음':''}</small></span><b class="rv"><img src="ui/ic/coin.webp" alt="">${r.v.toLocaleString()}G<small>8등급 ${r.v8.toLocaleString()}G</small></b></div>`}).join('');
+    rows.slice(3).map((r,i)=>{const c=byId[r.id];return `<div class="rr pdr${mine.has(r.id)?' me':''}" role="button" tabindex="0" data-c="${esc(r.id)}"><span class="rn">${i+4}</span><span class="rc">${ci(r.id)}</span><span class="rt"><b>${esc(c.n)}</b><small>${SYM[c.r]} ${RNAME[c.r]} · ${r.n?`도장에 ${r.n}장`:'아직 아무도 없음'}${mine.has(r.id)?' · 나도 있음':''}</small></span><b class="rv"><img src="ui/ic/coin.webp" alt="">${r.v.toLocaleString()}G<small>8등급 ${r.v8.toLocaleString()}G</small></b></div>`}).join('');
   $('#rkMe').innerHTML='';
   paint(P);paint(L);
   $('#pdF').onclick=()=>{pdHave=!pdHave;play('el_bpop1',.6);renderPriceDex()};
-  [...P.querySelectorAll('[data-c]'),...L.querySelectorAll('[data-c]')].forEach(el=>{const go=()=>{play('el_card',.5);peekCard({id:el.dataset.c,g:10})};el.onclick=go;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}})}
+  [...P.querySelectorAll('[data-c]'),...L.querySelectorAll('[data-c]')].forEach(el=>{const go=()=>{play('el_card',.5);peekCard({id:el.dataset.c,g:10,secret:1})};el.onclick=go;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}})}
 async function renderRankNet(){const P=$('#rkPod'),L=$('#rkList');if(!L)return;$$('#rkSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===rkMode));$('#rkH').textContent=rkMode==='card'?'비싼 카드 순위':'카드 자산 랭킹';if(rkMode==='card'){renderPriceDex();return}let all=[];try{all=await NET.rank()}catch(e){}
   const meV=S.own.reduce((s,o)=>s+market(o.id,o.g),0);if(NET.me&&!all.some(x=>x.me))all.push({uid:NET.me.uid,n:NET.me.n,v:meV,c:S.own.length,me:true});
   all.forEach(x=>{if(x.me){x.v=meV;x.c=S.own.length;const t=[...S.own].sort((a,b)=>market(b.id,b.g)-market(a.id,a.g))[0];x.top=t?{id:t.id,g:t.g}:null}});all.sort((a,b)=>b.v-a.v);
