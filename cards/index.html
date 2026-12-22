@@ -15,6 +15,8 @@ body{margin:0;background:radial-gradient(120% 80% at 50% 0%,#1c2550 0%,var(--bg)
 .h{font-family:"Black Han Sans",sans-serif;font-weight:400}
 button{font:inherit;color:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.pdr .rt small em.lg2{font-style:normal;padding:0 4px;margin-right:2px;color:#2a1606;background:#ffd54a;box-shadow:0 0 0 1px #8a5a10}.pdr .rt small em.lg2.mythic{background:#e9a8ff;box-shadow:0 0 0 1px #6a2a8a}.rr .rv small em{font-style:normal}.rr .rv small em.dn{color:#ff8a7a}.rr .rv small em.up{color:#8be07a}
+#btTab[hidden],#rkBtSeg[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -460,7 +462,18 @@ const issued=id=>issuedNet(id);
 const RDESC={C:'팩에서 가장 흔하게 나오는 카드',U:'조금 덜 나오는 카드',R:'팩 5장 중 마지막 칸에서 가끔 나오는 카드',RR:'ex 포켓몬처럼 강한 카드, 잘 안 나와요',AR:'그림 전체가 일러스트인 아트 카드',SR:'금테 풀아트 카드, 꽤 귀해요',SAR:'특별한 그림의 풀아트 카드, 아주 귀해요',IM:'카드 속으로 들어가는 그림, 거의 안 나와요',S:'색이 다른 포켓몬 카드',SSR:'색이 다른 포켓몬의 금테 카드, 아주 귀해요',UR:'금빛 왕관 카드, 가장 귀한 등급이에요',AN:'기념·특별 카드'};
 const SC={C:[.3,80],U:[.4,60],R:[.6,40],RR:[1,25],AR:[1.2,20],SR:[1.5,12],SAR:[1.8,10],S:[1.2,15],SSR:[2,8],IM:[2.5,5],UR:[4,3],AN:[2,5]};
 const scarcity=id=>{const c=byId[id],n=issued(id),[a,t]=SC[c.r]||[.5,40];return 1+a*Math.max(0,1-n/t)};
-const model8=id=>(BASE[byId[id].r]||1)*scarcity(id);
+/* 12/23 관장님: 전설·환상 포켓몬 카드는 같은 등급보다 더 비싸게 (GPT 검수 값: 전설 1.3배, 환상 1.5배) */
+const LEGEND=new Set([144,145,146,150,243,244,245,249,250,377,378,379,380,381,382,383,384,480,481,482,483,484,485,486,487,488,638,639,640,641,642,643,644,645,646,716,717,718,772,773,785,786,787,788,789,790,791,792,800,888,889,890,891,892,894,895,896,897,898,905,1001,1002,1003,1004,1007,1008,1014,1015,1016,1017,1024]);
+const MYTHIC=new Set([151,251,385,386,489,490,491,492,493,494,647,648,649,719,720,721,801,802,807,808,809,893,1025]);
+const LEGM={legend:1.3,mythic:1.5};
+const legKind=id=>{const c=byId[id];const d=c&&+c.d;return MYTHIC.has(d)?'mythic':LEGEND.has(d)?'legend':''};
+const legMul=id=>LEGM[legKind(id)]||1;
+/* 같은 등급끼리는 종족값이 높은 포켓몬이 조금 더 비싸게 (0~5%) */
+let BST={};const bstMul=id=>{const c=byId[id];if(!c||c.k!=='p')return 1;const b=BST[c.d]||0;return 1+.05*Math.max(0,Math.min(1,(b-300)/400))};
+const model8=id=>(BASE[byId[id].r]||1)*scarcity(id)*legMul(id)*bstMul(id);
+/* 처음 값(아무도 안 가졌을 때)과 비교해 얼마나 내렸는지 */
+const launch8=id=>{const c=byId[id],[a]=SC[c.r]||[.5,40];return (BASE[c.r]||1)*(1+a)*legMul(id)*bstMul(id)};
+const dropPct=id=>Math.round((1-market(id,8)/GM[8]/launch8(id))*100);
 let PXC={};const dayNum=d=>d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
 function tradeInfo(id){const tr=PXC[id];if(!tr)return null;const lim=dayNum(new Date(Date.now()-14*864e5));const m=model8(id);let sw=0,sv=0,n=0;
   for(const[k,x]of Object.entries(tr)){if(+k<lim||!x||!x.p)continue;const v8=x.p/(GM[x.g]||1);const cl=Math.min(m*2,Math.max(m*.5,v8));const w=1+(+k-lim)/14;sw+=w;sv+=cl*w;n++}
@@ -838,12 +851,12 @@ async function pullInbox(){let got=[];try{got=await NET.takeInbox()}catch(e){ret
 let rkMode='rich',pdHave=false;/* 어느 팩에서 나오는지는 비밀 (12/22 관장님) */
 function renderPriceDex(){const P=$('#rkPod'),L=$('#rkList');
   let ids=Object.keys(byId);if(pdHave)ids=ids.filter(id=>issued(id)>0);
-  const rows=ids.map(id=>({id,v:market(id,10),v8:market(id,8),n:issued(id)})).sort((a,b)=>b.v-a.v||a.n-b.n).slice(0,100);
+  const rows=ids.map(id=>({id,v:market(id,10),v8:market(id,8),n:issued(id),dp:dropPct(id),lk:legKind(id)})).sort((a,b)=>b.v-a.v||a.n-b.n).slice(0,100);
   const mine=new Set(S.own.map(o=>o.id));
   const top3=[rows[1],rows[0],rows[2]],cls=['p2','p1','p3'],md=['m2','m1','m3'];
-  P.innerHTML=`<img class="pod" src="ui/podium.webp" alt="">${top3.map((r,i)=>r?`<div class="pc ${cls[i]}" role="button" tabindex="0" data-c="${esc(r.id)}" aria-label="${esc(byId[r.id].n)} 크게 보기"><div class="pn"><img src="ui/ic/${md[i]}.webp" alt=""><span><b>${esc(byId[r.id].n)}</b><small>${r.v.toLocaleString()}G</small></span></div><div class="pcard">${ci(r.id)}</div></div>`:'').join('')}`;
+  P.innerHTML=`<img class="pod" src="ui/podium.webp" alt="">${top3.map((r,i)=>r?`<div class="pc ${cls[i]}" role="button" tabindex="0" data-c="${esc(r.id)}" aria-label="${esc(byId[r.id].n)} 크게 보기"><div class="pn"><img src="ui/ic/${md[i]}.webp" alt=""><span><b>${esc(byId[r.id].n)}</b><small>${r.v.toLocaleString()}G${r.dp>=3?` · ${r.dp}% 내림`:''}</small></span></div><div class="pcard">${ci(r.id)}</div></div>`:'').join('')}`;
   L.innerHTML=`<div class="pdBar"><span>${pdHave?'도장에 있는 카드':'모든 카드'} · 10등급 슬랩 시세 · 많이 뽑힐수록 내려가요</span><button class="pdF" id="pdF">${pdHave?'아직 없는 카드도 보기':'도장에 있는 카드만'}</button></div>`+
-    rows.slice(3).map((r,i)=>{const c=byId[r.id];return `<div class="rr pdr${mine.has(r.id)?' me':''}" role="button" tabindex="0" data-c="${esc(r.id)}"><span class="rn">${i+4}</span><span class="rc">${ci(r.id)}</span><span class="rt"><b>${esc(c.n)}</b><small>${SYM[c.r]} ${RNAME[c.r]} · ${r.n?`도장에 ${r.n}장`:'아직 아무도 없음'}${mine.has(r.id)?' · 나도 있음':''}</small></span><b class="rv"><img src="ui/ic/coin.webp" alt="">${r.v.toLocaleString()}G<small>8등급 ${r.v8.toLocaleString()}G</small></b></div>`}).join('');
+    rows.slice(3).map((r,i)=>{const c=byId[r.id];return `<div class="rr pdr${mine.has(r.id)?' me':''}" role="button" tabindex="0" data-c="${esc(r.id)}"><span class="rn">${i+4}</span><span class="rc">${ci(r.id)}</span><span class="rt"><b>${esc(c.n)}</b><small>${r.lk?`<em class="lg2 ${r.lk}">${r.lk==='mythic'?'환상':'전설'}</em> `:''}${SYM[c.r]} ${RNAME[c.r]} · ${r.n?`도장에 ${r.n}장`:'아직 아무도 없음'}${mine.has(r.id)?' · 나도 있음':''}</small></span><b class="rv"><img src="ui/ic/coin.webp" alt="">${r.v.toLocaleString()}G<small>${r.dp>=3?`<em class="dn">${r.n}장 풀려서 ${r.dp}% 내림</em>`:r.dp<=-3?`<em class="up">${-r.dp}% 오름</em>`:`8등급 ${r.v8.toLocaleString()}G`}</small></b></div>`}).join('');
   $('#rkMe').innerHTML='';
   paint(P);paint(L);
   $('#pdF').onclick=()=>{pdHave=!pdHave;play('el_bpop1',.6);renderPriceDex()};
@@ -949,7 +962,7 @@ $('#buyBtn').onclick=async()=>{const c=cost();if(paying||totalGold()<c)return;
   if(freeOk())S.freeDay=todayN();S.gold-=c;
   try{window.startRip(sel<0?null:packs[sel],qty)}catch(e){S.gold+=c;save(true);upd();$('#price').innerHTML='팩을 못 열었어요. 골드는 그대로예요';return}
   save(true);upd();play('el_coin',.7)};
-fetch('data.json').then(r=>r.json()).then(d=>{D=d;cards=d.cards.map((c,i)=>({id:c[0],r:c[1],n:c[2],d:c[3],k:c[4],p:c[5],i}));cards.forEach(c=>byId[c.id]=c);
+Promise.all([fetch('data.json').then(r=>r.json()),fetch('bst.json?v=1').then(r=>r.json()).catch(()=>({}))]).then(([d,bs])=>{BST=bs||{};D=d;cards=d.cards.map((c,i)=>({id:c[0],r:c[1],n:c[2],d:c[3],k:c[4],p:c[5],i}));cards.forEach(c=>byId[c.id]=c);
   const feat={Charizard:'리자몽',Mewtwo:'뮤츠',Pikachu:'피카츄',Dialga:'디아루가',Palkia:'펄기아',Lunala:'루나아라',Solgaleo:'솔가레오','Ho-Oh':'칠색조',Lugia:'루기아','Mega Altaria':'메가파비코리','Mega Blaziken':'메가번치코','Mega Gyarados':'메가갸라도스','Dual Fusion Mega Mewtwo X':'메가뮤츠X','Dual Fusion Pikachu':'피카츄'};
   packs=d.packs.filter(p=>!p.promo&&p.set!=='sp1').map(p=>({...p,label:feat[p.pack]?`${p.setKo} · ${feat[p.pack]}`:p.setKo}));
   renderShelf();boot();}).catch(()=>{$('#shopnote').textContent='카드 정보를 불러오지 못했어요'});
