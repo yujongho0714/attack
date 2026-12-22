@@ -461,7 +461,7 @@ const trend=id=>{const m=model8(id),v=market(id,8)/GM[8];return Math.round((v/m-
 const VSLOTS=6;
 const inVault=o=>false;const slabs=()=>S.own.filter(o=>o.g>=9&&!o.lock).sort((a,b)=>b.g-a.g||market(b.id,b.g)-market(a.id,a.g));let vPage=0;
 const vaultBonus=()=>{let b=0;for(const o of slabs())b+=o.g===10?.05:.02;return Math.min(.3,b)};
-/* 경매 (12/21 관장님): 시작 가격은 도장 판매값(진열장 보너스 빼고) 이상, 즉시 구매는 그 2배로 고정 */
+/* 경매 (12/21 관장님): 즉시 구매는 도장 판매값(진열장 보너스 빼고)의 2배로 고정. (12/22) 시작 가격은 1G부터 아무 값이나. 시작 가격이 즉시 구매 값 이상이면 즉시 구매 없음 */
 const basePrice=o=>Math.max(1,Math.floor(market(o.id,o.g)*.7));
 const bnPrice=o=>2*basePrice(o);
 const sellPrice=o=>Math.max(1,Math.floor(market(o.id,o.g)*.7*(1+vaultBonus())));
@@ -665,15 +665,15 @@ async function detExtra(o){const box=$('#detMore');if(!box)return;box.innerHTML=
 function editList(a){const o=a.o,c=byId[o.id];if(!c)return;const v=market(o.id,o.g);
   sheet(`<div class="sh-h"><img src="ui/ic/gavel.webp" alt=""><b>경매 수정</b></div>
   <div class="sh-card">${ci(o.id)}<div><b>${esc(c.n)}</b><small>${SYM[c.r]} ${RNAME[c.r]} · ${o.g}등급</small><small>도장 시세 ${v.toLocaleString()}G</small></div></div>
-  <label class="fl"><span>시작 가격 <small>${basePrice(o).toLocaleString()}G부터</small></span><input id="eSt" type="number" inputmode="numeric" min="${basePrice(o)}" value="${Math.max(a.st,basePrice(o))}"></label>
+  <label class="fl"><span>시작 가격 <small>도장 판매값 ${basePrice(o).toLocaleString()}G</small></span><input id="eSt" type="number" inputmode="numeric" min="1" value="${a.st}"></label>
   <div class="fl"><span>즉시 구매 가격 <small>도장 판매값의 2배</small></span><b class="bnFix">${bnPrice(o).toLocaleString()}G</b></div>
   <div class="fl"><span>남은 시간</span><div class="seg" id="eHr"><button data-h="0" class="on">그대로</button><button data-h="3">3시간</button><button data-h="24">하루</button><button data-h="72">3일</button></div></div>
   <p class="err" id="eErr"></p>
   <div class="act"><button class="cbtn" data-x>닫기</button><button class="bbtn" id="eGo">바꾸기</button></div>`,el=>{
     el.querySelectorAll('#eHr button').forEach(b=>b.onclick=()=>{el.querySelectorAll('#eHr button').forEach(x=>x.classList.toggle('on',x===b))});
     el.querySelector('#eGo').onclick=async()=>{const st=Math.max(1,+el.querySelector('#eSt').value|0),bn=bnPrice(o),h=+el.querySelector('#eHr .on').dataset.h,E=el.querySelector('#eErr');
-      const lo=basePrice(o);if(st<lo||st>=bn){E.textContent='시작 가격은 '+lo.toLocaleString()+'G부터 '+(bn-1).toLocaleString()+'G까지 돼요';return}
-      let ok=false;try{ok=await NET.editAuction(a.id,st,bn,h)}catch(e){}
+      if(st<1){E.textContent='시작 가격은 1G부터 돼요';return}const bnU=st<bn?bn:0;
+      let ok=false;try{ok=await NET.editAuction(a.id,st,bnU,h)}catch(e){}
       if(!ok){E.textContent='그 사이에 입찰이 들어왔거나 끝난 경매예요';renderAuction();return}
       play('el_bpop1',.6);closeSheet();renderAuction()}})}
 function oddsSheet(p){const R=rateOf(p);const reg=R['Regular Pack'],rare=R['Rare Pack'];const KS=['UR','IM','SR','AR','RR','R','U','C'];
@@ -731,17 +731,17 @@ function renderVault(){const v=$('#vault');if(!v)return;const ALL=slabs(),pages=
 function openList(o){const v=market(o.id,o.g);const c=byId[o.id];
   sheet(`<div class="sh-h"><img src="ui/ic/gavel.webp" alt=""><b>경매에 올리기</b></div>
   <div class="sh-card">${ci(o.id)}<div><b>${esc(c.n)}</b><small>${SYM[c.r]} ${RNAME[c.r]} · ${o.g}등급</small><small>도장 시세 ${v.toLocaleString()}G</small></div></div>
-  <label class="fl"><span>시작 가격 <small>${basePrice(o).toLocaleString()}G부터</small></span><input id="lSt" type="number" inputmode="numeric" min="${basePrice(o)}" value="${basePrice(o)}"></label>
+  <label class="fl"><span>시작 가격 <small>도장 판매값 ${basePrice(o).toLocaleString()}G</small></span><input id="lSt" type="number" inputmode="numeric" min="1" value="${basePrice(o)}"></label>
   <div class="fl"><span>즉시 구매 가격 <small>도장 판매값의 2배</small></span><b class="bnFix">${bnPrice(o).toLocaleString()}G</b></div>
   <div class="fl"><span>경매 시간</span><div class="seg" id="lHr"><button data-h="3">3시간</button><button data-h="24" class="on">하루</button><button data-h="72">3일</button></div></div>
   <p class="dn2">올린 동안 카드는 경매장에 맡겨져요. 아무도 안 사면 끝나고 다시 돌아와요.</p><p class="err" id="lErr"></p>
   <div class="act"><button class="cbtn" data-x>취소</button><button class="bbtn" id="lGo">올리기</button></div>`,el=>{
     el.querySelectorAll('#lHr button').forEach(b=>b.onclick=()=>{el.querySelectorAll('#lHr button').forEach(x=>x.classList.toggle('on',x===b))});
     el.querySelector('#lGo').onclick=async()=>{const st=Math.max(1,+el.querySelector('#lSt').value|0),bn=bnPrice(o),h=+el.querySelector('#lHr .on').dataset.h;
-      const lo=basePrice(o);if(st<lo||st>=bn){el.querySelector('#lErr').textContent='시작 가격은 '+lo.toLocaleString()+'G부터 '+(bn-1).toLocaleString()+'G까지 돼요';el.querySelector('#lSt').focus();return}
+      if(st<1){el.querySelector('#lErr').textContent='시작 가격은 1G부터 돼요';el.querySelector('#lSt').focus();return}const bnU=st<bn?bn:0;
       if(NET.op){el.querySelector('#lGo').textContent='운영자 계정은 못 올려요';return}
       const i=S.own.findIndex(x=>x.k?x.k===o.k:(x.t===o.t&&x.id===o.id));if(i<0)return;const[x]=S.own.splice(i,1);if(!x.k)x.k=newKey();
-      try{await NET.listAuction(x,st,bn,h)}catch(e){S.own.push(x);return}
+      try{await NET.listAuction(x,st,bnU,h)}catch(e){S.own.push(x);return}
       save();upd();play('el_coin',.6);closeSheet();$('#det').classList.remove('on');renderBinder();goTab('auc')}})}
 
 /* 공용 창 */
