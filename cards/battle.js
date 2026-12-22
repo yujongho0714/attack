@@ -40,7 +40,7 @@ const BT={
   type:{4:1.6,2:1.35,1:1,.5:.75,.25:.6,0:.45},
   hero:{hp:2.4,atk:1.25,def:1.2,spd:95,respawn:12,baseMul:.18,skillCd:14,follow:0},
   cannon:{cd:38,start:.2,dmg:150,push:85,reach:300},
-  winGold:10,goldWinLimit:5,firstWinPack:1,rankWin:3,rankLose:1,
+  winGold:10,abGold:[0,10,5],abUrl:'/arcade/tft/',goldWinLimit:5,firstWinPack:1,rankWin:3,rankLose:1,
   view:{width:680,minH:600,fov:28,tilt:19,ease:.25,dead:.4,lookY:60,lookZ:-110},
   sprScale:1.55,bodyH:62,dmgMul:1.55,
   ai:{think:.55}
@@ -519,7 +519,7 @@ function css(){if($('#btCss'))return;const s=document.createElement('style');s.i
 #bt .res .mvp{width:96px;aspect-ratio:300/418;box-shadow:0 0 0 3px #f1cf73;border-radius:6px;overflow:hidden}
 #bt .res .mvp .ci{width:100%;height:100%}
 /* 로비 */
-#battle .btLob{display:grid;gap:12px}
+#battle .btLob{display:grid;gap:12px}#battle .btModes{display:grid;grid-template-columns:1fr 1fr;gap:8px}#battle .btMode{display:flex;align-items:center;gap:8px;padding:8px;border:0;background:#2a1a0c;box-shadow:inset 0 0 0 2px #6b4a22,0 3px 0 #120a04;color:#f3dca0;text-align:left;cursor:pointer;font:inherit}#battle .btMode.on{box-shadow:inset 0 0 0 2px #ffd54a,inset 0 0 0 4px #6b4a22,0 3px 0 #120a04;background:#3a2410}#battle .btMode .mi{width:42px;flex:none;aspect-ratio:300/418;overflow:hidden;position:relative}#battle .btMode .mi .ci{width:100%;height:100%}#battle .btMode b{display:block;font:16px 'Black Han Sans';color:#ffe9a8}#battle .btMode small{display:block;font-size:11px;opacity:.85}
 #battle .btHero{position:relative;height:150px;border-radius:8px;overflow:hidden;background:url(ui/bt_bg.webp) center 55%/cover;box-shadow:0 0 0 3px #d9b25a,0 8px 14px #000a}
 #battle .btHero b{position:absolute;left:14px;bottom:12px;font:28px "Black Han Sans";color:#fff6cf;-webkit-text-stroke:2px #7a4a00;text-shadow:0 3px 0 #7a4a00}
 #battle .btHero small{position:absolute;right:12px;bottom:14px;padding:4px 10px;border-radius:6px;background:#0f1433e6;border:1px solid #b8891c;color:#ffe9a8;font:13px "Black Han Sans"}
@@ -619,12 +619,27 @@ async function foeTeam(f){await loadData();let own=null;
   if(f.cpu){own=f.own}else{try{const p=await window.NET.profile(f.uid);own=p&&p.own}catch(e){}}
   if(!own||!own.length){own=(window.__demoOwn?window.__demoOwn(f):[]);if(!f.cpu)f.n=f.n+' (연습 덱)'}return team(own||[],'')}
 async function fight(f){if(LOBBY.busy||G)return;LOBBY.busy=1;try{LOBBY.lastFoe=f;const [a,b]=await Promise.all([myTeam(),foeTeam(f)]);await start(a.deck,a.hero,b.deck,b.hero,f)}finally{LOBBY.busy=0}}
+function bindModes(sec){P().paint(sec.querySelector('.btModes'));sec.querySelectorAll('.btMode').forEach(b=>b.onclick=()=>{if(LOBBY.mode===b.dataset.m)return;LOBBY.mode=b.dataset.m;P().play('el_bpop1',.6);renderLobby()})}
+function abOwnKeys(){const set=new Set();for(const o of (P().S().own||[])){const c=window.__byId&&window.__byId(o.id);if(!c)continue;try{const sp=species(c);if(sp&&sp.dexKey)set.add(String(sp.dexKey).toUpperCase())}catch(e){}}return [...set]}
+function openAB(keys){if($('#abOv'))return;const ov=document.createElement('div');ov.id='abOv';ov.style.cssText='position:fixed;inset:0;z-index:90;background:#081626';
+  const f=document.createElement('iframe');f.src=BT.abUrl+'?own='+encodeURIComponent(keys.join(','));f.style.cssText='border:0;width:100%;height:100%;display:block';f.allow='autoplay';ov.append(f);document.body.append(ov);
+  const close=()=>{window.removeEventListener('message',on);ov.remove();renderLobby()};
+  const on=e=>{const d=e.data||{};if(e.source!==f.contentWindow||!d.wgTft)return;if(d.wgTft==='close')close();
+    if(d.wgTft==='end'){if(ov._done)return;ov._done=1;const g=BT.abGold[d.place]||0;if(!g)return;const S=P().S(),today=P().today();if(S.btGoldDay!==today){S.btGoldDay=today;S.btGoldN=0}
+      if((S.btGoldN||0)<BT.goldWinLimit){S.btGoldN=(S.btGoldN||0)+1;P().addGold(g);P().save&&P().save(true);toastAB(`${d.place}등! 카드 골드 +${g}`)}else toastAB('오늘 골드 보상은 다 받았어요')}};
+  window.addEventListener('message',on);
+}
+function toastAB(t){const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:95;padding:10px 16px;background:#2a1a0c;border:3px solid #c9a24a;color:#ffe9a8;font:18px "Black Han Sans";box-shadow:0 4px 0 #120a04';document.body.append(d);setTimeout(()=>d.remove(),2600)}
 async function renderLobby(){const sec=$('#battle');if(!sec||sec.hidden)return;css();
-  sec.innerHTML=`<div class="btLob"><div class="btHero"><b>카드 배틀 · 원정대</b><small>대장과 카드로 상대 요새를 부숴요</small></div>
+  const MODE=LOBBY.mode||'ex';const modes=`<div class="btModes"><button class="btMode${MODE==='ex'?' on':''}" data-m="ex"><span class="mi">${P().ci('a1-4')}</span><span><b>원정대</b><small>카드를 내보내 요새 부수기</small></span></button><button class="btMode${MODE==='ab'?' on':''}" data-m="ab"><span class="mi">${P().ci('a1-94')}</span><span><b>오토배틀</b><small>사서 놓으면 알아서 싸워요</small></span></button></div>`;
+  if(MODE==='ab'){sec.innerHTML=`<div class="btLob">${modes}<div class="btPanel"><h3>포켓몬 오토배틀 · 4명 생존전</h3><p class="note">상점에서 포켓몬을 사서 판에 놓으면 알아서 싸워요. 같은 포켓몬 3마리면 별이 올라가요. 마지막까지 남으면 1등!</p><p class="note" id="abOwn">내 카드를 살피는 중</p><button class="gbtn" id="abGo" style="justify-self:center">오토배틀 시작</button></div><div class="btPanel"><h3>보상</h3><div class="btRw"><span>1등 카드 골드 +${BT.abGold[1]}</span><span>2등 카드 골드 +${BT.abGold[2]}</span><span>원정대 승리와 합쳐 하루 ${BT.goldWinLimit}번까지</span></div></div></div>`;
+    bindModes(sec);await loadData();const keys=abOwnKeys();if($('#abOwn'))$('#abOwn').textContent=keys.length?`내가 가진 카드 포켓몬 ${keys.length}종은 상점에 '내 카드'로 보이고, 내 판에서 조금 더 세요`:'카드를 모으면 그 포켓몬이 오토배틀에서 조금 더 세져요';
+    $('#abGo').onclick=()=>{P().play('el_bpop1',.6);openAB(keys)};return}
+  sec.innerHTML=`<div class="btLob">${modes}
    <div class="btPanel"><h3>내 덱 · 카드를 누르면 대장으로 정해요</h3><div class="btDeck" id="btDeck"><p class="note">덱을 짜는 중</p></div></div>
    <div class="btPanel"><h3>상대 고르기</h3><div class="btFoes" id="btFoes"><p class="note">상대를 찾는 중</p></div></div>
    ${(P().S().btPack||0)>0?'<button class="gbtn" id="btPkL" style="justify-self:center">받아 둔 보너스 팩 열기</button>':''}<div class="btPanel"><h3>보상</h3><div class="btRw"><span>이기면 카드 골드 +${BT.winGold} (하루 ${BT.goldWinLimit}번)</span><span>오늘 첫 승 보너스 팩 1개</span><span>배틀 랭킹 점수</span></div><p class="note" id="btRec"></p></div></div>`;
-  if($('#btPkL'))$('#btPkL').onclick=()=>openPack();
+  bindModes(sec);if($('#btPkL'))$('#btPkL').onclick=()=>openPack();
   await loadData();const T0=team(P().S().own,heroPick());const hero=T0.hero;const D=$('#btDeck');if(!D)return;
   const nine=[hero,...T0.deck].slice(0,BT.deckSize+1);
   D.innerHTML=nine.map(u=>`<div class="dc${u.id===hero.id?' hero':''}" data-id="${esc(u.id)}">${P().ci(u.id)}<span class="cost">${u.cost}</span>${u.id===hero.id?'<span class="hb">대장</span>':''}<span class="ln">${u.loan?'연습용':esc(BT.ROLE[u.role].ko+' · '+u.n)}</span></div>`).join('');P().paint(D);
