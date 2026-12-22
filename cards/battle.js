@@ -8,7 +8,7 @@
 (function(){
 'use strict';
 const BT={
-  fieldLen:1000, baseHp:2200, siegeMul:1.6, otAtk:1.35, matchSec:120, overtimeSec:40, overtimeMul:2,
+  fieldLen:1000, baseHp:2200, baseHitCap:.08, siegeMul:1.6, otAtk:1.35, matchSec:120, overtimeSec:40, overtimeMul:2,
   tick:1/30, maxUnits:14, maxMeleePerTarget:3, heavyCost:12, maxHeavy:2,
   energyStart:6, energyCaps:[15,18,21,25], energyIntervals:[1.5,1.2,1.0,0.8], energyUpgrade:[5,7,9],
   deckSize:8, hand:4,
@@ -38,7 +38,7 @@ const BT={
   ult:{charge:100,basic:10,skill:25,hurt10:8,mul:1.55,area:1.2,fx:1.35,minLife:5},
   exKoEnergy:2,
   type:{4:1.6,2:1.35,1:1,.5:.75,.25:.6,0:.45},
-  hero:{hp:2.4,atk:1.25,def:1.2,spd:95,respawn:12,baseMul:.35,skillCd:14,follow:75},
+  hero:{hp:2.4,atk:1.25,def:1.2,spd:95,respawn:12,baseMul:.18,skillCd:14,follow:0},
   cannon:{cd:38,start:.2,dmg:150,push:85,reach:300},
   winGold:10,goldWinLimit:5,firstWinPack:1,rankWin:3,rankLose:1,
   view:{width:680,minH:600,fov:28,tilt:19,ease:.25,dead:.4,lookY:60,lookZ:-110},
@@ -182,7 +182,7 @@ function spawnHero(S,who){const x=who==='me'?60:BT.fieldLen-60;const v=mkUnit(S.
 function canDeploy(S,u){if(u.cost>S.energy)return 'energy';const mine=G.units.filter(v=>v.side===(S===G.me?'me':'foe')&&!v.dead&&!v.hero);
   if(mine.length>=BT.maxUnits)return 'full';if(u.cost>=BT.heavyCost&&mine.filter(v=>v.u.cost>=BT.heavyCost).length>=BT.maxHeavy)return 'heavy';
   if((S.reuse[u.id]||0)>G.t)return 'wait';return ''}
-function deploy(S,u,who){if(canDeploy(S,u))return false;const x=who==='me'?70:BT.fieldLen-70;const v=mkUnit(u,who,x);G.units.push(v);R3.add(v);
+function deploy(S,u,who){if(canDeploy(S,u))return false;if(who==='me')S.lastDep=G.t;const x=who==='me'?70:BT.fieldLen-70;const v=mkUnit(u,who,x);G.units.push(v);R3.add(v);
   S.energy-=u.cost;S.reuse[u.id]=G.t+(BT.R[u.r]||BT.R.C).re;const i=S.hand.indexOf(u);S.queue.push(u);S.hand[i]=S.queue.shift();
   entrance(v);if(who==='me'){SND.play('el_card',.6)}SND.play(['SR','SAR','SSR','IM','UR','AN'].includes(u.r)||u.ex?'dl_spawn':'land',.45);return true}
 function entrance(v){const r=v.u.r;const big=['SR','SAR','SSR','IM','UR','AN'].includes(r)||v.u.ex;
@@ -204,7 +204,7 @@ function hurt(t,d,a,crit,type){if(t.dead)return;const TR=BT.TRAIT;
     if(t.u.ex&&!t.hero){const S=sideOf(other(t.side));S.energy=Math.min(BT.energyCaps[S.elv],S.energy+BT.exKoEnergy);say(t,'ex 쓰러짐! 상대 에너지 +'+BT.exKoEnergy)}
     if(t.hero){const S=sideOf(t.side);S.heroDead=G.t+BT.hero.respawn;if(t.side==='me')banner('대장이 쓰러졌어요')}
     if(a){G.stats[a.side+a.u.id]=(G.stats[a.side+a.u.id]||0)+1}}}
-function hitBase(a,mul){const S=sideOf(other(a.side));const ot=G.t>BT.matchSec-BT.overtimeSec?BT.otAtk:1;const d=Math.max(1,Math.round(a.u.atk*mul*BT.siegeMul*ot*(a.hero?BT.hero.baseMul:1)));G.baseDmg=G.baseDmg||{me:0,foe:0};G.baseDmg[a.side]+=d;S.base=Math.max(0,S.base-d);SND.play(pick(['og11_thud','og11_stomp']),.45);
+function hitBase(a,mul){const S=sideOf(other(a.side));const ot=G.t>BT.matchSec-BT.overtimeSec?BT.otAtk:1;const d=Math.min(Math.round(BT.baseHp*BT.baseHitCap),Math.max(1,Math.round(a.u.atk*mul*BT.siegeMul*ot*(a.hero?BT.hero.baseMul:1))));G.baseDmg=G.baseDmg||{me:0,foe:0};G.baseDmg[a.side]+=d;S.base=Math.max(0,S.base-d);SND.play(pick(['og11_thud','og11_stomp']),.45);
   G.nums.push({x:a.side==='me'?BT.fieldLen-30:30,z:0,t:0,v:d,base:1});R3.baseHit(a.side==='me'?'foe':'me',d);a.stop=Math.max(a.stop||0,d>=60?.09:.05);SND.play(d>=60?'og11_thud':'og11_stomp',d>=60?.55:.3)}
 /* 일반 공격 */
 function basicAttack(v,t,isBase){v.st='attack';v.fi=0;v.ft=0;const type=v.u.types[0];
@@ -277,7 +277,7 @@ function stepUnit(v,dt){if(v.dead){v.dt+=dt;return}if(v.stop>0){v.stop-=dt;retur
   if(dB<=v.u.range+10){if(v.cd<=0){v.cd=v.u.interval;basicAttack(v,null,true)}else if(v.st==='walk')v.st='idle';return}
   if(v.hero&&v.side==='me'&&G.me.move)return;
   /* 대장 자동: 아군 앞줄 뒤를 따라감 */
-  if(v.hero){const mates=G.units.filter(u=>!u.dead&&u.side===v.side&&!u.hero);const lead=mates.length?(v.side==='me'?Math.max(...mates.map(u=>u.x)):Math.min(...mates.map(u=>u.x))):(v.side==='me'?120:L-120);
+  if(v.hero&&BT.hero.follow>0){const mates=G.units.filter(u=>!u.dead&&u.side===v.side&&!u.hero);const lead=mates.length?(v.side==='me'?Math.max(...mates.map(u=>u.x)):Math.min(...mates.map(u=>u.x))):(v.side==='me'?120:L-120);
     const want=lead-dir*BT.hero.follow;if(Math.abs(want-v.x)>12){v.x+=Math.sign(want-v.x)*v.u.spd*dt;v.st='walk';v.face=Math.sign(want-v.x)}else v.st='idle';return}
   if(v.runFrom==null)v.runFrom=v.x;let nx=v.x+dir*v.u.spd*dt*(v.buff.slowT>G.t?.65:1);
   let blk=false;for(const e of G.units){if(e.dead||e.side===v.side)continue;const ahead=(e.x-v.x)*dir;if(ahead>-4&&ahead<v.u.range+4){blk=true;break}}
@@ -384,7 +384,7 @@ const R3={
   cannon(w){const b=this.base[w];this.fx.push({kind:'cannon',x:b.x,w,t:0})},
   skillFx(v,sk,t,cx,cz,ult,delay){if(!window.PKFX||!this.W||!this.H||document.hidden)return;const busy=PKFX.busy||0;if(busy>=(this.low?1:this.q?4:2)&&!ult)return;
     const a=this.scr(v.x,(v.topY||60)*.55,v.z);const b=t?this.scr(t.x,(t.topY||60)*.5,t.z):this.scr(cx,30,cz);
-    try{PKFX.run(sk.id,a.x,a.y,b.x,b.y,{type:sk.t,name:sk.n,power:ult?140:sk.p,size:(ult?92:56)*((BT.R[v.u.r]||{}).fs||1)*(this.W/390),mine:v.side==='me'})}catch(e){}},
+    const ft=this.scr(v.x,0,v.z),hd=this.scr(v.x,v.topY||50,v.z);const bodyPx=Math.max(14,ft.y-hd.y);const S=clamp(bodyPx*(ult?1.35:.95),18,ult?80:52);try{PKFX.run(sk.id,a.x,a.y,b.x,b.y,{type:sk.t,name:sk.n,power:ult?140:Math.min(sk.p,100),size:S,mine:v.side==='me'})}catch(e){}},
   render(dtr){if(!this.r)return;const T=window.THREE;{const b=this.host.getBoundingClientRect();const f=this.fx2;if(f&&(f._l!==b.left||f._t!==b.top||f._w!==b.width||f._h!==b.height)){f._l=b.left;f._t=b.top;f._w=b.width;f._h=b.height;f.style.left=b.left+'px';f.style.top=b.top+'px';f.style.width=b.width+'px';f.style.height=b.height+'px'}}
     for(const v of G.units)this.frame(v,dtr);
     /* 요새 흔들림 */
@@ -394,7 +394,7 @@ const R3={
     /* 카메라: 교전 위치와 대장 위치 */
     const mine=G.units.filter(u=>!u.dead&&u.side==='me'),foes=G.units.filter(u=>!u.dead&&u.side==='foe');
     let front=mine.length?Math.max(...mine.map(u=>u.x)):100;let ef=foes.length?Math.min(...foes.map(u=>u.x)):BT.fieldLen-100;
-    let focus=(front+Math.min(ef,front+260))/2;const h=G.me.hero;if(h&&!h.dead)focus=focus*.7+h.x*.3;if(G.camLock!=null)focus=G.camLock;
+    let focus=ef-front<260?(front+ef)/2:front+120;if(G.camLock!=null)focus=G.camLock;
     if(G.camLock==null){if(front>BT.fieldLen-330)focus=Math.max(focus,front+110);if(ef<330&&!(front>BT.fieldLen-330))focus=Math.min(focus,ef-110)}const half=BT.view.width/2;focus=clamp(focus,half-230,BT.fieldLen-half+230);
     if(G.t<1.2)focus=clamp(-200+(focus+200)*(G.t/1.2),half-90,BT.fieldLen);
     if(G.cam==null)G.cam=focus;if(Math.abs(focus-G.cam)>BT.view.width*BT.view.dead/2||G.t<1.3)G.cam+=(focus-G.cam)*Math.min(1,dtr/BT.view.ease);
@@ -502,7 +502,7 @@ function css(){if($('#btCss'))return;const s=document.createElement('style');s.i
 #bt .hc{position:absolute;top:6%;height:84%;aspect-ratio:300/418;transform:translateX(-50%);cursor:pointer;transition:transform .1s steps(2);background:#000;box-shadow:0 0 0 2px #c9a24a,0 0 0 4px #2a1606}
 #bt .hc:nth-child(1){left:19%}#bt .hc:nth-child(2){left:39.5%}#bt .hc:nth-child(3){left:60%}#bt .hc:nth-child(4){left:80%}
 #bt .hc .ci{position:absolute;inset:0;width:100%;height:100%}
-#bt .hc.no{filter:grayscale(.85) brightness(.5)}
+#bt .hc.no{filter:grayscale(.85) brightness(.5)}#bt .hand.go .hc[data-i]:not(.no){animation:btGo .7s steps(2) infinite}@keyframes btGo{0%{transform:translateX(-50%) translateY(0);box-shadow:0 0 0 2px #c9a24a,0 0 0 4px #2a1606}50%{transform:translateX(-50%) translateY(-8px);box-shadow:0 0 0 2px #fff3c0,0 0 0 5px #ffb020}}
 #bt .hc:active{transform:translateX(-50%) translateY(3px)}
 #bt .hc .cost{position:absolute;left:-9px;top:-9px;width:26px;height:26px;background:url(ui/bt/gem.png) center/100% 100%;image-rendering:pixelated;display:grid;place-items:center;font:14px "Black Han Sans";color:#fff;text-shadow:0 1px 0 #000,1px 0 0 #000,-1px 0 0 #000,0 -1px 0 #000;z-index:2}
 #bt .hc .tp{position:absolute;right:-8px;bottom:-6px;width:24px;height:24px;background:center/100% 100% no-repeat;image-rendering:pixelated;z-index:2}
@@ -575,6 +575,7 @@ function hud(){if(!G||!ui.mb)return;const pm=G.me.base/BT.baseHp,pf=G.foe.base/B
   if(!ui.mt||G.t-ui.mt>.2){ui.mt=G.t;ui.mini.querySelectorAll('i').forEach(i=>i.remove());const W=ui.mini.clientWidth;
     for(const v of G.units){if(v.dead)continue;const i=document.createElement('i');i.style.left=(v.x/BT.fieldLen*(W-4))+'px';i.style.background=v.side==='me'?(v.hero?'#ffe08a':'#5aa8ff'):(v.hero?'#ffb08a':'#ff5a4a');ui.mini.append(i)}
     ui.vw.style.left=((G.cam-BT.view.width/2)/BT.fieldLen*W)+'px';ui.vw.style.width=(BT.view.width/BT.fieldLen*W)+'px'}
+  {const can=S.hand.some(u=>!canDeploy(S,u));const idle=can&&G.t-(S.lastDep??-2)>4;ui.hand.classList.toggle('go',idle);if(idle&&(!ui.nudge||G.t-ui.nudge>9)){ui.nudge=G.t;banner('카드를 눌러서 내보내요!')}}
   const key=S.hand.map(u=>u.id+(canDeploy(S,u)?0:1)+((S.reuse[u.id]||0)>G.t?Math.ceil(S.reuse[u.id]-G.t):'')).join()+'|'+(S.queue[0]||{}).id;if(key!==ui.lastHand){ui.lastHand=key;
     ui.hand.innerHTML=S.hand.map((u,i)=>{const w=(S.reuse[u.id]||0)>G.t;return `<div class="hc${canDeploy(S,u)?' no':''}" data-i="${i}" data-id="${esc(u.id)}">${P().ci(u.id)}<span class="cost">${u.cost}</span><span class="tp" style="background-image:url(ui/bt/${ROLEIMG[u.role]}.png)"></span>${w?`<span class="lk">${Math.ceil(S.reuse[u.id]-G.t)}</span>`:''}</div>`}).join('')+(S.queue[0]?`<div class="hc next">${P().ci(S.queue[0].id)}</div>`:'');P().paint(ui.hand);
     ui.hand.querySelectorAll('.hc[data-i]').forEach(h=>h.onpointerdown=ev=>{ev.preventDefault();if(!G||G.over)return;const u=S.hand[+h.dataset.i];if(!u||u.id!==h.dataset.id||(h._t&&performance.now()-h._t<150))return;h._t=performance.now();const why=canDeploy(S,u);
