@@ -41,7 +41,7 @@ const BT={
   hero:{hp:2.4,atk:1.25,def:1.2,spd:95,respawn:12,baseMul:.35,skillCd:14,follow:75},
   cannon:{cd:38,start:.2,dmg:150,push:85,reach:300},
   winGold:10,goldWinLimit:5,firstWinPack:1,rankWin:3,rankLose:1,
-  view:{width:680,fov:28,tilt:19,ease:.25,dead:.4,lookY:60,lookZ:-110},
+  view:{width:680,minH:600,fov:28,tilt:19,ease:.25,dead:.4,lookY:60,lookZ:-110},
   sprScale:1.55,bodyH:62,dmgMul:1.55,
   ai:{think:.55}
 };
@@ -344,10 +344,10 @@ const R3={
     /* PKFX 그림판은 한 번만 깔고(다시 깔면 돌던 연출이 깨짐) 전장 위치에 맞춰 옮겨요 */
     let fx=document.getElementById('btFx');if(!fx){fx=document.createElement('div');fx.id='btFx';fx.style.cssText='position:fixed;pointer-events:none;z-index:76;overflow:hidden';document.body.append(fx);if(window.PKFX)try{PKFX.host(fx)}catch(e){}}this.fx2=fx;fx.style.display='block';
     this.resize();this.fpsT=0;this.fpsN=0;this.low=0},
-  resize(){if(!this.r)return;const w=this.host.clientWidth,h=this.host.clientHeight;if(!w||!h)return;this.W=w;this.H=h;this.r.setSize(w,h);this.cam.aspect=w/h;this.cam.updateProjectionMatrix();
+  resize(){if(!this.r)return;const w=this.host.clientWidth,h=this.host.clientHeight;if(!w||!h)return;{const bt=document.getElementById('bt');if(bt){const fb=this.host.getBoundingClientRect().bottom;bt.style.setProperty('--ctlB',Math.max(0,Math.round(bt.getBoundingClientRect().bottom-fb))+'px')}}this.W=w;this.H=h;this.r.setSize(w,h);this.cam.aspect=w/h;this.cam.updateProjectionMatrix();
     const d=window.devicePixelRatio||1;this.ov.width=w*d;this.ov.height=h*d;this.oc.setTransform(d,0,0,d,0,0);
     /* 화면 가로에 BT.view.width가 들어오게 카메라 거리 */
-    const vh=BT.view.width/this.cam.aspect;this.dist=vh/2/Math.tan(BT.view.fov*Math.PI/360)},
+    const vh=Math.max(BT.view.width/this.cam.aspect,BT.view.minH);this.dist=vh/2/Math.tan(BT.view.fov*Math.PI/360)},
   texFor(im){let t=this.tex.get(im);if(!t){const T=window.THREE;t=new T.Texture(im);t.magFilter=T.NearestFilter;t.minFilter=T.NearestFilter;t.generateMipmaps=false;t.needsUpdate=true;this.tex.set(im,t)}return t},
   add(v){const T=window.THREE;const grp=new T.Group();
     const geo=new T.PlaneGeometry(1,1);const mat=new T.MeshBasicMaterial({transparent:true,alphaTest:.5,color:0xffffff});
@@ -456,7 +456,7 @@ function css(){if($('#btCss'))return;const s=document.createElement('style');s.i
 #bt .hp{position:absolute;top:40%;height:20%;overflow:hidden}
 #bt .hp.l{left:5%;width:37.5%}#bt .hp.r{left:57.5%;width:37.5%}
 #bt .hp i{position:absolute;top:0;bottom:0;width:100%;background:url(ui/bt/hpb.png) center/100% 100%;image-rendering:pixelated;transition:clip-path .25s}
-#bt .hp.r i{background-image:url(ui/bt/hpr.png)}#bt .hp i{transition:clip-path .12s}#bt .hp b.lg{position:absolute;top:0;bottom:0;width:100%;background:url(ui/bt/hpb.png) center/100% 100%;image-rendering:pixelated;filter:brightness(0) invert(1);opacity:.9;transition:none}#bt .hp.hit{animation:btHpHit .28s steps(4)}#bt .hp.hit i{filter:brightness(1.9)}@keyframes btHpHit{0%{transform:translate(0,0)}25%{transform:translate(-3px,1px)}50%{transform:translate(3px,-1px)}75%{transform:translate(-2px,0)}100%{transform:translate(0,0)}}
+#bt .hp.r i{background-image:url(ui/bt/hpr.png)}#bt .hp i{transition:clip-path .12s}#bt .hp b.hlag{position:absolute;top:22%;bottom:22%;left:0;width:100%;background:#fff1cf;box-shadow:inset 0 -2px 0 #e6c98f}#bt .hp.hit{animation:btHpHit .28s steps(4)}#bt .hp.hit i{filter:brightness(1.9)}@keyframes btHpHit{0%{transform:translate(0,0)}25%{transform:translate(-3px,1px)}50%{transform:translate(3px,-1px)}75%{transform:translate(-2px,0)}100%{transform:translate(0,0)}}
 #bt .nm{position:absolute;top:66%;font:clamp(10px,2.8vw,13px) "Black Han Sans";color:#f4dca0;text-shadow:0 1px 0 #2a1606,1px 0 0 #2a1606,-1px 0 0 #2a1606,0 -1px 0 #2a1606;white-space:nowrap;overflow:hidden;max-width:34%}
 #bt .nm.l{left:8%}#bt .nm.r{right:8%;text-align:right}
 #bt .clk{position:absolute;left:47%;width:6%;top:18%;height:64%;display:grid;place-items:center;font:clamp(10px,2.9vw,14px) "Black Han Sans";color:#ffe9a8;text-shadow:0 1px 0 #000,1px 0 0 #000,-1px 0 0 #000,0 -1px 0 #000;letter-spacing:-.5px}
@@ -476,16 +476,16 @@ function css(){if($('#btCss'))return;const s=document.createElement('style');s.i
 #bt .mini{position:relative;height:10px;background:#2a1a0c;border-top:2px solid #6b4a22;border-bottom:2px solid #1a0f06}
 #bt .mini i{position:absolute;top:2px;width:4px;height:4px}
 #bt .mini .vw{position:absolute;top:0;bottom:0;border:2px solid #c9a24a}
-#bt .ctl{display:flex;justify-content:center;align-items:flex-end;gap:34px;padding:6px 10px 14px;background:linear-gradient(#3a2410 0 2px,#2a1a0c 2px calc(100% - 2px),#1a0f06 0)}#bt .ctl .rb{position:relative}#bt .ctl .rb::after{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);white-space:nowrap;font:11px 'Black Han Sans',sans-serif;color:#f3dca0;text-shadow:1px 0 #120c18,-1px 0 #120c18,0 1px #120c18,0 -1px #120c18}#bt .rb.sk::after{content:'대장 기술'}#bt .rb.cn::after{content:'요새포'}
+#bt .ctl{position:absolute;left:0;right:0;bottom:var(--ctlB,230px);z-index:6;display:flex;justify-content:space-between;align-items:flex-end;padding:0 10px 16px;pointer-events:none}#bt .ctl .rb{pointer-events:auto}#bt .ctl .rb{position:relative}#bt .ctl .rb::after{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);white-space:nowrap;font:11px 'Black Han Sans',sans-serif;color:#f3dca0;text-shadow:1px 0 #120c18,-1px 0 #120c18,0 1px #120c18,0 -1px #120c18}#bt .rb.sk::after{content:'대장 기술'}#bt .rb.cn::after{content:'요새포'}
 #bt .rb{position:relative;border:0;padding:0;background:center/100% 100% no-repeat;image-rendering:pixelated;cursor:pointer;filter:drop-shadow(0 3px 0 #120a04)}
 #bt .rb:active{transform:translateY(2px);filter:none}
 #bt .rb:disabled{filter:grayscale(.7) brightness(.6)}
 #bt .rb.on{filter:drop-shadow(0 0 0 #ffe08a) brightness(1.25)}
 #bt .rb.l{width:48px;height:48px;background-image:url(ui/bt/btl.png)}#bt .rb.r{width:48px;height:48px;background-image:url(ui/bt/btr.png)}
-#bt .rb.sk{width:66px;height:66px;background-image:url(ui/bt/skill.png);justify-self:center}
+#bt .rb.sk{width:60px;height:60px;background-image:url(ui/bt/skill.png);justify-self:center}
 #bt .rb.sk .face{position:absolute;inset:22%;border-radius:50%;overflow:hidden;background:#20140a}
 #bt .rb.sk .face canvas{width:100%;height:100%;image-rendering:pixelated}
-#bt .rb.cn{width:56px;height:56px;background-image:url(ui/bt/cannon.png)}
+#bt .rb.cn{width:52px;height:52px;background-image:url(ui/bt/cannon.png)}
 #bt .rb .cd{position:absolute;inset:8%;border-radius:50%;background:conic-gradient(#0009 var(--p,0%),#0000 0);pointer-events:none}
 #bt .tray{position:relative;padding:0 0 calc(4px + env(safe-area-inset-bottom));background:#2a1a0c}
 #bt .en{position:relative;display:flex;align-items:center;gap:6px;padding:2px 10px 0}
@@ -541,7 +541,7 @@ function css(){if($('#btCss'))return;const s=document.createElement('style');s.i
 `;document.head.append(s)}
 let ui={};
 function buildUI(){css();let el=$('#bt');if(el)el.remove();el=document.createElement('div');el.id='bt';
-  el.innerHTML=`<div class="btTop"><div class="hp l" id="btMH"><b class="lg" id="btML"></b><i id="btMB"></i></div><div class="hp r" id="btFH"><b class="lg" id="btFL"></b><i id="btFB"></i></div><div class="clk" id="btClk">2:30</div><div class="nm l">${esc(P().me?P().me():'나')}</div><div class="nm r">${esc(G.foeName)}</div></div>
+  el.innerHTML=`<div class="btTop"><div class="hp l" id="btMH"><b class="hlag" id="btML"></b><i id="btMB"></i></div><div class="hp r" id="btFH"><b class="hlag" id="btFL"></b><i id="btFB"></i></div><div class="clk" id="btClk">2:30</div><div class="nm l">${esc(P().me?P().me():'나')}</div><div class="nm r">${esc(G.foeName)}</div></div>
   <div class="fld" id="btFld"><canvas class="ov" id="btOv"></canvas><div class="ban" id="btBan"></div><div class="cut" id="btCut"></div><button class="x" id="btX">그만하기</button></div>
   <div class="mini" id="btMini"><span class="vw" id="btVw"></span></div>
   <div class="ctl"><button class="rb sk" id="btSk" aria-label="대장 기술"><span class="face"><canvas id="btFace" width="32" height="32"></canvas></span><span class="cd" id="btSkC"></span></button><button class="rb cn" id="btCn" aria-label="요새포"><span class="cd" id="btCnC"></span></button><span id="btSkN" hidden></span></div>
@@ -565,7 +565,7 @@ const ROLEIMG={tank:'r_tank',melee:'r_melee',ranged:'r_ranged',rush:'r_rush',sup
 function hud(){if(!G||!ui.mb)return;const pm=G.me.base/BT.baseHp,pf=G.foe.base/BT.baseHp;
   ui.mb.style.clipPath=`inset(0 ${(1-pm)*100}% 0 0)`;ui.fb.style.clipPath=`inset(0 0 0 ${(1-pf)*100}%)`;
   {const now=performance.now()/1000;for(const [k,el,w] of [[pm,ui.mh,'m'],[pf,ui.fh,'f']]){const o=ui['p'+w];if(o!=null&&k<o-.0005){el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit');ui['t'+w]=now}ui['p'+w]=k;let L=ui['l'+w];if(L==null||k>L)L=k;const dt=Math.min(.1,now-(ui['n'+w]||now));ui['n'+w]=now;if(L>k&&now-(ui['t'+w]||0)>.35)L=Math.max(k,L-dt*.45);ui['l'+w]=L}
-  ui.ml.style.clipPath=`inset(0 ${(1-ui.lm)*100}% 0 0)`;ui.fl.style.clipPath=`inset(0 0 0 ${(1-ui.lf)*100}%)`}
+  ui.ml.style.clipPath=`inset(0 ${Math.max(2,(1-ui.lm)*100)}% 0 ${pm*100}%)`;ui.fl.style.clipPath=`inset(0 ${pf*100}% 0 ${Math.max(2,(1-ui.lf)*100)}%)`;ui.ml.style.opacity=ui.lm-pm>.002?'':'0';ui.fl.style.opacity=ui.lf-pf>.002?'':'0'}
   const left=Math.max(0,BT.matchSec-G.t);ui.clk.textContent=`${Math.floor(left/60)}:${String(Math.floor(left%60)).padStart(2,'0')}`;ui.clk.classList.toggle('ot',left<=BT.overtimeSec);
   if(left<=BT.overtimeSec&&!G.otSaid){G.otSaid=1;banner('에너지 2배!')}
   const S=G.me,cap=BT.energyCaps[S.elv],e=S.energy;ui.eg.textContent=Math.floor(e);ui.eb.style.clipPath=`inset(0 ${(1-e/cap)*100}% 0 0)`;ui.et.textContent=`${Math.floor(e)}/${cap}`;
