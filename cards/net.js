@@ -107,6 +107,10 @@ async function allTrades(){const r=await DB.get('px')||{};const o={};for(const[k
 async function trades(id){return await DB.get('px/'+enc(id))||{}}
 async function recordTrade(id,g,price){const d=today();await DB.put(`px/${enc(id)}/${d}`,{p:price,g,t:Date.now()})}
 
+/* ---------- 친구에게 카드 선물 (12/22) ---------- */
+async function giftCard(no,tok,o){if(!me||isOp())return false;const to=enc(String(no)+'-'+tok);if(to===me.uid)return false;
+  const card={id:o.id,g:o.g,no:o.no||0,k:o.k||''};await DB.push('inbox/'+to,{type:'card',o:card,why:'gift',from:me.n,fu:me.uid,t:Date.now()});return true}
+
 /* ---------- 친구 카드 보기 (랭킹에서 누르면) ---------- */
 async function profile(uid){if(!uid)return null;const u=await DB.get('u/'+enc(uid));if(!u)return null;let own=u.own||[];if(!Array.isArray(own))own=Object.values(own);
   return{n:u.n||'',own:own.filter(Boolean).map(o=>({id:o.id,g:+o.g||0,no:o.no||0,t:o.t||0,k:o.k||'',lock:o.lock||0}))}}
@@ -148,5 +152,5 @@ async function toGame(game,cardGold){if(!me)return 0;let R={word:100,poke:1000}[
   const v=Math.round(cardGold*R);await DB.tx(`gm/${me.uid}/${game}`,c=>(c||0)+v);return v}
 async function opClean(S){if(!isOp())return;try{const u=await DB.get('u/'+me.uid)||{};if(u.opFix||S.opFix){S.opFix=1;return}S.opFix=1;const cnt={};(S.own||[]).forEach(o=>cnt[o.id]=(cnt[o.id]||0)+1);
   for(const id in cnt)await DB.tx('iss/'+enc(id),c=>Math.max(0,(c||0)-cnt[id]));await DB.put('u/'+me.uid+'/opFix',1)}catch(e){console.log('opClean',e)}}
-window.NET={kgLog,profile,allTrades,editAuction,setName,block,get blocked(){return blocked},get op(){return isOp()},opClean,toGame,probe,get online(){return online},get me(){return me},findNo,setMe,logout,loadState,saveState,primeHold,takeInbox,issue,issuedMap,holders,trades,recordTrade,rank,auctions,listAuction,bid,cancelAuction,settle,grantPokemon,attendanceGold,today};
+window.NET={giftCard,kgLog,profile,allTrades,editAuction,setName,block,get blocked(){return blocked},get op(){return isOp()},opClean,toGame,probe,get online(){return online},get me(){return me},findNo,setMe,logout,loadState,saveState,primeHold,takeInbox,issue,issuedMap,holders,trades,recordTrade,rank,auctions,listAuction,bid,cancelAuction,settle,grantPokemon,attendanceGold,today};
 })();

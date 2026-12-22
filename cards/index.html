@@ -90,7 +90,7 @@ main{padding:0 16px 40px;max-width:1240px;margin:0 auto}
   <div class="head"><h1 class="h">어떤 팩을 뜯을까?</h1><p class="note" id="shopnote">카드 정보를 불러오는 중이에요</p></div>
   <div class="shelf" id="shelf"></div>
   <div class="buy">
-    <div class="qty" id="qty"><button data-q="1" class="on">1팩</button><button data-q="3">3팩</button><button data-q="5">5팩</button></div>
+    <div class="qty" id="qty"><button data-q="1" class="on">1팩</button><button data-q="3">3팩</button><button data-q="5">5팩</button><button data-q="10">10팩</button></div>
     <button class="gbtn" id="buyBtn">팩 뜯기<small id="price">30골드</small></button>
   </div>
   <div class="mailbox" id="mailbox" hidden></div>
@@ -239,6 +239,9 @@ main{padding:0 16px 40px;max-width:1240px;margin:0 auto}
 #rkList .rr:active,#rkPod .pc:active{filter:brightness(1.12)}
 #ripGo{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;min-width:180px;font-size:20px}
 #ripGo[hidden]{display:none}
+.gList{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0}.gList .dn2{width:100%;text-align:center;margin:0}
+.gWho{padding:10px 18px;border-radius:10px;border:2px solid #b8891c;background:#151b45;color:#ffe9a8;font:20px "Black Han Sans";cursor:pointer}
+.gWho.on{background:linear-gradient(180deg,#f1d68a,#c49a3c);color:#4a300a}
 #buyWho{text-align:center;margin-top:6px;font:15px "Black Han Sans";color:#ffd54a;text-shadow:0 1px 0 #000}
 .bnFix{display:inline-block;padding:4px 14px;border-radius:6px;background:linear-gradient(180deg,#e8c879,#b88a35);color:#3a2606;font:20px "Black Han Sans";box-shadow:0 2px 4px #0006,inset 0 1px 0 #fff3c4;justify-self:start}
 /* 크게 보기 창(경매·친구 카드) 안 정보 칸: 남색 창에 맞게 */
@@ -406,7 +409,7 @@ html .sh .dload{color:#aab3e0}
 </div>
 
 <link rel="stylesheet" href="theme.css?v=20261219y">
-<script src="net.js?v=20261222b"></script>
+<script src="net.js?v=20261222c"></script>
 <script>
 /* 12/22: 실제 기기에서 난 오류·멈춤을 서버(cardz/errlog/날짜)에 남김. 이름은 안 남김 */
 (function(){let n=0;const day=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
@@ -539,9 +542,9 @@ function openDetail(id){const copies=S.own.map((o,i)=>({...o,i})).filter(o=>o.id
      <div class="f"><span>도장에 있는 수</span><b>${issued(o.id)}장</b>${copies.length>1?`<em>내 것 ${copies.length}장 중 ${k+1}번째</em>`:''}</div>
      <div class="certSeal"><img src="ui/seal.webp" alt=""><b>도장<br>공인</b></div>`}
     $('#detInfo').innerHTML=`<div class="act">${copies.length>1?'<button class="cbtn" id="dNext">다른 한 장</button>':''}<button class="bbtn" id="dSell">${GAME?'팔아서 게임머니':'도장에 팔기'} +${sp}</button><button class="gbtn sm" id="dAuc">경매에 올리기</button><button class="cbtn" id="dClose">닫기</button></div>
-    <div class="act act2">${locked(o)?`<button class="cbtn" disabled>재감정 중 · ${Math.max(1,Math.ceil((o.lock-Date.now())/60e3))}분 뒤 도착</button>`:`<button class="cbtn" id="dRe">재감정 맡기기 <small>${regradeCost(o)}G</small></button>`}</div><div id="detMore"></div>`;
+    <div class="act act2">${locked(o)?`<button class="cbtn" disabled>재감정 중 · ${Math.max(1,Math.ceil((o.lock-Date.now())/60e3))}분 뒤 도착</button>`:`<button class="cbtn" id="dRe">재감정 맡기기 <small>${regradeCost(o)}G</small></button>`}<button class="cbtn" id="dGift">선물하기</button></div><div id="detMore"></div>`;
     $('#dAuc').onclick=()=>{if(locked(o)||inVault(o)){$('#dAuc').textContent=locked(o)?'감정 중이에요':'진열장에서 빼야 해요';return}openList(o)};detExtra(o);
-    if($('#dRe'))$('#dRe').onclick=()=>regradeSheet(o);
+    if($('#dRe'))$('#dRe').onclick=()=>regradeSheet(o);$('#dGift').onclick=()=>giftSheet(o);
     $('#dClose').onclick=$('#certX').onclick=()=>{$('#det').classList.remove('on')};if($('#dNext'))$('#dNext').onclick=()=>{play('el_card',.5);show((k+1)%copies.length)};
     $('#dSell').onclick=e=>{const b=e.currentTarget;if(locked(o)){b.textContent='감정 중이라 못 팔아요';return}if(inVault(o)){b.textContent='진열장에서 빼야 팔 수 있어요';return}if(!b.dataset.ok){b.dataset.ok=1;b.textContent='한 번 더 누르면 팔려요';return}
       const idx=S.own.findIndex(x=>o.k?x.k===o.k:(x.t===o.t&&x.id===o.id&&x.g===o.g));if(idx<0)return;S.own.splice(idx,1);S.issued[o.id]=Math.max(0,(S.issued[o.id]||0)-1);
@@ -728,6 +731,32 @@ function renderVault(){const v=$('#vault');if(!v)return;const ALL=slabs(),pages=
    <div><img src="ui/tag.webp" alt=""><p><b>판매 보너스</b><span>진열된 10등급 1장당 +5%, 9등급 1장당 +2% 더 받고 도장에 팔아요 (최대 +30%)</span></p></div>
    <div><img src="ui/env.webp" alt=""><p><b>재감정</b><span>재감정 맡긴 카드는 결과가 나올 때까지 진열장에서 잠깐 빠져요</span></p></div></div>
    <div class="act"><button class="bbtn" data-x>확인</button></div>`)}
+/* 12/22: 친구에게 카드 선물하기 — 출결번호를 넣고 이름을 고르면 그 친구 '새 소식'으로 카드가 감 */
+function giftSheet(o){const c=byId[o.id];
+  if(locked(o)){sheet(`<div class="sh-h"><img src="ui/ic/cards.webp" alt=""><b>선물하기</b></div><p class="dn2" style="text-align:center">재감정 중인 카드는 보낼 수 없어요</p><div class="act"><button class="bbtn" data-x>확인</button></div>`);return}
+  if(NET.op||!NET.me){sheet(`<div class="sh-h"><img src="ui/ic/cards.webp" alt=""><b>선물하기</b></div><p class="dn2" style="text-align:center">${NET.op?'운영자 계정은 선물할 수 없어요':'출결번호로 들어와야 선물할 수 있어요'}</p><div class="act"><button class="bbtn" data-x>확인</button></div>`);return}
+  sheet(`<div class="sh-h"><img src="ui/ic/cards.webp" alt=""><b>선물하기</b></div>
+  <div class="sh-card">${ci(o.id)}<div><b>${esc(c.n)}</b><small>${SYM[c.r]} ${RNAME[c.r]} · ${o.g}등급</small><small>도장 시세 ${market(o.id,o.g).toLocaleString()}G</small></div></div>
+  <label class="fl"><span>받을 친구 출결번호</span><input id="gNo" type="tel" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off"></label>
+  <div id="gList" class="gList"></div><p class="err" id="gErr"></p>
+  <div class="act"><button class="gbtn" id="gFind">친구 찾기</button><button class="cbtn" data-x>그만두기</button></div>`,el=>{
+    const no=el.querySelector('#gNo'),E=el.querySelector('#gErr'),L=el.querySelector('#gList');no.focus();
+    const find=async()=>{E.textContent='';L.innerHTML='';const n=no.value.replace(/\D/g,'');if(n.length!==4){E.textContent='출결번호 4자리를 넣어요';return}
+      let list=[];try{list=await NET.findNo(n)}catch(e){E.textContent='인터넷이 안 돼요. 잠시 뒤 다시 해 봐요';return}
+      list=list.filter(x=>x.n&&!(String(n)===String(NET.me.no)&&x.tok===NET.me.tok));
+      if(!list.length){E.textContent='그 번호로 찾은 친구가 없어요';return}
+      L.innerHTML=`<p class="dn2">누구에게 보낼까요?</p>`+list.map((x,i)=>`<button class="gWho" data-i="${i}">${esc(x.n)}</button>`).join('');
+      L.querySelectorAll('.gWho').forEach(b=>b.onclick=()=>{const x=list[+b.dataset.i];L.querySelectorAll('.gWho').forEach(z=>z.classList.toggle('on',z===b));
+        const go=el.querySelector('#gFind');go.textContent=`${x.n}에게 보내기`;go.dataset.ok='';
+        go.onclick=async()=>{if(!go.dataset.ok){go.dataset.ok=1;go.textContent='한 번 더 누르면 보내져요';return}go.disabled=true;
+          const idx=S.own.findIndex(y=>o.k?y.k===o.k:(y.t===o.t&&y.id===o.id&&y.g===o.g));if(idx<0){E.textContent='이 카드가 이미 없어요';return}
+          const [card]=S.own.splice(idx,1);save(true);
+          let ok=false;try{ok=await NET.giftCard(n,x.tok,card)}catch(e){}
+          if(!ok){S.own.push(card);save(true);go.disabled=false;go.dataset.ok='';go.textContent=`${x.n}에게 보내기`;E.textContent='못 보냈어요. 카드는 그대로 있어요';return}
+          play('el_chime3',.7);upd();try{renderBinder()}catch(e){}$('#det').classList.remove('on');
+          sheet(`<div class="sh-h"><img src="ui/ic/cards.webp" alt=""><b>선물 보냈어요</b></div><div class="sh-card">${ci(card.id)}<div><b>${esc(c.n)}</b><small>${esc(x.n)}에게 보냈어요</small><small>친구가 들어오면 새 소식으로 받아요</small></div></div><div class="act"><button class="bbtn" data-x>확인</button></div>`)}});
+      if(list.length===1)L.querySelector('.gWho').click()};
+    el.querySelector('#gFind').onclick=find;no.onkeydown=e=>{if(e.key==='Enter')find()}})}
 function openList(o){const v=market(o.id,o.g);const c=byId[o.id];
   sheet(`<div class="sh-h"><img src="ui/ic/gavel.webp" alt=""><b>경매에 올리기</b></div>
   <div class="sh-card">${ci(o.id)}<div><b>${esc(c.n)}</b><small>${SYM[c.r]} ${RNAME[c.r]} · ${o.g}등급</small><small>도장 시세 ${v.toLocaleString()}G</small></div></div>
@@ -794,7 +823,7 @@ function bidSheet(a,buy){if(!a)return;const c=byId[a.o.id];const min=a.b?a.b+Mat
 /* 받은 편지함: 경매로 받은 카드 · 골드 */
 async function pullInbox(){let got=[];try{got=await NET.takeInbox()}catch(e){return}if(!got.length)return;const msg=[];
   for(const x of got){if(x.type==='gold'&&(x.why==='exchange'||x.why==='togame')){S.gold=Math.max(0,S.gold+x.n);msg.push(x.n>0?`${esc(x.game||'게임')}에서 카드 골드 ${x.n}을 바꿔 왔어요`:`카드 골드 ${-x.n}을 ${esc(x.game||'게임')}로 보냈어요`);continue}if(x.type==='gold'){S.gold+=x.n;msg.push(x.why==='sold'?`${esc(x.to||'')} 님이 ${esc(byId[x.card]?.n||'')} 카드를 ${x.n.toLocaleString()}G에 샀어요`:x.why==='outbid'?`${esc(byId[x.card]?.n||'')} 경매에서 더 높은 값이 나와 ${x.n.toLocaleString()}G를 돌려받았어요`:x.why==='gift'?`관장님이 ${x.n.toLocaleString()}골드를 보냈어요${x.note?' · '+esc(x.note):''}`:`${x.n.toLocaleString()}G를 받았어요`)}
-    else if(x.type==='card'){const o={...x.o,t:Date.now()};if(!o.k)o.k=newKey();S.own.push(o);S.dex[o.id]=1;msg.push(x.why==='won'?`경매에서 ${esc(byId[o.id]?.n||'')} 카드를 ${x.price.toLocaleString()}G에 샀어요`:`${esc(byId[o.id]?.n||'')} 카드가 안 팔려서 돌아왔어요`);if(x.why==='won')giveMon(o)}}
+    else if(x.type==='card'){const o={...x.o,t:Date.now()};if(!o.k)o.k=newKey();S.own.push(o);S.dex[o.id]=1;msg.push(x.why==='won'?`경매에서 ${esc(byId[o.id]?.n||'')} 카드를 ${x.price.toLocaleString()}G에 샀어요`:x.why==='gift'?`${esc(x.from||'친구')} 님이 ${esc(byId[o.id]?.n||'')} 카드를 선물했어요`:`${esc(byId[o.id]?.n||'')} 카드가 안 팔려서 돌아왔어요`);if(x.why==='won'||x.why==='gift')giveMon(o)}}
   save();upd();play('el_chime3',.6);sheet(`<div class="sh-h"><img src="ui/ic/coin.webp" alt=""><b>새 소식</b></div><div class="news">${msg.map(m=>`<p>${m}</p>`).join('')}</div><div class="act"><button class="bbtn" data-x>확인</button></div>`)}
 
 /* 랭킹 */
