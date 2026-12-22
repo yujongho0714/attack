@@ -237,6 +237,8 @@ main{padding:0 16px 40px;max-width:1240px;margin:0 auto}
 .pfBook .slot .gb{bottom:auto;top:6%}
 #rkPod .pc,#rkList .rr{cursor:pointer}
 #rkList .rr:active,#rkPod .pc:active{filter:brightness(1.12)}
+#ripGo{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;min-width:180px;font-size:20px}
+#ripGo[hidden]{display:none}
 #buyWho{text-align:center;margin-top:6px;font:15px "Black Han Sans";color:#ffd54a;text-shadow:0 1px 0 #000}
 .bnFix{display:inline-block;padding:4px 14px;border-radius:6px;background:linear-gradient(180deg,#e8c879,#b88a35);color:#3a2606;font:20px "Black Han Sans";box-shadow:0 2px 4px #0006,inset 0 1px 0 #fff3c4;justify-self:start}
 /* 크게 보기 창(경매·친구 카드) 안 정보 칸: 남색 창에 맞게 */
@@ -404,8 +406,15 @@ html .sh .dload{color:#aab3e0}
 </div>
 
 <link rel="stylesheet" href="theme.css?v=20261219y">
-<script src="net.js?v=20261222a"></script>
+<script src="net.js?v=20261222b"></script>
 <script>
+/* 12/22: 실제 기기에서 난 오류·멈춤을 서버(cardz/errlog/날짜)에 남김. 이름은 안 남김 */
+(function(){let n=0;const day=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
+  const live=!/[?&]sim=1/.test(location.search)&&/github\.io$/.test(location.hostname);
+  window.__ripErr=(kind,e)=>{if(!live||n++>12)return;try{const st=window.__ripState?window.__ripState():null;
+    fetch('https://taekwondo-wordgame-default-rtdb.asia-southeast1.firebasedatabase.app/cardz/errlog/'+day()+'.json',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({k:kind,m:String(e&&(e.message||e.reason)||'').slice(0,200),s:String(e&&e.error&&e.error.stack||e&&e.stack||'').slice(0,400),f:e&&e.filename?(String(e.filename).split('/').pop()+':'+e.lineno):'',st,kiosk:document.documentElement.classList.contains('kiosk')?1:0,w:innerWidth,h:innerHeight,ua:navigator.userAgent.slice(0,140),t:Date.now()})}).catch(()=>{})}catch(x){}};
+  addEventListener('error',e=>window.__ripErr('error',e));addEventListener('unhandledrejection',e=>window.__ripErr('reject',{message:String(e.reason&&e.reason.message||e.reason),stack:e.reason&&e.reason.stack}))})();
+
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -915,7 +924,7 @@ function openPack(){clearPops();if(queue[0]&&queue[0].pk)cur=queue[0].pk;$$('#pk
   $('#hudT').textContent='점선을 따라 쭉 밀어서 뜯어요';$('#hudS').textContent=(q.rnd?`랜덤 팩 · ${cur.label}`:cur.label)+(queue.length>1?` · 남은 팩 ${queue.length}개`:'');
   q.ready=P().preload(q.ids);setTimeout(sizeCut,50)}
 function sizeCut(){const r=cut.getBoundingClientRect();cut.width=r.width;cut.height=r.height;cut.getContext('2d').clearRect(0,0,cut.width,cut.height)}
-let drag=null,tickT=0;
+let drag=null,tickT=0,curQ=null;
 /* 뜯기 터치: 팩 위만이 아니라 팩 옆 빈 곳에서 시작해도 됨 · 두 번째 손가락은 무시 · 끊기면(cancel) 처음부터 */
 const TEAR={zone:.17,side:.35,need:.78};
 st.addEventListener('pointerdown',e=>{if(!e.isPrimary||drag||pk.classList.contains('torn')||$('#packWrap').classList.contains('gone')||deck.classList.contains('on')||e.target.closest('button,a'))return;
@@ -932,15 +941,15 @@ st.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;con
   if(drag.maxx-drag.minx>r.width*TEAR.need)finishTear()});
 const tearEnd=e=>{if(drag&&e.pointerId===drag.id&&!pk.classList.contains('torn')){drag=null;pk.classList.remove('drag');sizeCut();$('#hudS').textContent='끝까지 한 번에 밀어야 뜯겨요'}};
 st.addEventListener('pointerup',tearEnd);st.addEventListener('pointercancel',tearEnd);
-function finishTear(){const d=drag;drag=null;const avg=d.n?d.dev/d.n:1;const skill=avg<.018?2:avg<.035?1:0;
+function finishTear(){const d=drag||{n:0,dev:0};drag=null;const avg=d.n?d.dev/d.n:1;const skill=avg<.018?2:avg<.035?1:0;
   pk.classList.add('torn');$('#pkTop').classList.add('fly');const r=pk.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height*.13,'#ffffff',60,10);
   P().play('el_swoosh1');pop($('#judge'),['뜯었다!','깔끔하게!','완벽하게!'][skill]);
   {const acc=Math.max(0,Math.min(100,Math.round(100-avg*1300)));const A=$('#acc');A.textContent=`정확도 ${acc}%`;A.className='on '+(skill===2?'p':skill===1?'g':'');clearTimeout(A._t);A._t=setTimeout(()=>A.className='',2200);
    if(skill===2){const S2=$('#stamp');S2.classList.remove('on');void S2.offsetWidth;S2.classList.add('on');setTimeout(()=>P().play('el_slap1',.9),180);clearTimeout(S2._t);S2._t=setTimeout(()=>S2.classList.remove('on'),2000)}}
   const bonus=[0,1,3][skill];if(bonus){P().addGold(bonus);$('#hudS').textContent=`깔끔하게 뜯어서 보너스 +${bonus}골드 · 감정 10 확률 상승`}
-  const q=queue.shift();setTimeout(()=>{$('#packWrap').classList.add('gone');$('#hudT').textContent='카드를 꺼내는 중';Promise.resolve(q.ready).then(()=>deal(q,skill))},650)}
+  const q=queue.shift();curQ=q;setTimeout(()=>{$('#packWrap').classList.add('gone');$('#hudT').textContent='카드를 꺼내는 중';Promise.resolve(q.ready).then(()=>{if(curQ===q)deal(q,skill)})},650)}
 
-function deal(q,skill){stack=q.ids.map((id,k)=>({id,g:P().rollGrade(skill),k,isNew:!P().has(id)&&!picks.some(o=>o.id===id)}));idx=0;P().shiftPend();P().commitOwn(stack);
+function deal(q,skill){curQ=null;stack=q.ids.map((id,k)=>({id,g:P().rollGrade(skill),k,isNew:!P().has(id)&&!picks.some(o=>o.id===id)}));idx=0;P().shiftPend();P().commitOwn(stack);
   deck.innerHTML=stack.map((o,k)=>{const rare=P().isRare(o.id);return `<div class="cd rise${k>1?' hid':''}" style="z-index:${10-k};animation-delay:${k*60}ms;--gc:${P().glow(o.id)}" data-k="${k}">${rare?'<div class="hal"></div>':''}<div class="tl">${P().ci(o.id)}${rare?'<div class="holo"></div>':''}</div><div class="new">NEW</div></div>`}).join('');
   P().paint(deck);deck.classList.add('on');P().play('el_card',.8);
   $('#hudT').textContent='카드를 확인해요';$('#hudS').textContent='';setTimeout(()=>focusCard(0),500)}
@@ -977,11 +986,27 @@ deck.addEventListener('pointerup',e=>{if(!g||e.pointerId!==g.id)return;const d=g
     else{el.classList.add('anim');el.style.setProperty('--rub','0%');if(Math.abs(d.dx)+Math.abs(d.dy)<8){el.classList.add('wobble');setTimeout(()=>el.classList.remove('wobble'),400)}}
     return}
   const fast=Math.abs(d.dx)/Math.max(dt,1)>.5,tap=Math.abs(d.dx)<8&&Math.abs(d.dy)<8;
-  if(Math.abs(d.dx)>90||fast||tap){const dir=tap?-1:Math.sign(d.dx)||-1;el.classList.add('anim');el.style.transform=`translate(${dir*140}%,-8%) rotate(${dir*22}deg)`;el.style.opacity='0';P().play('el_swoosh2',.6);
+  if(Math.abs(d.dx)>90||fast||tap){advance(el,o,tap?-1:Math.sign(d.dx)||-1)}
+  else{el.classList.add('anim');el.style.transform='';el.style.setProperty('--ry','0deg')}});
+function advance(el,o,dir){el.classList.add('anim');el.style.transform=`translate(${dir*140}%,-8%) rotate(${dir*22}deg)`;el.style.opacity='0';P().play('el_swoosh2',.6);
     picks.push(o);idx++;deck.querySelectorAll(`.cd[data-k="${idx}"],.cd[data-k="${idx+1}"]`).forEach(e=>e.classList.remove('hid'));$('#tag').classList.remove('on');setTimeout(()=>el.remove(),450);
     if(idx<stack.length){setTimeout(()=>{P().play('el_card',.5);focusCard(idx)},180)}
     else{$('#tag').classList.remove('on');hint('');setTimeout(()=>queue.length?openPack():result(),450)}}
-  else{el.classList.add('anim');el.style.transform='';el.style.setProperty('--ry','0deg')}});
+/* 12/22: 키오스크에서 팩 뜯다 멈춘다는 신고. 12초 동안 아무것도 안 바뀌면 '다음으로' 단추가 떠서 그 자리에서 이어 감 (카드는 꺼낼 때 이미 저장됨) */
+let lastAct=Date.now(),lastSig='',rescueOn=false;
+const ripSig=()=>[st.classList.contains('on'),pk.classList.contains('torn'),$('#packWrap').classList.contains('gone'),deck.classList.contains('on'),idx,stack.length,queue.length,$('#result').classList.contains('on')].join();
+['pointerdown','pointermove'].forEach(t=>st.addEventListener(t,()=>{lastAct=Date.now()},true));
+function ripNext(){lastAct=Date.now();hideRescue();
+  try{if(!pk.classList.contains('torn')&&!$('#packWrap').classList.contains('gone')){finishTear();return}
+    if(!deck.classList.contains('on')){if(curQ){deal(curQ,0);return}if(queue.length){openPack();return}result();return}
+    const el=topEl(),o=stack[idx];if(!el||!o){queue.length?openPack():result();return}
+    if(!el.classList.contains('open')){const b=el.querySelector('.bk');if(b)b.remove();const e2=el.querySelector('.edge');if(e2)e2.remove();opened(el,o,P().isRare(o.id));return}
+    advance(el,o,-1)}catch(e){window.__ripErr&&window.__ripErr('rescue',e);try{result()}catch(e2){st.classList.remove('on')}}}
+function showRescue(){if(rescueOn)return;rescueOn=true;let b=$('#ripGo');if(!b){b=document.createElement('button');b.id='ripGo';b.className='gbtn';b.textContent='다음으로';b.onclick=e=>{e.stopPropagation();ripNext()};st.append(b)}b.hidden=false;window.__ripErr&&window.__ripErr('stall',null)}
+function hideRescue(){rescueOn=false;const b=$('#ripGo');if(b)b.hidden=true}
+setInterval(()=>{if(!st.classList.contains('on')||$('#result').classList.contains('on')){hideRescue();return}const sg=ripSig();if(sg!==lastSig){lastSig=sg;lastAct=Date.now();hideRescue();return}
+  if(Date.now()-lastAct>12000)showRescue()},1000);
+window.__ripState=()=>({sig:ripSig(),pack:cur&&cur.set,idx,n:stack.length,q:queue.length});
 deck.addEventListener('pointerleave',()=>{const el=topEl();if(el&&!g){el.style.setProperty('--rx','0deg');el.style.setProperty('--ry','0deg')}});
 
 function result(){const R=$('#result');$('#hudT').textContent='';$('#hudS').textContent='';
