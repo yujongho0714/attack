@@ -8,7 +8,7 @@
 (function(){
 'use strict';
 const BT={
-  fieldLen:1000, baseHp:3200, matchSec:150, overtimeSec:40, overtimeMul:2,
+  fieldLen:1000, baseHp:2200, siegeMul:1.6, otAtk:1.35, matchSec:120, overtimeSec:40, overtimeMul:2,
   tick:1/30, maxUnits:14, maxMeleePerTarget:3, heavyCost:12, maxHeavy:2,
   energyStart:6, energyCaps:[15,18,21,25], energyIntervals:[1.5,1.2,1.0,0.8], energyUpgrade:[5,7,9],
   deckSize:8, hand:4,
@@ -42,7 +42,7 @@ const BT={
   cannon:{cd:38,start:.2,dmg:150,push:85,reach:300},
   winGold:10,goldWinLimit:5,firstWinPack:1,rankWin:3,rankLose:1,
   view:{width:680,fov:28,tilt:19,ease:.25,dead:.4,lookY:60,lookZ:-110},
-  sprScale:1.55,bodyH:62,dmgMul:1.35,
+  sprScale:1.55,bodyH:62,dmgMul:1.55,
   ai:{think:.55}
 };
 const TYPES=['NORMAL','FIRE','WATER','ELECTRIC','GRASS','ICE','FIGHTING','POISON','GROUND','FLYING','PSYCHIC','BUG','ROCK','GHOST','DRAGON','DARK','STEEL','FAIRY'];
@@ -192,7 +192,7 @@ function entrance(v){const r=v.u.r;const big=['SR','SAR','SSR','IM','UR','AN'].i
 function dist(a,b){const dx=a.x-b.x,dz=(a.z-b.z)*.22;return Math.sqrt(dx*dx+dz*dz)}
 function enemyNear(v,range){let best=null,bd=1e9;for(const e of G.units){if(e.dead||e.side===v.side)continue;const d=dist(v,e);if(d<bd){bd=d;best=e}}return best&&bd<=range?[best,bd]:[best,bd]}
 function engaged(t){let n=0;for(const v of G.units)if(!v.dead&&v.tgt===t&&v.u.range<100)n++;return n}
-function dmgOf(a,t,mul,type){const e=eff(type,t.u.types);return Math.max(1,Math.round(BT.dmgMul*a.u.atk*mul*e*100/(100+t.u.def*.65)*(a.buff.atkT>G.t?1.25:1)))}
+function dmgOf(a,t,mul,type){const e=eff(type,t.u.types);const ot=G.t>BT.matchSec-BT.overtimeSec?BT.otAtk:1;return Math.max(1,Math.round(ot*BT.dmgMul*a.u.atk*mul*e*100/(100+t.u.def*.65)*(a.buff.atkT>G.t?1.25:1)))}
 function hurt(t,d,a,crit,type){if(t.dead)return;const TR=BT.TRAIT;
   if(!t.hero||true){for(const g of G.units){if(g!==t&&!g.dead&&g.side===t.side&&g.u.role==='tank'){const behind=(t.side==='me'?g.x-t.x:t.x-g.x);if(behind>=0&&behind<=TR.tankRange&&Math.abs(g.z-t.z)<90){d=Math.max(1,Math.round(d*(1-TR.tankGuard)));if(g.guardFx==null||G.t-g.guardFx>1.2){g.guardFx=G.t;R3.spark(g,'STEEL',false)}break}}}}if(t.buff.shield>0){const s=Math.min(t.buff.shield,d);t.buff.shield-=s;d-=s}
   t.hp-=d;t.hurt=.22;t.flash=crit?.12:.08;t.stop=crit?.09:.05;if(a)a.stop=Math.max(a.stop||0,crit?.07:.03);const pre=t.hp+d;
@@ -204,7 +204,7 @@ function hurt(t,d,a,crit,type){if(t.dead)return;const TR=BT.TRAIT;
     if(t.u.ex&&!t.hero){const S=sideOf(other(t.side));S.energy=Math.min(BT.energyCaps[S.elv],S.energy+BT.exKoEnergy);say(t,'ex 쓰러짐! 상대 에너지 +'+BT.exKoEnergy)}
     if(t.hero){const S=sideOf(t.side);S.heroDead=G.t+BT.hero.respawn;if(t.side==='me')banner('대장이 쓰러졌어요')}
     if(a){G.stats[a.side+a.u.id]=(G.stats[a.side+a.u.id]||0)+1}}}
-function hitBase(a,mul){const S=sideOf(other(a.side));const d=Math.max(1,Math.round(a.u.atk*mul*(a.hero?BT.hero.baseMul:1)));S.base=Math.max(0,S.base-d);SND.play(pick(['og11_thud','og11_stomp']),.45);
+function hitBase(a,mul){const S=sideOf(other(a.side));const ot=G.t>BT.matchSec-BT.overtimeSec?BT.otAtk:1;const d=Math.max(1,Math.round(a.u.atk*mul*BT.siegeMul*ot*(a.hero?BT.hero.baseMul:1)));G.baseDmg=G.baseDmg||{me:0,foe:0};G.baseDmg[a.side]+=d;S.base=Math.max(0,S.base-d);SND.play(pick(['og11_thud','og11_stomp']),.45);
   G.nums.push({x:a.side==='me'?BT.fieldLen-30:30,z:0,t:0,v:d,base:1});R3.baseHit(a.side==='me'?'foe':'me')}
 /* 일반 공격 */
 function basicAttack(v,t,isBase){v.st='attack';v.fi=0;v.ft=0;const type=v.u.types[0];
@@ -572,7 +572,7 @@ function hud(){if(!G||!ui.mb)return;const pm=G.me.base/BT.baseHp,pf=G.foe.base/B
       if(why){h.animate([{transform:'translateX(-54%)'},{transform:'translateX(-46%)'},{transform:'translateX(-50%)'}],{duration:180});if(why==='full')banner('더 못 내보내요');if(why==='heavy')banner('큰 카드는 2마리까지');return}
       deploy(S,u,'me');ui.lastHand=''})}}
 
-async function finish(){if(G.over)return;G.over=true;const g=G;const me=G.me.base/BT.baseHp,fo=G.foe.base/BT.baseHp;const res=me>fo?'win':me<fo?'lose':'draw';
+async function finish(){if(G.over)return;G.over=true;const g=G;const me=G.me.base/BT.baseHp,fo=G.foe.base/BT.baseHp;let res=me>fo?'win':me<fo?'lose':'draw';
   /* 보상은 끝나는 순간 바로 확정하고 저장 (연출 중에 나가도 안 사라지게) */
   const rw=[];const S=P().S();const today=P().today();
   if(res==='win'){if(S.btGoldDay!==today){S.btGoldDay=today;S.btGoldN=0}
