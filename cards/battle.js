@@ -27,7 +27,7 @@ const BT={
         ranged:{h:.72,a:1.08,d:.75,v:.88,r:190,i:1.35,ko:'원거리'},rush:{h:.8,a:.92,d:.8,v:1.7,r:45,i:.85,ko:'돌격'},
         support:{h:.9,a:.55,d:.9,v:.95,r:150,i:1.5,ko:'지원'}},
   roleType:{tank:['STEEL','ROCK','GROUND'],melee:['FIGHTING','DARK','DRAGON'],ranged:['FIRE','ICE','GHOST'],rush:['ELECTRIC','FLYING','BUG'],support:['GRASS','FAIRY','PSYCHIC','WATER']},
-  lane:{tank:0,melee:0,ranged:-1,support:-1,rush:1},laneZ:48,
+  lane:{tank:0,melee:0,ranged:-1,support:-1,rush:1},laneZ:70,laneZ0:60,
   /* 기술 종류별 판정: 범위·최대 대상·피해 보정·쿨 보정 */
   KIND:{melee:{r:65,n:1,m:1.15,t:1},projectile:{r:240,n:1,m:1,t:1},pulse:{r:100,n:5,m:.65,t:1.15},beam:{r:280,n:5,m:.75,t:1.15},
         zone:{r:85,n:5,m:.7,t:1.25,reach:220},delayed:{r:105,n:6,m:.9,t:1.25,reach:230,wait:.8},leap:{r:60,n:3,m:.85,t:1.05,move:120},
@@ -39,7 +39,7 @@ const BT={
   hero:{hp:2.4,atk:1.25,def:1.2,spd:95,respawn:12,baseMul:.35,skillCd:14,follow:75},
   cannon:{cd:38,start:.2,dmg:150,push:85,reach:300},
   winGold:10,goldWinLimit:5,firstWinPack:1,rankWin:3,rankLose:1,
-  view:{width:680,fov:28,tilt:19,ease:.25,dead:.4,lookY:125},
+  view:{width:680,fov:28,tilt:19,ease:.25,dead:.4,lookY:160},
   sprScale:1.7,
   ai:{think:.55}
 };
@@ -155,9 +155,9 @@ async function start(myDeck,myHero,foeDeck,foeHero,foe){await Promise.all([loadD
   P().play('el_drama3',.7);banner('배틀 시작!');G.cam=-200;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
 const sideOf=w=>w==='me'?G.me:G.foe;const other=w=>w==='me'?'foe':'me';
 function mkUnit(u,who,x){const lane=BT.lane[u.role]??0;
-  return {id:++G.seq,side:who,u,x,z:lane*BT.laneZ+(Math.random()*14-7),lz:lane*BT.laneZ,hp:u.hp,max:u.hp,cd:.5,skCd:(BT.R[u.r]||{}).first||0,skI:0,
+  return {id:++G.seq,side:who,u,x,z:BT.laneZ0+lane*BT.laneZ+(Math.random()*16-8),lz:BT.laneZ0+lane*BT.laneZ,hp:u.hp,max:u.hp,cd:.5,skCd:(BT.R[u.r]||{}).first||0,skI:0,
     st:'walk',fi:0,ft:0,hurt:0,dead:0,dt:0,push:0,born:G.t,ult:0,ultUsed:0,buff:{},air:0,flash:0}}
-function spawnHero(S,who){const x=who==='me'?60:BT.fieldLen-60;const v=mkUnit(S.heroU,who,x);v.hero=1;v.z=0;v.lz=0;S.hero=v;G.units.push(v);R3.add(v);entrance(v)}
+function spawnHero(S,who){const x=who==='me'?60:BT.fieldLen-60;const v=mkUnit(S.heroU,who,x);v.hero=1;v.z=BT.laneZ0;v.lz=BT.laneZ0;S.hero=v;G.units.push(v);R3.add(v);entrance(v)}
 function canDeploy(S,u){if(u.cost>S.energy)return 'energy';const mine=G.units.filter(v=>v.side===(S===G.me?'me':'foe')&&!v.dead&&!v.hero);
   if(mine.length>=BT.maxUnits)return 'full';if(u.cost>=BT.heavyCost&&mine.filter(v=>v.u.cost>=BT.heavyCost).length>=BT.maxHeavy)return 'heavy';
   if((S.reuse[u.id]||0)>G.t)return 'wait';return ''}
@@ -194,7 +194,7 @@ function castSkill(v,sk,ult){const K=BT.KIND[sk.k]||BT.KIND.projectile;const R=B
   const pw=clamp(.75+sk.p/320,.85,1.25);let mul=(ult?R.sm*BT.ult.mul:R.sm)*pw*K.m;if(v.hero&&!R.sm)mul=1.6*pw*K.m;
   const area=(K.r)*(R.ar||1)*(ult?BT.ult.area:1);
   const [t]=enemyNear(v,9999);const baseX=v.side==='me'?BT.fieldLen-30:30;
-  let cx=t?t.x:baseX,cz=t?t.z:0;let delay=.3;
+  let cx=t?t.x:baseX,cz=t?t.z:BT.laneZ0;let delay=.3;
   v.st=(v.u.spr&&v.u.spr.shoot&&['projectile','beam','zone','delayed','pulse'].includes(sk.k))?'shoot':'attack';v.fi=0;v.ft=0;
   if(sk.k==='leap'||sk.k==='vanish'||sk.k==='roll'){const mv=K.move;const nx=t?clamp(t.x-dir*30,Math.min(v.x,v.x+dir*mv),Math.max(v.x,v.x+dir*mv)):v.x+dir*mv;v.x=nx;cx=v.x+dir*20;cz=v.z;if(sk.k==='leap')v.air=.45;delay=sk.k==='leap'?.45:.2}
   if(sk.k==='pulse'){cx=v.x;cz=v.z}
@@ -320,7 +320,7 @@ const R3={
     const row=Math.min(a.rows-1,face>0?2:6);
     const uv=o.geo.attributes.uv;const u0=fi/a.cols,u1=(fi+1)/a.cols,v1=1-row/a.rows,v0=1-(row+1)/a.rows;
     uv.setXY(0,u0,v1);uv.setXY(1,u1,v1);uv.setXY(2,u0,v0);uv.setXY(3,u1,v0);uv.needsUpdate=true;
-    const s=BT.sprScale*v.u.size;const w=a.w*s,h=a.h*s;const ay=(a.a&&a.a[1])?a.a[1]/a.h:.74;
+    const s=BT.sprScale*v.u.size;const w=(a.w||32)*s,h=(a.h||32)*s;const ay=(a.a&&a.a[1]&&a.h)?a.a[1]/a.h:.74;
     const lift=v.air>0?Math.sin((1-v.air/.45)*Math.PI)*60:0;
     o.mesh.scale.set(w,h,1);o.mesh.position.y=h*(ay-.5)+lift;
     o.sh.scale.set(w*.5*(1-lift/150),w*.16*(1-lift/150),1);
