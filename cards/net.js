@@ -75,7 +75,7 @@ let blocked=false;function block(){blocked=true}
 /* 저장: now=true면 바로 저장(골드가 오가는 순간). 실패하면 4초 뒤 다시 (키오스크 와이파이가 잠깐 끊겨도 안 잃게) */
 let saveRetry=0;
 function saveState(S,val,now){if(!me||blocked)return;clearTimeout(saveT);saveT=setTimeout(async()=>{try{
-  const doc={n:me.n,no:me.no,gold:S.gold,gameMoney:S.gameMoney||0,own:S.own,dex:S.dex,ms:S.ms,att:S.att||0,freeDay:S.freeDay||0,xc:S.xc||{},pend:S.pend||[],vault:S.vault||[],upd:Date.now()};if(S.opFix)doc.opFix=1;
+  const doc={n:me.n,no:me.no,gold:S.gold,gameMoney:S.gameMoney||0,own:S.own,dex:S.dex,ms:S.ms,att:S.att||0,freeDay:S.freeDay||0,xc:S.xc||{},pend:S.pend||[],vault:S.vault||[],upd:Date.now()};if(S.btGoldDay)doc.btGoldDay=S.btGoldDay;if(S.btGoldN)doc.btGoldN=S.btGoldN;if(S.btWin)doc.btWin=S.btWin;if(S.btPack)doc.btPack=S.btPack;if(S.opFix)doc.opFix=1;
   const cnt={},best={};S.own.forEach(o=>{cnt[o.id]=(cnt[o.id]||0)+1;best[o.id]=Math.max(best[o.id]||0,o.g)});
   const m={['u/'+me.uid]:doc};
   if(isOp()){for(const id of new Set([...Object.keys(cnt),...Object.keys(lastHold)]))m[`hold/${enc(id)}/${me.uid}`]=null;m['rank/'+me.uid]=null;await DB.patch(m);lastHold={};return}
