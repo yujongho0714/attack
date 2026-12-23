@@ -73,10 +73,15 @@ async function loadData(){if(META)return;
   const [m,z,d,f,mv,ln]=await Promise.all([j('poke_meta.json'),j('rzmap.json'),j('rzdex.json'),j('rzforms.json'),j('rzmoves.json'),j('rzlearn.json')]);
   META=m;RZ=z;DEX=d;FORMS=f.f||[];MOVES=mv;LEARN=(ln&&ln.l)||{};
   DEXKEY={};for(const[k,v]of Object.entries(DEX))if(!(v[0] in DEXKEY))DEXKEY[v[0]]=k}
+/* 새 무대가 안 되는 폰: 예전 화면으로 바꿔서 하던 판을 그대로 이어 감 */
+let stageBad=false,R3old=null,viewOld=null;
+async function stageOff(why){if(!R3.stage||stageBad)return;stageBad=true;console.log('stage off',why);const g=G;if(g)g.paused=true;cineEnd();try{R3.dispose()}catch(e){}for(const k of Object.keys(R3))if(!(k in R3old))delete R3[k];Object.assign(R3,R3old);Object.assign(BT.view,viewOld);
+  try{if(!window.THREE)await loadScript(PK+'lib/three.min.js');if(!g||G!==g)return;R3.init();for(const v of g.units)R3.add(v);g.cam=null;g.last=performance.now();g.paused=false}
+  catch(e){if(G===g&&g){const id=g.mid;close();if(id)window.NET.battleVoid(id);toastAB('이 폰에서 배틀 화면을 못 열었어요')}}}
 async function loadEngines(){
   /* 새 무대(stage.js). 안 되는 기기면 예전 화면 */
-  if(!window.JDStage)try{await loadScript('stage.js?v=3')}catch(e){}
-  if(window.JDStage&&!R3.stage&&!/[?&]stage=0/.test(location.search)&&await JDStage.load()){Object.assign(R3,JDStage.over(R3,{BT,G:()=>G,sideOf,clamp,TCOL}));Object.assign(BT.view,BT.view.stage)}
+  if(!window.JDStage)try{await loadScript('stage.js?v=5')}catch(e){}
+  if(window.JDStage&&!R3.stage&&!/[?&]stage=0/.test(location.search)&&!stageBad&&await Promise.race([JDStage.load(),new Promise(r=>setTimeout(()=>r(false),9000))])){R3old={...R3};viewOld={...BT.view};Object.assign(R3,JDStage.over(R3,{BT,G:()=>G,sideOf,clamp,TCOL,broken:w=>stageOff(w)}));Object.assign(BT.view,BT.view.stage)}
   if(!R3.stage&&!window.THREE)await loadScript(PK+'lib/three.min.js');
   if(!window.CUPFX){try{await loadScript('fxskill.js?v=6')}catch(e){}}
   if(window.CUPFX)await CUPFX.load();
@@ -186,8 +191,8 @@ async function start(myDeck,myHero,foeDeck,foeHero,foe,ok){const my=++START,live
   if(cupOn())await CUPFX.preload(all,MOVES,4000);if((G&&!G.over)||!live())return false;foe.mid='';if(foe.uid&&!foe.cpu){foe.mid=await window.NET.battleBegin(foe.uid);if(!live()){window.NET.battleVoid(foe.mid);return false}}
   try{
   G={t:0,acc:0,me:newSide(myDeck,myHero,false),foe:newSide(foeDeck,foeHero,true),units:[],ev:[],fx:[],nums:[],foeName:foe.n,foeUid:foe.uid||'',theme:window.JDBattle.theme,easy:!!foe.cpu,mid:foe.mid||'',last:performance.now(),over:false,paused:false,seq:0,cut:0,shake:0,zoom:0,stats:{}};
-  buildUI();R3.init();SND.init();spawnHero(G.me,'me');spawnHero(G.foe,'foe');
-  P().play('el_drama3',.7);banner('배틀 시작!');G.cam=-200;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);if(foe.mid)window.NET.battleLive(foe.mid);return true}
+  buildUI();try{R3.init()}catch(e){if(!R3.stage)throw e;G.units=[];await stageOff(e);if(!G)throw e}SND.init();spawnHero(G.me,'me');spawnHero(G.foe,'foe');
+  P().play('el_drama3',.7);banner('배틀 시작!');G.cam=-200;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);return true}
   catch(e){cancelAnimationFrame(raf);try{R3.dispose()}catch(x){}G=null;const el=$('#bt');if(el)el.remove();if(foe.mid)window.NET.battleVoid(foe.mid);foe.mid='';throw e}}
 const sideOf=w=>w==='me'?G.me:G.foe;const other=w=>w==='me'?'foe':'me';
 function mkUnit(u,who,x){const lane=BT.lane[u.role]??0;const jz=BT.laneZ0+lane*BT.laneZ+(Math.random()*56-28);
@@ -487,8 +492,10 @@ function say(v,txt){G.nums.push({x:v.x,z:v.z,t:0,txt})}
 
 function loop(now){if(!G)return;let dt=Math.min(.1,(now-G.last)/1000);G.last=now;if(document.hidden)dt=0;
   if(G.cut>0){G.cut-=dt;dt*=.25}
-  if(G.cine)cineStep(dt);else G.acc+=dt;while(G.acc>=BT.tick&&!G.cine){step(BT.tick);G.acc-=BT.tick}
-  if(G)R3.render(dt);hud();raf=requestAnimationFrame(loop)}
+  if(G.cine)try{cineStep(dt)}catch(e){cineEnd()}else if(!G.paused)G.acc+=dt;while(G.acc>=BT.tick&&!G.cine){step(BT.tick);G.acc-=BT.tick}
+  /* 그리다 오류가 나도 멈추지 않게 */
+  if(G&&!G.paused)try{R3.render(dt)}catch(e){(G.errs=G.errs||[]).push(String(e));if(R3.stage)stageOff(e);else if((G.bad=(G.bad||0)+1)>30){const id=G.mid;close();if(id)window.NET.battleVoid(id);toastAB('배틀 화면에 문제가 생겨서 없던 판으로 했어요');return}}
+  if(G&&G.mid&&!G.liveOk&&!G.paused){G.liveOk=1;window.NET.battleLive(G.mid)}if(G)hud();raf=requestAnimationFrame(loop)}
 
 /* ---------- 화면 ---------- */
 function css(){if($('#btCss'))return;const s=document.createElement('style');s.id='btCss';s.textContent=`
