@@ -12,7 +12,7 @@ const BT={
   tick:1/30, maxUnits:14, maxMeleePerTarget:3, heavyCost:12, maxHeavy:2,
   energyStart:9, energyCaps:[15,18,21,25], energyIntervals:[0.95,0.78,0.65,0.54], koEnergy:1, /* 쓰러뜨리면 에너지 */ march:1.9, marchDist:230, /* 싸울 상대가 멀면 빨리 걷기 */ skillCdMul:.72,
   /* 역전: 요새 체력이 이 비율 아래로 처음 내려갈 때 반격(밀쳐 내기+에너지), 밀리는 쪽은 에너지가 조금 빨리 참 */
-  burst:{at:[.66,.33],reach:420,push:150,dmg:90,energy:5}, behind:.8, cpuMul:.5, /* 연습 상대는 에너지가 천천히 참 */ press:{line:.42,mul:.4}, energyUpgrade:[5,7,9],
+  burst:{at:[.66,.33],reach:420,push:150,dmg:90,energy:5}, behind:.8, cpuMul:.5, cpuBase:.5, /* 연습 상대는 에너지가 천천히 참 */ press:{line:.42,mul:.4}, energyUpgrade:[5,7,9],
   deckSize:8, hand:4,
   /* 희귀도: 비용·체력·공격·방어·재소환 대기·기술 수·기술 배율·범위·연출 크기·기술 쿨·첫 기술 준비 */
   R:{C:{c:2,h:1,a:1,d:1,re:2,sk:0},U:{c:3,h:1.15,a:1.13,d:1.04,re:3,sk:0},
@@ -40,7 +40,7 @@ const BT={
   ult:{hold:7, /* 내 필살기는 눌러서 쓰고, 이만큼 안 누르면 저절로 */ charge:100,basic:10,skill:25,hurt10:8,mul:1.55,area:1.2,fx:1.35,minLife:5},
   exKoEnergy:2,
   type:{4:1.6,2:1.35,1:1,.5:.75,.25:.6,0:.45},
-  hero:{hp:2.4,atk:1.25,def:1.2,spd:95,respawn:8,baseMul:.18,skillCd:8,follow:70},
+  hero:{hp:2.4,atk:1.25,def:1.2,spd:95,respawn:8,baseMul:.18,skillCd:8,follow:10,home:300},
   cannon:{cd:38,start:.2,dmg:150,push:85,reach:300},
   /* 순위 점수 */ pt:{win:3,up:5,lose:1,same:3}, winGold:10,abGold:[0,10,5],abUrl:'/arcade/tft/',goldWinLimit:5,firstWinPack:1,rankWin:3,rankLose:1,
   view:{width:680,minH:600,fov:28,tilt:19,ease:.25,dead:.4,lookY:60,lookZ:-110},
@@ -211,7 +211,7 @@ function hurt(t,d,a,crit,type){if(t.dead)return;const TR=BT.TRAIT;
     if(t.u.ex&&!t.hero){const S=sideOf(other(t.side));S.energy=Math.min(BT.energyCaps[S.elv],S.energy+BT.exKoEnergy);say(t,'ex 쓰러짐! 상대 에너지 +'+BT.exKoEnergy)}
     if(t.hero){const S=sideOf(t.side);S.heroDead=G.t+BT.hero.respawn;if(t.side==='me')banner('대장이 쓰러졌어요')}
     if(a&&!t.hero&&!t.u.ex){const S=sideOf(a.side);S.energy=Math.min(BT.energyCaps[S.elv],S.energy+BT.koEnergy);if(a.side==='me')G.nums.push({x:t.x,z:t.z,t:-.25,life:1.1,tag:'에너지 +'+BT.koEnergy,col:'#ff8ae0'})}if(a){G.stats[a.side+a.u.id]=(G.stats[a.side+a.u.id]||0)+1}}}
-function hitBase(a,mul){const S=sideOf(other(a.side));const ot=G.t>BT.matchSec-BT.overtimeSec?BT.otAtk:1;const d=Math.min(Math.round(BT.baseHp*BT.baseHitCap),Math.max(1,Math.round(a.u.atk*mul*BT.siegeMul*ot*(a.hero?BT.hero.baseMul:1))));G.baseDmg=G.baseDmg||{me:0,foe:0};G.baseDmg[a.side]+=d;const b0=S.base/BT.baseHp;S.base=Math.max(0,S.base-d);for(const k of BT.burst.at)if(b0>k&&S.base/BT.baseHp<=k&&S.base>0)fortBurst(S,other(a.side));SND.play(pick(['og11_thud','og11_stomp']),.45);
+function hitBase(a,mul){const S=sideOf(other(a.side));const ot=G.t>BT.matchSec-BT.overtimeSec?BT.otAtk:1;const d=Math.min(Math.round(BT.baseHp*BT.baseHitCap),Math.max(1,Math.round(a.u.atk*mul*BT.siegeMul*ot*(G.easy&&a.side==='foe'?BT.cpuBase:1)*(a.hero?BT.hero.baseMul:1))));G.baseDmg=G.baseDmg||{me:0,foe:0};G.baseDmg[a.side]+=d;const b0=S.base/BT.baseHp;S.base=Math.max(0,S.base-d);for(const k of BT.burst.at)if(b0>k&&S.base/BT.baseHp<=k&&S.base>0)fortBurst(S,other(a.side));SND.play(pick(['og11_thud','og11_stomp']),.45);
   G.nums.push({x:a.side==='me'?BT.fieldLen-30:30,z:0,t:0,v:d,base:1});R3.baseHit(a.side==='me'?'foe':'me',d);a.stop=Math.max(a.stop||0,d>=60?.09:.05);SND.play(d>=60?'og11_thud':'og11_stomp',d>=60?.55:.3)}
 /* 요새 반격: 붙어 있던 적을 밀쳐 내요 */
 function fortBurst(S,w){const B=BT.burst,bx=w==='me'?40:BT.fieldLen-40,dir=w==='me'?1:-1;S.energy=Math.min(BT.energyCaps[S.elv],S.energy+B.energy);G.shake=.5;R3.cannon(w);SND.play('k2_boom',.8);banner(w==='me'?'우리 요새 반격! 에너지 +'+B.energy:'상대 요새가 반격해요!');
@@ -293,7 +293,7 @@ function stepUnit(v,dt){if(v.dead){v.dt+=dt;return}if(v.stop>0){v.stop-=dt;retur
   if(dB<=v.u.range+10){if(v.cd<=0){v.cd=v.u.interval;basicAttack(v,null,true)}else if(v.st==='walk')v.st='idle';return}
   if(v.hero&&v.side==='me'&&G.me.move)return;
   /* 대장 자동: 아군 앞줄 뒤를 따라감 */
-  if(v.hero&&BT.hero.follow>0){const mates=G.units.filter(u=>!u.dead&&u.side===v.side&&!u.hero);const lead=mates.length?(v.side==='me'?Math.max(...mates.map(u=>u.x)):Math.min(...mates.map(u=>u.x))):(v.side==='me'?120:L-120);
+  if(v.hero&&BT.hero.follow>0){const mates=G.units.filter(u=>!u.dead&&u.side===v.side&&!u.hero);const lead=mates.length?(v.side==='me'?Math.max(...mates.map(u=>u.x)):Math.min(...mates.map(u=>u.x))):(v.side==='me'?BT.hero.home:L-BT.hero.home);
     const want=lead-dir*BT.hero.follow;if(Math.abs(want-v.x)>12){v.x+=Math.sign(want-v.x)*v.u.spd*dt;v.st='walk';v.face=Math.sign(want-v.x)}else v.st='idle';return}
   if(v.runFrom==null)v.runFrom=v.x;const far=(!t||td>BT.marchDist)&&dB>BT.marchDist;let nx=v.x+dir*v.u.spd*dt*(v.buff.slowT>G.t?.65:1)*(far?BT.march:1);
   let blk=false;for(const e of G.units){if(e.dead||e.side===v.side)continue;const ahead=(e.x-v.x)*dir;if(ahead>-4&&ahead<v.u.range+4){blk=true;break}}
