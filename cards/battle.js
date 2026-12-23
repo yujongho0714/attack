@@ -178,7 +178,7 @@ let ART=null;const preArt=()=>ART||(ART=Promise.all(['bt_ground_px.png','bt_far_
 async function start(myDeck,myHero,foeDeck,foeHero,foe,ok){const my=++START,live=()=>my===START&&(!ok||ok());preArt();await Promise.all([loadData(),loadEngines()]);
   const all=[...myDeck,...foeDeck,myHero,foeHero];
   const ready={};await Promise.race([Promise.all(all.map(u=>u.key&&sprite(u.key).then(a=>{ready[u.key]=a}))),new Promise(r=>setTimeout(r,12000))]);
-  await Promise.race([preArt(),new Promise(r=>setTimeout(r,8000))]);
+  await Promise.race([Promise.all([preArt(),Promise.resolve(P().preload(myDeck.map(u=>u.id))).catch(()=>{})]),new Promise(r=>setTimeout(r,8000))]);
   for(const u of all)u.spr=u.key?(ready[u.key]||null):null;
   if(cupOn())await CUPFX.preload(all,MOVES,4000);if((G&&!G.over)||!live())return false;foe.mid='';if(foe.uid&&!foe.cpu){foe.mid=await window.NET.battleBegin(foe.uid);if(!live()){window.NET.battleVoid(foe.mid);return false}}
   try{
@@ -557,6 +557,8 @@ function css(){if($('#btCss'))return;const s=document.createElement('style');s.i
 #bt .res .mvp .ci{width:100%;height:100%}
 /* 로비 */
 #battle .btLob{display:grid;gap:12px}#battle .btModes{grid-template-columns:1fr 1fr 1fr!important}#battle .btMode{flex-direction:row!important;text-align:left!important}#battle .btMode{flex-direction:column;text-align:center!important}#battle .btMode .mi{width:48px!important}#battle .scModes{display:grid;gap:8px}#battle .scM{display:grid;gap:2px;text-align:left;padding:12px 14px;border:0;background:#2a1a0c;box-shadow:inset 0 0 0 2px #6b4a22,0 3px 0 #120a04;color:#f3dca0;font:inherit;cursor:pointer}#battle .scM b{font:18px 'Black Han Sans';color:#ffe9a8}#battle .scM small{font-size:12px;opacity:.85}#battle .scM:active{transform:translateY(2px)}#battle .btModes{display:grid;grid-template-columns:1fr 1fr;gap:8px}#battle .btMode{display:flex;align-items:center;gap:8px;padding:8px;border:0;background:#2a1a0c;box-shadow:inset 0 0 0 2px #6b4a22,0 3px 0 #120a04;color:#f3dca0;text-align:left;cursor:pointer;font:inherit}#battle .btMode.on{box-shadow:inset 0 0 0 2px #ffd54a,inset 0 0 0 4px #6b4a22,0 3px 0 #120a04;background:#3a2410}#battle .btMode .mi{width:42px;flex:none;aspect-ratio:300/418;overflow:hidden;position:relative}#battle .btMode .mi .ci{width:100%;height:100%}#battle .btMode b{display:block;font:16px 'Black Han Sans';color:#ffe9a8}#battle .btMode small{display:block;font-size:11px;opacity:.85}
+#bt{left:0!important;right:0!important;margin:0 auto!important;width:min(100vw,66dvh)!important;box-shadow:0 0 0 100vmax #120a04}
+#battle .btLob{width:100%;max-width:620px;margin-inline:auto}
 #battle .btHome{position:relative;height:clamp(400px,calc(100dvh - 372px),620px);overflow:hidden;box-shadow:0 0 0 3px #d9b25a,0 0 0 6px #2a1606,0 10px 0 #120a04}
 #battle .btHome .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%}
 #battle .btHome .hlogo{position:absolute;left:50%;top:14px;width:min(330px,88%);transform:translateX(-50%)}#battle .btHome .hlogo img{width:100%;display:block}
