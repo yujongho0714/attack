@@ -149,8 +149,9 @@ let bLive=null;const lim=(p,ms)=>Promise.race([p,new Promise((_,n)=>setTimeout((
 /* 같은 폰에서 탭을 두 개 열어도 싸우는 탭을 알아보게 2초마다 표시, 화면을 닫으면 표시를 지움 */
 const beat=()=>{if(!bLive)return;const b=bGet(bLive.u);if(b&&b.id===bLive.id&&!b.done)bSet(bLive.u,{...b,hb:Date.now()})};setInterval(beat,2000);
 window.addEventListener('pagehide',()=>{if(!bLive)return;const b=bGet(bLive.u);if(b&&b.id===bLive.id&&!b.done)bSet(bLive.u,{...b,hb:0})});window.addEventListener('pageshow',beat);
+const bNet=()=>{if(!SIM&&!online)throw new Error('offline')};/* 연결이 없을 때 기기 안 자료로 정산해 버리지 않게 */
 async function battleOf(uid){return await DB.get('bt/'+enc(uid))}
-async function battleBegin(uid){if(!me||isOp()||!uid||uid===me.uid)return '';const id=outKey(),u=me.uid;try{await battleFix()}catch(e){}
+async function battleBegin(uid){if(!me||isOp()||!uid||uid===me.uid)return '';bNet();const id=outKey(),u=me.uid;try{await battleFix()}catch(e){}
   let op=0;try{op=((await lim(DB.get('bt/'+enc(uid)),4000))||{}).p||0}catch(e){}
   const r=await lim(DB.tx('bt/'+u,c=>{c=c||{n:me.n,w:0,l:0,p:0};if(c.pn&&c.pn.id!==id)return undefined;return {...c,pn:{id,f:uid,t:Date.now(),op,d:today()}}}));if(!r||!r.pn||r.pn.id!==id)throw new Error('other');bLive={u,id};bSet(u,{u,id,hb:Date.now()});return id}
 /* 화면이 제대로 열린 뒤에만 부름. 못 적으면 그 판은 도중에 꺼도 지지 않음(아이에게 유리한 쪽) */
@@ -163,12 +164,12 @@ async function battleSettle(u,q){const pt=q.pt||{win:3,up:5,lose:1,same:3};let g
     out={n:me&&me.uid===u?me.n:c.n,w,l,p:p0+got,t:Date.now(),top:q.top||c.top||null,d:late?c.d:d,vs:late?c.vs||{}:vs,last:q.id,lg:got,lr:q.res};return out}));
   /* 저장은 됐는데 대답만 못 받았던 판: 적혀 있는 값을 그대로 */
   if(!out&&r&&r.last===q.id&&r.lr===q.res)return {...r,got:r.lg||0};return out?{...out,got}:null}
-async function battleResult(res,f){f=f||{};if(!me||isOp()||!f.id)return null;const u=bLive&&bLive.id===f.id?bLive.u:me.uid,q={u,id:f.id,res,top:f.top,pt:f.pt,done:1};bSet(u,q);bLive=null;const r=await battleSettle(u,q);bClear(u,q.id);return r}
+async function battleResult(res,f){f=f||{};if(!me||isOp()||!f.id)return null;const u=bLive&&bLive.id===f.id?bLive.u:me.uid,q={u,id:f.id,res,top:f.top,pt:f.pt,done:1};bSet(u,q);bLive=null;bNet();const r=await battleSettle(u,q);bClear(u,q.id);return r}
 /* 들어올 때: 못 보낸 결과 다시 보내기, 끄고 나간 판 정리. 다른 탭·다른 기기에서 싸우는 중으로 보이면 그대로 둠 */
-async function battleFix(pt){if(!me||isOp()||bLive)return;const u=me.uid,b=bGet(u);if(b&&b.done){await battleSettle(u,b);bClear(u,b.id)}
+async function battleFix(pt){if(!me||isOp()||bLive)return;bNet();const u=me.uid,b=bGet(u);if(b&&b.done){await battleSettle(u,b);bClear(u,b.id)}
   const c=await lim(DB.get('bt/'+u)),pn=c&&c.pn;if(!pn){if(b&&!b.done)bClear(u,b.id);return}
   const mine=b&&!b.done&&b.id===pn.id;if(mine?Date.now()-(b.hb||0)<HBMS:Date.now()-pn.t<PNMS)return;
-  if(pn.live){await battleSettle(u,{id:pn.id,res:'lose',pt});bClear(u,pn.id)}else await battleDrop(u,pn.id)}
+  /* 다른 기기에서 하던 판은 이겼는지 모르니 없던 일로 */if(mine&&pn.live){await battleSettle(u,{id:pn.id,res:'lose',pt});bClear(u,pn.id)}else await battleDrop(u,pn.id)}
 async function battleRank(){const all=await DB.get('bt')||{};return Object.entries(all).map(([uid,v])=>({uid,...v})).filter(x=>(x.w||0)+(x.l||0)>0)}
 
 /* ---------- 친구에게 카드 선물 (12/22) ---------- */
