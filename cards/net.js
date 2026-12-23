@@ -142,8 +142,12 @@ async function recordTrade(id,g,price){const d=today();await DB.put(`px/${enc(id
 
 /* ---------- 카드 배틀 기록 (12/22, 관장님 점검 전에는 ?bt=1에서만) ---------- */
 async function battleMine(){if(!me)return null;return await DB.get('bt/'+me.uid)}
-async function battleResult(res){if(!me||isOp())return null;const cur=await DB.get('bt/'+me.uid)||{};const w=(cur.w||0)+(res==='win'?1:0),l=(cur.l||0)+(res==='lose'?1:0);
-  const p=Math.max(0,(cur.p||0)+(res==='win'?3:res==='lose'?-1:0));const x={n:me.n,w,l,p,t:Date.now()};await DB.put('bt/'+me.uid,x);return x}
+/* f: {uid 상대, top 내 대장 카드, pt 점수표}. 연습 상대는 순위 점수·전적에 넣지 않아요 */
+async function battleResult(res,f){f=f||{};if(!me||isOp()||!f.uid||f.uid==='cpu'||f.uid===me.uid)return null;const pt=f.pt||{win:3,up:5,lose:1,same:3},op=await DB.get('bt/'+f.uid)||{};let got=0,out=null;const d=today();
+  await DB.tx('bt/'+me.uid,c=>{c=c||{};const vs=c.d===d?{...(c.vs||{})}:{};const k=enc(f.uid),p0=c.p||0;got=0;
+    if(res==='win'&&(vs[k]||0)<pt.same){got=(op.p||0)>p0?pt.up:pt.win;vs[k]=(vs[k]||0)+1}else if(res==='lose')got=-Math.min(p0,pt.lose);
+    out={n:me.n,w:(c.w||0)+(res==='win'?1:0),l:(c.l||0)+(res==='lose'?1:0),p:p0+got,t:Date.now(),top:f.top||c.top||null,d,vs};return out});
+  return out&&{...out,got}}
 async function battleRank(){const all=await DB.get('bt')||{};return Object.entries(all).map(([uid,v])=>({uid,...v}))}
 
 /* ---------- 친구에게 카드 선물 (12/22) ---------- */
