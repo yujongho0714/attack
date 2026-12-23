@@ -536,7 +536,7 @@ function upd(){try{renderMail()}catch(e){}const p=packs[sel];if(SIMM&&S.gold<500
   if(!p)return;const g=prog(p);$('#shopnote').textContent=`${p.label} · 카드 ${g.all}종 중 ${g.have}종 모음`;
   showPrice();
   const got=S.ms[p.pack]||[];$('#miles').innerHTML=MILES.map(([m,r])=>`<span class="${got.includes(m)?'ok':''}">도감 ${m}% 보상 ${r}G</span>`).join('');
-  const R=rateOf(p)['Regular Pack'].slots[5];$('#odds').innerHTML='다섯째 칸 확률 · '+['UR','IM','SR','AR','RR'].filter(k=>R[k]).map(k=>`<span>${SYM[k]} ${R[k]}%</span>`).join('')}
+  const SL=rateOf(p)['Regular Pack'].slots,NL=Object.keys(SL).length,R=SL[NL]||{};$('#odds').innerHTML=(NL===4?'넷째':'다섯째')+' 칸 확률 · '+['UR','IM','SR','AR','RR'].filter(k=>R[k]).map(k=>`<span>${SYM[k]} ${R[k]}%</span>`).join('')}
 $$('#qty button').forEach(b=>b.onclick=()=>{qty=+b.dataset.q;$$('#qty button').forEach(x=>x.classList.toggle('on',x===b));play('el_bpop1',.6);upd()});
 $$('#tabs button').forEach(b=>b.onclick=()=>{$$('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));['shop','binder','auc','rank','battle'].forEach(v=>{const e=$('#'+v);if(e)e.hidden=v!==b.dataset.v});if(b.dataset.v==='battle'&&window.JDBattle)JDBattle.renderLobby();if(b.dataset.v==='binder')renderBinder();if(b.dataset.v==='rank')renderRankNet();if(b.dataset.v==='auc')renderAuction();if(b.dataset.v==='shop')renderShelf()});
 
