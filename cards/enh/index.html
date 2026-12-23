@@ -36,14 +36,14 @@ table{width:100%;border-collapse:collapse;background:#fff;font-size:14px;margin-
 </style></head><body>
 <h1>카드 강화 시안</h1><p>연습 화면이에요. 아이들 카드는 하나도 안 바뀌어요.</p>
 <div id="st"><canvas id="au"></canvas><div id="cd"><div class="e" style="transform:translateZ(-14px)"></div><div class="e" style="transform:translateZ(-9px);filter:brightness(1.25)"></div><div class="e" style="transform:translateZ(-4px);filter:brightness(.8)"></div><div class="f"><img id="im" alt=""><div class="lit"></div><div class="foil"></div><div class="spark"></div><div class="rim"></div></div><canvas id="gl"></canvas><div id="bd"></div></div><canvas id="fx"></canvas></div>
-<div class="g5" id="lv"></div><div id="stl"><p style="margin:12px 0 7px">3강, 4강 빛 고르기</p><div class="g3" id="sy"></div></div><p id="ds" style="margin-top:12px;min-height:46px"></p>
+<div class="g5" id="lv"></div><p id="ds" style="margin-top:12px;min-height:46px"></p>
 <div id="info"></div>
 <h2>강화하는 순서</h2><p>똑같은 카드를 재료로 넣으면 한 단계 올라가요. 재료 카드는 없어져요. 실패는 없어요.</p><div id="mats"></div><button class="big" id="go">강화해 보기</button>
 <h2>카드 바꿔 보기</h2><div class="g3" id="cs"></div>
 <h2>필요한 카드 수</h2><div id="ru" hidden></div><table id="tb"></table><p id="rd" style="margin-top:10px"></p>
 <script>
 (()=>{const $=s=>document.querySelector(s);
-const SY=[['가. 빛줄기','기울이면 얇은 빛줄기가 카드를 스쳐 지나가요.'],['나. 무지개 결','기울이면 가는 무지개 줄무늬가 지나가요.'],['다. 별 반짝임','기울일 때마다 작은 별빛이 톡톡 켜져요.']];let sy=0,sweep=9;
+const SY=[['가. 빛줄기','기울이면 얇은 빛줄기가 카드를 스쳐 지나가요.'],['나. 무지개 결','기울이면 가는 무지개 줄무늬가 지나가요.'],['다. 별 반짝임','기울일 때마다 작은 별빛이 톡톡 켜져요.']];const LVS={3:0,4:1};/* 12/23 관장님이 고름: 3강 빛줄기, 4강 무지개 결 */let sweep=9;
 /* 카드 그림은 다시 그리지 않는다(흐려짐). 투명 캔버스에 바깥 금속 테두리와 더해지는 빛만 그린다 */
 const GL=(()=>{const c=$('#gl'),g=c.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,preserveDrawingBuffer:true});if(!g)return null;
 const fs=`precision highp float;varying vec2 v;uniform sampler2D m;uniform vec2 tl;uniform float lv,sy,sw,tm,aa;
@@ -80,12 +80,12 @@ return{draw(im,x,y,l,k,w){if(!im.complete||!im.naturalWidth)return;const key=im.
  g.bindTexture(g.TEXTURE_2D,T[key]);const cw=Math.round(c.offsetWidth*Math.min(3,Math.max(2,devicePixelRatio||1))),chh=Math.round(cw*450/332);if(c.width!==cw){c.width=cw;c.height=chh}g.viewport(0,0,c.width,c.height);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);g.uniform1f(u.aa,166/c.width);g.uniform2f(u.tl,x,y);g.uniform1f(u.lv,l);g.uniform1f(u.sy,k);g.uniform1f(u.sw,w);g.drawArrays(g.TRIANGLE_STRIP,0,4)}}})();
 const CS=[['메가리자몽Y ex',2168,'fire',300],['메가뮤츠X ex',316,'psychic',300],['피카츄 ex',287,'elec',80]];
 const RU={가:{t:'가. 쉬움',m:[1,1,1,1],d:'쉬움으로 정했어요. 4강까지 똑같은 카드가 모두 5장 필요해요.',now:[276,45,5,0]},나:{t:'나. 보통',m:[1,1,2,2],d:'3강부터 두 장씩 들어요. 3강, 4강은 아주 오래 걸려요.',now:[276,45,0,0]},다:{t:'다. 어려움',m:[1,1,2,3],d:'4강에 모두 8장이 들어요. 거의 전설이에요.',now:[276,45,0,0]}};
-const DS=['강화 안 한 카드예요.','1강: 기울이면 무지개빛이 지나가요.','2강: 카드가 두꺼워지고 별빛이 반짝여요.','3강: 은빛 금속 테두리가 둘러져요.','4강: 두꺼운 금빛 금속 테두리로 바뀌고 빛이 더 세져요.'];
+const DS=['강화 안 한 카드예요.','1강: 기울이면 무지개빛이 지나가요.','2강: 카드가 두꺼워지고 별빛이 반짝여요.','3강: 은빛 금속 테두리가 둘러져요.','4강: 두꺼운 금빛 금속 테두리로 바뀌어요.'];
 let c=0,lv=0,ru='가',R=null,T=0,bx=0,by=0,tx=null,ty=null,an=null;const IM={};const img=p=>IM[p]||(IM[p]=Object.assign(new Image(),{src:'../fxcup/a/'+p}));
 const btn=(p,t,on,f)=>{const b=document.createElement('button');b.textContent=t;b.className=on?'on':'';b.onclick=f;p.append(b)};
 function ui(){const C=CS[c],r=RU[ru];$('#im').src='../c/'+C[1]+'.webp';$('#cd').className='l'+lv;$('#bd').textContent='+'+lv;$('#ds').textContent=DS[lv];
  const L=$('#lv');L.innerHTML='';for(let i=0;i<5;i++)btn(L,'+'+i,i===lv,()=>{lv=i;ui()});const S=$('#cs');S.innerHTML='';CS.forEach((x,i)=>btn(S,x[0].replace(' ex',''),i===c,()=>{c=i;ui()}));
- $('#stl').style.display=lv===3||lv===4?'block':'none';const Y=$('#sy');Y.innerHTML='';SY.forEach((x,i)=>btn(Y,x[0],i===sy,()=>{sy=i;ui()}));if(lv===3||lv===4)$('#ds').textContent=DS[lv]+' '+SY[sy][1];
+ if(LVS[lv]!=null)$('#ds').textContent=DS[lv]+' '+SY[LVS[lv]][1];
  const U=$('#ru');U.innerHTML='';for(const k in RU)btn(U,RU[k].t,k===ru,()=>{ru=k;ui()});
  $('#info').innerHTML='<div><small>카드 값</small><b>'+(lv?Math.pow(1.5,lv).toFixed(1)+'배':'그대로')+'</b></div><div><small>배틀 공격력</small><b>'+(lv?'+'+lv*4+'%':'그대로')+'</b></div>';
  let sum=1,h='<tr><th>단계</th><th>재료</th><th>모두 합치면</th><th>지금 가능한 카드</th></tr>';r.m.forEach((n,i)=>{sum+=n;h+='<tr><td>'+(i+1)+'강</td><td>'+n+'장</td><td>'+sum+'장</td><td>'+(r.now[i]||'없음')+'</td></tr>'});$('#tb').innerHTML=h;$('#rd').textContent=r.d+' 재료는 감정 등급이 같거나 더 높은 카드만 돼요.';
@@ -95,7 +95,7 @@ const st=$('#st');const mv=e=>{const r=st.getBoundingClientRect();tx=((e.clientX
 function sh(g,s,t,x,y,h,o){const im=img(s.p);if(!im.complete||!im.naturalWidth)return;const i=Math.floor(t)%s.n,w=h*s.w/s.h;g.save();g.translate(x,y);g.rotate(o.r||0);g.globalAlpha=o.a??1;g.imageSmoothingEnabled=!s.x;g.drawImage(im,i*s.w,0,s.w,s.h,-w/2,-h*(o.ay??.5),w,h);g.restore()}
 let last=0;function fr(n){const dt=Math.min(.05,(n-last)/1000||0);last=n;T+=dt;const gx=tx??Math.sin(T*.9)*.55,gy=ty??Math.cos(T*.7)*.35;bx+=(gx-bx)*Math.min(1,dt*7);by+=(gy-by)*Math.min(1,dt*7);
  const cd=$('#cd'),k=10+lv*2.5;let sc=1,sx=0;if(an){an.t+=dt;if(an.t>.85&&an.t<1.15){sc=1-.12*(an.t-.85)/.3;sx=(Math.random()-.5)*8}if(an.t>=1.15&&!an.up){an.up=1;lv++;sweep=-.25;ui()}if(an.t>1.15&&an.t<1.55)sc=1+.16*(1-(an.t-1.15)/.4)}
- cd.style.transform='translateX('+sx+'px) scale('+sc+') rotateY('+(bx*k)+'deg) rotateX('+(-by*k)+'deg)';cd.style.setProperty('--x',50+bx*60+'%');cd.style.setProperty('--y',50+by*50+'%');cd.style.setProperty('--p',50+bx*75+'%');sweep+=dt*1.35;if(GL&&(lv===3||lv===4))GL.draw($('#im'),bx,by,lv-2,sy,sweep);
+ cd.style.transform='translateX('+sx+'px) scale('+sc+') rotateY('+(bx*k)+'deg) rotateX('+(-by*k)+'deg)';cd.style.setProperty('--x',50+bx*60+'%');cd.style.setProperty('--y',50+by*50+'%');cd.style.setProperty('--p',50+bx*75+'%');sweep+=dt*1.35;if(GL&&(lv===3||lv===4))GL.draw($('#im'),bx,by,lv-2,LVS[lv],sweep);
  for(const q of ['#au','#fx']){const v=$(q),d=Math.min(2,devicePixelRatio||1),r=v.getBoundingClientRect();if(v.width!==Math.round(r.width*d)){v.width=Math.round(r.width*d);v.height=Math.round(r.height*d)}v.getContext('2d').clearRect(0,0,v.width,v.height)}
  if(R){const E=R[CS[c][2]],A=$('#au').getContext('2d'),F=$('#fx').getContext('2d'),W=A.canvas.width,H=A.canvas.height;
   if(an){const im=$('#im'),h0=H*.3,w0=h0*300/418;for(let i=0;i<an.n;i++){const t0=i*.16,u=(an.t-t0)/.7;if(u<0||u>1)continue;const s=i%2?1:-1,e=u*u,x=W/2+s*W*.62*(1-e),y=H*.5-Math.sin(u*Math.PI)*H*.16;F.save();F.translate(x,y);F.rotate(s*(1-u)*.8);F.globalAlpha=u>.8?(1-u)*5:1;const z=1-.45*u;F.drawImage(im,-w0*z/2,-h0*z/2,w0*z,h0*z);F.restore()}
@@ -103,5 +103,5 @@ let last=0;function fr(n){const dt=Math.min(.05,(n-last)/1000||0);last=n;T+=dt;c
    if(an.t>=1.1){const u=(an.t-1.1)/.8;if(u<1&&0)sh(F,E.fi,u*E.fi.n,W/2,H*.93,H*.92,{ay:1})}if(an.t>1.95)an=null}}
  requestAnimationFrame(fr)}
 fetch('../fxrank.json?v=1').then(r=>r.json()).then(d=>{R=d;for(const x of CS){img(d[x[2]].au.p);img(d[x[2]].fi.p)}});
-if(/lv=(\d)/.test(location.search))lv=+RegExp.$1;window.__enh={sty(i){sy=i;ui()},tilt(x,y){tx=x;ty=y;bx=x;by=y},set(a,b){c=a;lv=b;ui()},anim(t){an={t,n:RU[ru].m[lv]||1,up:0}}};ui();requestAnimationFrame(fr)})();
+if(/lv=(\d)/.test(location.search))lv=+RegExp.$1;window.__enh={tilt(x,y){tx=x;ty=y;bx=x;by=y},set(a,b){c=a;lv=b;ui()},anim(t){an={t,n:RU[ru].m[lv]||1,up:0}}};ui();requestAnimationFrame(fr)})();
 </script></body></html>
