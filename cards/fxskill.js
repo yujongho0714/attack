@@ -27,13 +27,13 @@ function pick(sk,rar,mv){const E=D&&D[EL[sk.t]||'normal'];if(!E)return null;cons
   return null}
 const files=q=>[q.e==='ice'?{p:'gs_ice1.webp'}:null,q.sw,q.m==='hit'?null:q.c.g,q.c.b,q.c.h,q.el.au,q.el.fi].filter(Boolean).map(x=>x.p);
 const CUPFX={CFG,ready:false,
-  async load(){if(D)return true;if(!window.FX25)await new Promise(r=>{const e=document.createElement('script');e.src='fx25.js?v=2';e.onload=e.onerror=r;document.head.append(e)});try{D=await (await fetch('fxrank.json?v=3')).json();this.ready=true}catch(e){this.ready=false}return this.ready},
+  async load(){if(D)return true;if(!window.FX25)await new Promise(r=>{const e=document.createElement('script');e.src='fx25.js?v=3';e.onload=e.onerror=r;document.head.append(e)});try{D=await (await fetch('fxrank.json?v=3')).json();this.ready=true}catch(e){this.ready=false}return this.ready},
   pick,
   /* 두 덱이 쓸 그림만 미리 받기 */
   async preload(units,MOVES,ms){if(!D)return;const set=new Set();for(const u of units)for(const s of [...(u.skills||[]),u.ult].filter(Boolean)){const q=pick(s,u.r,MOVES[s.id]);if(q)files(q).forEach(f=>set.add(f))}
     const all=[...set].map(p=>{const i=img(p);return i.decode?i.decode().catch(()=>{}):0});await Promise.race([Promise.all(all),new Promise(r=>setTimeout(r,ms||4000))])},
   /* f: {q,lv,ht(맞을 때까지 초),t,dir}  P: {cx,cy,tx,ty,gy,bh,H} 화면 좌표. 다 끝나면 false */
-  draw(g,f,P){if(P.p&&window.FX25){let r;if(!P.low)r=FX25.draw(g,P.W,P.H,f.q,img,f.t,f.ht,f.lv,{p:P.p,len:P.len});if(r===true||r===false)return r}
+  draw(g,f,P){if(P.p&&window.FX25){let r;if(!P.low)r=FX25.draw(g,P.W,P.H,{...f.q,pal:FX25.pal(f.q.e,f.clv|0)},img,f.t,f.ht,f.lv,{p:P.p,len:P.len});if(r===true||r===false)return r}
     return this.flat(g,f,P)},
   /* 옛 납작한 연출: WebGL 이 안 되거나 느린 기기에서만 */
   flat(g,f,P){const {q,lv,ht,t}=f,c=q.c,m=q.m,el=q.el,bh=P.bh*CFG.size,eb=bh*(1+lv*CFG.grow),long=m==='beam'||m==='cone';

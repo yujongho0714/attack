@@ -73,7 +73,7 @@ async function loadData(){if(META)return;
   DEXKEY={};for(const[k,v]of Object.entries(DEX))if(!(v[0] in DEXKEY))DEXKEY[v[0]]=k}
 async function loadEngines(){
   if(!window.THREE)await loadScript(PK+'lib/three.min.js');
-  if(!window.CUPFX){try{await loadScript('fxskill.js?v=5')}catch(e){}}
+  if(!window.CUPFX){try{await loadScript('fxskill.js?v=6')}catch(e){}}
   if(window.CUPFX)await CUPFX.load();
   /* 월드컵 그림을 못 받았을 때만 예전 연출 */
   if(!(window.CUPFX&&CUPFX.ready)&&!window.PKFX){try{await loadScript(PK+'pkfx.js?v=2612161200')}catch(e){}}
@@ -393,7 +393,7 @@ const R3={
   cannon(w){const b=this.base[w];this.fx.push({kind:'cannon',x:b.x,w,t:0})},
   /* 월드컵에서 매긴 순위 = 카드 등급별 그림. lv = 강화 단계 */
   cup(v,sk,t,cx,cz,ult,delay){const q=CUPFX.pick(sk,v.u.r,MOVES[sk.id]);if(!q)return false;const live=this.fx.filter(f=>f.kind==='cup').length;if(live>=(this.low?CUPFX.CFG.maxLiveLow:CUPFX.CFG.maxLive)&&!ult&&!v.hero)return true;
-    this.fx.push({kind:'cup',q,lv:ult?CUPFX.CFG.ultLv:clamp(v.u.lv|0,0,4),ht:Math.max(.12,delay),t:0,v,e:sk.k==='pulse'&&q.m==='rise'?null:t,cx,cz,dir:v.side==='me'?1:-1,x0:v.x,z0:v.z});return true},
+    this.fx.push({kind:'cup',q,clv:v.u.lv|0,lv:ult?CUPFX.CFG.ultLv:clamp(v.u.lv|0,0,4),ht:Math.max(.12,delay),t:0,v,e:sk.k==='pulse'&&q.m==='rise'?null:t,cx,cz,dir:v.side==='me'?1:-1,x0:v.x,z0:v.z});return true},
   skillFx(v,sk,t,cx,cz,ult,delay){if(cupOn()&&this.cup(v,sk,t,cx,cz,ult,delay))return;if(useVFX(sk)){const H=BT.bodyH*v.u.size;if(['projectile','beam'].includes(sk.k)||!['zone','delayed','pulse'].includes(sk.k)&&t)VFX.cast({x:v.x+(v.side==='me'?1:-1)*H*.4,y:H*.55,z:v.z},{x:cx,y:H*.45,z:cz},delay,H,'fire');return}if(!window.PKFX||!this.W||!this.H||document.hidden)return;const busy=PKFX.busy||0;if(busy>=(this.low?1:this.q?4:2)&&!ult)return;
     const a=this.scr(v.x,(v.topY||60)*.55,v.z);const b=t?this.scr(t.x,(t.topY||60)*.5,t.z):this.scr(cx,30,cz);
     const ft=this.scr(v.x,0,v.z),hd=this.scr(v.x,v.topY||50,v.z);const bodyPx=Math.max(14,ft.y-hd.y);const S=clamp(bodyPx*(ult?1.35:.95),18,ult?80:52);try{PKFX.run(sk.id,a.x,a.y,b.x,b.y,{type:sk.t,name:sk.n,power:ult?140:Math.min(sk.p,100),size:S,mine:v.side==='me'})}catch(e){}},

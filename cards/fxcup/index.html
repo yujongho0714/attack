@@ -64,10 +64,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   <div class="foot"><button class="btn" id="quit">그만</button><span style="display:flex;gap:10px"><button class="btn snd"></button><button class="btn" id="slow">느리게</button><button class="btn" id="back">한 칸 뒤로</button></span></div>
 </div>
 <div id="toast"></div>
-<script src="../fx25.js?v=12231921"></script>
+<script src="../fx25.js?v=12231929"></script>
 <script>
 (()=>{'use strict';
-const ROOT='../../',DB='https://taekwondo-wordgame-default-rtdb.asia-southeast1.firebasedatabase.app/cardz/fxcup',KEY='jd-fxcup2',V='12231921';
+const ROOT='../../',DB='https://taekwondo-wordgame-default-rtdb.asia-southeast1.firebasedatabase.app/cardz/fxcup',KEY='jd-fxcup2',V='12231929';
 const $=s=>document.querySelector(s),clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const IM={};function img(p){if(!IM[p]){const i=new Image();i.decoding='async';i.src=ROOT+p;IM[p]=i}return IM[p]}
 const fx=p=>img('cards/fxcup/a/'+p),rdy=i=>i.complete&&i.naturalWidth>0;
@@ -113,7 +113,7 @@ function scene(cv,c,m,el,T,lv,hue){lv=lv||0;if(!(window.FX25&&FX25.init()))retur
     else if(act==='burn'){kb=(.14+.025*Math.sin(t*55))*out}
     else{kb=(long?.18+.03*Math.sin(t*60):bell*.32)*out;hop=long?0:Math.sin(clamp(v/.42,0,1)*Math.PI)*.16}}
   const pull=t<tf?-.09*clamp(t/tf,0,1):t<end-.5?mix(.13,long?-.05:0,clamp((t-tf)/.18,0,1)):0,tk=el.k===TGT?TGT2:TGT;
-  const tb=V.p(1+kb/V.len,0,0),ta=V.p(pull/V.len,0,0);const Q={m,c,el,e:el.e,hue},IG=p=>fx(p);FX25.under(g,W,H,Q,IG,t,ht,end,V);shadow(g,tb,1-hop*.35);const tu=V.p(1+kb/V.len,hop,0),tk2=hurt?tintAt(SY,v,D0,out):0;actor(g,tk,hurt?'hurt':'idle',hurt?hv:t,tu,7,rot,FX25.tint(SY.tint[0],hue),tk2);
+  const tb=V.p(1+kb/V.len,0,0),ta=V.p(pull/V.len,0,0);const pal=FX25.pal(el.e,lv),Q={m,c,el,e:el.e,hue,pal},IG=p=>fx(p);FX25.under(g,W,H,Q,IG,t,ht,end,V);shadow(g,tb,1-hop*.35);const tu=V.p(1+kb/V.len,hop,0),tk2=hurt?tintAt(SY,v,D0,out):0;actor(g,tk,hurt?'hurt':'idle',hurt?hv:t,tu,7,rot,FX25.tint(SY.tint[0],hue,pal),tk2);
   FX25.draw(g,W,H,Q,IG,t,ht,lv,V);
   shadow(g,ta,1);drawSpr(g,el.k,t>tf-.12&&t<end-.3?'shoot':'idle',t>tf-.12&&t<end-.3?Math.min(t-tf+.12,long?.34:9):t,ta[0],ta[1],ta[2],1,3);
   if(v>0&&v<.03){g.globalCompositeOperation='lighter';g.fillStyle='rgba(255,244,220,.14)';g.fillRect(-20,-20,W+40,H+40);g.globalCompositeOperation='source-over'}g.restore()}
@@ -192,7 +192,7 @@ function choose(w){if(!S||S.lock)return;S.lock=1;const me=S;S.hist.push(S.beat.s
 function back(){if(!S||S.lock||!S.hist.length)return;S.beat=S.hist.pop();show()}
 function finish(ids){const el=S.el,M=S.M;store(el,M,ids,S.beat);rank(el,M)}
 function store(el,M,ids,log){(SAVE[el.e]=SAVE[el.e]||{})[M.m]=ids;(SAVE._q=SAVE._q||[]).push({v:3,at:new Date().toISOString(),el:el.e,m:M.m,rank:ids,log:log||null});keep();if(!TEST)flush()}
-let K=null,LV=0;const LT=['강화 안 한 모습이에요.','1강: 커지고, 잔상이 따라가고, 한 번 더 터져요.','2강: 쏘기 전에 기운을 모아요.','3강: 맞는 곳에서 줄줄이 터져요.','4강: 화면이 어두워지고 마지막에 큰 폭발이 나와요.'];
+let K=null,LV=0;const LT=['강화 안 한 모습이에요.','1강: 커지고, 잔상이 따라가고, 한 번 더 터져요.','2강: 쏘기 전에 기운을 모아요.','3강: 푸른색이나 보라색으로 바뀌고, 맞는 곳에서 줄줄이 터져요.','4강: 속이 까만 검붉은색이나 보라검정색으로 바뀌고, 마지막에 크게 터져요.'];
 function rank(el,M){S=null;E=el;K={el,M,ids:ranked(el.e,M.m).filter(id=>byId(M,id)),dirty:0};pre(el,M.m);fx(el.au.p);fx(el.fi.p);go('rank');$('#rt').textContent=el.n+' '+mode(M.m).n+' 순위';clock=0;lvb();rows();$('#rank .pad').scrollTop=0}
 function lvb(){const b=$('#lvs');b.innerHTML='';for(let i=0;i<5;i++){const k=document.createElement('button');k.className='btn'+(i===LV?' on':'');k.textContent='+'+i;k.onclick=()=>{LV=i;clock=0;lvb()};b.append(k)}$('#lvt').textContent=LT[LV]}
 function rows(){const b=$('#rks');b.innerHTML='';K.ids.forEach((id,i)=>{const d=document.createElement('div');d.className='rk'+(i?'':' t1');d.innerHTML='<canvas></canvas><div><b>'+(i+1)+'위<small>'+(i<5?GR[i]+' 카드':'남는 기술용으로 보관')+'</small></b><button class="btn" aria-label="위로">▲</button><button class="btn" aria-label="아래로">▼</button></div>';
