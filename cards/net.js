@@ -99,7 +99,7 @@ function saveState(S,val,now){if(!me||blocked)return;clearTimeout(saveT);saveT=s
 /* 바로 저장하고 결과를 알려 줌: true 저장됨 / false 못 함 */
 function saveNow(S,val){clearTimeout(saveT);const p=chain.then(()=>doSave(S,val));chain=p.catch(()=>{});return p}
 async function doSave(S,val){if(!me||blocked)return false;let saved=false;try{
-  const doc={n:me.n,no:me.no,gold:S.gold,gameMoney:S.gameMoney||0,own:S.own,dex:S.dex,ms:S.ms,att:S.att||0,freeDay:S.freeDay||0,xc:S.xc||{},pend:S.pend||[],vault:S.vault||[],upd:Date.now()};if(S.btGoldDay)doc.btGoldDay=S.btGoldDay;if(S.btGoldN)doc.btGoldN=S.btGoldN;if(S.btWin)doc.btWin=S.btWin;if(S.btPack)doc.btPack=S.btPack;if(S.opFix)doc.opFix=1;
+  const doc={n:me.n,no:me.no,gold:S.gold,gameMoney:S.gameMoney||0,own:S.own,dex:S.dex,ms:S.ms,att:S.att||0,freeDay:S.freeDay||0,xc:S.xc||{},pend:S.pend||[],vault:S.vault||[],upd:Date.now()};if(S.btGoldDay)doc.btGoldDay=S.btGoldDay;if(S.btGoldN)doc.btGoldN=S.btGoldN;if(S.btWin)doc.btWin=S.btWin;if(S.btPack)doc.btPack=S.btPack;if(S.btSt)doc.btSt=S.btSt;if(S.opFix)doc.opFix=1;
   const cnt={},best={};S.own.forEach(o=>{cnt[o.id]=(cnt[o.id]||0)+1;best[o.id]=Math.max(best[o.id]||0,o.g)});
   const m={};doc.rv=Date.now().toString(36)+Math.random().toString(36).slice(2,8);if(S.out&&S.out.length)doc.out=S.out;if(S.ik)doc.ik=S.ik;if(!(await putMine(doc)))return false;saved=true;
   if(isOp()){for(const id of new Set([...Object.keys(cnt),...Object.keys(lastHold)]))m[`hold/${enc(id)}/${me.uid}`]=null;m['rank/'+me.uid]=null;await DB.patch(m);lastHold={};return true}
