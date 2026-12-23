@@ -220,7 +220,7 @@ function big(n){ n = Math.round(n || 0); if (n >= 1e12) return (n / 1e12).toFixe
 function rcSpr(m, h, grey, face){ const A = m && m.S && m.S.idle; if (!A || !A.im) return null; const sc = h / A.h, row = A.rows >= 8 ? (face || 0) : 0, c = document.createElement('canvas');
   c.width = Math.round(A.w * sc); c.height = Math.round(A.h * sc); c.style.cssText = 'position:static;display:block;width:' + c.width + 'px;height:' + c.height + 'px' + (grey ? ';filter:grayscale(1) brightness(.6)' : '') + (A.rows < 8 && face >= 5 && face <= 7 ? ';transform:scaleX(-1)' : '');
   const g = c.getContext('2d'); g.imageSmoothingEnabled = false; try { g.drawImage(A.im, 0, row * A.h, A.w, A.h, 0, 0, c.width, c.height); } catch(e){} return c; }
-function rcRows(t){ return String(t || '').split(/\s*·\s*/).map(x => x.trim()).filter(Boolean).map(x => { const m = x.match(/^(.*?)\s*([\d,.]+\s*\S*)$/); return m && m[1] ? [m[1], m[2]] : /^\d+\s*등$/.test(x) ? ['순위', x] : [x, '']; }); }
+function rcRows(t){ return String(t || '').split(/\s*·\s*/).map(x => x.trim()).filter(Boolean).flatMap(x => { /* 12/23 '137 : 41' 은 이름이 아니라 나와 CPU 점수 */ const v = x.match(/^([\d,.]+\s*[억만]?\S{0,2})\s*:\s*([\d,.]+\s*[억만]?\S{0,2})$/); if (v) return [['나', v[1]], ['CPU', v[2]]]; const m = x.match(/^(.*?)\s*([\d,.]+\s*\S*)$/); return [m && m[1] ? [m[1], m[2]] : /^\d+\s*등$/.test(x) ? ['순위', x] : [x, '']]; }); }
 function resultCard(o){ const U = HB.replace('poke/', ''), ov = document.getElementById('ovOver'); if (!ov) return;
   let R = document.getElementById('zmRC'); if (R) R.remove(); R = document.createElement('div'); R.id = 'zmRC'; document.body.appendChild(R);
   if (!ov.__zmo){ ov.__zmo = new MutationObserver(() => { const r = document.getElementById('zmRC'); if (!ov.classList.contains('on')){ r && r.remove(); document.body.classList.remove('zmrcOn'); } }); ov.__zmo.observe(ov, { attributes: true, attributeFilter: ['class'] }); }
@@ -228,7 +228,7 @@ function resultCard(o){ const U = HB.replace('poke/', ''), ov = document.getElem
   st.textContent = "body.zmrcOn #ovOver>*{visibility:hidden!important}#zmRC{zoom:1!important;position:fixed;inset:0;z-index:50;background:linear-gradient(90deg,rgba(8,10,22,.55),rgba(8,10,22,.9) 52%);font-family:'Black Han Sans',sans-serif;color:#fff}#zmRC .in{position:absolute;left:50%;top:50%;width:915px;height:412px}";
   document.body.classList.add('zmrcOn');
   const win = o.win, mons = o.mons || [], wi = win === false ? 1 : 0, W = mons[wi], L = mons[1 - wi];
-  const rows = (o.rows || []).slice(0, 3).concat([['점수', String(o.score)]]);
+  const vs = (o.rows || []).some(x => x[0] === 'CPU'), rows = (o.rows || []).slice(0, 3).concat(vs ? [] : [['점수', String(o.score)]]);
   const nm = (m, d) => (m && (m.ko || m.name)) || d;
   R.innerHTML = `<div class="in"><div style="position:absolute;left:28px;top:16px;font-size:40px;color:${win === false ? '#9fb3d8' : '#ffd84a'};-webkit-text-stroke:2px #2a1400;text-shadow:0 4px 0 #2a1400">${o.title}</div>
   <div style="position:absolute;left:26px;bottom:22px;width:400px;height:300px">
@@ -240,7 +240,7 @@ function resultCard(o){ const U = HB.replace('poke/', ''), ov = document.getElem
   </div>
   <div style="position:absolute;right:24px;top:18px;width:410px;height:376px;background:url(${U}poke/ui/panel.webp) center/100% 100%;color:#3a2410">
     <div style="margin:22px auto 0;width:240px;text-align:center;padding:5px 0;background:linear-gradient(#c23a2e,#8c1f18);border:2px solid #ffd84a;color:#fff;font-size:22px">경기 결과</div>
-    <div style="padding:${rows.length < 4 ? 22 : 12}px 44px 0;font-size:20px">${rows.map(([a, b], i) => { const last = i === rows.length - 1; return `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 4px;border-bottom:2px dashed rgba(90,60,20,.35)"><span style="font-family:Jua;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${a}</span><span style="white-space:nowrap;font-size:${last ? 32 : 24}px;color:${last ? '#b3261e' : '#3a2410'}">${b}</span></div>`; }).join('')}</div>
+    <div style="padding:${rows.length < 4 ? 22 : 12}px 44px 0;font-size:20px">${rows.map(([a, b], i) => { const last = vs ? a === '나' : i === rows.length - 1; return `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 4px;border-bottom:2px dashed rgba(90,60,20,.35)"><span style="font-family:Jua;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${a}</span><span style="white-space:nowrap;font-size:${last ? 32 : 24}px;color:${last ? '#b3261e' : '#3a2410'}">${b}</span></div>`; }).join('')}</div>
     <div style="display:flex;align-items:center;gap:8px;padding:8px 44px 0;height:52px">${o.rec ? `<img src="${U}poke/ui/rk_order.webp" style="width:48px"><span style="font-size:20px;color:#b3261e">신기록 달성!</span>` : `<span style="font-family:Jua;font-size:18px;color:#6a5030">최고 기록 ${o.best}</span>`}</div>
     <div style="position:absolute;left:50%;bottom:20px;transform:translateX(-50%);width:190px;height:56px;background:url(${U}poke/ui/button.webp) center/100% 100%;display:flex;align-items:center;justify-content:center;font-size:22px;color:#4a2508">차서 다시</div>
   </div></div>`;
@@ -252,9 +252,9 @@ function rcInstall(){ if (window.__zmRC || typeof window.obOver !== 'function') 
   ['black-han-sans', 'jua'].forEach(f => { if (!document.querySelector('link[data-zf="' + f + '"]')){ const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.zf = f; l.href = HB + 'fonts/' + f + '.css'; document.head.appendChild(l); } });
   [HB + 'ui/panel.webp', HB + 'ui/button.webp', HB + 'ui/rk_crown1.webp', HB + 'ui/rk_order.webp'].forEach(u => { new Image().src = u; });
   const orig = window.obOver; window.obOver = function(extra){ const B = window.OBX, prev = B ? B.best : 0; const r = orig.apply(this, arguments);
-    try { const t = String(extra || ''), win = /^\s*승리/.test(t) ? true : /^\s*패배/.test(t) ? false : null, body = t.replace(/^\s*(승리!?|패배)\s*·?\s*/, '');
-      let mons = []; try { if (typeof PL !== 'undefined' && PL && PL[0] && PL[0].mon) mons = [PL[0].mon, PL[1] && PL[1].mon].filter(Boolean); } catch(e){}
-      const sc = B ? B.score : 0; setTimeout(() => resultCard({ title: win === true ? '승리!' : win === false ? '아쉬운 패배' : '경기 끝!', win, rows: rcRows(body), score: sc, best: B ? B.best : 0, rec: sc > 0 && sc > prev, mons }), 480);
+    try { const t = String(extra || ''), win = /^\s*승리/.test(t) ? true : /^\s*(패배|아깝다)/.test(t) ? false : null, tie = /^\s*무승부/.test(t), body = t.replace(/^\s*(승리!?|패배|아깝다|무승부)\s*·?\s*/, '');
+      let mons = []; try { if (typeof PL !== 'undefined' && PL && PL[0] && PL[0].mon) mons = [PL[0].mon, PL[1] && PL[1].mon].filter(Boolean); ; if (!mons.length && typeof P !== 'undefined' && Array.isArray(P) && P[0] && P[0].mon) mons = [P[0].mon, P[1] && P[1].mon].filter(Boolean); } catch(e){}
+      const sc = B ? B.score : 0; setTimeout(() => resultCard({ title: win === true ? '승리!' : win === false ? '아쉬운 패배' : tie ? '비겼다!' : '경기 끝!', win, rows: rcRows(body), score: sc, best: B ? B.best : 0, rec: sc > 0 && sc > prev, mons }), 480);
     } catch(e){} return r; }; }
 if (document.readyState === 'complete') setTimeout(rcInstall, 0); else addEventListener('load', () => setTimeout(rcInstall, 0));
 
