@@ -73,7 +73,7 @@ async function loadData(){if(META)return;
   DEXKEY={};for(const[k,v]of Object.entries(DEX))if(!(v[0] in DEXKEY))DEXKEY[v[0]]=k}
 async function loadEngines(){
   if(!window.THREE)await loadScript(PK+'lib/three.min.js');
-  if(!window.CUPFX){try{await loadScript('fxskill.js?v=1')}catch(e){}}
+  if(!window.CUPFX){try{await loadScript('fxskill.js?v=2')}catch(e){}}
   if(window.CUPFX)await CUPFX.load();
   /* 월드컵 그림을 못 받았을 때만 예전 연출 */
   if(!(window.CUPFX&&CUPFX.ready)&&!window.PKFX){try{await loadScript(PK+'pkfx.js?v=2612161200')}catch(e){}}

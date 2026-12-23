@@ -27,7 +27,7 @@ function pick(sk,rar,mv){const E=D&&D[EL[sk.t]||'normal'];if(!E)return null;cons
   return null}
 const files=q=>[q.sw,q.m==='hit'?null:q.c.g,q.c.b,q.c.h,q.el.au,q.el.fi].filter(Boolean).map(x=>x.p);
 const CUPFX={CFG,ready:false,
-  async load(){if(D)return true;try{D=await (await fetch('fxrank.json?v=1')).json();this.ready=true}catch(e){this.ready=false}return this.ready},
+  async load(){if(D)return true;try{D=await (await fetch('fxrank.json?v=2')).json();this.ready=true}catch(e){this.ready=false}return this.ready},
   pick,
   /* 두 덱이 쓸 그림만 미리 받기 */
   async preload(units,MOVES,ms){if(!D)return;const set=new Set();for(const u of units)for(const s of [...(u.skills||[]),u.ult].filter(Boolean)){const q=pick(s,u.r,MOVES[s.id]);if(q)files(q).forEach(f=>set.add(f))}
