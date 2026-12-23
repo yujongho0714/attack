@@ -508,11 +508,13 @@ function rollGrade(skill){const r=Math.random()*100;const p10=[8,18,35][skill];
   if(r<p10)return 10;if(r<p10+42)return 9;if(skill>0||r<p10+92)return 8;return 7}
 function pick(rates){let r=Math.random()*100,acc=0;for(const[k,v]of Object.entries(rates)){acc+=v;if(r<acc)return k}return Object.keys(rates).at(-1)}
 const ORDER=['UR','IM','SSR','SAR','SR','S','AR','RR','R','U','C'];
+/* 12/23 디럭스 팩 3번 칸의 RF·UF·CF(반짝이 R·U·C)가 ORDER에 없어서 맨 위 UR부터 뽑히던 버그 — 같은 등급으로 */
+const FOIL={RF:'R',UF:'U',CF:'C'};
 const rateOf=p=>D.rates[Object.keys(D.rates).find(k=>k.toLowerCase()===p.set)]||D.rates.B4;
 function draw(pack){const R=rateOf(pack);
   const god=R['Rare Pack']&&Math.random()*100<R['Rare Pack'].appearance_rate;const P=god?R['Rare Pack']:R['Regular Pack'];
   const pool=poolOf(pack);const out=[];
-  for(let s=1;s<=P.cards;s++){let r=pick(P.slots[s]);let cand;
+  for(let s=1;s<=P.cards;s++){let r=pick(P.slots[s]);r=FOIL[r]||r;if(ORDER.indexOf(r)<0)r='C';let cand;
     for(let k=ORDER.indexOf(r);k<ORDER.length;k++){cand=pool.filter(c=>c.r===ORDER[k]&&!(LIMIT[c.r]&&issued(c.id)>=LIMIT[c.r]));if(cand.length)break}
     if(!cand||!cand.length)cand=pool;out.push(cand[Math.floor(Math.random()*cand.length)].id)}
   return{ids:out,god}}
