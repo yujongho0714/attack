@@ -5,6 +5,7 @@
 (function(){
 'use strict';
 const SC={
+  foeAlpha:.5, /* 상대 포켓몬 투명도 */
   field:{L:110,W:60,goalHalf:6.5,goalH:5,img:{w:1512,h:2688,fx0:156,fx1:1355,fy0:248,fy1:2461}},
   modes:{
     tecmo:{nm:'실시간',n:4,sec:120,cam:'side'},
@@ -316,7 +317,7 @@ const R3={async init(){const T=window.THREE,host=$('#sFld');this.host=host;const
     G.shake=Math.max(0,G.shake-dt);const s=()=>G.shake>0?(Math.random()-.5)*Math.min(1,G.shake)*1.7:0;cam.fov=this.fv;cam.position.set(this.cp[0][0]+s(),this.cp[0][1]+s(),this.cp[0][2]);cam.lookAt(...this.cp[1]);cam.updateProjectionMatrix();cam.updateMatrixWorld();
     const e=cam.matrixWorld.elements,rx=e[0],rz=e[2],fl=len(e[8],e[10])||1,fx=-e[8]/fl,fz=-e[10]/fl;
     this.cheer=Math.max(0,this.cheer-dt);for(const m of this.crowd)m.position.y=7.1+(this.cheer>0?Math.abs(Math.sin(performance.now()/90))*.5:0);
-    for(const [p,o] of this.objs){const A=p.spr||{},mv=len(p.vx,p.vy)>.8,st=p.stun>0?'hurt':p.anim==='attack'&&A.attack?'attack':p.anim==='charge'&&A.charge?'charge':p.z>.3&&A.hurt&&p.anim==='hurt'?'hurt':mv?'walk':'idle',a=A[st]||A.walk||A.idle,vis=!p.hide&&!!a;o.m.visible=o.sh.visible=vis;for(const q of o.cs)q.visible=vis;{const on=p===G.ctrl&&!G.auto&&G.state!=='replay'||G.state==='script'&&p===G.focus;o.ring.visible=vis;o.ring.material.opacity=on?1:.45;const z=on?1.18:1;o.ring.scale.set(z,z,1)}if(!vis)continue;
+    for(const [p,o] of this.objs){const A=p.spr||{},mv=len(p.vx,p.vy)>.8,st=p.stun>0?'hurt':p.anim==='attack'&&A.attack?'attack':p.anim==='charge'&&A.charge?'charge':p.z>.3&&A.hurt&&p.anim==='hurt'?'hurt':mv?'walk':'idle',a=A[st]||A.walk||A.idle,vis=!p.hide&&!!a;o.m.visible=o.sh.visible=vis;/* 상대는 반투명: 우리 편과 헷갈리지 않게 (종호 님 12/23) */{const al=p.team?SC.foeAlpha:1;if(o.m.material.opacity!==al){o.m.material.opacity=al;o.m.material.alphaTest=.4*al;o.m.material.needsUpdate=true}o.cs.forEach((q,n)=>q.material.opacity=G.map.sh[n][2]*al)}for(const q of o.cs)q.visible=vis;{const on=p===G.ctrl&&!G.auto&&G.state!=='replay'||G.state==='script'&&p===G.focus;o.ring.visible=vis;o.ring.material.opacity=on?1:.45;const z=on?1.18:1;o.ring.scale.set(z,z,1)}if(!vis)continue;
       o.sh.position.set(p.x,.03,p.y);o.ring.position.set(p.x,.04,p.y);const t=this.tex(o,a);if(o.m.material.map!==t){o.m.material.map=t;o.m.material.needsUpdate=true}
       let vx=p.vx,vy=p.vy;if(!mv){if(p===b.own||p.gk||st==='attack'){vx=p.team?-1:1;vy=0}else{vx=b.x-p.x;vy=b.y-p.y}}const X=vx*rx+vy*rz,Y=-(vx*fx+vy*fz),k=Math.round(Math.atan2(Y,X)/(Math.PI/4));p.face=[2,1,0,7,6,5,4,3][(k+8)%8];const row=Math.min(a.rows-1,a.rows>=8?p.face:0);
       p.ft+=dt*(G.freeze>0?.3:G.slow<1?.35:1);if(p.ft>(st==='walk'?.065:.09)){p.ft=0;p.fi++;if((st==='attack'||st==='charge')&&p.fi>=a.cols){p.anim=st==='charge'?'charge':'idle';p.fi=0}}t.offset.set(p.fi%a.cols/a.cols,1-(row+1)/a.rows);
