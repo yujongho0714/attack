@@ -69,31 +69,60 @@ function setMe(no,x){me={uid:enc(no+'-'+x.tok),no,n:x.n,tok:x.tok};try{localStor
 function logout(){me=null;try{localStorage.removeItem(UKEY)}catch(e){}}
 
 /* ---------- 내 기록 ---------- */
-async function loadState(){if(!me)return null;return await DB.get('u/'+me.uid)}
+async function loadState(){if(!me)return null;const d=await DB.get('u/'+me.uid);known=d?(d.upd||0):null;knownR=vid(d);return d}
+/* 12/23 두 기기에서 같이 켰을 때: 내가 마지막으로 본 저장 시각(known)과 서버가 다르면 옛 화면이므로 저장하지 않고 새로 불러온다.
+   안 그러면 옛 화면이 새 기록을 덮어써서 카드가 사라지거나 복사됨 */
+const vid=d=>d?String(d.rv||d.upd||0):'0';
+let known,knownR,tried=null,stale=false,chain=Promise.resolve();
+function goStale(){if(stale)return;stale=true;blocked=true;clearTimeout(saveT);try{window.JD_STALE&&window.JD_STALE()}catch(e){}}
+/* 옛 화면이면 false. 카드·골드를 남에게 넘기기 전에 꼭 확인. 인터넷이 끊기면 예외 */
+async function fresh(){if(!online||!me)return true;if(stale)return false;await chain;const v=await DB.get('u/'+me.uid+'/upd');if(stale)return false;
+  if(known===undefined||(v||0)===(known||0)||(tried&&v===tried.upd))return true;goStale();return false}
+/* 서버는 빈 목록·빈 값을 안 남기므로 그것을 뺀 내용으로 비교 */
+const norm=v=>{if(v===null||v===undefined)return;if(typeof v!=='object')return v;const o={};for(const k of Object.keys(v).sort()){const x=norm(v[k]);if(x!==undefined)o[k]=x}return Object.keys(o).length?o:undefined};
+const same=(a,b)=>JSON.stringify(norm({...a,upd:0,rv:0}))===JSON.stringify(norm({...b,upd:0,rv:0}));
+/* u/<uid> 를 조건부(ETag)로 저장. true 저장됨 / false 옛 화면 */
+async function putMine(doc){if(!online){await DB.put('u/'+me.uid,doc);return true}const url=`${RTDB}/u/${me.uid}.json`;
+  for(let i=0;i<4;i++){const r=await fetch(url,{headers:{'X-Firebase-ETag':'true'}});if(!r.ok)throw new Error('get '+r.status);const tag=r.headers.get('ETag'),cur=await r.json(),v=vid(cur);
+    if(knownR!==undefined&&v!==knownR&&!(tried&&v===tried.rv)){goStale();return false}
+    /* 바뀐 게 없으면 저장하지 않음: 두 기기가 서로 새로 불러오기를 되풀이하지 않게 */
+    if(cur&&same(cur,doc)){known=cur.upd||0;knownR=v;return true}
+    tried={upd:doc.upd,rv:doc.rv};const w=await fetch(url,{method:'PUT',headers:{'if-match':tag},body:JSON.stringify(doc)});if(w.ok){known=doc.upd;knownR=doc.rv;tried=null;return true}if(w.status!==412)throw new Error('put '+w.status)}
+  throw new Error('put busy')}
 let saveT=null,lastHold={};
 let blocked=false;function block(){blocked=true}
 /* 저장: now=true면 바로 저장(골드가 오가는 순간). 실패하면 4초 뒤 다시 (키오스크 와이파이가 잠깐 끊겨도 안 잃게) */
 let saveRetry=0;
-function saveState(S,val,now){if(!me||blocked)return;clearTimeout(saveT);saveT=setTimeout(async()=>{try{
+function saveState(S,val,now){if(!me||blocked)return;clearTimeout(saveT);saveT=setTimeout(()=>saveNow(S,val),now?0:600)}
+/* 바로 저장하고 결과를 알려 줌: true 저장됨 / false 못 함 */
+function saveNow(S,val){clearTimeout(saveT);const p=chain.then(()=>doSave(S,val));chain=p.catch(()=>{});return p}
+async function doSave(S,val){if(!me||blocked)return false;let saved=false;try{
   const doc={n:me.n,no:me.no,gold:S.gold,gameMoney:S.gameMoney||0,own:S.own,dex:S.dex,ms:S.ms,att:S.att||0,freeDay:S.freeDay||0,xc:S.xc||{},pend:S.pend||[],vault:S.vault||[],upd:Date.now()};if(S.btGoldDay)doc.btGoldDay=S.btGoldDay;if(S.btGoldN)doc.btGoldN=S.btGoldN;if(S.btWin)doc.btWin=S.btWin;if(S.btPack)doc.btPack=S.btPack;if(S.opFix)doc.opFix=1;
   const cnt={},best={};S.own.forEach(o=>{cnt[o.id]=(cnt[o.id]||0)+1;best[o.id]=Math.max(best[o.id]||0,o.g)});
-  const m={['u/'+me.uid]:doc};
-  if(isOp()){for(const id of new Set([...Object.keys(cnt),...Object.keys(lastHold)]))m[`hold/${enc(id)}/${me.uid}`]=null;m['rank/'+me.uid]=null;await DB.patch(m);lastHold={};return}
+  const m={};doc.rv=Date.now().toString(36)+Math.random().toString(36).slice(2,8);if(S.out&&S.out.length)doc.out=S.out;if(S.ik)doc.ik=S.ik;if(!(await putMine(doc)))return false;saved=true;
+  if(isOp()){for(const id of new Set([...Object.keys(cnt),...Object.keys(lastHold)]))m[`hold/${enc(id)}/${me.uid}`]=null;m['rank/'+me.uid]=null;await DB.patch(m);lastHold={};return true}
   const ids=new Set([...Object.keys(cnt),...Object.keys(lastHold)]);
   for(const id of ids){const a=cnt[id]?{n:me.n,c:cnt[id],g:best[id]}:null;const b=lastHold[id]||null;if(JSON.stringify(a)!==JSON.stringify(b))m[`hold/${enc(id)}/${me.uid}`]=a}
   const top=[...S.own].sort((a,b)=>val(b)-val(a))[0];
   m['rank/'+me.uid]={n:me.n,v:S.own.reduce((s,o)=>s+val(o),0),c:S.own.length,top:top?{id:top.id,g:top.g}:null};
-  await DB.patch(m);lastHold={};for(const id in cnt)lastHold[id]={n:me.n,c:cnt[id],g:best[id]};saveRetry=0;
- }catch(e){console.log('save',e);if(saveRetry++<30)setTimeout(()=>saveState(S,val,true),4000)}},now?0:600)}
+  await DB.patch(m);lastHold={};for(const id in cnt)lastHold[id]={n:me.n,c:cnt[id],g:best[id]};saveRetry=0;return true;
+ }catch(e){console.log('save',e);if(saveRetry++<30)setTimeout(()=>saveState(S,val,true),4000);return saved}}
 /* 키오스크 보관함 골드를 카드 골드로 옮긴 기록 (빠졌는데 안 들어온 일이 생기면 찾아서 돌려주려고) */
 async function kgLog(n,st,left){if(!me)return;try{await DB.push('kg/'+me.uid,{n,st,left:left==null?-1:left,t:Date.now()})}catch(e){}}
 function primeHold(S){lastHold={};const cnt={},best={};S.own.forEach(o=>{cnt[o.id]=(cnt[o.id]||0)+1;best[o.id]=Math.max(best[o.id]||0,o.g)});for(const id in cnt)lastHold[id]={n:'',c:cnt[id],g:best[id]}}
 
 /* ---------- 받은 편지함(경매로 받은 골드·카드) ---------- */
-async function takeInbox(){if(!me)return[];const box=await DB.get('inbox/'+me.uid)||{};const out=Object.entries(box).map(([k,v])=>({k,...v}));
-  if(out.length){const m={};out.forEach(x=>m[`inbox/${me.uid}/${x.k}`]=null);await DB.patch(m)}
+/* 편지는 여기서 지우지 않는다. 받은 쪽(pullInbox)이 내 기록에 저장한 다음 clearInbox 로 지움 */
+async function takeInbox(){if(!me||!(await fresh()))return[];const box=await DB.get('inbox/'+me.uid)||{};const out=Object.entries(box).map(([k,v])=>({...v,k,box:1}));
   if(me.n&&!String(me.n).includes('*')){try{const g=await DB.get('grant/'+me.no)||{};for(const[k,v]of Object.entries(g)){if(!v||v.name!==me.n)continue;let took=null;await DB.tx(`grant/${me.no}/${k}`,c=>{if(!c||c.name!==me.n)return undefined;took=c;return null});if(took)out.push({k,type:'gold',n:took.n,why:'gift',note:took.note||''})}}catch(e){}}
   return out}
+
+async function clearInbox(ks){if(!me||!ks.length)return;const m={};ks.forEach(k=>m[`inbox/${me.uid}/${k}`]=null);await DB.patch(m)}
+/* ---------- 보내는 상자 (12/23): 선물·경매 카드를 내 목록에서 빼면서 S.out 에 적어 같이 저장하고, 그다음 보낸다.
+   보내다 끊겨도 카드가 사라지거나 두 장이 되지 않음: 같은 이름표(k)로 다시 보내고, 이미 있으면 그대로 둠 ---------- */
+const outKey=()=>'-O'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+let outBusy=false;
+async function flushOut(S,val){if(!me||outBusy||stale||!(S.out&&S.out.length))return true;outBusy=true;try{for(const x of [...S.out]){await DB.tx(x.p+'/'+x.k,c=>c?undefined:x.v);S.out=S.out.filter(y=>y.k!==x.k)}await saveNow(S,val);return true}catch(e){console.log('out',e);return false}finally{outBusy=false}}
 
 /* ---------- 발행 수 ---------- */
 async function issue(id){if(isOp())return 0;let no=0;await DB.tx('iss/'+enc(id),c=>{no=(c||0)+1;return no});return no}
@@ -115,7 +144,7 @@ async function battleRank(){const all=await DB.get('bt')||{};return Object.entri
 
 /* ---------- 친구에게 카드 선물 (12/22) ---------- */
 async function giftCard(no,tok,o){if(!me||isOp())return false;const to=enc(String(no)+'-'+tok);if(to===me.uid)return false;
-  const card={id:o.id,g:o.g,no:o.no||0,k:o.k||''};await DB.push('inbox/'+to,{type:'card',o:card,why:'gift',from:me.n,fu:me.uid,t:Date.now()});return true}
+  const card={id:o.id,g:o.g,no:o.no||0,k:o.k||''};return{p:'inbox/'+to,k:outKey(),v:{type:'card',o:card,why:'gift',from:me.n,fu:me.uid,t:Date.now()}}}
 
 /* ---------- 친구 카드 보기 (랭킹에서 누르면) ---------- */
 async function profile(uid){if(!uid)return null;const u=await DB.get('u/'+enc(uid));if(!u)return null;let own=u.own||[];if(!Array.isArray(own))own=Object.values(own);
@@ -126,7 +155,7 @@ async function rank(){const r=await DB.get('rank')||{};return Object.entries(r).
 
 /* ---------- 경매 ---------- */
 async function auctions(){const a=await DB.get('auc')||{};return Object.entries(a).map(([id,v])=>({id,...v}))}
-async function listAuction(o,start,buyNow,hours){if(isOp())throw new Error('op');const v={s:me.uid,sn:me.n,o:{id:o.id,g:o.g,no:o.no||0,k:o.k||''},st:start,bn:buyNow||0,b:0,end:Date.now()+hours*3600e3,t:Date.now()};return await DB.push('auc',v)}
+async function listAuction(o,start,buyNow,hours){if(isOp())throw new Error('op');const v={s:me.uid,sn:me.n,o:{id:o.id,g:o.g,no:o.no||0,k:o.k||''},st:start,bn:buyNow||0,b:0,end:Date.now()+hours*3600e3,t:Date.now()};return{p:'auc',k:outKey(),v}}
 async function bid(aid,amt){if(isOp())return {ok:false};let ok=false,prev=null,res=null;
   await DB.tx('auc/'+aid,a=>{if(!a||a.done||Date.now()>a.end||a.s===me.uid)return undefined;const min=a.b?a.b+Math.max(1,Math.ceil(a.b*.05)):a.st;if(amt<min)return undefined;
     prev=a.bu?{u:a.bu,b:a.b}:null;a.b=amt;a.bu=me.uid;a.bun=me.n;if(a.bn&&amt>=a.bn){a.b=a.bn;a.end=Date.now()}ok=true;res=a;return a});
@@ -158,5 +187,5 @@ async function toGame(game,cardGold){if(!me)return 0;let R={word:100,poke:1000}[
   const v=Math.round(cardGold*R);await DB.tx(`gm/${me.uid}/${game}`,c=>(c||0)+v);return v}
 async function opClean(S){if(!isOp())return;try{const u=await DB.get('u/'+me.uid)||{};if(u.opFix||S.opFix){S.opFix=1;return}S.opFix=1;const cnt={};(S.own||[]).forEach(o=>cnt[o.id]=(cnt[o.id]||0)+1);
   for(const id in cnt)await DB.tx('iss/'+enc(id),c=>Math.max(0,(c||0)-cnt[id]));await DB.put('u/'+me.uid+'/opFix',1)}catch(e){console.log('opClean',e)}}
-window.NET={battleMine,battleResult,battleRank,giftCard,kgLog,profile,allTrades,editAuction,setName,block,get blocked(){return blocked},get op(){return isOp()},opClean,toGame,probe,get online(){return online},get me(){return me},findNo,setMe,logout,loadState,saveState,primeHold,takeInbox,issue,issuedMap,holders,trades,recordTrade,rank,auctions,listAuction,bid,cancelAuction,settle,grantPokemon,attendanceGold,today};
+window.NET={fresh,saveNow,flushOut,clearInbox,get stale(){return stale},battleMine,battleResult,battleRank,giftCard,kgLog,profile,allTrades,editAuction,setName,block,get blocked(){return blocked},get op(){return isOp()},opClean,toGame,probe,get online(){return online},get me(){return me},findNo,setMe,logout,loadState,saveState,primeHold,takeInbox,issue,issuedMap,holders,trades,recordTrade,rank,auctions,listAuction,bid,cancelAuction,settle,grantPokemon,attendanceGold,today};
 })();
