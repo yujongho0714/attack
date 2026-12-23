@@ -82,7 +82,7 @@ const stageX=()=>({BT,G:()=>G,sideOf,clamp,TCOL,broken:w=>stageOff(w)});
 async function loadStage(){if(stageBad||/[?&]stage=0/.test(location.search))return false;if(!window.JDStage)try{await loadScript('stage.js?v=10',9000)}catch(e){return false}return !!window.JDStage&&await Promise.race([JDStage.load(),new Promise(r=>setTimeout(()=>r(false),9000))])}
 /* 로비 화면 위쪽 무대에 포켓몬 세우기. L=[{id,x,z,side,k,tag}] → 안 되면 false(그냥 그림 배경) */
 const actor=(u,o)=>({u:{...u,size:(u.size||1)*(o.k||1)},side:o.side||'me',x:o.x,z:o.z??200,hero:0,st:'idle',fi:Math.random()*3|0,ft:0,born:-9,hp:1,max:1,hurt:0,flash:0,stop:0,dt:0,air:0,tag:o.tag||''});
-async function stand(host,L,o,live){if(!host||!await loadStage()||!live())return false;const A=(await Promise.all(L.map(async q=>{try{const u=q.u||unitStats({id:q.id,g:8});if(!u||!u.key)return null;const spr=await sprite(u.key);return spr?actor({...u,spr},q):null}catch(e){return null}}))).filter(Boolean);
+async function stand(host,L,o,live0){const live=()=>live0()&&!G&&!LOBBY.lock;if(!host||!await loadStage()||!live())return false;const A=(await Promise.all(L.map(async q=>{try{const u=q.u||unitStats({id:q.id,g:8});if(!u||!u.key)return null;const spr=await sprite(u.key);return spr?actor({...u,spr},q):null}catch(e){return null}}))).filter(Boolean);
   if(!live()||!host.isConnected)return false;const tags=A.map(v=>{if(!v.tag)return null;const e=document.createElement('div');e.className='stTag';e.innerHTML=v.tag;host.append(e);return e});
   const ok=JDStage.lobby.show(BT,stageX(),host,A,{...o,after(){const R=JDStage.lobby.on;if(!R)return;A.forEach((v,i)=>{const e=tags[i];if(!e)return;const p=R.scr(v.x,(v.topY||70)+6,v.z);e.style.transform=`translate(${Math.round(p.x)}px,${Math.round(p.y)}px) translate(-50%,-100%)`})}});
   if(!ok)tags.forEach(e=>e&&e.remove());host.classList.toggle('st3',ok);return ok}
@@ -165,16 +165,17 @@ const SND={ctx:null,buf:{},last:{},live:0,
   init(){if(this.ctx)return;try{this.ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
     for(const n of this.list)fetch(PK+'sfx/'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>this.ctx.decodeAudioData(b)).then(d=>{this.buf[n]=d}).catch(()=>{})},
   on(){try{return localStorage.getItem('jd_rip_snd')!=='0'}catch(e){return true}},
-  play(n,v=.6,rate=1){if(!this.ctx||!this.on())return;if(this.ctx.state==='suspended')this.ctx.resume();const b=this.buf[n];if(!b)return;const now=this.ctx.currentTime;
+  play(n,v=.6,rate=1){if(!this.ctx||!this.on()||document.hidden)return;if(this.ctx.state==='suspended')this.ctx.resume();const b=this.buf[n];if(!b)return;const now=this.ctx.currentTime;
     if(this.last[n]&&now-this.last[n]<.06)return;if(this.live>=8&&v<.7)return;this.last[n]=now;
     const s=this.ctx.createBufferSource();s.buffer=b;s.playbackRate.value=rate*(0.94+Math.random()*.12);const g=this.ctx.createGain();g.gain.value=v;s.connect(g).connect(this.ctx.destination);this.live++;s.onended=()=>this.live--;s.start()}};
 /* 배틀 음악(bgm/, 직접 지음. 만드는 법: 인계 05_files/bgm_make.py). len = 한 바퀴 초. 맵마다 어울리는 곡, 마지막 35초는 조금 빨라짐 */
 const BGM={vol:.3,cur:null,buf:{},list:{run:['1_dolgyeok',256*15/152],pop:['2_malang',256*15/126],dojang:['3_dojang',256*15/138],boss:['4_boss',256*15/168]},
-  map:{dusk:['run','dojang'],night:['dojang','run'],meadow:['pop','run'],sakura:['dojang','pop'],snow:['pop','dojang'],rain:['run','dojang'],desert:['dojang','run'],castle:['boss'],lava:['boss'],ice:['boss','run']},last:'',
-  async play(th){this.stop();if(!SND.ctx||!SND.on())return;const L=(this.map[th]||Object.keys(this.list)),a=L.filter(k=>k!==this.last),k=pick(a.length?a:L);this.last=k;const [f,len]=this.list[k],tok=this.tok={};
+  map:{dusk:['run','dojang'],night:['dojang','run'],meadow:['pop','run'],sakura:['dojang','pop'],snow:['pop','dojang'],rain:['run','dojang'],desert:['dojang','run'],castle:['boss'],lava:['boss'],ice:['boss','run']},last:'',old:[],
+  clear(){for(const c of this.old){try{c.s.stop()}catch(e){}try{c.g.disconnect()}catch(e){}}this.old=[]},
+  async play(th){this.stop();this.clear();if(!SND.ctx||!SND.on())return;const L=(this.map[th]||Object.keys(this.list)),a=L.filter(k=>k!==this.last),k=pick(a.length?a:L);this.last=k;const [f,len]=this.list[k],tok=this.tok={};
     try{const b=this.buf[f]||(this.buf[f]=await fetch('bgm/'+f+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(x=>SND.ctx.decodeAudioData(x)));if(this.tok!==tok||!G||G.over)return;const s=SND.ctx.createBufferSource(),g=SND.ctx.createGain(),t=SND.ctx.currentTime;s.buffer=b;s.loop=true;s.loopStart=.1;s.loopEnd=.1+len;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(this.vol,t+.8);s.connect(g).connect(SND.ctx.destination);s.start(0,.1);this.cur={s,g}}catch(e){}},
   duck(k){const c=this.cur;if(c)c.g.gain.setTargetAtTime(this.vol*k,SND.ctx.currentTime,.12)},fast(){if(this.cur)this.cur.s.playbackRate.setTargetAtTime(1.07,SND.ctx.currentTime,.4)},
-  stop(f){this.tok=null;const c=this.cur;this.cur=null;if(!c)return;try{const t=SND.ctx.currentTime;c.g.gain.setTargetAtTime(0,t,f||.15);c.s.stop(t+(f||.15)*6)}catch(e){}}};
+  stop(f){this.tok=null;const c=this.cur;this.cur=null;if(!c)return;this.old.push(c);try{const t=SND.ctx.currentTime;c.g.gain.setTargetAtTime(0,t,f||.15);c.s.stop(t+(f||.15)*6)}catch(e){}}};
 document.addEventListener('visibilitychange',()=>{const c=SND.ctx;if(!c)return;if(document.hidden)c.suspend();else if(G)c.resume()});
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 
@@ -207,9 +208,9 @@ async function start(myDeck,myHero,foeDeck,foeHero,foe,ok){const my=++START,live
   if(cupOn())await CUPFX.preload(all,MOVES,4000);if((G&&!G.over)||!live())return false;foe.mid='';if(foe.uid&&!foe.cpu){foe.mid=await window.NET.battleBegin(foe.uid);if(!live()){window.NET.battleVoid(foe.mid);return false}}
   try{
   G={t:0,acc:0,me:newSide(myDeck,myHero,false),foe:newSide(foeDeck,foeHero,true),units:[],ev:[],fx:[],nums:[],foeName:foe.n,foeUid:foe.uid||'',theme:window.JDBattle.theme,easy:!!foe.cpu,mid:foe.mid||'',last:performance.now(),over:false,paused:false,seq:0,cut:0,shake:0,zoom:0,stats:{}};
-  stageOffLobby();buildUI();try{R3.init()}catch(e){if(!R3.stage)throw e;G.units=[];await stageOff(e);if(!G)throw e}SND.init();spawnHero(G.me,'me');spawnHero(G.foe,'foe');
+  LOBBY.lock=1;stageOffLobby();buildUI();try{R3.init()}catch(e){if(!R3.stage)throw e;G.units=[];await stageOff(e);if(!G)throw e}SND.init();spawnHero(G.me,'me');spawnHero(G.foe,'foe');
   P().play('el_drama3',.7);banner('배틀 시작!');BGM.play(R3.thName||'');G.cam=-200;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);return true}
-  catch(e){cancelAnimationFrame(raf);try{R3.dispose()}catch(x){}G=null;const el=$('#bt');if(el)el.remove();if(foe.mid)window.NET.battleVoid(foe.mid);foe.mid='';throw e}}
+  catch(e){cancelAnimationFrame(raf);try{R3.dispose()}catch(x){}G=null;const el=$('#bt');if(el)el.remove();LOBBY.lock=0;if(foe.mid)window.NET.battleVoid(foe.mid);foe.mid='';throw e}}
 const sideOf=w=>w==='me'?G.me:G.foe;const other=w=>w==='me'?'foe':'me';
 function mkUnit(u,who,x){const lane=BT.lane[u.role]??0;const jz=BT.laneZ0+lane*BT.laneZ+(Math.random()*56-28);
   return {id:++G.seq,side:who,u,x,z:0,lz:0,hp:u.hp,max:u.hp,cd:.5,skCd:(BT.R[u.r]||{}).first||0,skI:0,
@@ -717,7 +718,7 @@ async function finish(force){if(G.over)return;cineEnd();G.over=true;const g=G;co
 /* 첫 승 팩: 받을 권리를 먼저 저장해 두고 열 때 지움 (결과창에서 꺼도 다음에 열 수 있게) */
 function openPack(){const S=P().S();if(!(S.btPack>0))return;S.btPack--;window.startRip(null,1);P().save&&P().save(true)}
 function tip(){const S=G.me;if(S.elv===0)return '에너지 강화를 먼저 해 보세요';if(!G.units.some(v=>v.side==='me'&&v.u.role==='tank'))return '앞에서 막아 줄 방어 카드를 넣어 보세요';return '작은 친구들이 몰려오면 요새포를 써 보세요'}
-function close(){BGM.stop();cancelAnimationFrame(raf);R3.dispose();G=null;const el=$('#bt');if(el)el.remove();window.removeEventListener('resize',onResize);try{renderLobby()}catch(e){}}
+function close(){LOBBY.lock=0;BGM.stop();BGM.clear();cancelAnimationFrame(raf);R3.dispose();G=null;const el=$('#bt');if(el)el.remove();window.removeEventListener('resize',onResize);try{renderLobby()}catch(e){}}
 
 /* ---------- 로비 (배틀 탭) ---------- */
 const LOBBY={foes:[],lastFoe:null};
