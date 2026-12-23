@@ -117,12 +117,13 @@ async function takeInbox(){if(!me||!(await fresh()))return[];const box=await DB.
   if(me.n&&!String(me.n).includes('*')){try{const g=await DB.get('grant/'+me.no)||{};for(const[k,v]of Object.entries(g)){if(!v||v.name!==me.n)continue;let took=null;await DB.tx(`grant/${me.no}/${k}`,c=>{if(!c||c.name!==me.n)return undefined;took=c;return null});if(took)out.push({k,type:'gold',n:took.n,why:'gift',note:took.note||''})}}catch(e){}}
   return out}
 
-async function clearInbox(ks){if(!me||!ks.length)return;const m={};ks.forEach(k=>m[`inbox/${me.uid}/${k}`]=null);await DB.patch(m)}
+async function clearInbox(ks){if(!me||!ks.length)return;const m={};ks.forEach(k=>{m[`inbox/${me.uid}/${k}`]=null;if(k.startsWith('-O'))m['rcv/'+k]=Date.now()});await DB.patch(m)}/* rcv: 받은 표시. 같은 편지가 다시 만들어지지 않게 */
 /* ---------- 보내는 상자 (12/23): 선물·경매 카드를 내 목록에서 빼면서 S.out 에 적어 같이 저장하고, 그다음 보낸다.
    보내다 끊겨도 카드가 사라지거나 두 장이 되지 않음: 같은 이름표(k)로 다시 보내고, 이미 있으면 그대로 둠 ---------- */
 const outKey=()=>'-O'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 let outBusy=false;
-async function flushOut(S,val){if(!me||outBusy||stale||!(S.out&&S.out.length))return true;outBusy=true;try{for(const x of [...S.out]){await DB.tx(x.p+'/'+x.k,c=>c?undefined:x.v);S.out=S.out.filter(y=>y.k!==x.k)}await saveNow(S,val);return true}catch(e){console.log('out',e);return false}finally{outBusy=false}}
+async function flushOut(S,val){if(!me||outBusy||stale||!(S.out&&S.out.length))return true;outBusy=true;try{if(!(await saveNow(S,val)))return false;/* 내 목록에서 빠진 것이 저장된 뒤에만 보냄 */
+  for(const x of [...S.out]){if(!(await DB.get('rcv/'+x.k)))await DB.tx(x.p+'/'+x.k,c=>c?undefined:x.v);S.out=S.out.filter(y=>y.k!==x.k)}await saveNow(S,val);return true}catch(e){console.log('out',e);return false}finally{outBusy=false}}
 
 /* ---------- 발행 수 ---------- */
 async function issue(id){if(isOp())return 0;let no=0;await DB.tx('iss/'+enc(id),c=>{no=(c||0)+1;return no});return no}
