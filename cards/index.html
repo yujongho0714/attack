@@ -418,7 +418,7 @@ html .sh .dload{color:#aab3e0}
 </div>
 
 <link rel="stylesheet" href="theme.css?v=20261219y">
-<script src="net.js?v=20261222d"></script>
+<script src="net.js?v=20261223a"></script>
 <script>
 /* 12/22: 실제 기기에서 난 오류·멈춤을 서버(cardz/errlog/날짜)에 남김. 이름은 안 남김 */
 (function(){let n=0;const day=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
@@ -446,7 +446,8 @@ const SIMM=!!window.JD_SIM,SKEY=SIMM?'jd_sim_v1':'jd_rip_v1';
 let S={gold:300,own:[],issued:{},dex:{},ms:{}};
 try{const t=JSON.parse(localStorage.getItem(SKEY));if(t&&t.own)S=Object.assign(S,t)}catch(e){}
 S.dex=S.dex||{};S.ms=S.ms||{};S.own.forEach(o=>S.dex[o.id]=1);
-const save=now=>{try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}try{window.NET&&NET.saveState(S,o=>market(o.id,o.g),now===true)}catch(e){}};
+const mkv=o=>market(o.id,o.g);
+const save=now=>{if(window.NET&&NET.stale)return;try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}try{window.NET&&NET.saveState(S,o=>market(o.id,o.g),now===true)}catch(e){}};
 
 /* sound */
 const SFX={};let sndOn=true;try{sndOn=localStorage.getItem('jd_rip_snd')!=='0'}catch(e){}
@@ -549,10 +550,12 @@ function slab(o){const c=byId[o.id],v=market(o.id,o.g),t=trend(o.id),l=LIMIT[c.r
   return `<div class="slab"><div class="gr"><small>${GNAME[o.g]}</small>${o.g}</div><div class="tx"><b>${esc(c.n)}</b><span>${SYM[c.r]} ${RNAME[c.r]}${l?` · 한정 #${issued(o.id)+1}/${l}`:''} · 도장에 ${issued(o.id)}장</span><em class="rd">${RDESC[c.r]||''}</em></div><div class="pr">${v.toLocaleString()}G<small class="${t>0?'up':t<0?'dn':''}">${t?`${t>0?'▲':'▼'} ${Math.abs(t)}%`:'거래 없음'}</small></div></div>`}
 function caseHTML(o){const c=byId[o.id];const num=o.id.split('-').pop();
   return `<div class="win">${ci(o.id)}</div><img class="pl" src="ui/slab2.webp" alt=""><div class="lab"><div class="l1">2026 P.M. POCKET KR · ${o.secret?'어느 팩일까?':esc(setName(o.id))}</div><div class="nm">${esc(c.n)}</div><div class="l3">#${esc(num)} ${RNAME[c.r]}${o.no?` · ${o.no}/${LIMIT[c.r]}`:''}</div><div><span class="logo">JD</span><span class="bar" style="display:inline-block;width:62%;vertical-align:middle"></span></div><div class="gd"><small>${GNAME[o.g]}</small><b>${o.g}</b><i>${cert(o)}</i></div></div>`}
-function commitOwn(list){for(const o of list){S.dex[o.id]=1;S.issued[o.id]=(S.issued[o.id]||0)+1;const no=LIMIT[byId[o.id].r]&&!NET.op?issued(o.id)+(NET.online?1:0):0;const x={id:o.id,g:o.g,no,t:Date.now(),k:newKey()};o.k=x.k;o.no=no;S.own.push(x);giveMon(x);ISS[o.id]=(ISS[o.id]||0)+(NET.op?0:1);NET.issue(o.id).catch(()=>{})}
+/* 발행 번호는 서버가 세어 준 번호만 쓴다(같은 번호가 두 장 나오지 않게) */
+function numb(x,o,n=0){NET.issue(x.id).then(v=>{if(v&&LIMIT[byId[x.id].r]){x.no=v;o.no=v;save()}}).catch(()=>{if(n<5)setTimeout(()=>numb(x,o,n+1),4000)})}
+function commitOwn(list){for(const o of list){S.dex[o.id]=1;S.issued[o.id]=(S.issued[o.id]||0)+1;const no=0;const x={id:o.id,g:o.g,no,t:Date.now(),k:newKey()};o.k=x.k;o.no=no;S.own.push(x);giveMon(x);ISS[o.id]=(ISS[o.id]||0)+(NET.op?0:1);numb(x,o)}
   save();upd()}
 function sellOwned(list){let n=0;for(const o of list){if(!o.sell||!o.k)continue;const i=S.own.findIndex(x=>x.k===o.k);if(i<0)continue;S.own.splice(i,1);S.gold+=sellPrice(o);n++}save();upd();return n}
-function commit(list){const before=new Set(Object.keys(S.dex));for(const o of list){S.dex[o.id]=1;if(o.sell){S.gold+=sellPrice(o)}if(!o.sell){S.issued[o.id]=(S.issued[o.id]||0)+1;const no=LIMIT[byId[o.id].r]&&!NET.op?issued(o.id)+(NET.online?1:0):0;const x={id:o.id,g:o.g,no,t:Date.now(),k:newKey()};S.own.push(x);giveMon(x)}else{giveMon({id:o.id,g:o.g,no:0,k:newKey()})}ISS[o.id]=(ISS[o.id]||0)+(o.sell||NET.op?0:1);if(!o.sell)NET.issue(o.id).catch(()=>{})}
+function commit(list){const before=new Set(Object.keys(S.dex));for(const o of list){S.dex[o.id]=1;if(o.sell){S.gold+=sellPrice(o)}if(!o.sell){S.issued[o.id]=(S.issued[o.id]||0)+1;const no=0;const x={id:o.id,g:o.g,no,t:Date.now(),k:newKey()};S.own.push(x);giveMon(x);numb(x,o)}else{giveMon({id:o.id,g:o.g,no:0,k:newKey()})}ISS[o.id]=(ISS[o.id]||0)+(o.sell||NET.op?0:1);}
   save();upd();return before}
 function claimMiles(p){const g=prog(p),got=S.ms[p.pack]=S.ms[p.pack]||[];const out=[];for(const[m,r]of MILES)if(g.pct>=m&&!got.includes(m)){got.push(m);S.gold+=r;out.push([m,r])}save();upd();return out}
 /* detail: graded case */
@@ -568,8 +571,8 @@ function openDetail(id){const copies=S.own.map((o,i)=>({...o,i})).filter(o=>o.id
     $('#dAuc').onclick=()=>{if(locked(o)||inVault(o)){$('#dAuc').textContent=locked(o)?'감정 중이에요':'진열장에서 빼야 해요';return}openList(o)};detExtra(o);
     if($('#dRe'))$('#dRe').onclick=()=>regradeSheet(o);$('#dGift').onclick=()=>giftSheet(o);
     $('#dClose').onclick=$('#certX').onclick=()=>{$('#det').classList.remove('on')};if($('#dNext'))$('#dNext').onclick=()=>{play('el_card',.5);show((k+1)%copies.length)};
-    $('#dSell').onclick=e=>{const b=e.currentTarget;if(locked(o)){b.textContent='감정 중이라 못 팔아요';return}if(inVault(o)){b.textContent='진열장에서 빼야 팔 수 있어요';return}if(!b.dataset.ok){b.dataset.ok=1;b.textContent='한 번 더 누르면 팔려요';return}
-      const idx=S.own.findIndex(x=>o.k?x.k===o.k:(x.t===o.t&&x.id===o.id&&x.g===o.g));if(idx<0)return;S.own.splice(idx,1);S.issued[o.id]=Math.max(0,(S.issued[o.id]||0)-1);
+    $('#dSell').onclick=async e=>{const b=e.currentTarget;if(locked(o)){b.textContent='감정 중이라 못 팔아요';return}if(inVault(o)){b.textContent='진열장에서 빼야 팔 수 있어요';return}if(!b.dataset.ok){b.dataset.ok=1;b.textContent='한 번 더 누르면 팔려요';return}
+      if(GAME&&!(await NET.fresh().catch(()=>false)))return;const idx=S.own.findIndex(x=>o.k?x.k===o.k:(x.t===o.t&&x.id===o.id&&x.g===o.g));if(idx<0)return;S.own.splice(idx,1);S.issued[o.id]=Math.max(0,(S.issued[o.id]||0)-1);
       if(GAME){try{parent.postMessage({type:'jd-card-sold',id:o.id,gold:sp},'*')}catch(err){}NET.toGame(GKEY,sp).then(v=>{if(v)sheet(`<div class="sh-h"><img src="ui/ic/coin.webp" alt=""><b>팔았어요</b></div><p class="big">+${v.toLocaleString()}</p><p class="dn2" style="text-align:center">${GNAME2[GKEY]||'게임머니'}로 들어가요. 게임으로 돌아가면 바로 받아요</p><div class="act"><button class="bbtn" data-x>확인</button></div>`)})}else S.gold+=sp;
       play('el_coin');save();upd();$('#det').classList.remove('on');renderBinder()}};
   show(0);$('#det').classList.add('on');play('el_reveal',.5)}
@@ -772,9 +775,9 @@ function giftSheet(o){const c=byId[o.id];
         const go=el.querySelector('#gFind');go.textContent=`${x.n}에게 보내기`;go.dataset.ok='';
         go.onclick=async()=>{if(!go.dataset.ok){go.dataset.ok=1;go.textContent='한 번 더 누르면 보내져요';return}go.disabled=true;
           const idx=S.own.findIndex(y=>o.k?y.k===o.k:(y.t===o.t&&y.id===o.id&&y.g===o.g));if(idx<0){E.textContent='이 카드가 이미 없어요';return}
-          const [card]=S.own.splice(idx,1);save(true);
-          let ok=false;try{ok=await NET.giftCard(n,x.tok,card)}catch(e){}
-          if(!ok){S.own.push(card);save(true);go.disabled=false;go.dataset.ok='';go.textContent=`${x.n}에게 보내기`;E.textContent='못 보냈어요. 카드는 그대로 있어요';return}
+          const pk=await NET.giftCard(n,x.tok,o).catch(()=>null);let ok=false;
+          if(pk){const [card]=S.own.splice(idx,1);S.out=[...(S.out||[]),pk];ok=await NET.saveNow(S,mkv);if(NET.stale)return;if(!ok){S.out=S.out.filter(z=>z.k!==pk.k);S.own.push(card);save(true)}else NET.flushOut(S,mkv)}
+          const card=o;if(!ok){go.disabled=false;go.dataset.ok='';go.textContent=`${x.n}에게 보내기`;E.textContent='못 보냈어요. 카드는 그대로 있어요';return}
           play('el_chime3',.7);upd();try{renderBinder()}catch(e){}$('#det').classList.remove('on');
           sheet(`<div class="sh-h"><img src="ui/ic/cards.webp" alt=""><b>선물 보냈어요</b></div><div class="sh-card">${ci(card.id)}<div><b>${esc(c.n)}</b><small>${esc(x.n)}에게 보냈어요</small><small>친구가 들어오면 새 소식으로 받아요</small></div></div><div class="act"><button class="bbtn" data-x>확인</button></div>`)}});
       if(list.length===1)L.querySelector('.gWho').click()};
@@ -791,8 +794,10 @@ function openList(o){const v=market(o.id,o.g);const c=byId[o.id];
     el.querySelector('#lGo').onclick=async()=>{const st=Math.max(1,+el.querySelector('#lSt').value|0),bn=bnPrice(o),h=+el.querySelector('#lHr .on').dataset.h;
       if(st<1){el.querySelector('#lErr').textContent='시작 가격은 1G부터 돼요';el.querySelector('#lSt').focus();return}const bnU=st<bn?bn:0;
       if(NET.op){el.querySelector('#lGo').textContent='운영자 계정은 못 올려요';return}
-      const i=S.own.findIndex(x=>x.k?x.k===o.k:(x.t===o.t&&x.id===o.id));if(i<0)return;const[x]=S.own.splice(i,1);if(!x.k)x.k=newKey();
-      try{await NET.listAuction(x,st,bnU,h)}catch(e){S.own.push(x);return}
+      const gb=el.querySelector('#lGo');if(gb.disabled)return;const i=S.own.findIndex(x=>x.k?x.k===o.k:(x.t===o.t&&x.id===o.id));if(i<0)return;gb.disabled=true;const x=S.own[i];if(!x.k)x.k=newKey();
+      const pk=await NET.listAuction(x,st,bnU,h);S.own.splice(S.own.indexOf(x),1);S.out=[...(S.out||[]),pk];const ok=await NET.saveNow(S,mkv);if(NET.stale)return;
+      if(!ok){S.out=S.out.filter(z=>z.k!==pk.k);S.own.push(x);save(true);gb.disabled=false;el.querySelector('#lErr').textContent='인터넷이 안 돼요. 카드는 그대로 있어요';return}
+      await NET.flushOut(S,mkv);
       save();upd();play('el_coin',.6);closeSheet();$('#det').classList.remove('on');renderBinder();goTab('auc')}})}
 
 /* 공용 창 */
@@ -837,7 +842,7 @@ function bidSheet(a,buy){if(!a)return;const c=byId[a.o.id];const min=a.b?a.b+Mat
       if(v>totalGold()){E.textContent='골드가 모자라요';return}
       if(v>S.gold&&!(await topUp(v))){E.textContent='골드가 모자라요';return}
       S.gold-=v;save();upd();
-      let r;try{r=await NET.bid(a.id,v)}catch(e){r={ok:false}}
+      let r;try{r=(await NET.fresh())?await NET.bid(a.id,v):{ok:false}}catch(e){r={ok:false}}
       if(!r.ok){S.gold+=v;save();upd();E.textContent='그 사이에 값이 바뀌었어요. 다시 확인해 주세요';renderAuction();return}
       if(r.refund){S.gold+=r.refund;save();upd()}
       play('el_coin');closeSheet();if(buy||(r.res&&r.res.end<=Date.now()))await NET.settle([{...r.res,id:a.id}]);renderAuction()}})}
@@ -847,10 +852,12 @@ function bidSheet(a,buy){if(!a)return;const c=byId[a.o.id];const min=a.b?a.b+Mat
 async function applyRevoke(){if(SIMM)return;try{const r=await (await fetch('https://taekwondo-wordgame-default-rtdb.asia-southeast1.firebasedatabase.app/cardz/revoke.json?t='+Date.now(),{cache:'no-store'})).json();if(!r||typeof r!=='object')return;let n=0,g=0;
   S.own=S.own.filter(o=>{const v=o&&o.k&&r[o.k];if(v){n++;g+=Math.max(0,Math.round(+v.v||0));return false}return true});
   if(n){S.gold+=g;save(true);upd();try{toastMsg(`디럭스 팩 오류로 나온 카드 ${n}장을 회수했어요. 시세만큼 ${g.toLocaleString()}골드를 돌려드렸어요`)}catch(e){}}}catch(e){}}
-async function pullInbox(){await applyRevoke();let got=[];try{got=await NET.takeInbox()}catch(e){return}if(!got.length)return;const msg=[];
+let pulling=false;async function pullInbox(){if(pulling)return;pulling=true;try{await pull1()}finally{pulling=false}}
+async function pull1(){await applyRevoke();await NET.flushOut(S,mkv);let got=[];try{got=await NET.takeInbox()}catch(e){return}if(!got.length)return;const msg=[];
+  const bk=got.filter(x=>x.box).map(x=>x.k),seen=new Set(S.ik||[]);got=got.filter(x=>!x.box||!seen.has(x.k));if(bk.length)S.ik=[...new Set([...(S.ik||[]),...bk])].slice(-120);
   for(const x of got){if(x.type==='gold'&&(x.why==='exchange'||x.why==='togame')){S.gold=Math.max(0,S.gold+x.n);msg.push(x.n>0?`${esc(x.game||'게임')}에서 카드 골드 ${x.n}을 바꿔 왔어요`:`카드 골드 ${-x.n}을 ${esc(x.game||'게임')}로 보냈어요`);continue}if(x.type==='gold'){S.gold+=x.n;msg.push(x.why==='sold'?`${esc(x.to||'')} 님이 ${esc(byId[x.card]?.n||'')} 카드를 ${x.n.toLocaleString()}G에 샀어요`:x.why==='outbid'?`${esc(byId[x.card]?.n||'')} 경매에서 더 높은 값이 나와 ${x.n.toLocaleString()}G를 돌려받았어요`:x.why==='gift'?`관장님이 ${x.n.toLocaleString()}골드를 보냈어요${x.note?' · '+esc(x.note):''}`:`${x.n.toLocaleString()}G를 받았어요`)}
     else if(x.type==='card'){const o={...x.o,t:Date.now()};if(!o.k)o.k=newKey();S.own.push(o);S.dex[o.id]=1;msg.push(x.why==='won'?`경매에서 ${esc(byId[o.id]?.n||'')} 카드를 ${x.price.toLocaleString()}G에 샀어요`:x.why==='gift'?`${esc(x.from||'친구')} 님이 ${esc(byId[o.id]?.n||'')} 카드를 선물했어요`:`${esc(byId[o.id]?.n||'')} 카드가 안 팔려서 돌아왔어요`);if(x.why==='won'||x.why==='gift')giveMon(o)}}
-  save();upd();play('el_chime3',.6);sheet(`<div class="sh-h"><img src="ui/ic/coin.webp" alt=""><b>새 소식</b></div><div class="news">${msg.map(m=>`<p>${m}</p>`).join('')}</div><div class="act"><button class="bbtn" data-x>확인</button></div>`)}
+  const ok=await NET.saveNow(S,mkv);if(NET.stale)return;if(ok)NET.clearInbox(bk).catch(()=>{});if(!msg.length)return;upd();play('el_chime3',.6);sheet(`<div class="sh-h"><img src="ui/ic/coin.webp" alt=""><b>새 소식</b></div><div class="news">${msg.map(m=>`<p>${m}</p>`).join('')}</div><div class="act"><button class="bbtn" data-x>확인</button></div>`)}
 
 /* 랭킹 */
 /* 12/22: 비싼 카드 순위 도감 — 도장 시세(10등급 기준)로 모든 카드 줄 세우기 */
@@ -940,6 +947,9 @@ function loginUI(){return new Promise(res=>{const o=document.createElement('div'
     box.querySelectorAll('.lgp').forEach(b=>b.onclick=()=>{const m=NET.setMe(no,L[+b.dataset.i]);o.remove();res(m)})};
   o.querySelector('#lgGo').onclick=go;o.querySelector('#lgNo').onkeydown=e=>{if(e.key==='Enter')go()};setTimeout(()=>o.querySelector('#lgNo').focus(),100)})}
 
+/* 다른 기기에서 카드를 쓴 뒤의 옛 화면: 알려 주고 새로 불러오기 */
+window.JD_STALE=()=>{try{localStorage.removeItem(SKEY)}catch(e){}sheet('<div class="sh-h"><img src="ui/ic/cards.webp" alt=""><b>다른 기기에서 카드를 썼어요</b></div><p class="dn2" style="text-align:center">최신 카드로 다시 불러올게요</p>');setTimeout(()=>location.reload(),1800)};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&window.NET&&NET.online)NET.fresh().catch(()=>{})});
 async function boot(){await NET.probe();
   if(!NET.online&&!NET.me)NET.setMe('0001',{tok:'demo',n:SIMM?'체험생':'김도윤'});
   try{const q=new URLSearchParams(location.search),qn=(q.get('no')||'').replace(/\D/g,''),qt=q.get('tk')||'';
@@ -963,7 +973,7 @@ window.__P={commitOwn,sellOwned,draw,rollGrade,preload,ci,paint,slab,commit,clai
   packBy:k=>packs.find(p=>p.pack===k),setPend:l=>{S.pend=l;save()},shiftPend:()=>{if(S.pend&&S.pend.length)S.pend.shift()},pack:()=>{try{return cur||packs[Math.max(0,sel)]}catch(e){return packs[Math.max(0,sel)]}},randPack:()=>packs[Math.random()*packs.length|0],tier:id=>TIER[byId[id].r],isRare:id=>RARE(byId[id].r),r:id=>byId[id].r,rname:id=>RNAME[byId[id].r],glow:id=>GLOW[byId[id].r]||'#ffffff',
   S:()=>S,save:now=>save(now),today:()=>todayN(),me:()=>NET.me?NET.me.n:'나',
   has:id=>!!S.dex[id],mk:o=>market(o.id,o.g),sp:o=>sellPrice(o),addGold:n=>{S.gold+=n;save();upd()},renderShelf};
-$('#buyBtn').onclick=async()=>{const c=cost();if(paying||totalGold()<c)return;
+$('#buyBtn').onclick=async()=>{const c=cost();if(paying||totalGold()<c)return;paying=true;const fz=await NET.fresh().catch(()=>true);paying=false;if(!fz)return;
   if(c>S.gold){paying=true;showPrice();const ok=await topUp(c);paying=false;if(!ok||S.gold<c){showPrice();$('#price').innerHTML='골드가 모자라요';return}}
   if(freeOk())S.freeDay=todayN();S.gold-=c;
   try{window.startRip(sel<0?null:packs[sel],qty)}catch(e){S.gold+=c;save(true);upd();$('#price').innerHTML='팩을 못 열었어요. 골드는 그대로예요';return}
