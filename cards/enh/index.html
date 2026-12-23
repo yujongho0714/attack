@@ -13,11 +13,11 @@ button.on{background:#1b2747;color:#ffe08a;box-shadow:inset 0 0 0 2px #e8a400,0 
 #st{position:relative;height:min(118vw,560px);margin:12px -14px 6px;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 55%,#24305c,#0d1330 75%);perspective:1100px;touch-action:pan-y}
 #au,#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#fx{z-index:5}
 #cd{position:relative;width:min(62vw,300px);aspect-ratio:300/418;transform-style:preserve-3d;z-index:3;will-change:transform}
-#cd .f,#cd .e{position:absolute;inset:0;border-radius:4.6%}
-#gl{position:absolute;inset:0;width:100%;height:100%;display:none}.l3 #gl,.l4 #gl{display:block}
+#cd .f,#cd .e{position:absolute;inset:0;border-radius:4.6%/3.3%}
+#gl{position:absolute;left:-5.3333%;top:-3.8278%;width:110.6667%;height:107.6555%;display:none;pointer-events:none}.l3 #gl,.l4 #gl{display:block}
 .lit{position:absolute;inset:0;border-radius:inherit;pointer-events:none}
 #cd .f{overflow:hidden;background:#111}#cd .f img{width:100%;height:100%;display:block}
-#cd .e{background:#c9a24a;display:none}.l3 .e{background:#aab2c4}.l4 .e{background:#b58d3f}
+#cd .e{background:#c9a24a;display:none}.l3 .e{background:#8791a6;inset:-1.67% -2.33%!important}.l4 .e{background:#96691c;inset:-2.87% -4%!important}.l3 #bd,.l4 #bd{bottom:-54px}
 .foil,.spark,.rim{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .4s}
 .foil{mix-blend-mode:color-dodge;background:repeating-linear-gradient(112deg,#ff5fa2 0%,#ffd75f 5%,#7dff9e 10%,#5fd0ff 15%,#b07cff 20%,#ff5fa2 25%);background-size:300% 300%;background-position:var(--x,50%) var(--y,50%);-webkit-mask:linear-gradient(112deg,transparent calc(var(--p,50%) - 34%),#000 var(--p,50%),transparent calc(var(--p,50%) + 34%));mask:linear-gradient(112deg,transparent calc(var(--p,50%) - 34%),#000 var(--p,50%),transparent calc(var(--p,50%) + 34%))}
 .spark{mix-blend-mode:screen;background:url(../ui/halo.webp) var(--p,50%) var(--y,50%)/230% 160% no-repeat}
@@ -35,7 +35,7 @@ button.on{background:#1b2747;color:#ffe08a;box-shadow:inset 0 0 0 2px #e8a400,0 
 table{width:100%;border-collapse:collapse;background:#fff;font-size:14px;margin-top:12px}td,th{padding:9px 6px;text-align:center;border-bottom:2px solid #e3e9f6;font-weight:800}th{background:#1b2747;color:#fff}
 </style></head><body>
 <h1>카드 강화 시안</h1><p>연습 화면이에요. 아이들 카드는 하나도 안 바뀌어요.</p>
-<div id="st"><canvas id="au"></canvas><div id="cd"><div class="e" style="transform:translateZ(-14px)"></div><div class="e" style="transform:translateZ(-9px);filter:brightness(1.25)"></div><div class="e" style="transform:translateZ(-4px);filter:brightness(.8)"></div><div class="f"><img id="im" alt=""><canvas id="gl" width="600" height="836"></canvas><div class="lit"></div><div class="foil"></div><div class="spark"></div><div class="rim"></div></div><div id="bd"></div></div><canvas id="fx"></canvas></div>
+<div id="st"><canvas id="au"></canvas><div id="cd"><div class="e" style="transform:translateZ(-14px)"></div><div class="e" style="transform:translateZ(-9px);filter:brightness(1.25)"></div><div class="e" style="transform:translateZ(-4px);filter:brightness(.8)"></div><div class="f"><img id="im" alt=""><div class="lit"></div><div class="foil"></div><div class="spark"></div><div class="rim"></div></div><canvas id="gl"></canvas><div id="bd"></div></div><canvas id="fx"></canvas></div>
 <div class="g5" id="lv"></div><div id="stl"><p style="margin:12px 0 7px">3강, 4강 빛 고르기</p><div class="g3" id="sy"></div></div><p id="ds" style="margin-top:12px;min-height:46px"></p>
 <div id="info"></div>
 <h2>강화하는 순서</h2><p>똑같은 카드를 재료로 넣으면 한 단계 올라가요. 재료 카드는 없어져요. 실패는 없어요.</p><div id="mats"></div><button class="big" id="go">강화해 보기</button>
@@ -43,49 +43,45 @@ table{width:100%;border-collapse:collapse;background:#fff;font-size:14px;margin-
 <h2>필요한 카드 수</h2><div id="ru" hidden></div><table id="tb"></table><p id="rd" style="margin-top:10px"></p>
 <script>
 (()=>{const $=s=>document.querySelector(s);
-const SY=[['가. 금속 양각','금속에 새긴 것처럼 올록볼록해요.'],['나. 자개 빛','기울이면 조개껍데기처럼 은은하게 색이 바뀌어요.'],['다. 은가루','아주 고운 은가루가 기울일 때마다 반짝여요.']];let sy=0,sweep=9;
-/* 카드 그림의 밝기로 높낮이를 구해서, 기울기에 따라 빛을 맺히게 한다 */
-const GL=(()=>{const c=$('#gl'),g=c.getContext('webgl',{alpha:false,preserveDrawingBuffer:true});if(!g)return null;
-const fs=`precision highp float;varying vec2 v;uniform sampler2D m;uniform vec2 tl;uniform float lv,sy,sw,tm;const vec2 px=vec2(1./300.,1./418.);
-float L(vec2 u){return dot(texture2D(m,u).rgb,vec3(.3,.59,.11));}
-float B(vec2 u,float r){vec2 p=px*r;return (L(u)*2.+L(u+vec2(p.x,0.))+L(u-vec2(p.x,0.))+L(u+vec2(0.,p.y))+L(u-vec2(0.,p.y)))/6.;}
+const SY=[['가. 빛줄기','기울이면 얇은 빛줄기가 카드를 스쳐 지나가요.'],['나. 무지개 결','기울이면 가는 무지개 줄무늬가 지나가요.'],['다. 별 반짝임','기울일 때마다 작은 별빛이 톡톡 켜져요.']];let sy=0,sweep=9;
+/* 카드 그림은 다시 그리지 않는다(흐려짐). 투명 캔버스에 바깥 금속 테두리와 더해지는 빛만 그린다 */
+const GL=(()=>{const c=$('#gl'),g=c.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,preserveDrawingBuffer:true});if(!g)return null;
+const fs=`precision highp float;varying vec2 v;uniform sampler2D m;uniform vec2 tl;uniform float lv,sy,sw,tm,aa;
+const vec2 C=vec2(300.,418.);const float M=16.;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
-vec2 G(vec2 u,float r){vec2 p=px*r;return vec2(B(u+vec2(p.x,0.),r)-B(u-vec2(p.x,0.),r),B(u+vec2(0.,p.y),r)-B(u-vec2(0.,p.y),r));}
-void main(){bool hi=lv>1.5;float fw=hi?.034:0.;vec2 o=v;vec2 q0=v-.5;float dome=(1.-smoothstep(.0,.52,length(q0*vec2(1.,1.12))));
- vec2 vv=o;vv=(o-vec2(fw,fw*.718))/vec2(1.-2.*fw,1.-2.*fw*.718);vv-=tl*vec2(.03,.022)*dome*(hi?1.:.65);vv=.5+(vv-.5)*(1.-dome*(hi?.035:.02));
- bool fr=hi&&(o.x<fw||o.x>1.-fw||o.y<fw*.718||o.y>1.-fw*.718);
- #define v vv
- vec3 a=texture2D(m,v).rgb;
- vec2 g1=G(v,1.6),g2=G(v,4.5);vec2 gr=g1*.35+g2*.75;
- vec3 n=normalize(vec3(-gr*(hi?2.6:1.7),1.));
- vec3 l=normalize(vec3(tl.x*1.6,-.35+tl.y*1.4,1.));
- float d=dot(n,l)-l.z;float edge=smoothstep(.02,.34,length(g2)+length(g1)*.4);
- float ax=v.x*.82+v.y*.42-.62-tl.x*.8-tl.y*.3;
- float band=exp(-pow(ax/.24,2.)),b2=exp(-pow((ax+.52)/.1,2.))*.55;
- vec3 c=a*(1.+d*(hi?.85:.5));float lum=dot(a,vec3(.3,.59,.11));
- vec3 add=vec3(0.);
- if(sy<.5){float g=(band*.24+b2*.3)+edge*band*.42;add=vec3(1.,.95,.84)*g*(hi?1.15:.72);c=mix(c,vec3(lum)*vec3(1.08,1.,.88),(hi?.2:.1)*band);}
- else if(sy<1.5){float ph=v.x*.75+v.y*.95+gr.x*1.4+gr.y*1.1+tl.x*.85-tl.y*.55;vec3 ir=.5+.5*cos(6.2831*(ph+vec3(.02,.3,.58)));ir=mix(vec3(.62),ir,.62);float g=.17+band*.27+edge*.16;add=ir*g*(hi?1.2:.75);}
- else{vec2 q=v*vec2(300.,418.)*.27;vec2 id=floor(q);vec2 of=vec2(h(id+3.1),h(id+9.7))*.5+.25;float r=h(id),r2=h(id+7.7);float tw=pow(max(0.,cos(6.2831*(r2+tl.x*1.1+tl.y*.8))),10.);float sz=.1+.16*h(id+1.3);float dt=smoothstep(sz,sz*.25,length(fract(q)-of));add=vec3(.95,.98,1.)*(step(hi?.3:.5,r)*dt*(tw*1.7+.14)*(.4+.75*band)+band*.12+b2*.12)*(hi?1.15:.85);}
- add*=mix(1.,.62,smoothstep(.72,1.,lum));
- c=1.-(1.-clamp(c,0.,1.))*(1.-clamp(add,0.,1.));
- float w=exp(-pow((v.x*.8+v.y*.5-sw)/.09,2.));c+=w*(.3+edge*.5)*vec3(1.,.97,.9);
- #undef v
- if(hi){float mx=min(min(o.x,1.-o.x)/fw,min(o.y,1.-o.y)/(fw*.718));
-  if(fr){float side=min(o.x,1.-o.x)/fw<min(o.y,1.-o.y)/(fw*.718)?1.:0.;float br=side>.5?h(vec2(floor(o.y*700.),1.)):h(vec2(floor(o.x*520.),2.));float bev=cos(mx*3.1416);vec2 nn=side>.5?vec2(o.x<.5?-bev:bev,0.):vec2(0.,o.y<.5?-bev:bev);
-   float li=.42+.34*dot(nn,normalize(vec2(tl.x*1.2+.15,tl.y*1.2-.6)))+.4*band+.05*(br-.5);c=mix(vec3(.2,.12,.03),vec3(1.,.83,.47),clamp(li,0.,1.))+pow(clamp(li,0.,1.),7.)*vec3(.5,.45,.35);}
-  else{c*=.55+.45*smoothstep(1.,1.9,mx);}}
- gl_FragColor=vec4(c,1.);}`;
+float sd(vec2 p){vec2 q=abs(p-C*.5)-C*.5+13.8;return length(max(q,0.))+min(max(q.x,q.y),0.)-13.8;}
+float pk(float x,float w){return exp(-x*x/(w*w));}
+float env(vec2 n,vec2 p){float a=dot(n,normalize(vec2(.55,-.83)))*1.15+dot(p/C-.5,vec2(.9,.7))+tl.x*.95-tl.y*.6;
+ return .3+.22*sin(a*4.2+.6)+.62*pk(fract(a*.55+.5)-.5,.085)+.26*pk(fract(a*.55+.18)-.5,.04);}
+void main(){vec2 p=v*(C+2.*M)-M;float d=sd(p),W=lv>1.5?12.:8.;bool hi=lv>1.5;vec3 c=vec3(0.);float al=0.;
+ vec2 g=normalize(vec2(sd(p+vec2(.5,0.))-sd(p-vec2(.5,0.)),sd(p+vec2(0.,.5))-sd(p-vec2(0.,.5)))+1e-5);
+ float fr=smoothstep(-aa,aa,d+.6)*(1.-smoothstep(-aa,aa,d-W));
+ if(fr>0.){float t=clamp(d/W,0.,1.),k;
+  if(hi)k=t<.2?-1.:t<.3?1.:t<.72?.0:t<.8?-.9:1.;else k=t<.22?-1.:t<.72?.12:1.;
+  float e=clamp(env(g*k,p),0.,1.25);
+  vec3 lo=hi?vec3(.23,.12,.02):vec3(.24,.28,.37),mi=hi?vec3(.86,.58,.17):vec3(.72,.77,.86),up=hi?vec3(1.,.95,.72):vec3(.98,.99,1.);
+  vec3 q=e<.5?mix(lo,mi,e*2.):mix(mi,up,min(1.,(e-.5)*2.));
+  if(hi&&t>.3&&t<.72)q*=.84;
+  float ln=hi?min(min(abs(t-.2),abs(t-.3)),min(abs(t-.72),abs(t-.8))):min(abs(t-.22),abs(t-.72));q*=.62+.38*smoothstep(0.,.045+aa/W,ln);
+  c=q*fr;al=fr;}
+ if(d<0.){vec2 u=p/C;float lum=dot(texture2D(m,u).rgb,vec3(.3,.59,.11));float ax=u.x*.86+u.y*.5-.68-tl.x*.95-tl.y*.35;vec3 a=vec3(0.);float G=hi?1.25:.9;
+  if(sy<.5)a=vec3(1.,.97,.9)*(pk(ax,.02)*.42+pk(ax+.085,.007)*.34+pk(ax-.4,.011)*.25);
+  else if(sy<1.5){float w=pk(ax,.2),s1=u.x*.86+u.y*.5;float gr=smoothstep(.25,.0,abs(fract(s1*46.)-.5)-.12);vec3 ir=.5+.5*cos(6.2831*(s1*1.7+tl.x*.9+vec3(0.,.33,.67)));a=ir*ir*w*gr*.42;}
+  else for(int k=0;k<2;k++){float f=k==0?46.:74.;vec2 q=p/f+float(k)*7.3,id=floor(q),of=vec2(h(id+3.1),h(id+9.7))*.4+.3;float r=h(id+1.7),tw=pow(max(0.,cos(6.2831*(r+tl.x*.8+tl.y*.55))),6.);vec2 z=abs(fract(q)-of)*f;float R=(k==0?11.:24.)*(.5+.5*tw);float st=max(0.,1.-z.x/R)*pk(z.y,.8+aa)+max(0.,1.-z.y/R)*pk(z.x,.8+aa)+pk(length(z),2.3)*1.2;a+=vec3(1.,.98,.92)*st*tw*step(k==0?.35:.45,h(id+5.5));}
+  float w=(u.x*.8+u.y*.5-sw);a+=vec3(1.,.97,.88)*(pk(w,.035)*.75);
+  c+=a*G*(1.-.45*lum)*(1.-fr);}
+ else{float w=((p.x/C.x)*.8+(p.y/C.y)*.5-sw);c+=vec3(1.,.95,.8)*pk(w,.05)*.7*fr;}
+ gl_FragColor=vec4(c,al);}`;
 const S=(t,x)=>{const o=g.createShader(t);g.shaderSource(o,x);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS))console.error(g.getShaderInfoLog(o));return o};
 const p=g.createProgram();g.attachShader(p,S(g.VERTEX_SHADER,'attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}'));g.attachShader(p,S(g.FRAGMENT_SHADER,fs));g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))return null;g.useProgram(p);
 g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),g.STATIC_DRAW);g.enableVertexAttribArray(0);g.bindAttribLocation(p,0,'a');const al=g.getAttribLocation(p,'a');g.enableVertexAttribArray(al);g.vertexAttribPointer(al,2,g.FLOAT,false,0,0);
-const U=n=>g.getUniformLocation(p,n),u={tl:U('tl'),lv:U('lv'),sy:U('sy'),sw:U('sw'),tm:U('tm')},T={};
+const U=n=>g.getUniformLocation(p,n),u={tl:U('tl'),lv:U('lv'),sy:U('sy'),sw:U('sw'),aa:U('aa')},T={};
 return{draw(im,x,y,l,k,w){if(!im.complete||!im.naturalWidth)return;const key=im.src;if(!T[key]){const t=T[key]=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.texImage2D(g.TEXTURE_2D,0,g.RGB,g.RGB,g.UNSIGNED_BYTE,im);for(const q of [g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T])g.texParameteri(g.TEXTURE_2D,q,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR)}
- g.bindTexture(g.TEXTURE_2D,T[key]);g.viewport(0,0,c.width,c.height);g.uniform2f(u.tl,x,y);g.uniform1f(u.lv,l);g.uniform1f(u.sy,k);g.uniform1f(u.sw,w);g.drawArrays(g.TRIANGLE_STRIP,0,4)}}})();
+ g.bindTexture(g.TEXTURE_2D,T[key]);const cw=Math.round(c.offsetWidth*Math.min(3,Math.max(2,devicePixelRatio||1))),chh=Math.round(cw*450/332);if(c.width!==cw){c.width=cw;c.height=chh}g.viewport(0,0,c.width,c.height);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);g.uniform1f(u.aa,166/c.width);g.uniform2f(u.tl,x,y);g.uniform1f(u.lv,l);g.uniform1f(u.sy,k);g.uniform1f(u.sw,w);g.drawArrays(g.TRIANGLE_STRIP,0,4)}}})();
 const CS=[['메가리자몽Y ex',2168,'fire',300],['메가뮤츠X ex',316,'psychic',300],['피카츄 ex',287,'elec',80]];
 const RU={가:{t:'가. 쉬움',m:[1,1,1,1],d:'쉬움으로 정했어요. 4강까지 똑같은 카드가 모두 5장 필요해요.',now:[276,45,5,0]},나:{t:'나. 보통',m:[1,1,2,2],d:'3강부터 두 장씩 들어요. 3강, 4강은 아주 오래 걸려요.',now:[276,45,0,0]},다:{t:'다. 어려움',m:[1,1,2,3],d:'4강에 모두 8장이 들어요. 거의 전설이에요.',now:[276,45,0,0]}};
-const DS=['강화 안 한 카드예요.','1강: 기울이면 무지개빛이 지나가요.','2강: 카드가 두꺼워지고 별빛이 반짝여요.','3강: 그림이 떠 보이고 뒤에서 그림 색 빛이 은은하게 번져요.','4강: 금속 액자가 생기고 그림이 더 깊게 튀어나와요.'];
-const AM={k:'',c:document.createElement('canvas')};let c=0,lv=0,ru='가',R=null,T=0,bx=0,by=0,tx=null,ty=null,an=null;const IM={};const img=p=>IM[p]||(IM[p]=Object.assign(new Image(),{src:'../fxcup/a/'+p}));
+const DS=['강화 안 한 카드예요.','1강: 기울이면 무지개빛이 지나가요.','2강: 카드가 두꺼워지고 별빛이 반짝여요.','3강: 은빛 금속 테두리가 둘러져요.','4강: 두꺼운 금빛 금속 테두리로 바뀌고 빛이 더 세져요.'];
+let c=0,lv=0,ru='가',R=null,T=0,bx=0,by=0,tx=null,ty=null,an=null;const IM={};const img=p=>IM[p]||(IM[p]=Object.assign(new Image(),{src:'../fxcup/a/'+p}));
 const btn=(p,t,on,f)=>{const b=document.createElement('button');b.textContent=t;b.className=on?'on':'';b.onclick=f;p.append(b)};
 function ui(){const C=CS[c],r=RU[ru];$('#im').src='../c/'+C[1]+'.webp';$('#cd').className='l'+lv;$('#bd').textContent='+'+lv;$('#ds').textContent=DS[lv];
  const L=$('#lv');L.innerHTML='';for(let i=0;i<5;i++)btn(L,'+'+i,i===lv,()=>{lv=i;ui()});const S=$('#cs');S.innerHTML='';CS.forEach((x,i)=>btn(S,x[0].replace(' ex',''),i===c,()=>{c=i;ui()}));
@@ -102,8 +98,6 @@ let last=0;function fr(n){const dt=Math.min(.05,(n-last)/1000||0);last=n;T+=dt;c
  cd.style.transform='translateX('+sx+'px) scale('+sc+') rotateY('+(bx*k)+'deg) rotateX('+(-by*k)+'deg)';cd.style.setProperty('--x',50+bx*60+'%');cd.style.setProperty('--y',50+by*50+'%');cd.style.setProperty('--p',50+bx*75+'%');sweep+=dt*1.35;if(GL&&(lv===3||lv===4))GL.draw($('#im'),bx,by,lv-2,sy,sweep);
  for(const q of ['#au','#fx']){const v=$(q),d=Math.min(2,devicePixelRatio||1),r=v.getBoundingClientRect();if(v.width!==Math.round(r.width*d)){v.width=Math.round(r.width*d);v.height=Math.round(r.height*d)}v.getContext('2d').clearRect(0,0,v.width,v.height)}
  if(R){const E=R[CS[c][2]],A=$('#au').getContext('2d'),F=$('#fx').getContext('2d'),W=A.canvas.width,H=A.canvas.height;
-  if(lv>2){const im=$('#im');if(im.complete&&im.naturalWidth){const k=im.src;if(AM.k!==k){AM.k=k;const q=AM.c,z=q.getContext('2d');q.width=30;q.height=42;z.drawImage(im,0,0,30,42)}
-    const cr=$('#cd').offsetWidth*W/st.clientWidth,ch=cr*418/300,pu=1+.025*Math.sin(T*1.3),gl=lv>3?1.34:1.27;A.save();A.filter='blur('+Math.round(cr*.1)+'px) saturate(1.5) brightness('+(lv>3?1.1:.95)+')';A.globalAlpha=lv>3?.78:.62;A.translate(W/2-bx*cr*.07,H/2-by*cr*.05);A.drawImage(AM.c,-cr*gl*pu/2,-ch*(gl-.12)*pu/2,cr*gl*pu,ch*(gl-.12)*pu);A.restore()}}
   if(an){const im=$('#im'),h0=H*.3,w0=h0*300/418;for(let i=0;i<an.n;i++){const t0=i*.16,u=(an.t-t0)/.7;if(u<0||u>1)continue;const s=i%2?1:-1,e=u*u,x=W/2+s*W*.62*(1-e),y=H*.5-Math.sin(u*Math.PI)*H*.16;F.save();F.translate(x,y);F.rotate(s*(1-u)*.8);F.globalAlpha=u>.8?(1-u)*5:1;const z=1-.45*u;F.drawImage(im,-w0*z/2,-h0*z/2,w0*z,h0*z);F.restore()}
    if(an.t>.5&&an.t<1.15&&0)sh(F,E.au,T*18,W/2,H/2,H*(1.15-.5*(an.t-.5)/.65),{r:-T*7,a:.9});
    if(an.t>=1.1){const u=(an.t-1.1)/.8;if(u<1&&0)sh(F,E.fi,u*E.fi.n,W/2,H*.93,H*.92,{ay:1})}if(an.t>1.95)an=null}}
