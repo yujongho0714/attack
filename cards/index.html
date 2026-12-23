@@ -418,7 +418,7 @@ html .sh .dload{color:#aab3e0}
 </div>
 
 <link rel="stylesheet" href="theme.css?v=20261219y">
-<script src="net.js?v=20261223a"></script>
+<script src="net.js?v=20261223b"></script>
 <script>
 /* 12/22: 실제 기기에서 난 오류·멈춤을 서버(cardz/errlog/날짜)에 남김. 이름은 안 남김 */
 (function(){let n=0;const day=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
@@ -768,7 +768,7 @@ function giftSheet(o){const c=byId[o.id];
     const no=el.querySelector('#gNo'),E=el.querySelector('#gErr'),L=el.querySelector('#gList');no.focus();
     const find=async()=>{E.textContent='';L.innerHTML='';const n=no.value.replace(/\D/g,'');if(n.length!==4){E.textContent='출결번호 4자리를 넣어요';return}
       let list=[];try{list=await NET.findNo(n)}catch(e){E.textContent='인터넷이 안 돼요. 잠시 뒤 다시 해 봐요';return}
-      list=list.filter(x=>x.n&&!(String(n)===String(NET.me.no)&&x.tok===NET.me.tok));
+      list=list.filter(x=>x.n&&!(String(x.no||n)===String(NET.me.no)&&x.tok===NET.me.tok));
       if(!list.length){E.textContent='그 번호로 찾은 친구가 없어요';return}
       L.innerHTML=`<p class="dn2">누구에게 보낼까요?</p>`+list.map((x,i)=>`<button class="gWho" data-i="${i}">${esc(x.n)}</button>`).join('');
       L.querySelectorAll('.gWho').forEach(b=>b.onclick=()=>{const x=list[+b.dataset.i];L.querySelectorAll('.gWho').forEach(z=>z.classList.toggle('on',z===b));
@@ -776,7 +776,7 @@ function giftSheet(o){const c=byId[o.id];
         go.onclick=async()=>{if(!go.dataset.ok){go.dataset.ok=1;go.textContent='한 번 더 누르면 보내져요';return}go.disabled=true;
           const idx=S.own.findIndex(y=>o.k?y.k===o.k:(y.t===o.t&&y.id===o.id&&y.g===o.g));if(idx<0){E.textContent='이 카드가 이미 없어요';return}
           if(NOWAIT.has(o.k)){E.textContent='방금 뽑은 카드예요. 잠깐 뒤에 보내 주세요';go.disabled=false;return}
-          const pk=await NET.giftCard(n,x.tok,o).catch(()=>null);let ok=false;
+          const pk=await NET.giftCard(x.no||n,x.tok,o).catch(()=>null);let ok=false;
           if(pk){const [card]=S.own.splice(idx,1);S.out=[...(S.out||[]),pk];ok=true;NET.flushOut(S,mkv).then(v=>{if(!v&&!NET.stale)toastMsg('인터넷이 느려요. 연결되면 저절로 보내져요')})}
           const card=o;if(!ok){go.disabled=false;go.dataset.ok='';go.textContent=`${x.n}에게 보내기`;E.textContent='못 보냈어요. 카드는 그대로 있어요';return}
           play('el_chime3',.7);upd();try{renderBinder()}catch(e){}$('#det').classList.remove('on');
@@ -955,7 +955,7 @@ async function boot(){await NET.probe();
     if(qn&&qt&&!(NET.me&&NET.me.no===qn&&NET.me.tok===qt)){let x=null;if(NET.online){try{x=(await NET.findNo(qn)).find(v=>v.tok===qt)}catch(e){}}const qn2=(q.get('n')||'').trim();if(x&&qn2)x={...x,n:qn2};if(!x&&qn2)x={tok:qt,n:qn2};if(x)NET.setMe(qn,x)}
     if(qn)history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
   if(!NET.me)await loginUI();
-  $('#meName').textContent=NET.me.n;$('#meNo').textContent='출결번호 '+NET.me.no;
+  $('#meName').textContent=NET.me.n;$('#meNo').textContent='출결번호 '+(NET.me.dn||NET.me.no);
   if(NET.online){try{const st=await NET.loadState();if(st){if(st.n&&!st.n.includes('*')&&String(NET.me.n).includes('*')){NET.setName(st.n);$('#meName').textContent=st.n}S=Object.assign({gold:0,own:[],issued:{},dex:{},ms:{}},st);S.own=S.own||[];S.dex=S.dex||{};S.ms=S.ms||{}}else{S={gold:90,own:[],issued:{},dex:{},ms:{},gameMoney:0}}}catch(e){NET.block();S={gold:0,own:[],issued:{},dex:{},ms:{}};setTimeout(()=>{$('#price').innerHTML='서버에 연결이 안 돼요. 닫았다가 다시 열어 주세요';$('#buyBtn').disabled=true},800)}
     try{ISS=await NET.issuedMap()}catch(e){}}
   S.own.forEach(o=>{if(!o.k)o.k=newKey()});if(String(NET.me.n).includes('*'))NET.findNo(NET.me.no).then(L=>{const x=L.find(v=>v.tok===NET.me.tok&&v.n&&!v.n.includes('*'));if(x){NET.setName(x.n);$('#meName').textContent=x.n;save()}}).catch(()=>{});NET.allTrades().then(t=>{PXC=t||{};upd()}).catch(()=>{});NET.primeHold(S);NET.opClean(S).then(()=>{if(NET.op)save()});
