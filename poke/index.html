@@ -660,17 +660,18 @@ if(FBOFF){try{const _ff=window.fetch;window.fetch=function(u){try{const s=String
 // 출결 서버 연결 코드(JD1-…): PC 관리 페이지 '캐릭터 넣기' 탭에 나와요
 function parseCode(code){code=String(code||'').trim();if(!code.startsWith('JD1-'))return null;try{const raw=atob(code.slice(4).replace(/-/g,'+').replace(/_/g,'/'));const [projectId,apiKey,storageBucket]=raw.split('|');if(!projectId||!apiKey)return null;return{projectId,apiKey,storageBucket,authDomain:projectId+'.firebaseapp.com'}}catch(e){return null}}
 function askCfg(){if(FBOFF)return null;const code=prompt('출결 연결 코드를 넣어 주세요 (JD1- 로 시작 · 출결 PC 관리 → 캐릭터 넣기 탭에 있어요)');const c=parseCode(code);if(c){try{localStorage.setItem('jdpc_cfg',JSON.stringify(c))}catch(e){}}else if(code)alert('연결 코드가 이상해요 (JD1- 로 시작해요)');return c}
-function cfgGet(){if(FBOFF)return null;try{const c=JSON.parse(localStorage.getItem('jdpc_cfg')||'null');if(c&&c.apiKey&&c.projectId)return c}catch(e){}return null}
-function cfg(){if(FBOFF)return null;try{const c=JSON.parse(localStorage.getItem('jdpc_cfg')||'null');if(c&&c.apiKey&&c.projectId)return c}catch(e){}
-  const code=prompt('출결 PC 관리의 연결 코드를 넣어 주세요 (JD1- 로 시작)');if(!code)return null;try{const raw=atob(code.trim().slice(4).replace(/-/g,'+').replace(/_/g,'/'));const [projectId,apiKey]=raw.split('|');if(!projectId||!apiKey)return null;const c={projectId,apiKey};localStorage.setItem('jdpc_cfg',JSON.stringify(c));return c}catch(e){return null}}
-// 같은 브라우저에서 출결 PC 관리에 로그인해 두었으면 그 로그인을 그대로 써요 (firebase 로그인 저장소)
-function fbRT(apiKey){return new Promise(res=>{try{const r=indexedDB.open('firebaseLocalStorageDb');r.onerror=()=>res('');r.onupgradeneeded=()=>{try{r.transaction.abort()}catch(e){}res('')};r.onsuccess=()=>{try{const db=r.result;if(!db.objectStoreNames.contains('firebaseLocalStorage')){res('');return}const q=db.transaction('firebaseLocalStorage','readonly').objectStore('firebaseLocalStorage').getAll();q.onsuccess=()=>{const L=q.result||[];const u=L.find(x=>String(x.fbase_key||'').startsWith('firebase:authUser:'+apiKey))||L.find(x=>String(x.fbase_key||'').startsWith('firebase:authUser:'));const v=u&&(u.value||{});res((v.stsTokenManager&&v.stsTokenManager.refreshToken)||'')};q.onerror=()=>res('')}catch(e){res('')}}}catch(e){res('')}})}
-async function token(c,quiet){let rt='';try{rt=localStorage.getItem('zm_cloud_rt')||''}catch(e){}if(!rt){rt=await fbRT(c.apiKey);if(rt)try{localStorage.setItem('zm_cloud_rt',rt)}catch(e){}}
-  if(rt){const r=await fetch('https://securetoken.googleapis.com/v1/token?key='+c.apiKey,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(rt)});if(r.ok){const j=await r.json();try{localStorage.setItem('zm_cloud_rt',j.refresh_token)}catch(e){}return j.id_token}}
-  if(quiet)return null;
-  const email=prompt('도장 계정 이메일');if(!email)return null;const pw=prompt('비밀번호 (이 기기에는 저장 안 하고 로그인 표만 저장해요)');if(!pw)return null;
-  const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+c.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password:pw,returnSecureToken:true})});if(!r.ok)throw new Error('로그인 실패');const j=await r.json();try{localStorage.setItem('zm_cloud_rt',j.refreshToken)}catch(e){}return j.idToken}
-async function syncCloud(say,quiet){say=say||(()=>{});const c=quiet?cfgGet():cfg();if(!c){say('연결 코드가 없어요');return null}let tk;try{if(quiet&&!localStorage.getItem('zm_cloud_rt'))return null;tk=await token(c,quiet);if(!tk&&quiet)return null}catch(e){say(e.message);return null}if(!tk){say('취소했어요');return null}
+/* 12/23 도장 출결 계정(원생 정보가 있는 계정)은 게임에서 쓰지 않아요. 게임 운영자 구글 계정으로만 캐릭터를 받아요. 예전에 저장된 출결 로그인 표는 지워요 */
+const JDC={projectId:'jungdo-attend-c2f06',apiKey:'AIzaSyAGSpegv6NbN1oG2zWJw7a-44LhmjMnMFw',authDomain:'jungdo-attend-c2f06.firebaseapp.com'},GMAIL='schp2223@gmail.com';
+try{localStorage.removeItem('zm_cloud_rt')}catch(e){}
+function cfgGet(){return FBOFF?null:JDC}
+const cfg=cfgGet;
+let GMFB=null;async function gmFb(){if(GMFB)return GMFB;const B='https://www.gstatic.com/firebasejs/10.12.2/';const [A,U]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js')]);const auth=U.getAuth(A.initializeApp(JDC,'pkgm'));return GMFB={U,auth}}
+async function token(c,quiet){const {U,auth}=await gmFb();await auth.authStateReady();const ok=u=>!!(u&&u.emailVerified&&String(u.email||'').toLowerCase()===GMAIL);let u=auth.currentUser;
+  if(!ok(u)){if(u)await U.signOut(auth);if(quiet){localStorage.removeItem('pka-gm');return null}
+    try{u=(await U.signInWithPopup(auth,new U.GoogleAuthProvider())).user}catch(e){if(/popup-closed|cancelled/.test(String(e&&e.code)))return null;throw new Error('구글 로그인이 안 됐어요 ('+(e&&e.code||e)+')')}
+    if(!ok(u)){await U.signOut(auth);throw new Error('게임 운영자 구글 계정이 아니에요')}}
+  localStorage.setItem('pka-gm','1');return u.getIdToken()}
+async function syncCloud(say,quiet){say=say||(()=>{});const c=quiet?cfgGet():cfg();if(!c){say('연결 코드가 없어요');return null}let tk;try{if(quiet&&!localStorage.getItem('pka-gm'))return null;tk=await token(c,quiet);if(!tk&&quiet)return null}catch(e){say(e.message);return null}if(!tk){say('취소했어요');return null}
   const H={Authorization:'Bearer '+tk},B='https://firestore.googleapis.com/v1/projects/'+c.projectId+'/databases/(default)/documents/';const L=await index();const have=new Set(L.map(x=>x.cid).filter(Boolean));let page='',list=[];
   do{const r=await fetch(B+'myroomAssets?pageSize=300'+(page?'&pageToken='+page:''),{headers:H});if(!r.ok){say('서버에서 못 받았어요 ('+r.status+')');return null}const j=await r.json();(j.documents||[]).forEach(d=>{try{const a=JSON.parse(d.fields.j.stringValue);a.id=d.name.split('/').pop();list.push(a)}catch(e){}});page=j.nextPageToken||''}while(page);
   const act=new Set(list.filter(a=>a.on!==false).map(a=>a.id));const gone=L.filter(x=>x.cid&&!act.has(x.cid));for(const x of gone)await del(x.n);for(let i=L.length-1;i>=0;i--)if(L[i].cid&&!act.has(L[i].cid))L.splice(i,1);
@@ -767,7 +768,7 @@ async function pick(kinds,n){const L=(await index()).filter(x=>x.on&&kinds.inclu
 // 사람 스킨들을 마크 캐릭터 무작위 목록에 더하기 (mcchar.js 와 함께 쓸 때)
 async function skinImgs(){const L=(await index()).filter(x=>x.on&&x.k==='skin');const out=[];for(const x of L){const r=await get(x.n);if(r&&r.png)try{out.push(await bmp(r.png))}catch(e){}}return out}
 // 한 번 연결한 기기는 게임을 켤 때 알아서 새 캐릭터를 받아요 (5분에 한 번)
-let SYNCP=null;function autoSync(force){if(SYNCP&&!force)return SYNCP;SYNCP=(async()=>{try{const c=cfgGet();if(!c)return null;if(!localStorage.getItem('zm_cloud_rt')){const rt=await fbRT(c.apiKey);if(!rt)return null;localStorage.setItem('zm_cloud_rt',rt)}const last=+(localStorage.getItem('zm_sync_at')||0);if(!force&&Date.now()-last<5*60e3)return null;localStorage.setItem('zm_sync_at',String(Date.now()));return await syncCloud(()=>{},true)}catch(e){return null}})();return SYNCP}
+let SYNCP=null;function autoSync(force){if(SYNCP&&!force)return SYNCP;SYNCP=(async()=>{try{const c=cfgGet();if(!c)return null;if(!localStorage.getItem('pka-gm'))return null;const last=+(localStorage.getItem('zm_sync_at')||0);if(!force&&Date.now()-last<5*60e3)return null;localStorage.setItem('zm_sync_at',String(Date.now()));return await syncCloud(()=>{},true)}catch(e){return null}})();return SYNCP}
 // ---------- 움직이는 포켓몬 (8방향 동작 그림) ----------
 // 줄: 아래·오른아래·오른·오른위·위·왼위·왼·왼아래 · 보는 방향(카메라 기준)에 맞춰 줄을 자동으로 골라요
 const PMDK={idle:'idle',walk:'walk',attack:'attack',skill:'shoot',hurt:'hurt',faint:'faint',cry:'special'};
