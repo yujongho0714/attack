@@ -173,9 +173,12 @@ function measure(o){try{const c=document.createElement('canvas');c.width=o.im.wi
 let G=null,raf=0,START=0;
 function newSide(deck,hero,isAi){const d=[...deck].sort(()=>Math.random()-.5);if(!d.slice(0,BT.hand).some(u=>u.cost<=4)){const j=d.findIndex(u=>u.cost<=4);if(j>=BT.hand){const t=d[0];d[0]=d[j];d[j]=t}}
   return {deck:d,hand:d.slice(0,BT.hand),queue:d.slice(BT.hand),energy:BT.energyStart,elv:0,base:BT.baseHp,ai:isAi,think:1,cannon:BT.cannon.cd*(1-BT.cannon.start),heroU:hero,hero:null,heroDead:0,heroCd:6,move:0,reuse:{}}}
-async function start(myDeck,myHero,foeDeck,foeHero,foe,ok){const my=++START,live=()=>my===START&&(!ok||ok());await Promise.all([loadData(),loadEngines()]);
+/* 전장 그림을 미리 받아 둠: 까만 화면으로 시작하지 않게 */
+let ART=null;const preArt=()=>ART||(ART=Promise.all(['bt_ground_px.png','bt_far_px.png','bt_mid_px.png','bt_fort_me_px2.png','bt_fort_foe_px2.png','bt/tray.png','bt/top.png','bt/gem.png','bt/egauge.png','bt/efill.png'].map(f=>new Promise(r=>{const i=new Image();i.onload=i.onerror=()=>r(i);i.src='ui/'+f}))));
+async function start(myDeck,myHero,foeDeck,foeHero,foe,ok){const my=++START,live=()=>my===START&&(!ok||ok());preArt();await Promise.all([loadData(),loadEngines()]);
   const all=[...myDeck,...foeDeck,myHero,foeHero];
-  const ready={};await Promise.race([Promise.all(all.map(u=>u.key&&sprite(u.key).then(a=>{ready[u.key]=a}))),new Promise(r=>setTimeout(r,8000))]);
+  const ready={};await Promise.race([Promise.all(all.map(u=>u.key&&sprite(u.key).then(a=>{ready[u.key]=a}))),new Promise(r=>setTimeout(r,12000))]);
+  await Promise.race([preArt(),new Promise(r=>setTimeout(r,8000))]);
   for(const u of all)u.spr=u.key?(ready[u.key]||null):null;
   if(cupOn())await CUPFX.preload(all,MOVES,4000);if((G&&!G.over)||!live())return false;foe.mid='';if(foe.uid&&!foe.cpu){foe.mid=await window.NET.battleBegin(foe.uid);if(!live()){window.NET.battleVoid(foe.mid);return false}}
   try{
@@ -676,7 +679,7 @@ async function myTeam(){await loadData();return team(P().S().own,heroPick())}
 async function foeTeam(f){await loadData();let own=null,h='';
   if(f.cpu)own=f.own;else if(window.JD_SIM)own=window.__demoOwn?window.__demoOwn(f):null;else{const p=await window.NET.profile(f.uid);own=p&&p.own;try{h=((await window.NET.battleOf(f.uid))||{}).top||''}catch(e){}}
   if(!own||!own.length)throw new Error('foe');return team(own,h)}
-async function fight(f){if(LOBBY.busy||G)return;const run=LOBBY.busy=Date.now(),tok=LOBBY.tok;try{LOBBY.lastFoe=f;const slow=new Promise((_,n)=>setTimeout(()=>n(new Error('slow')),20000));
+async function fight(f){if(LOBBY.busy||G)return;const run=LOBBY.busy=Date.now(),tok=LOBBY.tok;try{LOBBY.lastFoe=f;const slow=new Promise((_,n)=>setTimeout(()=>n(new Error('slow')),25000));
     const [a,b]=await Promise.race([Promise.all([myTeam(),foeTeam(f)]),slow]);const ok=()=>LOBBY.tok===tok&&!$('#battle').hidden;if(!ok())return;await start(a.deck,a.hero,b.deck,b.hero,f,ok)}
   catch(e){if(LOBBY.tok===tok){toastAB(e&&e.message==='other'?'다른 화면에서 배틀하고 있어요. 잠시 뒤에 다시 해요':'배틀을 못 열었어요. 다시 눌러 주세요');renderLobby()}}finally{if(LOBBY.busy===run)LOBBY.busy=0}}
 async function playSoccer(mode){if(LOBBY.busy)return;LOBBY.busy=1;try{if(!window.JDSoccer)await loadScript('soccer.js?v=2');const a=await myTeam(),cpu={cpu:1,n:'연습 상대',uid:'cpu',own:[{id:'a1-25',g:8},{id:'a1-4',g:8},{id:'a1-7',g:8},{id:'a1-1',g:8},{id:'a1-33',g:7},{id:'a1-56',g:8},{id:'a1-94',g:7},{id:'a1-146',g:8},{id:'a1-129',g:8}]};const b=await foeTeam(cpu);
@@ -714,7 +717,7 @@ async function renderLobby(){const sec=$('#battle');if(!sec||sec.hidden)return;c
      <div class="btSub"><button data-m="ab">${P().ci('a1-94')}<span><b>오토배틀</b><small>사서 놓으면 알아서 싸워요</small></span></button><button data-m="sc">${P().ci('a1-25')}<span><b>축구</b><small>내 카드로 한 팀 만들기</small></span></button></div></div>`;
     P().paint(sec);$('#btGo').onclick=()=>goView('foes');$('#btDk').onclick=()=>goView('deck');$('#btRk').onclick=()=>goView('rank');if($('#btPkL'))$('#btPkL').onclick=()=>openPack();
     sec.querySelectorAll('.btSub button').forEach(b=>b.onclick=()=>goView(b.dataset.m));
-    await loadData();if(!live())return;const T0=team(P().S().own,heroPick());const F0=team(CPUFOE.own,'');
+    preArt();loadEngines().catch(()=>{});await loadData();if(!live())return;const T0=team(P().S().own,heroPick());const F0=team(CPUFOE.own,'');
     for(const [id,u,f] of [['btV1',T0.hero,0],['btV2',F0.hero,1]])sprite(u.key).then(A=>{const c=$('#'+id);const a=A&&(A.idle||A.walk);if(!c||!a||!live())return;const x=c.getContext('2d');x.imageSmoothingEnabled=false;const row=A.rowOf?A.rowOf(f?-1:1):Math.min(a.rows-1,f?6:2);const k=Math.min(96/a.w,96/a.h,2.4);x.drawImage(a.im,0,row*a.h,a.w,a.h,(96-a.w*k)/2,96-a.h*k,a.w*k,a.h*k)}).catch(()=>{});
     const r=await rankInfo();if(live()&&$('#btRec'))$('#btRec').innerHTML=r.me?`<b>${r.i+1}위</b> ${r.me.p||0}점 · ${r.me.w||0}승 ${r.me.l||0}패`:'친구와 한 판 이기면 순위에 올라가요';return}
   if(V==='deck'){sec.innerHTML=`<div class="btLob">${bar('내 덱')}<p class="btTip">카드를 누르면 그 포켓몬이 대장이 돼요. 나머지는 역할에 맞춰 자동으로 골라요</p><div class="btPanel"><div class="btDeck" id="btDeck"><p class="note">덱을 짜는 중</p></div></div></div>`;bindModes(sec);
