@@ -1038,7 +1038,7 @@ function focusCard(k){if(k!==idx)return;const o=stack[k],el=topEl();if(!o||!el){
     const g=el.querySelector('.glow');if(g)g.style.opacity='.45';el.classList.add('wobble');setTimeout(()=>el.classList.remove('wobble'),400);P().play('el_drama3',.7);hint('위로 쓱 문질러요');
     if(k===stack.length-1)$('#hudT').textContent='마지막 한 장...!'}
   else{const big=P().isRare(o.id);if(big){const h=el.querySelector('.hal');if(h){h.classList.add('on');setTimeout(()=>h.classList.add('out'),900)}}opened(el,o,big)}}
-function opened(el,o,big){el.classList.add('open');if(!o.isNew)el.querySelector('.new').remove();
+function opened(el,o,big){el.classList.add('open');if(!o.isNew){const nw=el.querySelector('.new');if(nw)nw.remove()}
   $('#tag').innerHTML=P().slab(o);$('#tag').classList.add('on');hint('카드를 잡아서 옆으로 넘겨요');
   if(o.isNew)P().play('el_chime3',.5);
   if(big){const t=P().tier(o.id),r=deck.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;flash();
