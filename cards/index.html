@@ -941,7 +941,7 @@ function loginUI(){return new Promise(res=>{const o=document.createElement('div'
   <div class="lgin"><input id="lgNo" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="출결번호"><button class="bbtn" id="lgGo">찾기</button></div><div id="lgList"></div></div>`;document.body.append(o);
   const go=async()=>{const no=o.querySelector('#lgNo').value.replace(/\D/g,''),box=o.querySelector('#lgList');if(no.length<4){box.innerHTML='<p class="err">4자리를 넣어 주세요</p>';return}
     box.innerHTML='<p class="dn2">찾는 중</p>';let L=[];try{L=await NET.findNo(no)}catch(e){box.innerHTML='<p class="err">출석 기록을 못 읽었어요. 잠시 뒤에 다시 해 보세요</p>';return}
-    if(!L.length){box.innerHTML='<p class="err">이 번호로 출석한 기록이 없어요. 도장에서 등원을 한 번 하면 나와요</p>';return}
+    if(!L.length){box.innerHTML='<p class="err">이 번호로 된 카드 기록이 없어요. 엄마 번호와 아빠 번호 중 도장에 출결번호로 등록된 번호로 넣어 봐요. 모르면 관장님께 물어보세요</p>';return}
     box.innerHTML=L.map((x,i)=>`<button class="lgp" data-i="${i}"><b>${esc(x.n)}</b><small>출석 Lv.${x.lv}</small></button>`).join('');
     box.querySelectorAll('.lgp').forEach(b=>b.onclick=()=>{const m=NET.setMe(no,L[+b.dataset.i]);o.remove();res(m)})};
   o.querySelector('#lgGo').onclick=go;o.querySelector('#lgNo').onkeydown=e=>{if(e.key==='Enter')go()};setTimeout(()=>o.querySelector('#lgNo').focus(),100)})}
