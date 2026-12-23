@@ -549,7 +549,7 @@ function slab(o){const c=byId[o.id],v=market(o.id,o.g),t=trend(o.id),l=LIMIT[c.r
 function caseHTML(o){const c=byId[o.id];const num=o.id.split('-').pop();
   return `<div class="win">${ci(o.id)}</div><img class="pl" src="ui/slab2.webp" alt=""><div class="lab"><div class="l1">2026 P.M. POCKET KR · ${o.secret?'어느 팩일까?':esc(setName(o.id))}</div><div class="nm">${esc(c.n)}</div><div class="l3">#${esc(num)} ${RNAME[c.r]}${o.no?` · ${o.no}/${LIMIT[c.r]}`:''}</div><div><span class="logo">JD</span><span class="bar" style="display:inline-block;width:62%;vertical-align:middle"></span></div><div class="gd"><small>${GNAME[o.g]}</small><b>${o.g}</b><i>${cert(o)}</i></div></div>`}
 /* 발행 번호는 서버가 세어 준 번호만 쓴다(같은 번호가 두 장 나오지 않게) */
-function numb(x,o,n=0){NET.issue(x.id).then(v=>{if(v&&LIMIT[byId[x.id].r]){x.no=v;o.no=v;save()}}).catch(()=>{if(n<5)setTimeout(()=>numb(x,o,n+1),4000)})}
+const NOWAIT=new Set();function numb(x,o,n=0){NOWAIT.add(x.k);NET.issue(x.id).then(v=>{if(v&&LIMIT[byId[x.id].r]){x.no=v;o.no=v;save()}NOWAIT.delete(x.k)}).catch(()=>{if(n<5)setTimeout(()=>numb(x,o,n+1),4000);else NOWAIT.delete(x.k)})}
 function commitOwn(list){for(const o of list){S.dex[o.id]=1;S.issued[o.id]=(S.issued[o.id]||0)+1;const no=0;const x={id:o.id,g:o.g,no,t:Date.now(),k:newKey()};o.k=x.k;o.no=no;S.own.push(x);giveMon(x);ISS[o.id]=(ISS[o.id]||0)+(NET.op?0:1);numb(x,o)}
   save();upd()}
 function sellOwned(list){let n=0;for(const o of list){if(!o.sell||!o.k)continue;const i=S.own.findIndex(x=>x.k===o.k);if(i<0)continue;S.own.splice(i,1);S.gold+=sellPrice(o);n++}save();upd();return n}
@@ -773,8 +773,9 @@ function giftSheet(o){const c=byId[o.id];
         const go=el.querySelector('#gFind');go.textContent=`${x.n}에게 보내기`;go.dataset.ok='';
         go.onclick=async()=>{if(!go.dataset.ok){go.dataset.ok=1;go.textContent='한 번 더 누르면 보내져요';return}go.disabled=true;
           const idx=S.own.findIndex(y=>o.k?y.k===o.k:(y.t===o.t&&y.id===o.id&&y.g===o.g));if(idx<0){E.textContent='이 카드가 이미 없어요';return}
+          if(NOWAIT.has(o.k)){E.textContent='방금 뽑은 카드예요. 잠깐 뒤에 보내 주세요';go.disabled=false;return}
           const pk=await NET.giftCard(n,x.tok,o).catch(()=>null);let ok=false;
-          if(pk){const [card]=S.own.splice(idx,1);S.out=[...(S.out||[]),pk];ok=await NET.saveNow(S,mkv);if(NET.stale)return;if(!ok){S.out=S.out.filter(z=>z.k!==pk.k);S.own.push(card);save(true)}else NET.flushOut(S,mkv)}
+          if(pk){const [card]=S.own.splice(idx,1);S.out=[...(S.out||[]),pk];ok=true;NET.flushOut(S,mkv).then(v=>{if(!v&&!NET.stale)toastMsg('인터넷이 느려요. 연결되면 저절로 보내져요')})}
           const card=o;if(!ok){go.disabled=false;go.dataset.ok='';go.textContent=`${x.n}에게 보내기`;E.textContent='못 보냈어요. 카드는 그대로 있어요';return}
           play('el_chime3',.7);upd();try{renderBinder()}catch(e){}$('#det').classList.remove('on');
           sheet(`<div class="sh-h"><img src="ui/ic/cards.webp" alt=""><b>선물 보냈어요</b></div><div class="sh-card">${ci(card.id)}<div><b>${esc(c.n)}</b><small>${esc(x.n)}에게 보냈어요</small><small>친구가 들어오면 새 소식으로 받아요</small></div></div><div class="act"><button class="bbtn" data-x>확인</button></div>`)}});
@@ -792,10 +793,8 @@ function openList(o){const v=market(o.id,o.g);const c=byId[o.id];
     el.querySelector('#lGo').onclick=async()=>{const st=Math.max(1,+el.querySelector('#lSt').value|0),bn=bnPrice(o),h=+el.querySelector('#lHr .on').dataset.h;
       if(st<1){el.querySelector('#lErr').textContent='시작 가격은 1G부터 돼요';el.querySelector('#lSt').focus();return}const bnU=st<bn?bn:0;
       if(NET.op){el.querySelector('#lGo').textContent='운영자 계정은 못 올려요';return}
-      const gb=el.querySelector('#lGo');if(gb.disabled)return;const i=S.own.findIndex(x=>x.k?x.k===o.k:(x.t===o.t&&x.id===o.id));if(i<0)return;gb.disabled=true;const x=S.own[i];if(!x.k)x.k=newKey();
-      const pk=await NET.listAuction(x,st,bnU,h);S.own.splice(S.own.indexOf(x),1);S.out=[...(S.out||[]),pk];const ok=await NET.saveNow(S,mkv);if(NET.stale)return;
-      if(!ok){S.out=S.out.filter(z=>z.k!==pk.k);S.own.push(x);save(true);gb.disabled=false;el.querySelector('#lErr').textContent='인터넷이 안 돼요. 카드는 그대로 있어요';return}
-      await NET.flushOut(S,mkv);
+      const gb=el.querySelector('#lGo');if(gb.disabled)return;if(NOWAIT.has(o.k)){el.querySelector('#lErr').textContent='방금 뽑은 카드예요. 잠깐 뒤에 올려 주세요';return}const i=S.own.findIndex(x=>x.k?x.k===o.k:(x.t===o.t&&x.id===o.id));if(i<0)return;gb.disabled=true;const x=S.own[i];if(!x.k)x.k=newKey();
+      const pk=await NET.listAuction(x,st,bnU,h);S.own.splice(S.own.indexOf(x),1);S.out=[...(S.out||[]),pk];const ok=await NET.flushOut(S,mkv);if(NET.stale)return;if(!ok)toastMsg('인터넷이 느려요. 연결되면 저절로 올라가요');
       save();upd();play('el_coin',.6);closeSheet();$('#det').classList.remove('on');renderBinder();goTab('auc')}})}
 
 /* 공용 창 */
