@@ -142,24 +142,33 @@ async function recordTrade(id,g,price){const d=today();await DB.put(`px/${enc(id
 
 /* ---------- 카드 배틀 기록 (12/22, 관장님 점검 전에는 ?bt=1에서만) ---------- */
 async function battleMine(){if(!me)return null;return await DB.get('bt/'+me.uid)}
-/* 친구전은 시작할 때 '싸우는 중(pn)'을 먼저 적고, 끝나면 그 판 번호로 한 번만 정산해요. 도중에 끄면 다음에 들어올 때 진 것으로 */
-const BKEY=SIM?'jd_sim_bt_v1':'jd_rip_bt_v1',PNMS=4*60e3;const bGet=()=>{try{return JSON.parse(localStorage.getItem(BKEY)||'null')}catch(e){return null}},bSet=v=>{try{v?localStorage.setItem(BKEY,JSON.stringify(v)):localStorage.removeItem(BKEY)}catch(e){}};let bLive='';
-const lim=(p,ms)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(new Error('slow')),ms||9000))]);
+/* 친구전 정산: 시작 전에 '준비(pn)'를 적고, 화면이 열리면 '싸우는 중(live)'으로 바꾸고, 끝나면 그 판 번호로 한 번만 정산해요.
+   싸우다 끄면 다음에 들어올 때 진 것으로, 준비만 하다 끊긴 판은 없던 일로. 이 기기 메모(bGet)는 아이마다 따로 */
+const PNMS=10*60e3,HBMS=75e3;const bKey=u=>(SIM?'jd_sim_bt_':'jd_rip_bt_')+u,bGet=u=>{try{return JSON.parse(localStorage.getItem(bKey(u))||'null')}catch(e){return null}},bSet=(u,v)=>{try{localStorage.setItem(bKey(u),JSON.stringify(v))}catch(e){}},bClear=(u,id)=>{try{const b=bGet(u);if(b&&b.id===id)localStorage.removeItem(bKey(u))}catch(e){}};
+let bLive=null;const lim=(p,ms)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(new Error('slow')),ms||9000))]);
+/* 같은 폰에서 탭을 두 개 열어도 싸우는 탭을 알아보게 2초마다 표시, 화면을 닫으면 표시를 지움 */
+const beat=()=>{if(!bLive)return;const b=bGet(bLive.u);if(b&&b.id===bLive.id&&!b.done)bSet(bLive.u,{...b,hb:Date.now()})};setInterval(beat,2000);
+window.addEventListener('pagehide',()=>{if(!bLive)return;const b=bGet(bLive.u);if(b&&b.id===bLive.id&&!b.done)bSet(bLive.u,{...b,hb:0})});window.addEventListener('pageshow',beat);
 async function battleOf(uid){return await DB.get('bt/'+enc(uid))}
-async function battleBegin(uid){if(!me||isOp()||!uid||uid===me.uid)return '';const id=outKey(),u=me.uid;await battleFix();
-  const r=await lim(DB.tx('bt/'+u,c=>{c=c||{n:me.n,w:0,l:0,p:0};if(c.pn&&c.pn.id!==id)return undefined;return {...c,pn:{id,f:uid,t:Date.now()}}}));if(!r||!r.pn||r.pn.id!==id)throw new Error('other');bLive=id;bSet({u,id});return id}
-/* 준비만 하고 시작 안 한 판은 없던 일로 */
-async function battleVoid(id){if(!me||!id)return;const u=me.uid;if(bLive===id)bLive='';try{await DB.tx('bt/'+u,c=>{if(!c||!c.pn||c.pn.id!==id)return undefined;const x={...c};delete x.pn;return x});bSet(null)}catch(e){}}
-async function battleSettle(u,q){const pt=q.pt||{win:3,up:5,lose:1,same:3};let op={};if(q.res==='win')op=await lim(DB.get('bt/'+enc(q.uid)))||{};let got=0,out=null;
-  const r=await lim(DB.tx('bt/'+u,c=>{out=null;if(!c||!c.pn||c.pn.id!==q.id)return undefined;const d=today(),vs=c.d===d?{...(c.vs||{})}:{},k=enc(q.uid),p0=c.p||0;let w=c.w||0,l=c.l||0;got=0;
-    if(q.res==='win'){if((vs[k]||0)<pt.same){got=(op.p||0)>p0?pt.up:pt.win;vs[k]=(vs[k]||0)+1;w++}}else if(q.res==='lose'){got=-Math.min(p0,pt.lose);l++}
-    out={n:me&&me.uid===u?me.n:c.n,w,l,p:p0+got,t:Date.now(),top:q.top||c.top||null,d,vs,last:q.id,lg:got};return out}));
+async function battleBegin(uid){if(!me||isOp()||!uid||uid===me.uid)return '';const id=outKey(),u=me.uid;try{await battleFix()}catch(e){}
+  let op=0;try{op=((await lim(DB.get('bt/'+enc(uid)),4000))||{}).p||0}catch(e){}
+  const r=await lim(DB.tx('bt/'+u,c=>{c=c||{n:me.n,w:0,l:0,p:0};if(c.pn&&c.pn.id!==id)return undefined;return {...c,pn:{id,f:uid,t:Date.now(),op,d:today()}}}));if(!r||!r.pn||r.pn.id!==id)throw new Error('other');bLive={u,id};bSet(u,{u,id,hb:Date.now()});return id}
+/* 화면이 제대로 열린 뒤에만 부름. 못 적으면 그 판은 도중에 꺼도 지지 않음(아이에게 유리한 쪽) */
+async function battleLive(id){if(!bLive||bLive.id!==id)return;try{await DB.tx('bt/'+bLive.u,c=>!c||!c.pn||c.pn.id!==id||c.pn.live?undefined:{...c,pn:{...c.pn,live:1,t:Date.now()}})}catch(e){}}
+async function battleDrop(u,id){await lim(DB.tx('bt/'+u,c=>{if(!c||!c.pn||c.pn.id!==id)return undefined;const x={...c};delete x.pn;return x}));bClear(u,id)}
+async function battleVoid(id){if(!me||!id)return;const u=bLive&&bLive.id===id?bLive.u:me.uid;if(bLive&&bLive.id===id)bLive=null;try{await battleDrop(u,id)}catch(e){}}
+async function battleSettle(u,q){const pt=q.pt||{win:3,up:5,lose:1,same:3};let got=0,out=null;
+  const r=await lim(DB.tx('bt/'+u,c=>{out=null;if(!c||!c.pn||c.pn.id!==q.id)return undefined;const pn=c.pn,d=pn.d||today(),late=(c.d||0)>d,vs=c.d===d?{...(c.vs||{})}:{},k=enc(pn.f),p0=c.p||0;let w=c.w||0,l=c.l||0;got=0;
+    if(q.res==='win'){if((vs[k]||0)<pt.same){got=(pn.op||0)>p0?pt.up:pt.win;vs[k]=(vs[k]||0)+1;w++}}else if(q.res==='lose'){got=-Math.min(p0,pt.lose);l++}
+    out={n:me&&me.uid===u?me.n:c.n,w,l,p:p0+got,t:Date.now(),top:q.top||c.top||null,d:late?c.d:d,vs:late?c.vs||{}:vs,last:q.id,lg:got,lr:q.res};return out}));
   /* 저장은 됐는데 대답만 못 받았던 판: 적혀 있는 값을 그대로 */
-  if(!out&&r&&r.last===q.id)return {...r,got:r.lg||0};return out?{...out,got}:null}
-async function battleResult(res,f){f=f||{};if(!me||isOp()||!f.id||!f.uid||f.uid==='cpu'||f.uid===me.uid)return null;const u=me.uid,q={u,id:f.id,res,uid:f.uid,top:f.top,pt:f.pt,done:1};bSet(q);bLive='';const r=await battleSettle(u,q);const b=bGet();if(b&&b.id===q.id)bSet(null);return r}
-/* 들어올 때: 못 보낸 결과 다시 보내기, 끄고 나간 판은 진 것으로. 다른 기기에서 싸우는 중이면(4분 안) 그대로 둠 */
-async function battleFix(pt){if(!me||isOp()||bLive)return;const u=me.uid,b=bGet();if(b&&b.u===u&&b.done){await battleSettle(u,b);bSet(null)}
-  const c=await lim(DB.get('bt/'+u));if(c&&c.pn&&((b&&b.u===u&&b.id===c.pn.id)||Date.now()-c.pn.t>PNMS)){await battleSettle(u,{id:c.pn.id,res:'lose',uid:c.pn.f,pt});bSet(null)}}
+  if(!out&&r&&r.last===q.id&&r.lr===q.res)return {...r,got:r.lg||0};return out?{...out,got}:null}
+async function battleResult(res,f){f=f||{};if(!me||isOp()||!f.id)return null;const u=bLive&&bLive.id===f.id?bLive.u:me.uid,q={u,id:f.id,res,top:f.top,pt:f.pt,done:1};bSet(u,q);bLive=null;const r=await battleSettle(u,q);bClear(u,q.id);return r}
+/* 들어올 때: 못 보낸 결과 다시 보내기, 끄고 나간 판 정리. 다른 탭·다른 기기에서 싸우는 중으로 보이면 그대로 둠 */
+async function battleFix(pt){if(!me||isOp()||bLive)return;const u=me.uid,b=bGet(u);if(b&&b.done){await battleSettle(u,b);bClear(u,b.id)}
+  const c=await lim(DB.get('bt/'+u)),pn=c&&c.pn;if(!pn){if(b&&!b.done)bClear(u,b.id);return}
+  const mine=b&&!b.done&&b.id===pn.id;if(mine?Date.now()-(b.hb||0)<HBMS:Date.now()-pn.t<PNMS)return;
+  if(pn.live){await battleSettle(u,{id:pn.id,res:'lose',pt});bClear(u,pn.id)}else await battleDrop(u,pn.id)}
 async function battleRank(){const all=await DB.get('bt')||{};return Object.entries(all).map(([uid,v])=>({uid,...v})).filter(x=>(x.w||0)+(x.l||0)>0)}
 
 /* ---------- 친구에게 카드 선물 (12/22) ---------- */
@@ -207,5 +216,5 @@ async function toGame(game,cardGold){if(!me)return 0;let R={word:100,poke:1000}[
   const v=Math.round(cardGold*R);await DB.tx(`gm/${me.uid}/${game}`,c=>(c||0)+v);return v}
 async function opClean(S){if(!isOp())return;try{const u=await DB.get('u/'+me.uid)||{};if(u.opFix||S.opFix){S.opFix=1;return}S.opFix=1;const cnt={};(S.own||[]).forEach(o=>cnt[o.id]=(cnt[o.id]||0)+1);
   for(const id in cnt)await DB.tx('iss/'+enc(id),c=>Math.max(0,(c||0)-cnt[id]));await DB.put('u/'+me.uid+'/opFix',1)}catch(e){console.log('opClean',e)}}
-window.NET={fresh,saveNow,flushOut,clearInbox,get stale(){return stale},battleMine,battleOf,battleBegin,battleVoid,battleFix,battleResult,battleRank,giftCard,kgLog,profile,allTrades,editAuction,setName,block,get blocked(){return blocked},get op(){return isOp()},opClean,toGame,probe,get online(){return online},get me(){return me},findNo,setMe,logout,loadState,saveState,primeHold,takeInbox,issue,issuedMap,holders,trades,recordTrade,rank,auctions,listAuction,bid,cancelAuction,settle,grantPokemon,attendanceGold,today};
+window.NET={fresh,saveNow,flushOut,clearInbox,get stale(){return stale},battleMine,battleOf,battleBegin,battleLive,battleVoid,battleFix,battleResult,battleRank,giftCard,kgLog,profile,allTrades,editAuction,setName,block,get blocked(){return blocked},get op(){return isOp()},opClean,toGame,probe,get online(){return online},get me(){return me},findNo,setMe,logout,loadState,saveState,primeHold,takeInbox,issue,issuedMap,holders,trades,recordTrade,rank,auctions,listAuction,bid,cancelAuction,settle,grantPokemon,attendanceGold,today};
 })();
