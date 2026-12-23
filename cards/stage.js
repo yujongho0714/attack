@@ -127,7 +127,7 @@ return {stage:1,
     const born=X.G().t-v.born,drop=born<.28?(1-born/.28):0,sq=born>.28&&born<.42?1-(born-.28)/.14:0;
     o.mesh.scale.set(w*(v.stop>0?1.08:1)*(1+.18*sq),h*(v.stop>0?.93:1)*(1-.16*sq),1);o.mesh.position.y=h*(ay-.5)*(1-.16*sq)+lift+drop*drop*5;o.mesh.position.x=v.hurt>.12?(Math.random()-.5)*.12:0;
     o.mesh.rotation.z=v.dead?(v.side==='me'?1:-1)*Math.min(1,v.dt*3)*.5:v.hurt>.1?(v.side==='me'?.12:-.12):0;
-    const H=m.userData.hit.value;if(v.flash>0)H.set(1.1,1.05,1,.16);else if(v.tint>0){v.tint-=dtr;H.set(1.6,.5,.2,.35*Math.min(1,v.tint/.12))}else if(v.glow>0)H.set(1.1,1.1,1.2,.1);else H.w=0;
+    const H=m.userData.hit.value;if(v.dead)H.w=0;else if(v.flash>0)H.set(1.1,1.05,1,.16);else if(v.tint>0){v.tint-=dtr;H.set(1.6,.5,.2,.35*Math.min(1,v.tint/.12))}else if(v.glow>0)H.set(1.1,1.1,1.2,.1);else H.w=0;
     if(v.dead){const k=Math.max(0,1-v.dt/1.2);if(!m.transparent){m.transparent=true}m.opacity=k;m.alphaTest=.5*k}else if(m.transparent){m.transparent=false;m.opacity=1;m.alphaTest=.5}
     v.fr={im:a.im,sx:fi*a.w,sy:row*a.h,sw:a.w,sh:a.h,w:o.mesh.scale.x/U,h:o.mesh.scale.y/U,y:o.mesh.position.y/U};
     v.topY=(h*(ay-(a.top||0))+lift)/U},
