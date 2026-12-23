@@ -66,7 +66,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 <div id="toast"></div>
 <script>
 (()=>{'use strict';
-const ROOT='../../',DB='https://taekwondo-wordgame-default-rtdb.asia-southeast1.firebasedatabase.app/cardz/fxcup',KEY='jd-fxcup2',V='12231033';
+const ROOT='../../',DB='https://taekwondo-wordgame-default-rtdb.asia-southeast1.firebasedatabase.app/cardz/fxcup',KEY='jd-fxcup2',V='12231058';
 const $=s=>document.querySelector(s),clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const IM={};function img(p){if(!IM[p]){const i=new Image();i.decoding='async';i.src=ROOT+p;IM[p]=i}return IM[p]}
 const fx=p=>img('cards/fxcup/a/'+p),rdy=i=>i.complete&&i.naturalWidth>0;
@@ -136,7 +136,7 @@ function elem(el){E=el;S=null;K=null;go('elem');spr(el.k);spr(TGT);spr(TGT2);img
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 /* 순위 뽑기: 아직 자리 못 받은 것 가운데 아무에게도 안 진 것끼리 겨뤄 1위, 2위 … 순서로 정한다. 진 그림도 안 버린다 */
 const TOPN=5,GR=['UR · IM','SSR · SAR','SR · AN','AR · S','RR · R'],byId=(M,id)=>M.c.find(c=>c.id===id);
-const ranked=(e,m)=>{const v=(SAVE[e]||{})[m];return Array.isArray(v)?v:null};
+const ranked=(e,m)=>{const v=(SAVE[e]||{})[m];return Array.isArray(v)?v:((D.seed||{})[e]||{})[m]||null};
 function start(el,M,fresh){pre(el,M.m);const old=!fresh&&ranked(el.e,M.m),beat=[];if(old){const o=old.filter(id=>byId(M,id));for(let i=0;i+1<o.length;i++)beat.push([o[i],o[i+1]])}
   S={el,M,ord:shuf(M.c).map(c=>c.id),beat,hist:[],lock:0,n:0};go('play');show()}
 function next(){const done=[];let left=S.ord.slice();const need=Math.min(TOPN,left.length);

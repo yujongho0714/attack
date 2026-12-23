@@ -73,9 +73,12 @@ async function loadData(){if(META)return;
   DEXKEY={};for(const[k,v]of Object.entries(DEX))if(!(v[0] in DEXKEY))DEXKEY[v[0]]=k}
 async function loadEngines(){
   if(!window.THREE)await loadScript(PK+'lib/three.min.js');
-  if(!window.PKFX){try{await loadScript(PK+'pkfx.js?v=2612161200')}catch(e){}}
+  if(!window.CUPFX){try{await loadScript('fxskill.js?v=1')}catch(e){}}
+  if(window.CUPFX)await CUPFX.load();
+  /* 월드컵 그림을 못 받았을 때만 예전 연출 */
+  if(!(window.CUPFX&&CUPFX.ready)&&!window.PKFX){try{await loadScript(PK+'pkfx.js?v=2612161200')}catch(e){}}
   if(window.PKFX)window.PKFX.flyOnly=false;
-  if(!window.VFX){try{await loadScript('vfx.js?v=1')}catch(e){}}}
+  }
 
 /* 카드 → 실제 모습(메가·지역 모습 포함), 능력치, 타입, 기술 후보 */
 function species(c){const dex=c.d,d4=String(dex).padStart(4,'0');const m=META[d4];const dk=DEXKEY[dex];const dx=dk?DEX[dk]:null;
@@ -171,7 +174,8 @@ function newSide(deck,hero,isAi){const d=[...deck].sort(()=>Math.random()-.5);if
 async function start(myDeck,myHero,foeDeck,foeHero,foe){await Promise.all([loadData(),loadEngines()]);
   const all=[...myDeck,...foeDeck,myHero,foeHero];
   const ready={};await Promise.race([Promise.all(all.map(u=>u.key&&sprite(u.key).then(a=>{ready[u.key]=a}))),new Promise(r=>setTimeout(r,8000))]);
-  for(const u of all)u.spr=u.key?(ready[u.key]||null):null;const my=++START;if(G&&!G.over)return;if(my!==START)return;
+  for(const u of all)u.spr=u.key?(ready[u.key]||null):null;
+  if(cupOn())await CUPFX.preload(all,MOVES,4000);const my=++START;if(G&&!G.over)return;if(my!==START)return;
   G={t:0,acc:0,me:newSide(myDeck,myHero,false),foe:newSide(foeDeck,foeHero,true),units:[],ev:[],fx:[],nums:[],foeName:foe.n,foeUid:foe.uid||'',last:performance.now(),over:false,paused:false,seq:0,cut:0,shake:0,zoom:0,stats:{}};
   buildUI();R3.init();SND.init();spawnHero(G.me,'me');spawnHero(G.foe,'foe');
   P().play('el_drama3',.7);banner('배틀 시작!');G.cam=-200;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
@@ -229,12 +233,12 @@ function castSkill(v,sk,ult){const ST=skillTarget(v,sk);if(!ST.ok)return false;c
   if(sk.k==='leap'||sk.k==='vanish'||sk.k==='roll'){const mv=K.move;const nx=t?clamp(t.x-dir*30,Math.min(v.x,v.x+dir*mv),Math.max(v.x,v.x+dir*mv)):v.x+dir*mv;v.x=nx;cx=v.x+dir*20;cz=v.z;if(sk.k==='leap')v.air=.45;delay=sk.k==='leap'?.45:.2}
   if(sk.k==='pulse'){cx=v.x;cz=v.z}
   if(sk.k==='delayed'){delay=K.wait;R3.warn(cx,cz,area)}
-  if(sk.k==='projectile'&&t)delay=Math.max(.2,dist(v,t)/650);
+  if(sk.k==='projectile'&&t)delay=clamp(dist(v,t)/480,.3,.55);
   if(sk.k==='beam')delay=.35;
   const kind=sk.k;
   /* 연출 */
   R3.skillFx(v,sk,t,cx,cz,ult,delay);SND.play(ult?'dl_ult':pick(['el_cast1','el_cast2','el_cast3','el_cast4']),ult?.8:.4);
-  if(ult){if(!G.cutAt||G.t-G.cutAt>=5){G.cut=1.1;G.zoom=1}cutIn(v,sk)}else{G.nums.push({x:v.x,z:v.z,t:0,life:1.5,tag:sk.n,col:TCOL[sk.t]||'#ddd'})}v.glow=.5;v.glowC=TCOL[sk.t]||'#fff';(G.rings||(G.rings=[])).push({x:cx,z:cz,r:Math.max(40,area),t:-delay,col:TCOL[sk.t]||'#fff',ult:!!ult});
+  if(ult){if(!G.cutAt||G.t-G.cutAt>=5){G.cut=1.1;G.zoom=1}cutIn(v,sk)}else{G.nums.push({x:v.x,z:v.z,t:0,life:1.5,tag:sk.n,col:TCOL[sk.t]||'#ddd'})}v.glow=.5;v.glowC=TCOL[sk.t]||'#fff';if(!cupOn())(G.rings||(G.rings=[])).push({x:cx,z:cz,r:Math.max(40,area),t:-delay,col:TCOL[sk.t]||'#fff',ult:!!ult});
   G.ev.push({at:G.t+delay,fn:()=>{if(v.dead&&!ult)return;let hitN=0;const tg=[];
     for(const e of G.units){if(e.dead||e.side===v.side)continue;
       let inside=false;
@@ -244,13 +248,14 @@ function castSkill(v,sk,ult){const ST=skillTarget(v,sk);if(!ST.ok)return false;c
       if(inside)tg.push(e)}
     tg.sort((a,b)=>dist(v,a)-dist(v,b));
     if(useVFX(sk)){const e0=tg[0];const p=e0?{x:e0.x,z:e0.z}:{x:cx,z:cz};const H=BT.bodyH*(e0?e0.u.size:1);const fr=VFX.impact(p,H,'fire',dir,ult?1.35:1);if(fr){for(const e of tg.slice(0,K.n)){e.tint=fr.tintLife;e.stop=Math.max(e.stop||0,fr.stop)}G.shake=Math.max(G.shake,fr.shake*(ult?1.5:1))}}
-    for(const e of tg.slice(0,K.n)){const d=dmgOf(v,e,mul,sk.t);hurt(e,d,v,true,sk.t);e.push+=(ult?24:12)*dir*(e.u.role==='tank'?.4:1);R3.spark(e,sk.t,true);hitN++}
+    for(const e of tg.slice(0,K.n)){const d=dmgOf(v,e,mul,sk.t);hurt(e,d,v,true,sk.t);e.push+=(ult?24:12)*dir*(e.u.role==='tank'?.4:1);if(cupOn())e.stop=Math.max(e.stop||0,ult?.12:.07);else R3.spark(e,sk.t,true);hitN++}
     const bx=v.side==='me'?BT.fieldLen-40:40;const nearBase=kind==='beam'?Math.abs(bx-v.x)<=area:Math.abs(bx-cx)<=area+40;
     if(nearBase&&(!tg.length||kind!=='projectile'))hitBase(v,mul*BT.skillBaseRatio*(ult?1:1));
     if(hitN&&v.u.ult&&!v.ultUsed&&!ult)v.ult+=BT.ult.skill;
     G.shake=Math.max(G.shake,ult?.3:.12);R3.light(cx,cz,sk.t,ult?1.6:1);SND.play(ult?'k2_boom':'k2_'+sk.t,ult?.8:.5)}});return true}
 /* 새 이펙트 엔진(vfx.js)은 불 기술부터 (12/23 GPT 검수안) */
-function useVFX(sk){return sk&&sk.t==='FIRE'&&window.VFX&&VFX.ready}
+function useVFX(){return false}/* 불 1종 시험 연출은 안 씀(종호 님 12/23) */
+const cupOn=()=>!!(window.CUPFX&&CUPFX.ready);
 function cutIn(v,sk){if(G.cutAt&&G.t-G.cutAt<5)return;G.cutAt=G.t;const el=$('#btCut');if(!el)return;
   el.innerHTML=`<div class="cc ${v.side}">${P().ci(v.u.id)}</div><b>${esc(sk.n)}</b>`;P().paint(el);el.classList.remove('on');void el.offsetWidth;el.classList.add('on')}
 function useCannon(S,who){if(S.cannon>0)return false;S.cannon=BT.cannon.cd;const bx=who==='me'?40:BT.fieldLen-40;const dir=who==='me'?1:-1;
@@ -386,7 +391,10 @@ const R3={
   light(x,z,type,k){if(!this.q&&!k)return;const L=this.lights.sort((a,b)=>a.t-b.t)[0];L.t=.45*k;L.k=k;L.pl.color.set(TCOL[type]||'#fff');L.pl.position.set(x,60,z+40)},
   baseHit(w,d){const b=this.base[w];const k=clamp((d||20)/120,.25,1);b.hit=.16+.14*k;b.fl=.09+.06*k;b.sq=k;G.shake=Math.max(G.shake,.06+.18*k);if(k>.5)for(let i=0;i<6;i++)this.fx.push({kind:'dust',x:b.x+(w==='foe'?-1:1)*(60+Math.random()*80),z:-10+Math.random()*50,t:0,k:1.4})},
   cannon(w){const b=this.base[w];this.fx.push({kind:'cannon',x:b.x,w,t:0})},
-  skillFx(v,sk,t,cx,cz,ult,delay){if(useVFX(sk)){const H=BT.bodyH*v.u.size;if(['projectile','beam'].includes(sk.k)||!['zone','delayed','pulse'].includes(sk.k)&&t)VFX.cast({x:v.x+(v.side==='me'?1:-1)*H*.4,y:H*.55,z:v.z},{x:cx,y:H*.45,z:cz},delay,H,'fire');return}if(!window.PKFX||!this.W||!this.H||document.hidden)return;const busy=PKFX.busy||0;if(busy>=(this.low?1:this.q?4:2)&&!ult)return;
+  /* 월드컵에서 매긴 순위 = 카드 등급별 그림. lv = 강화 단계 */
+  cup(v,sk,t,cx,cz,ult,delay){const q=CUPFX.pick(sk,v.u.r,MOVES[sk.id]);if(!q)return false;const live=this.fx.filter(f=>f.kind==='cup').length;if(live>=(this.low?CUPFX.CFG.maxLiveLow:CUPFX.CFG.maxLive)&&!ult&&!v.hero)return true;
+    this.fx.push({kind:'cup',q,lv:ult?CUPFX.CFG.ultLv:clamp(v.u.lv|0,0,4),ht:Math.max(.12,delay),t:0,v,e:sk.k==='pulse'&&q.m==='rise'?null:t,cx,cz,dir:v.side==='me'?1:-1,x0:v.x,z0:v.z});return true},
+  skillFx(v,sk,t,cx,cz,ult,delay){if(cupOn()&&this.cup(v,sk,t,cx,cz,ult,delay))return;if(useVFX(sk)){const H=BT.bodyH*v.u.size;if(['projectile','beam'].includes(sk.k)||!['zone','delayed','pulse'].includes(sk.k)&&t)VFX.cast({x:v.x+(v.side==='me'?1:-1)*H*.4,y:H*.55,z:v.z},{x:cx,y:H*.45,z:cz},delay,H,'fire');return}if(!window.PKFX||!this.W||!this.H||document.hidden)return;const busy=PKFX.busy||0;if(busy>=(this.low?1:this.q?4:2)&&!ult)return;
     const a=this.scr(v.x,(v.topY||60)*.55,v.z);const b=t?this.scr(t.x,(t.topY||60)*.5,t.z):this.scr(cx,30,cz);
     const ft=this.scr(v.x,0,v.z),hd=this.scr(v.x,v.topY||50,v.z);const bodyPx=Math.max(14,ft.y-hd.y);const S=clamp(bodyPx*(ult?1.35:.95),18,ult?80:52);try{PKFX.run(sk.id,a.x,a.y,b.x,b.y,{type:sk.t,name:sk.n,power:ult?140:Math.min(sk.p,100),size:S,mine:v.side==='me'})}catch(e){}},
   render(dtr){if(!this.r)return;const T=window.THREE;{const b=this.host.getBoundingClientRect();const f=this.fx2;if(f&&(f._l!==b.left||f._t!==b.top||f._w!==b.width||f._h!==b.height)){f._l=b.left;f._t=b.top;f._w=b.width;f._h=b.height;f.style.left=b.left+'px';f.style.top=b.top+'px';f.style.width=b.width+'px';f.style.height=b.height+'px'}}
@@ -411,13 +419,16 @@ const R3={
     this.draw2d(dtr);
     /* 성능 자동 조절 */
     this.fpsT+=dtr;this.fpsN++;if(this.fpsT>3){const fps=this.fpsN/this.fpsT;this.fpsT=0;this.fpsN=0;if(fps<27&&!this.low){this.low=1;this.r.setPixelRatio(1);this.resize()}}},
-  draw2d(dtr){const c=this.oc;c.clearRect(0,0,this.W,this.H);const sc=this.W/390;
+  draw2d(dtr){const c=this.oc;c.clearRect(0,0,this.W,this.H);const sc=Math.min(this.W/390,Math.max(.62,this.H/250));
     if(G.rings)for(const r of G.rings){if(r.t<0)continue;const q=r.t/.6;const p=this.scr(r.x,0,r.z),e=this.scr(r.x+r.r*(.5+.5*q),0,r.z),f=this.scr(r.x,0,r.z+r.r*.6*(.5+.5*q));const rx=Math.abs(e.x-p.x),ry=Math.max(3,Math.abs(f.y-p.y));
       c.globalAlpha=(1-q)*.9;c.lineWidth=Math.round((r.ult?5:3)*sc);c.strokeStyle='#120c18';c.beginPath();c.ellipse(p.x,p.y,rx+2,ry+1,0,0,Math.PI*2);c.stroke();c.lineWidth=Math.round((r.ult?3:2)*sc);c.strokeStyle=r.col;c.beginPath();c.ellipse(p.x,p.y,rx,ry,0,0,Math.PI*2);c.stroke();c.globalAlpha=1}
     for(const u of G.units){if(!u.glow||u.dead)continue;const p=this.scr(u.x,0,u.z);const w=18*sc;c.globalAlpha=Math.min(1,u.glow*2)*.4;c.fillStyle=u.glowC;c.beginPath();c.ellipse(p.x,p.y,w*.9,w*.28,0,0,Math.PI*2);c.fill();c.globalAlpha=1}
     /* 효과 */
     this.fx=this.fx.filter(f=>{f.t+=dtr;
       if(f.kind==='shot'){const k=Math.min(1,f.t/f.d);const p=this.scr(f.x0+(f.x1-f.x0)*k,40,f.z0+(f.z1-f.z0)*k);c.fillStyle=TCOL[f.type]||'#fff';c.beginPath();c.arc(p.x,p.y,3.5*sc,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(p.x,p.y,1.6*sc,0,7);c.fill();return k<1}
+      if(f.kind==='cup'){if(!f.v.dead){f.x0=f.v.x;f.z0=f.v.z}if(f.e&&!f.e.dead){f.cx=f.e.x;f.cz=f.e.z}
+        const H=BT.bodyH*Math.min(1.3,f.v.u.size),a=this.scr(f.x0,H*.52,f.z0),b=this.scr(f.cx,f.e?BT.bodyH*.5:46,f.cz),gd=this.scr(f.cx,0,f.cz),q0=this.scr(f.x0,0,f.z0),q1=this.scr(f.x0,H,f.z0);
+        const dir=Math.abs(b.x-a.x)<4?f.dir:(b.x>=a.x?1:-1);f.dir=dir;return CUPFX.draw(c,f,{cx:a.x,cy:a.y,tx:b.x,ty:b.y,gy:gd.y,bh:Math.max(20,q0.y-q1.y),H:this.H})}
       if(f.kind==='warn'){const p=this.scr(f.x,1,f.z);const k=f.t/f.d;c.strokeStyle=`rgba(255,80,40,${.8-.5*k})`;c.lineWidth=2;c.beginPath();c.ellipse(p.x,p.y,f.r*.62*sc*(.6+.4*k),f.r*.18*sc*(.6+.4*k),0,0,7);c.stroke();return f.t<f.d}
       if(f.kind==='dust'){const p=this.scr(f.x,2,f.z);const k=f.t/.5;c.fillStyle=`rgba(214,186,140,${.5*(1-k)})`;for(let i=0;i<6;i++){const a=i/6*Math.PI*2;c.beginPath();c.arc(p.x+Math.cos(a)*k*24*sc*f.k,p.y+Math.sin(a)*k*6*sc,(3+4*k)*sc*f.k,0,7);c.fill()}return f.t<.5}
       if(f.kind==='spark'){const im=fxImg(f.type);if(im.complete&&im.naturalWidth){const n=Math.max(1,Math.round(im.naturalWidth/im.naturalHeight));const fi=Math.min(n-1,Math.floor(f.t/.3*n));const p=this.scr(f.x,f.y,f.z);const s=(f.big?54:36)*sc;c.globalCompositeOperation='screen';c.drawImage(im,fi*im.naturalHeight,0,im.naturalHeight,im.naturalHeight,p.x-s/2,p.y-s/2,s,s);c.globalCompositeOperation='source-over'}return f.t<.3}
@@ -661,5 +672,5 @@ async function renderLobby(){const sec=$('#battle');if(!sec||sec.hidden)return;c
   F.innerHTML=LOBBY.foes.map((f,i)=>`<button class="btFoe" data-i="${i}">${f.top&&window.__byId(f.top.id)?P().ci(f.top.id):P().ci('a1-25')}<span><b>${esc(f.n)}</b><small>${f.cpu?'처음 해 보는 아이용 · 쉬움':`카드 ${f.c||0}장 · ${(f.v||0).toLocaleString()}G`}</small></span><span class="go">싸우기</span></button>`).join('');P().paint(F);
   F.querySelectorAll('.btFoe').forEach(b=>b.onclick=()=>{P().play('el_bpop1',.6);b.querySelector('.go').textContent='준비 중';fight(LOBBY.foes[+b.dataset.i])});
   try{const r=await window.NET.battleMine();if(r&&$('#btRec'))$('#btRec').textContent=`내 기록 ${r.w||0}승 ${r.l||0}패 · 배틀 점수 ${r.p||0}점`}catch(e){}}
-window.JDBattle={_sprite:sprite,_myTeam:myTeam,_foeTeam:foeTeam,renderLobby,BT,_unitStats:unitStats,_loadData:loadData,_start:start,_state:()=>G,_bestDeck:bestDeck,_heroFrom:heroFrom,_species:species,_R3:R3,_fight:fight,_ff:sec=>{for(let i=0;i<sec*30&&G&&!G.over;i++)step(BT.tick);return G&&{t:G.t,me:G.me.base,foe:G.foe.base,over:G.over}},_auto:v=>{if(G)G.auto=v},_frame:dt=>{if(!G)return;cancelAnimationFrame(raf);if(G.cut>0){G.cut-=dt;dt*=.25}G.acc+=dt;while(G.acc>=BT.tick){step(BT.tick);G.acc-=BT.tick}if(G)R3.render(dt);hud()}};
+window.JDBattle={_moves:()=>MOVES,_cast:castSkill,_sprite:sprite,_myTeam:myTeam,_foeTeam:foeTeam,renderLobby,BT,_unitStats:unitStats,_loadData:loadData,_start:start,_state:()=>G,_bestDeck:bestDeck,_heroFrom:heroFrom,_species:species,_R3:R3,_fight:fight,_ff:sec=>{for(let i=0;i<sec*30&&G&&!G.over;i++)step(BT.tick);return G&&{t:G.t,me:G.me.base,foe:G.foe.base,over:G.over}},_auto:v=>{if(G)G.auto=v},_frame:dt=>{if(!G)return;cancelAnimationFrame(raf);if(G.cut>0){G.cut-=dt;dt*=.25}G.acc+=dt;while(G.acc>=BT.tick){step(BT.tick);G.acc-=BT.tick}if(G)R3.render(dt);hud()}};
 })();
