@@ -843,7 +843,11 @@ function bidSheet(a,buy){if(!a)return;const c=byId[a.o.id];const min=a.b?a.b+Mat
       play('el_coin');closeSheet();if(buy||(r.res&&r.res.end<=Date.now()))await NET.settle([{...r.res,id:a.id}]);renderAuction()}})}
 
 /* 받은 편지함: 경매로 받은 카드 · 골드 */
-async function pullInbox(){let got=[];try{got=await NET.takeInbox()}catch(e){return}if(!got.length)return;const msg=[];
+/* 12/23 디럭스 팩 오류로 나온 높은 등급 카드 회수: cardz/revoke 에 적힌 카드 번호(k)를 가진 기기가 지우고 적힌 시세만큼 골드로 돌려줌. 같은 카드가 다시 돌아와도 다시 지우고 다시 돌려줘서 어긋나지 않음 */
+async function applyRevoke(){if(SIMM)return;try{const r=await (await fetch('https://taekwondo-wordgame-default-rtdb.asia-southeast1.firebasedatabase.app/cardz/revoke.json?t='+Date.now(),{cache:'no-store'})).json();if(!r||typeof r!=='object')return;let n=0,g=0;
+  S.own=S.own.filter(o=>{const v=o&&o.k&&r[o.k];if(v){n++;g+=Math.max(0,Math.round(+v.v||0));return false}return true});
+  if(n){S.gold+=g;save(true);upd();try{toastMsg(`디럭스 팩 오류로 나온 카드 ${n}장을 회수했어요. 시세만큼 ${g.toLocaleString()}골드를 돌려드렸어요`)}catch(e){}}}catch(e){}}
+async function pullInbox(){await applyRevoke();let got=[];try{got=await NET.takeInbox()}catch(e){return}if(!got.length)return;const msg=[];
   for(const x of got){if(x.type==='gold'&&(x.why==='exchange'||x.why==='togame')){S.gold=Math.max(0,S.gold+x.n);msg.push(x.n>0?`${esc(x.game||'게임')}에서 카드 골드 ${x.n}을 바꿔 왔어요`:`카드 골드 ${-x.n}을 ${esc(x.game||'게임')}로 보냈어요`);continue}if(x.type==='gold'){S.gold+=x.n;msg.push(x.why==='sold'?`${esc(x.to||'')} 님이 ${esc(byId[x.card]?.n||'')} 카드를 ${x.n.toLocaleString()}G에 샀어요`:x.why==='outbid'?`${esc(byId[x.card]?.n||'')} 경매에서 더 높은 값이 나와 ${x.n.toLocaleString()}G를 돌려받았어요`:x.why==='gift'?`관장님이 ${x.n.toLocaleString()}골드를 보냈어요${x.note?' · '+esc(x.note):''}`:`${x.n.toLocaleString()}G를 받았어요`)}
     else if(x.type==='card'){const o={...x.o,t:Date.now()};if(!o.k)o.k=newKey();S.own.push(o);S.dex[o.id]=1;msg.push(x.why==='won'?`경매에서 ${esc(byId[o.id]?.n||'')} 카드를 ${x.price.toLocaleString()}G에 샀어요`:x.why==='gift'?`${esc(x.from||'친구')} 님이 ${esc(byId[o.id]?.n||'')} 카드를 선물했어요`:`${esc(byId[o.id]?.n||'')} 카드가 안 팔려서 돌아왔어요`);if(x.why==='won'||x.why==='gift')giveMon(o)}}
   save();upd();play('el_chime3',.6);sheet(`<div class="sh-h"><img src="ui/ic/coin.webp" alt=""><b>새 소식</b></div><div class="news">${msg.map(m=>`<p>${m}</p>`).join('')}</div><div class="act"><button class="bbtn" data-x>확인</button></div>`)}
