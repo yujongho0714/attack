@@ -114,6 +114,7 @@ function primeHold(S){lastHold={};const cnt={},best={};S.own.forEach(o=>{cnt[o.i
 /* ---------- 받은 편지함(경매로 받은 골드·카드) ---------- */
 /* 편지는 여기서 지우지 않는다. 받은 쪽(pullInbox)이 내 기록에 저장한 다음 clearInbox 로 지움 */
 async function takeInbox(){if(!me||!(await fresh()))return[];const box=await DB.get('inbox/'+me.uid)||{};const out=Object.entries(box).map(([k,v])=>({...v,k,box:1}));
+  for(const x of out)if(x.k.startsWith('-O')&&await DB.get('rcv/'+x.k))x.dup=1;/* 이미 받은 편지 */
   if(me.n&&!String(me.n).includes('*')){try{const g=await DB.get('grant/'+me.no)||{};for(const[k,v]of Object.entries(g)){if(!v||v.name!==me.n)continue;let took=null;await DB.tx(`grant/${me.no}/${k}`,c=>{if(!c||c.name!==me.n)return undefined;took=c;return null});if(took)out.push({k,type:'gold',n:took.n,why:'gift',note:took.note||''})}}catch(e){}}
   return out}
 
