@@ -19,7 +19,7 @@ const R={
   async patch(o){const r=await fetch(`${RTDB}.json`,{method:'PATCH',body:JSON.stringify(o)});if(!r.ok)throw new Error('patch '+r.status);return r.json()},
   async push(p,v){const r=await fetch(`${RTDB}/${p}.json`,{method:'POST',body:JSON.stringify(v)});if(!r.ok)throw new Error('push '+r.status);return (await r.json()).name},
   async del(p){await fetch(`${RTDB}/${p}.json`,{method:'DELETE'})},
-  async tx(p,fn){for(let i=0;i<8;i++){const r=await fetch(`${RTDB}/${p}.json`,{headers:{'X-Firebase-ETag':'true'}});const tag=r.headers.get('ETag');const cur=await r.json();const nv=fn(cur);if(nv===undefined)return cur;
+  async tx(p,fn){for(let i=0;i<8;i++){const r=await fetch(`${RTDB}/${p}.json`,{headers:{'X-Firebase-ETag':'true'}});if(!r.ok)throw new Error('tx get '+r.status);const tag=r.headers.get('ETag');const cur=await r.json();const nv=fn(cur);if(nv===undefined)return cur;
       const w=await fetch(`${RTDB}/${p}.json`,{method:'PUT',headers:{'if-match':tag},body:JSON.stringify(nv)});if(w.ok)return nv;if(w.status!==412)throw new Error('tx '+w.status)}throw new Error('tx busy')}
 };
 /* ---------- 이 기기 안(미리보기) ---------- */
