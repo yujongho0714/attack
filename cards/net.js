@@ -6,7 +6,9 @@ const RTDB='https://taekwondo-wordgame-default-rtdb.asia-southeast1.firebasedata
 const FS=no=>`https://firestore.googleapis.com/v1/projects/jungdo-attend-c2f06/databases/(default)/documents/pokeRank/arc-${no}`;
 const SIM=window.JD_SIM=/[?&]sim=/.test(location.search)||!/(^|\.)yujongho0714\.github\.io$/.test(location.hostname)&&!/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const LKEY=SIM?'jd_sim_net_v1':'jd_rip_net_v1',UKEY=SIM?'jd_sim_me_v1':'jd_rip_me_v1';
-const today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
+/* 오늘 날짜: 폰 날짜나 시간대를 바꿔도 하루 보상을 또 받지 못하게 서버 시계와 한국 시간으로 (12/24 GPT 검수) */
+let clkOff=0;const readClock=async()=>{try{const a=Date.now(),r=await fetch(location.pathname+'?clk='+a,{method:'HEAD',cache:'no-store'}),h=Date.parse(r.headers.get('date')||''),b=Date.now();if(h>16e11){const o=h-(a+b)/2;clkOff=Math.abs(o)>6e5?o:0}}catch(e){}};if(!SIM){readClock();document.addEventListener('visibilitychange',()=>{if(!document.hidden)readClock()});setInterval(readClock,6e5)}
+const today=()=>{const d=new Date(Date.now()+clkOff+324e5);return d.getUTCFullYear()*10000+(d.getUTCMonth()+1)*100+d.getUTCDate()};window.JDDAY=today;
 const enc=s=>String(s).replace(/[.#$\[\]\/]/g,'_');
 let online=false,ready=null;
 /* 키오스크(여러 아이가 같이 쓰는 기기): 앞사람 기록이 안 보이게 지움 */
@@ -152,7 +154,7 @@ window.addEventListener('pagehide',()=>{if(!bLive)return;const b=bGet(bLive.u);i
 const bNet=()=>{if(!SIM&&!online)throw new Error('offline')};/* 연결이 없을 때 기기 안 자료로 정산해 버리지 않게 */
 async function battleOf(uid){return await DB.get('bt/'+enc(uid))}
 async function battleBegin(uid){if(!me||isOp()||!uid||uid===me.uid)return '';bNet();const id=outKey(),u=me.uid;try{await battleFix()}catch(e){}
-  let op=0;try{op=((await lim(DB.get('bt/'+enc(uid)),4000))||{}).p||0}catch(e){}
+  let op=0;for(let i=0;i<2;i++)try{op=((await lim(DB.get('bt/'+enc(uid)),4000))||{}).p||0;break}catch(e){}
   const r=await lim(DB.tx('bt/'+u,c=>{c=c||{n:me.n,w:0,l:0,p:0};if(c.pn&&c.pn.id!==id)return undefined;return {...c,pn:{id,f:uid,t:Date.now(),op,d:today()}}}));if(!r||!r.pn||r.pn.id!==id)throw new Error('other');bLive={u,id};bSet(u,{u,id,hb:Date.now()});return id}
 /* 화면이 제대로 열린 뒤에만 부름. 못 적으면 그 판은 도중에 꺼도 지지 않음(아이에게 유리한 쪽) */
 async function battleLive(id){if(!bLive||bLive.id!==id)return;try{await DB.tx('bt/'+bLive.u,c=>!c||!c.pn||c.pn.id!==id||c.pn.live?undefined:{...c,pn:{...c.pn,live:1,t:Date.now()}})}catch(e){}}
