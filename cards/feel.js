@@ -42,3 +42,14 @@ const api={F,END,
   shape,reset(){L=[];n=0;last=-9}};
 return api})();
 if(typeof module!=='undefined')module.exports=window.JDFeel;
+/* 입체 체력바 (종호 님 12/24 "체력바도 2.5d"): 두께 있는 통. 앞면·윗면·옆면, 줄어든 만큼 빈 통 속이 보임
+   JDBar(c,x,y,w,h,k,lag,색,{u 도트 한 칸,d 두께(칸),right 오른쪽부터 참,n 칸 나누기}) */
+window.JDBar=(()=>{const M={};const sh=(h,f)=>{const q=h+f;if(M[q])return M[q];const n=parseInt(h.slice(1),16),a=[n>>16,n>>8&255,n&255].map(v=>Math.round(f>0?v+(255-v)*f:v*(1+f)));return M[q]=`rgb(${a})`};
+return (c,x,y,w,h,k,lag,col,o={})=>{const u=o.u||1,d=o.d||2,R=(X,Y,W,H,f)=>{c.fillStyle=f;c.fillRect(X,Y,W,H)},st=v=>Math.round(w*Math.max(0,Math.min(1,v))/u)*u,kw=st(k),lw=Math.max(kw,st(lag||0)),X=q=>o.right?x+w-q:x;
+  /* 그림자, 테두리(윗면 따라 비스듬히) */
+  R(x+u,y+h+u,w+d*u,u*1.5,'rgba(0,0,0,.32)');for(let i=0;i<=d;i++)R(x+(i-1)*u,y-(i+1)*u,w+2*u,h+2*u,'#0c080e');
+  /* 빈 통: 속(어두움)과 안쪽 윗면 */
+  R(x,y,w,h,'#2b2028');R(x,y,w,u,'#17101a');for(let i=1;i<=d;i++)R(x+i*u,y-i*u,w,u,i===d?'#5a4a58':'#40323f');for(let i=1;i<=d;i++)R(x+w+(i-1)*u,y-i*u+u,u,h-u,'#1c141c');
+  const fill=(q,f)=>{if(q<=0)return;const a=X(q),b=Math.max(u,Math.round(h*.3/u)*u);R(a,y,q,h,f);R(a,y,q,u,sh(f,.45));R(a,y+h-b,q,b,sh(f,-.34));for(let i=1;i<=d;i++)R(a+i*u,y-i*u,q,u,sh(f,i===d?.62:.32));if(!o.right||q>=w)for(let i=1;i<=d;i++)R(a+q+(i-1)*u,y-i*u+u,u,h-u,sh(f,-.5))};
+  if(lw>kw)fill(lw,'#fff0cc');fill(kw,col);
+  if(o.n)for(let i=1;i<o.n;i++){const a=x+Math.round(w*i/o.n/u)*u;R(a,y,u,h,'rgba(12,8,14,.38)');for(let j=1;j<=d;j++)R(a+j*u,y-j*u,u,u,'rgba(12,8,14,.25)')}}})();

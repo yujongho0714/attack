@@ -98,7 +98,7 @@ function spr(x,y,w,h,rot,a,ox,oy,col){const c=Math.cos(rot||0),s=Math.sin(rot||0
 function ribbon(path,k0,k1,wd,u0,u1,al,N){N=N||22;let pr0=null;const q=[];for(let i=0;i<=N;i++){const f=i/N,k=mix(k0,k1,f),p=path(k),e=.004,p2=path(k+e),dx=p2[0]-p[0],dy=p2[1]-p[1],l=Math.hypot(dx,dy)||1,w=(typeof wd==='function'?wd(k,f):wd)*p[2]*.5;q.push([p[0]-(-dy/l)*w,p[1]-(dx/l)*w,p[0]+(-dy/l)*w,p[1]+(dx/l)*w,p[2],mix(u0,u1,f)])}
   const c=[1,1,1,al==null?1:al];for(let i=0;i<N;i++){const a=q[i],b=q[i+1],wa=1/a[4]*100,wb=1/b[4]*100;vt(a[0],a[1],wa,a[5],0,c);vt(b[0],b[1],wb,b[5],0,c);vt(a[2],a[3],wa,a[5],1,c);vt(a[2],a[3],wa,a[5],1,c);vt(b[0],b[1],wb,b[5],0,c);vt(b[2],b[3],wb,b[5],1,c)}}
 /* 바닥에 눕힌 네모 (빛, 고리) */
-function floor(V,k,l,rx,rz,col){const u=1/V.len,P=(i,j)=>{const p=V.p(k+i*rx*u,0,l+j*rz);return[p[0],p[1],100/p[2]]};quad(P(-1,-1),P(1,-1),P(-1,1),P(1,1),col)}
+function floor(V,k,l,rx,rz,col){if(V.soft){col=[...col];col[3]*=V.soft}/* soft: 바닥 빛과 고리를 옅게(오토배틀) */const u=1/V.len,P=(i,j)=>{const p=V.p(k+i*rx*u,0,l+j*rz);return[p[0],p[1],100/p[2]]};quad(P(-1,-1),P(1,-1),P(-1,1),P(1,1),col)}
 /* 길쭉한 빛 조각 */
 function streak(x,y,vx,vy,len,w,col){const l=Math.hypot(vx,vy)||1,c=vx/l*len/2,s=vy/l*len/2,nx=-vy/l*w/2,ny=vx/l*w/2;quad([x-c-nx,y-s-ny,1],[x+c-nx,y+s-ny,1],[x-c+nx,y-s+ny,1],[x+c+nx,y+s+ny,1],col)}
 const rgb=(c,a,w)=>{w=(w||0)*(PL&&PL.dark?.25:1);return[mix(c[0],1,w),mix(c[1],1,w),mix(c[2],1,w),a]};
