@@ -9,13 +9,13 @@
 'use strict';
 const BT={
   fieldLen:1000, baseHp:2200, baseHitCap:.08, siegeMul:2.1, otAtk:1.7, matchSec:100, overtimeSec:35, overtimeMul:2,
-  tick:1/30, maxUnits:7, /* 한데 뭉치지 않게 14→7 (종호 님 12/23 "너무 붙게하지마") */ space:{same:.82,near:.66,far:.3,foe:.96,reach:.55,push:70}, /* 몸 너비의 몇 배만큼 떨어져 서나: 같은 줄·옆줄·상대 */ skGap:1.2, skSideGap:.2, skFirst:.4, /* 기술은 한 번에 하나씩 */ skDmg:1.3, maxMeleePerTarget:3, heavyCost:12, 
+  tick:1/30, maxUnits:7, /* 한데 뭉치지 않게 14→7 (종호 님 12/23 "너무 붙게하지마") */ space:{same:.82,near:.66,far:.3,foe:.96,reach:.55,push:70}, /* 몸 너비의 몇 배만큼 떨어져 서나: 같은 줄·옆줄·상대 */ skGap:.72, skSideGap:.12, /* 뒷줄도 싸움 (종호 님 12/24 "뒤에있는애들 서서 구경만해 스킬안쓰고"): 친구에게 막히면 back.r 안의 상대에게 던지고(피해 back.m 배), 몸으로 때리는 기술도 멀면 날려서 씀 */ back:{r:285,m:.6,i:1.15}, skFirst:.4, /* 기술은 한 번에 하나씩 */ skDmg:1.3, maxMeleePerTarget:3, heavyCost:12, 
   /* 등급마다 한 덱(대장까지)에 몇 장까지. 종호 님 12/24 "등급별로 몇개씩만 사용제한하는 것도 좋겠다". 여기 없는 C·U 는 마음껏 */
   limit:[['UR·AN·IM',['UR','AN','IM'],1],['SSR·SAR·SR',['SSR','SAR','SR'],2],['S·AR·RR',['S','AR','RR'],3],['R',['R'],3]],
   maxHeavy:2,
   energyStart:9, energyCaps:[15,18,21,25], energyIntervals:[0.95,0.78,0.65,0.54], koEnergy:1, /* 쓰러뜨리면 에너지 */ march:1.9, marchDist:230, /* 싸울 상대가 멀면 빨리 걷기 */ skillCdMul:0.50,
   /* 역전: 요새 체력이 이 비율 아래로 처음 내려갈 때 반격(밀쳐 내기+에너지), 밀리는 쪽은 에너지가 조금 빨리 참 */
-  burst:{at:[.66,.33],reach:420,push:125,dmg:90,energy:4}, behind:.6, /* 상대 에너지 빠르기: 친구 덱 friend, 연습 cpuMul. 연달아 지면 down 만큼 느려지고(최대 4번), 연달아 이기면 up 만큼 빨라짐(최대 4번). 가짜 손님 시험으로 정함 12/23 */ foeMul:{friend:.56,down:.1,up:.1,max:4}, cpuMul:.18, cpuBase:.5, /* 연습 상대는 에너지가 천천히 참 */ press:{line:.42,mul:.3}, energyUpgrade:[5,7,9],
+  burst:{at:[.66,.33],reach:420,push:125,dmg:90,energy:4}, behind:.6, /* 상대 에너지 빠르기: 친구 덱 friend, 연습 cpuMul. 연달아 지면 down 만큼 느려지고(최대 4번), 연달아 이기면 up 만큼 빨라짐(최대 4번). 가짜 손님 시험으로 정함 12/23 */ foeMul:{friend:.56,down:.1,up:.1,max:4}, cpuMul:.18, cpuBase:.5, /* 연습 상대의 때리는 힘: 연습에서 3번 이길 때까지는 살살, 그 뒤에는 연달아 진 만큼만 약해짐 */ cpuSoft:{first:.5,wins:3,down:.12,min:.5}, /* 연습 상대는 에너지가 천천히 참 */ press:{line:.42,mul:.3}, energyUpgrade:[5,7,9],
   deckSize:8, hand:4,
   /* 희귀도: 비용·체력·공격·방어·재소환 대기·기술 수·기술 배율·범위·연출 크기·기술 쿨·첫 기술 준비 */
   R:{C:{c:2,h:1,a:1,d:1,re:2,sk:1,sm:1.05,ar:.8,fs:.7,cd:13,first:6},U:{c:3,h:1.15,a:1.13,d:1.04,re:3,sk:1,sm:1.2,ar:.8,fs:.75,cd:12,first:5.5},
@@ -225,7 +225,7 @@ async function start(myDeck,myHero,foeDeck,foeHero,foe,ok){const my=++START,live
   for(const u of all)u.spr=u.key?(ready[u.key]||null):null;
   for(const u of all)if(!u.spr&&u.key)lateSpr(u,my);for(let i=0;i<30&&live()&&(!myHero.spr||!foeHero.spr);i++)await new Promise(r=>setTimeout(r,400));if(!live())return false;const okH=(h,d)=>h.spr?h:{...(d.find(u=>u.spr&&u.ult)||d.find(u=>u.spr)||h)};myHero=okH(myHero,myDeck);foeHero=okH(foeHero,foeDeck);if(!myHero.spr||!foeHero.spr)throw new Error('sprite');cutLoad(all);  if(cupOn())await CUPFX.preload(all,MOVES,4000);if((G&&!G.over)||!live())return false;foe.mid='';if(foe.uid&&!foe.cpu){foe.mid=await window.NET.battleBegin(foe.uid);if(!live()){window.NET.battleVoid(foe.mid);return false}}
   try{
-  G={t:0,acc:0,me:newSide(myDeck,myHero,false),foe:newSide(foeDeck,foeHero,true),units:[],ev:[],fx:[],nums:[],foeName:foe.n,foeUid:foe.uid||'',theme:foe.stg?foe.th:window.JDBattle.theme,easy:!!foe.cpu,stg:foe.stg?foe:null,foeMul:foe.stg?advSpeed(foe.i):foeSpeed(!!foe.cpu),mid:foe.mid||'',last:performance.now(),over:false,paused:false,seq:0,cut:0,shake:0,zoom:0,stats:{}};
+  G={soft:foe.cpu&&!foe.stg?cpuSoft():1,t:0,acc:0,me:newSide(myDeck,myHero,false),foe:newSide(foeDeck,foeHero,true),units:[],ev:[],fx:[],nums:[],foeName:foe.n,foeUid:foe.uid||'',theme:foe.stg?foe.th:window.JDBattle.theme,easy:!!foe.cpu,stg:foe.stg?foe:null,foeMul:foe.stg?advSpeed(foe.i):foeSpeed(!!foe.cpu),mid:foe.mid||'',last:performance.now(),over:false,paused:false,seq:0,cut:0,shake:0,zoom:0,stats:{}};
   LOBBY.lock=1;stageOffLobby();buildUI();try{R3.init()}catch(e){if(!R3.stage)throw e;G.units=[];await stageOff(e);if(!G)throw e}SND.init();spawnHero(G.me,'me');spawnHero(G.foe,'foe');
   P().play('el_drama3',.7);banner('배틀 시작!');BGM.play(R3.thName||'');G.cam=-200;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);return true}
   catch(e){cancelAnimationFrame(raf);try{R3.dispose()}catch(x){}G=null;const el=$('#bt');if(el)el.remove();LOBBY.lock=0;if(foe.mid)window.NET.battleVoid(foe.mid);foe.mid='';throw e}}
@@ -239,6 +239,7 @@ function canDeploy(S,u){if(!u.spr)return 'load';if(u.cost>S.energy)return 'energ
   if((S.reuse[u.id]||0)>G.t)return 'wait';return ''}
 /* 연달아 이긴·진 기록은 친구전과 연습이 따로. 중간에 그만둔 판은 세지 않음 */
 const stKey=cpu=>cpu?'jd_bt_stc':'jd_bt_stf',streak=cpu=>{try{return +(localStorage.getItem(stKey(cpu))||0)||0}catch(e){return 0}};
+const cpuWins=()=>{try{return +(localStorage.getItem('jd_bt_cw')||0)||0}catch(e){return 0}};function cpuSoft(){const C=BT.cpuSoft;return cpuWins()<C.wins?C.first:clamp(1+Math.min(0,streak(true))*C.down,C.min,1)}
 function foeSpeed(cpu){const F=BT.foeMul,k=clamp(streak(cpu),-F.max,F.max);return cpu?BT.cpuMul*(k<0?1+k*.06:1+k*.12):F.friend+(k<0?k*F.down:k*F.up)}
 function streakAdd(res,cpu){if(res==='draw')return;const k=streak(cpu);try{localStorage.setItem(stKey(cpu),res==='win'?Math.max(0,k)+1:Math.min(0,k)-1)}catch(e){}}
 function deploy(S,u,who){if(!G||G.over||G.paused)return false;if(canDeploy(S,u))return false;if(who==='me')S.lastDep=G.t;const x=who==='me'?70:BT.fieldLen-70;const v=mkUnit(u,who,x);G.units.push(v);R3.add(v);
@@ -259,7 +260,7 @@ function spread(dt){const P=BT.space,U=G.units;for(let i=0;i<U.length;i++){const
   for(const v of U)if(!v.dead)v.x=clamp(v.x,8,BT.fieldLen-8)}
 const reachOf=(v,t)=>v.u.range>=100||!t?v.u.range:Math.max(v.u.range,gapOf(v,t,1)+sizeOf(v).w*BT.space.reach);
 function engaged(t){let n=0;for(const v of G.units)if(!v.dead&&v.tgt===t&&v.u.range<100)n++;return n}
-function dmgOf(a,t,mul,type){const e=eff(type,t.u.types);const ot=G.t>BT.matchSec-BT.overtimeSec?BT.otAtk:1;return Math.max(1,Math.round(ot*BT.dmgMul*a.u.atk*mul*e*100/(100+t.u.def*.65)*(a.buff.atkT>G.t?1.25:1)))}
+function dmgOf(a,t,mul,type){const e=eff(type,t.u.types);const ot=G.t>BT.matchSec-BT.overtimeSec?BT.otAtk:1;return Math.max(1,Math.round((a.side==='foe'?G.soft||1:1)*ot*BT.dmgMul*a.u.atk*mul*e*100/(100+t.u.def*.65)*(a.buff.atkT>G.t?1.25:1)))}
 function hurt(t,d,a,crit,type,who){if(t.dead)return;const TR=BT.TRAIT;
   if(!t.hero||true){for(const g of G.units){if(g!==t&&!g.dead&&g.side===t.side&&g.u.role==='tank'){const behind=(t.side==='me'?g.x-t.x:t.x-g.x);if(behind>=0&&behind<=TR.tankRange&&Math.abs(g.z-t.z)<90){d=Math.max(1,Math.round(d*(1-TR.tankGuard)));if(g.guardFx==null||G.t-g.guardFx>1.2){g.guardFx=G.t;R3.spark(g,'STEEL',false)}break}}}}if(t.buff.shield>0){const s=Math.min(t.buff.shield,d);t.buff.shield-=s;d-=s}
   t.hp-=d;t.hurt=.22;t.flash=crit?.12:.08;t.stop=crit?.09:.05;if(a)a.stop=Math.max(a.stop||0,crit?.07:.03);const pre=t.hp+d;
@@ -277,17 +278,19 @@ function hitBase(a,mul){const S=sideOf(other(a.side));const ot=G.t>BT.matchSec-B
 function fortBurst(S,w){const B=BT.burst,bx=w==='me'?40:BT.fieldLen-40,dir=w==='me'?1:-1;S.energy=Math.min(BT.energyCaps[S.elv],S.energy+B.energy);G.shake=.5;R3.cannon(w);SND.play('k2_boom',.8);banner(w==='me'?'우리 요새 반격! 에너지 +'+B.energy:'상대 요새가 반격해요!');
   G.ev.push({at:G.t+.2,fn:()=>{for(const e of G.units){if(e.dead||e.side===w||(e.x-bx)*dir>B.reach)continue;hurt(e,B.dmg,null,true,'NORMAL');e.push+=B.push*dir*(e.u.role==='tank'?.7:1)}}})}
 /* 일반 공격 */
-function basicAttack(v,t,isBase){v.st='attack';v.fi=0;v.ft=0;const type=v.u.types[0];
-  const delay=v.u.range>100?Math.max(.15,(isBase?Math.abs(v.x-(v.side==='me'?BT.fieldLen:0)):dist(v,t))/700):.22;
-  if(v.u.range>100)R3.shot(v,t,isBase,type,delay);
+function basicAttack(v,t,isBase,far){v.st='attack';v.fi=0;v.ft=0;const type=v.u.types[0];
+  const thr=far||v.u.range>100;const delay=thr?Math.max(.15,(isBase?Math.abs(v.x-(v.side==='me'?BT.fieldLen:0)):dist(v,t))/700):.22;
+  if(thr)R3.shot(v,t,isBase,type,delay);
   G.ev.push({at:G.t+delay,fn:()=>{if(v.dead)return;
-    if(isBase){hitBase(v,1);return}if(t.dead)return;const TR=BT.TRAIT;let mul=1,push=3,big=false;
-    if(v.u.role==='melee'){v.combo=(v.comboT===t?v.combo+1:1);v.comboT=t;if(v.combo>=3){v.combo=0;mul=TR.meleeThird;push=TR.meleePush;big=true;say(v,'연속 공격!')}}
-    if(v.u.role==='rush'&&v.runFrom!=null&&Math.abs(v.x-v.runFrom)>=TR.rushRun&&(!v.rushT||G.t-v.rushT>TR.rushCd)){v.rushT=G.t;mul=TR.rushMul;push=TR.rushPush;big=true;say(v,'돌격!');G.shake=Math.max(G.shake,.12)}
+    if(isBase){hitBase(v,1);return}if(t.dead)return;const TR=BT.TRAIT;let mul=far?BT.back.m:1,push=3,big=false;
+    if(v.u.role==='melee'&&!far){v.combo=(v.comboT===t?v.combo+1:1);v.comboT=t;if(v.combo>=3){v.combo=0;mul=TR.meleeThird;push=TR.meleePush;big=true;say(v,'연속 공격!')}}
+    if(!far&&v.u.role==='rush'&&v.runFrom!=null&&Math.abs(v.x-v.runFrom)>=TR.rushRun&&(!v.rushT||G.t-v.rushT>TR.rushCd)){v.rushT=G.t;mul=TR.rushMul;push=TR.rushPush;big=true;say(v,'돌격!');G.shake=Math.max(G.shake,.12)}
     v.runFrom=null;const d=dmgOf(v,t,mul,type);hurt(t,d,v,big,type);t.push+=push*(v.side==='me'?1:-1);
-    if(v.u.ult&&!v.ultUsed)v.ult+=BT.ult.basic;R3.spark(t,type,false);{const F=R3.fx&&R3.fx[R3.fx.length-1];if(F&&F.kind==='spark'&&v.u.range<=100)F.sw=v.side==='me'?1:-1}P().play('el_bpop1',.22)}})}
+    if(v.u.ult&&!v.ultUsed)v.ult+=BT.ult.basic;R3.spark(t,type,false);{const F=R3.fx&&R3.fx[R3.fx.length-1];if(F&&F.kind==='spark'&&!thr)F.sw=v.side==='me'?1:-1}P().play('el_bpop1',.22)}})}
 /* 기술 */
-const shapeOf=(v,sk)=>{const k='sh_'+sk.id;if(v[k]&&(v[k].cup||!cupOn()))return v[k];let q=null;try{q=cupOn()?CUPFX.pick(sk,v.u.r,MOVES[sk.id]):null}catch(e){}const m=q?q.m:({beam:'beam',projectile:'shot',delayed:'strike',zone:'rise',pulse:'rise'})[sk.k]||'hit';const S={...BT.SHAPE[m],m,cup:!!q};if(m==='hit'&&['leap','vanish','roll'].includes(sk.k))S.reach=BT.skillReach[sk.k];S.q=q;return v[k]=S};
+const farS={};
+function shapeOf(v,sk){const S=shapeOf0(v,sk);if(S.m!=='hit')return S;const [t,d]=enemyNear(v,9999);if(!t||d<=S.reach||v.hero&&v.side==='me'&&!cupOn())return S;const k=sk.id+'|'+v.u.r;let F=farS[k];if(!F||!F.cup&&cupOn()){let q=null;try{q=cupOn()?CUPFX.pick({...sk,id:'throw',k:'projectile'},v.u.r,{kd:'shot'}):null}catch(e){}F=farS[k]={...BT.SHAPE.shot,m:'shot',cup:!!q,q}}return F}
+const shapeOf0=(v,sk)=>{const k='sh_'+sk.id;if(v[k]&&(v[k].cup||!cupOn()))return v[k];let q=null;try{q=cupOn()?CUPFX.pick(sk,v.u.r,MOVES[sk.id]):null}catch(e){}const m=q?q.m:({beam:'beam',projectile:'shot',delayed:'strike',zone:'rise',pulse:'rise'})[sk.k]||'hit';const S={...BT.SHAPE[m],m,cup:!!q};if(m==='hit'&&['leap','vanish','roll'].includes(sk.k))S.reach=BT.skillReach[sk.k];S.q=q;return v[k]=S};
 const isLine=m=>m==='beam'||m==='cone';
 /* 이 자리에 쓰면 누가 맞나 [상대, 몫]. 고를 때와 때릴 때 같이 씀 (GPT 검수 12/23) */
 const bigOf=(v,ult)=>((BT.R[v.u.r]||BT.R.R).ar||1)*(ult?BT.ult.area:1);
@@ -369,10 +372,10 @@ function stepUnit(v,dt){if(v.dead){v.dt+=dt;return}if(v.stop>0){v.stop-=dt;retur
   /* 기술 */
   if(ultReady(v)){if(v.ultAt==null){v.ultAt=G.t;if(v.side==='me'&&!G.auto){SND.play('el_ding1',.6)}}const wait=v.side==='me'&&!G.auto&&!v.ultTap&&G.t-v.ultAt<BT.ult.hold;if(!wait&&((t&&td<300)||dB<=300)&&castUlt(v))return}
   if(!v.hero&&v.u.skills.length&&v.skCd<=0&&G.t>=(G.skT||0)+(G.skSide===v.side?BT.skSideGap:0)&&((t&&td<300)||dB<300)){const sk=chooseSkill(v);
-    const K=sk&&BT.KIND[sk.k]||{t:1};const R=BT.R[v.u.r]||BT.R.R;if(sk&&castSkill(v,sk,false)){G.skT=G.t+BT.skGap;G.skSide=v.side;v.skCd=clamp((R.cd||10)*K.t*BT.skillCdMul,3.6,12);v.cd=v.u.interval;return}v.skCd=.35}
+    const K=sk&&BT.KIND[sk.k]||{t:1};const R=BT.R[v.u.r]||BT.R.R;if(sk&&castSkill(v,sk,false)){G.skT=G.t+BT.skGap;G.skSide=v.side;v.skAt=G.t;v.skCd=clamp((R.cd||10)*K.t*BT.skillCdMul,3.6,12);v.cd=v.u.interval;return}v.skCd=.35}
   if(v.tgt&&(v.tgt.dead||dist(v,v.tgt)>reachOf(v,v.tgt)+20))v.tgt=null;
   const rg=reachOf(v,t);
-  if(t&&td<=rg+8){if(v.cd<=0){if(v.u.range<100&&engaged(t)>=BT.maxMeleePerTarget&&v.tgt!==t){v.st='idle';return}v.tgt=t;v.cd=v.u.interval*(v.buff.slowT>G.t?1.25:1);basicAttack(v,t,false)}else if(v.st==='walk')v.st='idle';return}
+  if(t&&td<=rg+8){if(v.cd<=0){if(v.u.range<100&&engaged(t)>=BT.maxMeleePerTarget&&v.tgt!==t){v.cd=v.u.interval*BT.back.i;basicAttack(v,t,false,1);return}v.tgt=t;v.cd=v.u.interval*(v.buff.slowT>G.t?1.25:1);basicAttack(v,t,false)}else if(v.st==='walk')v.st='idle';return}
   if(dB<=Math.max(v.u.range,v.u.range<100?sizeOf(v).w*1.6:0)+10){if(v.cd<=0){v.cd=v.u.interval;basicAttack(v,null,true)}else if(v.st==='walk')v.st='idle';return}
   if(v.hero&&v.side==='me'&&G.me.move)return;
   /* 대장 자동: 아군 앞줄 뒤를 따라감 */
@@ -380,6 +383,7 @@ function stepUnit(v,dt){if(v.dead){v.dt+=dt;return}if(v.stop>0){v.stop-=dt;retur
     const want=lead-dir*BT.hero.follow;if(Math.abs(want-v.x)>12){v.x+=Math.sign(want-v.x)*v.u.spd*dt;v.st='walk';v.face=Math.sign(want-v.x)}else v.st='idle';return}
   if(v.runFrom==null)v.runFrom=v.x;const far=!v.hero&&(!t||td>BT.marchDist)&&dB>BT.marchDist;let nx=v.x+dir*v.u.spd*dt*(v.buff.slowT>G.t?.65:1)*(far?BT.march:1);
   let blk=false;for(const e of G.units){if(e.dead||e.side===v.side)continue;const ahead=(e.x-v.x)*dir;if(ahead>-4&&ahead<Math.max(v.u.range>=100?v.u.range:0,gapOf(v,e,BT.space.foe))+4){blk=true;break}}if(!blk)for(const e of G.units){if(e===v||e.dead||e.side!==v.side)continue;const dl=Math.abs(e.lane-v.lane),ahead=(e.x-v.x)*dir;if(ahead>0&&ahead<gapOf(v,e,dl>1?BT.space.far:dl?BT.space.near:BT.space.same)+3){blk=true;break}}
+  if(blk&&t&&td<=BT.back.r&&v.u.range<BT.back.r){if(v.cd<=0){v.cd=v.u.interval*BT.back.i*(v.buff.slowT>G.t?1.25:1);basicAttack(v,t,false,1)}else if(v.st==='walk')v.st='idle';return}
   if(!blk)v.x=nx;v.st=blk?'idle':'walk'}
 
 function aiThink(dt,w){w=w||'foe';const F=sideOf(w),o=other(w);F.think-=dt;if(F.think>0)return;F.think=BT.ai.think*(.7+Math.random()*.6);const L=BT.fieldLen;
@@ -408,7 +412,8 @@ function step(dt){if(G.over||G.paused)return;G.t+=dt;const ot=G.t>BT.matchSec-BT
     S.cannon=Math.max(0,S.cannon-dt);S.heroCd=Math.max(0,S.heroCd-dt);
     if(S.hero&&S.hero.dead&&S.heroDead&&G.t>=S.heroDead){S.heroDead=0;R3.remove(S.hero);G.units=G.units.filter(u=>u!==S.hero);spawnHero(S,w)}}
   aiThink(dt,'foe');if(G.auto)aiThink(dt,'me');
-  for(const v of G.units)stepUnit(v,dt);spread(dt);
+  /* 기술 차례는 오래 못 쓴 포켓몬부터 */
+  for(const v of G.units.slice().sort((a,b)=>(a.skAt??a.born)-(b.skAt??b.born)))stepUnit(v,dt);spread(dt);
   const due=G.ev.filter(e=>e.at<=G.t);G.ev=G.ev.filter(e=>e.at>G.t);for(const e of due)try{e.fn()}catch(x){(G.errs=G.errs||[]).push(String(x));if(G.errs.length>30)G.errs.shift()}
   for(const v of G.units)if(v.dead&&v.dt>1.4&&!v.hero)R3.remove(v);
   G.units=G.units.filter(v=>v.hero||!(v.dead&&v.dt>1.4));
@@ -688,7 +693,7 @@ function css(){if($('#btCss'))return;const s=document.createElement('style');s.i
 #btRes .stars{display:flex;justify-content:center;margin:-4px 0 0}#btRes .stars img{width:64px;animation:tup .5s cubic-bezier(.2,1.6,.4,1) both}#btRes .stars img:nth-child(2){animation-delay:.18s;margin-top:-10px}#btRes .stars img:nth-child(3){animation-delay:.36s}
 @media (orientation:portrait){#battle .adv .hhd{justify-content:flex-start;gap:6px}#battle .adv .rib{width:52%}#battle .adv .rib b{font-size:18px}#battle .adv .tot{font-size:19px}#battle .adv .tot small{font-size:13px}#battle .inf{grid-template-columns:auto auto}#battle .inf .tx{grid-column:1/3;grid-row:1}}
 @media (orientation:landscape){#battle .n0{left:12%;top:72%}#battle .n1{left:30%;top:40%}#battle .n2{left:47%;top:72%}#battle .n3{left:64%;top:40%}#battle .n4{left:84%;top:56%}#battle .arw.l{left:6px}#battle .arw.r{right:6px}#battle .arw{top:44%}}
-#battle .hsp{flex:1}#battle .ld{position:relative;width:86px;height:42px;margin-right:8px}#battle .ld img{position:absolute;inset:0;width:100%;height:100%}#battle .ld span{position:absolute;inset:0;display:grid;place-items:center;font:15px "Black Han Sans";color:#ffe9a8}
+#battle .hsp{flex:1}#battle .home .htop small{white-space:nowrap}@media(max-width:400px){#battle .home .htop .me{padding-right:6px!important}#battle .home .htop small{font-size:11px}#battle .home .ld{width:74px;margin-right:4px}}#battle .ld{position:relative;width:86px;height:42px;margin-right:8px}#battle .ld img{position:absolute;inset:0;width:100%;height:100%}#battle .ld span{position:absolute;inset:0;display:grid;place-items:center;font:15px "Black Han Sans";color:#ffe9a8}
 @media (orientation:landscape){
 #battle .hin{width:min(100%,1180px);padding:max(6px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));gap:6px}
 #battle .home .hin{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1.1fr) auto auto;column-gap:16px;justify-items:center;align-items:center}
@@ -804,7 +809,7 @@ function hud(){if(!G||!ui.mb)return;const pm=G.me.base/BT.baseHp,pf=G.foe.base/B
       if(why){h.animate([{transform:'translateX(-54%)'},{transform:'translateX(-46%)'},{transform:'translateX(-50%)'}],{duration:180});if(why==='full')banner('싸움터가 꽉 찼어요');if(why==='load')banner('그림을 받고 있어요');if(why==='heavy')banner('큰 카드는 2마리까지');return}
       deploy(S,u,'me');ui.lastHand=''})}}
 
-async function finish(force){if(G.over)return;cineEnd();G.over=true;const g=G;const me=G.me.base/BT.baseHp,fo=G.foe.base/BT.baseHp;let res=me>fo?'win':me<fo?'lose':Math.abs(G.pushed||0)>40?(G.pushed>0?'win':'lose'):'draw';if(me===fo&&res!=='draw'&&!force)G.byLine=1;G.res=res;if(force)res=force;else if(!G.stg)streakAdd(res,G.easy);BGM.stop(.35);
+async function finish(force){if(G.over)return;cineEnd();G.over=true;const g=G;const me=G.me.base/BT.baseHp,fo=G.foe.base/BT.baseHp;let res=me>fo?'win':me<fo?'lose':Math.abs(G.pushed||0)>40?(G.pushed>0?'win':'lose'):'draw';if(me===fo&&res!=='draw'&&!force)G.byLine=1;G.res=res;if(force)res=force;else if(!G.stg){streakAdd(res,G.easy);if(G.easy&&res==='win')try{localStorage.setItem('jd_bt_cw',Math.min(99,cpuWins()+1))}catch(e){}}BGM.stop(.35);
   /* 보상은 끝나는 순간 바로 확정하고 저장 (연출 중에 나가도 안 사라지게) */
   const rw=[];const S=P().S();const today=P().today();
   let st=0,first=false;if(g.stg){const i=g.stg.i;if(res==='win'){st=1+(me>=BT.adv.star[0])+(G.t<=BT.adv.star[1]);first=ADV.put(i,st);ADV.setLost(i,0)}else if(!force&&res==='lose')ADV.setLost(i,ADV.lost(i)+1)}

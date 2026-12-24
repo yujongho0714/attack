@@ -17,6 +17,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .pdr .rt small em.lg2{font-style:normal;padding:0 4px;margin-right:2px;color:#2a1606;background:#ffd54a;box-shadow:0 0 0 1px #8a5a10}.pdr .rt small em.lg2.mythic{background:#e9a8ff;box-shadow:0 0 0 1px #6a2a8a}.rr .rv small em{font-style:normal}.rr .rv small em.dn{color:#ff8a7a}.rr .rv small em.up{color:#8be07a}
 #btTab[hidden],#rkBtSeg[hidden]{display:none!important}
+@media(max-width:430px){#tabs button span{white-space:nowrap;letter-spacing:-.04em;font-size:12px!important}}
 </style>
 <style>.qrBar{display:flex;align-items:center;gap:16px;width:min(100%,640px);margin:0 auto 14px;padding:12px 16px;text-align:left;background:#fff;color:#1a1a1a;border:3px solid #e8b64c;border-radius:10px;cursor:pointer}.qrBar[hidden],#qrBtn[hidden]{display:none!important}.qrBar canvas{width:132px;height:132px;flex:none;image-rendering:pixelated}.qrBar b{display:block;font:24px "Black Han Sans";color:#a8262c}.qrBar small{display:block;margin-top:4px;font:700 15px/1.45 "Gothic A1";color:#333;word-break:keep-all}.qrBox{display:grid;place-items:center;padding:6px}.qrBox canvas{width:min(68vw,300px);height:auto;image-rendering:pixelated;box-shadow:0 0 0 8px #fff,0 0 0 11px #e8b64c}.qrT{text-align:center;font:19px/1.5 "Black Han Sans"}#qrBtn{background:#a8262c!important;color:#fff!important}.vsS{justify-content:center;margin:6px 0 8px}</style>
 </head>
@@ -1142,7 +1143,7 @@ if(/(^|\.)github\.io$/.test(location.hostname)){
   try{localStorage.setItem('jd_sim_ok',H)}catch(e){}}
 const b=document.getElementById('simBar');b.hidden=false;document.documentElement.classList.add('sim');
 document.getElementById('simReset').onclick=()=>{if(!confirm('모은 카드를 다 지우고 처음부터 할까요?'))return;['jd_sim_v1','jd_sim_net_v1','jd_sim_me_v1'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});location.reload()}})()</script>
-<script src="feel.js?v=3"></script><script src="duel.js?v=2"></script><script src="battle.js?v=52"></script>
+<script src="feel.js?v=3"></script><script src="duel.js?v=2"></script><script src="battle.js?v=53"></script>
 <script src="spin.js?v=1"></script>
 <script>/* 배틀: 12/24 관장님 "열어 그냥" → 폰에서는 모두 보임. 키오스크에서는 카드 게임을 안 하므로 숨김(시험할 때만 ?bt=1) */if(!document.documentElement.classList.contains('kiosk')||/[?&]bt=1/.test(location.search)){document.getElementById('btTab').hidden=false;document.getElementById('rkBtSeg').hidden=false}</script>
 <link rel="stylesheet" href="v3.css?v=8"><script src="lab-fit.js?v=2"></script>
