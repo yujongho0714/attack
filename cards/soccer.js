@@ -40,7 +40,7 @@ const SC={
   /* 골키퍼 직접 막기 (종호 님 12/24 "골대 위협으로 슛 날아오면 골키퍼로 방향 슬로모션으로 정하게 방향은 랜덤이라 운이거나 자동으로만")
      at 골대까지 이 초 남았을 때 느려짐, T 고르는 시간, slow 느려진 빠르기, y 왼쪽·오른쪽 자리, hit 맞게 골랐을 때 막을 확률 [보통 슛, 필살기].
      틀리게 고르면 자동과 평균이 같아지게 남은 만큼만 막음(low 는 가장 낮은 값) */
-  save:{at:.46,T:1.4,gap:3,slow:.03,y:4.3,hit:[1,.65],low:.04,wrong:.35,threat:.57} /* threat 골키퍼가 혼자 막을 확률이 이보다 높으면 쉬운 공이라 묻지 않음 */,
+  save:{at:.46,T:1.4,gap:.15,slow:.03,y:4.3,hit:[1,.65],low:.04,wrong:.35,easy:.57,wrongEasy:.8} /* 12/24 "컴터가 슛넣으면 선택해서 막기": 골대로 오는 상대 슛은 전부 물음(예전엔 쉬운 공은 안 물음). easy 혼자 막을 확률이 이보다 높은 쉬운 공은 방향이 틀려도 wrongEasy 까지 막음 */,
   timing:{speed:1.2,good:.13,great:.055},
   turn:{sec:[8,8,7,7,6,6,5,5],hit:.93,miss:.24,mid:.94,midMiss:.3},
   replay:{sec:2.4,slow:.5},
@@ -102,7 +102,7 @@ function buildUI(){css();const d=document.createElement('div');d.id='soc';d.clas
   <div class="sTim" id="sTim" hidden><div class="bar"><em></em><i id="sTimK"></i></div><p>가운데 노란 칸에서 누르기</p></div>
   ${live?`<div class="joy" id="sJoy"><i id="sKnob"></i></div><div class="btns">${G.M.plain?'':btn('sSk','bSk','기술')}${btn('sDr','bDr','드리블')}${btn('sPass','bPs','패스')}${btn('sShoot','bSh','슛')}</div>`:''}
   ${G.mode==='coach'?`<div class="btns one">${btn('sTap','bSh','슛')}</div>`:''}
-  ${live&&!G.M.plain?`<div class="sSave" id="sSave" hidden><b>어디로 몸을 날릴까요</b><div class="t"><i id="sSvT"></i></div><div class="r"><button class="sBtn" data-c="-1"><span>왼쪽</span></button><button class="sBtn" data-c="0"><span>가운데</span></button><button class="sBtn" data-c="1"><span>오른쪽</span></button></div></div><button class="sGk" id="sGk"></button>`:''}<div class="sAsk" id="sAsk" hidden></div><button class="sX" id="sX">그만하기</button><div class="sRes" id="sRes"></div>`;
+  ${live||G.mode==='coach'?`<div class="sSave" id="sSave" hidden><b>어디로 몸을 날릴까요</b><div class="t"><i id="sSvT"></i></div><div class="r"><button class="sBtn" data-c="-1"><span>왼쪽</span></button><button class="sBtn" data-c="0"><span>가운데</span></button><button class="sBtn" data-c="1"><span>오른쪽</span></button></div></div><button class="sGk" id="sGk"></button>`:''}<div class="sAsk" id="sAsk" hidden></div><button class="sX" id="sX">그만하기</button><div class="sRes" id="sRes"></div>`;
   document.body.append(d);
   $('#sX').onclick=()=>{if(G&&!G.over){const b=$('#sX');if(!b.dataset.ok){b.dataset.ok=1;b.textContent='한 번 더 누르면 나가요';setTimeout(()=>{b.dataset.ok='';b.textContent='그만하기'},2500);return}}close()};
   d.addEventListener('pointerdown',e=>{if(G&&G.state==='replay'&&!e.target.closest('#sX'))G.st=0});
@@ -248,11 +248,11 @@ const autoSave=(gk,b)=>clamp(b.sup?SC.sup.save*(.6+gk.tack*.6):SC.gk.save*(.55+g
 /* 골대 안으로 들어올 슛인가: 남은 초를 돌려줌, 아니면 0 */
 function onTarget(b){const gx=-L2,F=SC.field,ok=(y,z)=>Math.abs(y)<F.goalHalf-.2&&z<F.goalH-.2;if(b.path){const m=b.path,q0=m.t/m.T;for(let i=1;i<=24;i++){const q=q0+(1-q0)*i/24,a=m.f(q);if(a[0]<=gx+.3)return ok(a[1],a[2])?(q-q0)*m.T:0}return 0}
   if(b.vx>-8)return 0;const t=(gx-b.x)/b.vx;return ok(b.y+b.vy*t,b.sup?1.4:Math.max(0,b.z+b.vz*t-.5*SC.ball.g*t*t))?t:0}
-function saveWatch(){const b=G.ball;if(G.save||G.dive||G.auto||G.M.plain||G.acro||b.shotBy!==1||b.own||b.svAt===b.lt||b.x>0||G.svNext>performance.now()||gkMode()!=='me')return;const gk=G.pl.find(p=>p.gk&&!p.team);if(!gk||gk.stun>0||gk.land)return;const t=onTarget(b);if(!t||t>SC.save.at||autoSave(gk,b)>SC.save.threat)return;
+function saveWatch(){const b=G.ball;if(G.dive&&G.dive.t>G.dive.T+.12&&b.svAt!==b.lt&&b.shotBy===1&&!b.own){const p=G.dive.p;G.dive=null;p.z=p.lean=0;p.fo=null}/* 튕긴 공을 바로 또 차도 물음 */if(G.save||G.dive||G.auto&&G.mode!=='coach'||G.acro||b.shotBy!==1||b.own||b.svAt===b.lt||b.x>0||G.svNext>performance.now()||gkMode()!=='me')return;const gk=G.pl.find(p=>p.gk&&!p.team);if(!gk||gk.stun>0||gk.land)return;const t=onTarget(b);if(!t||t>SC.save.at)return;
   b.svAt=b.lt;G.save={gk,t:0,left:t,w:pickR([-1,0,1])};G.hold=null;G.hs=0;G.chase=null;const c=$('#sCmd');if(c)c.hidden=true;R3.snap=1;$('#sSave').hidden=false;$('#soc').classList.add('sv');sfx('el_drama3',.4);sfx('el_ding1',.4);if(au)au.volume=.08;try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}}
 function saveUI(){const e=$('#sSave');if(e)e.hidden=true;const s=$('#soc');s&&s.classList.remove('sv');if(au)au.volume=.26}
 /* c: -1 왼쪽, 0 가운데, 1 오른쪽, null 시간이 다 됨(자동) */
-function saveDone(c){const S=G.save;if(!S)return;G.save=null;saveUI();G.svNext=performance.now()+SC.save.gap*1000;/* 튕긴 공을 또 차도 연달아 묻지 않게 */const b=G.ball,gk=S.gk,V=SC.save,p=autoSave(gk,b),hitP=V.hit[b.sup?1:0],auto=c==null,w=S.w;if(auto)c=Math.random()<.5?w:pickR([-1,0,1]);const right=c===w,ok=Math.random()<(auto?p:right?hitP:clamp((3*p-hitP)/2,V.low,V.wrong));G.lastT=0;
+function saveDone(c){const S=G.save;if(!S)return;G.save=null;saveUI();G.svNext=performance.now()+SC.save.gap*1000;/* 튕긴 공을 또 차도 연달아 묻지 않게 */const b=G.ball,gk=S.gk,V=SC.save,p=autoSave(gk,b),hitP=V.hit[b.sup?1:0],auto=c==null,w=S.w;if(auto)c=Math.random()<.5?w:pickR([-1,0,1]);const right=c===w,ok=Math.random()<(auto?p:right?hitP:clamp((3*p-hitP)/2,V.low,p>V.easy?V.wrongEasy:V.wrong));G.lastT=0;
   /* 공은 정해 둔 랜덤 쪽으로. 필살기 그림도 같은 길을 따라감 */
   const ty=w*V.y+rnd(-.5,.5),tz=rnd(.9,3.1),x0=b.x,y0=b.y,z0=b.z,x1=-L2-1.2,nf=q=>[lerp(x0,x1,q),lerp(y0,ty,q),Math.max(.1,lerp(z0,tz,q)+.7*Math.sin(q*Math.PI))];
   if(b.path){const m=b.path,q0=Math.min(.98,m.t/m.T),of=m.f,F=q=>q<q0?of(q):nf((q-q0)/(1-q0));for(const f of G.fx)if(f.path===of){f.path=F;f.y1=ty}m.f=F;S.T=(1-q0)*m.T}else{S.T=Math.max(.3,S.left);b.path={lt:b.lt,f:nf,T:S.T,t:0}}
