@@ -45,7 +45,7 @@ if(typeof module!=='undefined')module.exports=window.JDFeel;
 /* 입체 체력바 (종호 님 12/24 "체력바도 2.5d"): 두께 있는 통. 앞면·윗면·옆면, 줄어든 만큼 빈 통 속이 보임
    JDBar(c,x,y,w,h,k,lag,색,{u 도트 한 칸,d 두께(칸),right 오른쪽부터 참,n 칸 나누기}) */
 window.JDBar=(()=>{const M={};const sh=(h,f)=>{const q=h+f;if(M[q])return M[q];const n=parseInt(h.slice(1),16),a=[n>>16,n>>8&255,n&255].map(v=>Math.round(f>0?v+(255-v)*f:v*(1+f)));return M[q]=`rgb(${a})`};
-return (c,x,y,w,h,k,lag,col,o={})=>{const u=o.u||1,d=o.d||2,R=(X,Y,W,H,f)=>{c.fillStyle=f;c.fillRect(X,Y,W,H)},st=v=>Math.round(w*Math.max(0,Math.min(1,v))/u)*u,kw=st(k),lw=Math.max(kw,st(lag||0)),X=q=>o.right?x+w-q:x;
+return (c,x,y,w,h,k,lag,col,o={})=>{const u=o.u||1,d=o.d||2,R=(X,Y,W,H,f)=>{c.fillStyle=f;c.fillRect(X,Y,W,H)},st=v=>Math.round(w*Math.max(0,Math.min(1,v))/u)*u,kw=k>0?Math.max(u,st(k)):0,lw=Math.max(kw,st(lag||0)),X=q=>o.right?x+w-q:x;
   /* 그림자, 테두리(윗면 따라 비스듬히) */
   R(x+u,y+h+u,w+d*u,u*1.5,'rgba(0,0,0,.32)');for(let i=0;i<=d;i++)R(x+(i-1)*u,y-(i+1)*u,w+2*u,h+2*u,'#0c080e');
   /* 빈 통: 속(어두움)과 안쪽 윗면 */

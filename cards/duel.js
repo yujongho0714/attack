@@ -14,11 +14,11 @@ function spr(c,S,st,row,t,x,g,h,o={}){const a=S&&(S[st]||(st==='shoot'&&S.attack
   let u=t*60,i=0;const n=a.n||a.cols,sum=a.d?a.d.slice(0,n).reduce((p,q)=>p+q,0):n*6;if(o.once)u=Math.min(u,sum-.01);else u%=sum;for(;i<n-1;i++){const d=(a.d&&a.d[i])||6;if(u<d)break;u-=d}if(o.fi!=null)i=Math.min(n-1,o.fi);
   const r=Math.min((a.rows||1)-1,row),w=a.w*k,hh=a.h*k,bot=a.bot||.8;c.save();c.translate(x,g);if(o.rot)c.translate(0,-h/2),c.rotate(o.rot),c.translate(0,h/2);c.scale(o.sx||1,o.sy||1);c.imageSmoothingEnabled=false;if(o.a!=null)c.globalAlpha=o.a;
   c.drawImage(a.im,i*a.w,r*a.h,a.w,a.h,-w/2,-hh*bot,w,hh);
-  if(o.c&&o.c[3]>.01){tmp=tmp||document.createElement('canvas');tmp.width=a.w;tmp.height=a.h;const x2=tmp.getContext('2d');x2.drawImage(a.im,i*a.w,r*a.h,a.w,a.h,0,0,a.w,a.h);x2.globalCompositeOperation='source-in';x2.fillStyle=`rgb(${o.c.slice(0,3).map(v=>Math.min(255,v*255)|0)})`;x2.fillRect(0,0,a.w,a.h);c.globalAlpha=(o.a??1)*Math.min(1,o.c[3]);c.drawImage(tmp,-w/2,-hh*bot,w,hh)}c.restore();return hh}
+  if(o.c&&o.c[3]>.01){tmp=tmp||document.createElement('canvas');const x2=tmp.getContext('2d');if(tmp.width!==a.w||tmp.height!==a.h){tmp.width=a.w;tmp.height=a.h}x2.globalCompositeOperation='source-over';x2.clearRect(0,0,a.w,a.h);x2.drawImage(a.im,i*a.w,r*a.h,a.w,a.h,0,0,a.w,a.h);x2.globalCompositeOperation='source-in';x2.fillStyle=`rgb(${o.c.slice(0,3).map(v=>Math.min(255,v*255)|0)})`;x2.fillRect(0,0,a.w,a.h);c.globalAlpha=(o.a??1)*Math.min(1,o.c[3]);c.drawImage(tmp,-w/2,-hh*bot,w,hh)}c.restore();return hh}
 function txt(c,s,x,y,f,col,al,font){c.font=`${font||'"Black Han Sans"'}`.includes('px')?font:`${Math.round(f)}px ${font||'"Black Han Sans"'}`;c.textAlign=al||'left';c.lineJoin='round';c.lineWidth=Math.max(3,f*.24);c.strokeStyle='#120a10';c.strokeText(s,x,y);c.fillStyle=col;c.fillText(s,x,y)}
-function make({W,H,theme,o,snd,card,top,bottom}){const T=o.long?F.long:F.short,dir=o.a.side==='me'?1:-1,land=W>H,m=o.q?o.q.m:'hit',D={t:0,real:0,done:false,hit:0,hold:0,stop:0,shake:0,out:0};
+function make({W,H,theme,o,snd,top,bottom,padR}){const T=o.long?F.long:F.short,dir=o.a.side==='me'?1:-1,m=o.q?o.q.m:'hit',D={t:0,real:0,done:false,hit:0,hold:0,stop:0,shake:0,out:0};
   /* 장면 띠: 세로 화면은 가운데, 가로 화면은 거의 전체 */
-  const bh=land?H:Math.min(H*.5,W*1.04),y0=land?0:Math.max(top||0,(H-(bottom||0)-bh)*.42),gy=y0+bh*(land?.74:.76),body=Math.min(bh*F.body,W*.42),un=body*1.12,ax=0,tx=dir*W*F.dist,sideA=dir>0?.33:.67,sideB=dir>0?.67:.33;
+  let land,bh,y0,gy,body,un,tx;const ax=0,sideA=dir>0?.33:.67,sideB=dir>0?.67:.33;function lay(){land=W>H;bh=land?H:Math.min(H*.5,W*1.04);y0=land?0:Math.max(top||0,(H-(bottom||0)-bh)*.42);gy=y0+bh*(land?.74:.76);body=Math.min(bh*F.body,W*.42);un=body*1.12;tx=dir*W*F.dist}lay();
   const ht=T.ht,tf=m==='shot'||m==='spin'?ht-.44:ht-.16,end=ht+T.after+(o.ko?.35:0),col=o.col||'#ffe27a';img(bgm(theme));img(bgm('meadow'));img(cut(o.sk.t));
   const f=o.q?{q:o.q,lv:o.lv||0,clv:o.clv||0,ht,t:0,dir}:null,vb={end:null};
   const camAt=t=>{const c0=ax-sideA*W,c1=tx-sideB*W;let k;if(m==='shot'||m==='spin')k=eio((t-tf)/(ht-tf));else if(m==='hit')k=eio((t-ht+.3)/.3);else if(m==='strike'||m==='rise')k=eio((t-ht+.5)/.16);else k=eio((t-ht+.13)/.17);return mix(c0,c1,k)};
@@ -56,16 +56,16 @@ function make({W,H,theme,o,snd,card,top,bottom}){const T=o.long?F.long:F.short,d
     {const ov=(z,k)=>{if(z&&k>.02){z[8]={...z[8],a:(z[8].a??1)*k};spr(...z)}};if(againA&&t<tf)ov(againA,.62);if(againB&&D.hit)ov(againB,.7*clamp((since-.1)/.2,0,1))}
     if(D.hit&&since<.07&&D.stop>0){c.fillStyle='rgba(255,255,255,.28)';c.fillRect(0,y0,W,bh)}
     /* 피해 숫자 */
-    if(D.hit&&o.dmg){const q=clamp((D.real-(D.hr||(D.hr=D.real)))/.28,0,1),s=clamp(body*.34,28,74)*(1+.9*(1-eo(q))),n=Math.round(o.dmg*eo(q)),ny=gy-body*1.12-body*.12*eo(q),nm=(land?H*.115+bh*.03+10:y0)+s*1.02;txt(c,n,X(tx)+dir*body*.05,Math.max(ny,nm)+sy,s,o.long?'#ffd84a':'#fff2c8','center',o.font)}
+    if(D.hit&&o.dmg){const q=clamp((D.real-(D.hr||(D.hr=D.real)))/.28,0,1),s=clamp(body*.34,28,74)*(1+.9*(1-eo(q))),n=Math.round(o.dmg*(.35+.65*eo(q))),ny=gy-body*1.12-body*.12*eo(q),nm=(land?H*.115+bh*.03+10:y0)+s*1.02;txt(c,n,X(tx)+dir*body*.05,Math.max(ny,nm)+sy,s,o.long?'#ffd84a':'#fff2c8','center',o.font)}
     c.restore();
     /* 위아래 테두리 */
     if(!land){c.fillStyle=col;c.fillRect(0,cy-hh-3,W,3);c.fillRect(0,cy+hh,W,3)}
     /* 이름과 체력: 왼쪽 우리, 오른쪽 상대 */
-    if(op>=1){const hb=(u,left,cur)=>{const w=W*(land?.3:.42),h=Math.max(8,bh*.03),x=left?W*.03:W*.97-w,y=land?H*.115:y0-h*2-(top?4:12);const fs=clamp(bh*.055,14,24);txt(c,u.n,left?x:x+w,y-h*.9-3,fs,'#fff2cc',left?'left':'right',o.font);const u2=Math.max(2,Math.round(h/5));JDBar(c,Math.round(x),Math.round(y+u2),Math.round(w-u2*3),u2*6,cur/u.max,u.hp/u.max,left?'#2f9bf0':'#ea4436',{u:u2,d:3,right:!left,n:8})};
+    if(op>=1){const hb=(u,left,cur)=>{const w=W*(land?.3:.42),h=Math.max(8,bh*.03),x=left?W*.03:W*.97-w-(land?(padR||0):0),y=land?H*.115:y0-h*2-(top?4:12);const fs=clamp(bh*.055,14,24);txt(c,u.n,left?x:x+w,y-h*.9-3,fs,'#fff2cc',left?'left':'right',o.font);const u2=Math.max(2,Math.round(h/5));JDBar(c,Math.round(x),Math.round(y+u2),Math.round(w-u2*3),u2*6,cur/u.max,u.hp/u.max,left?'#2f9bf0':'#ea4436',{u:u2,d:3,right:!left,n:8})};
       const cb=o.b.hp-(D.hit?(o.dmg||0)*eo((t-ht-.12)/.35):0);hb(o.a,dir>0,o.a.hp);hb(o.b,dir<0,Math.max(0,cb));
       /* 대사 칸: 로봇대전처럼 누가 무슨 기술을 쓰는지 */
       const q=eo((D.real-F.wipe)/.16),bw=land?W*.5:W-20,bh2=land?H*.2:Math.min(104,H*.13),bx=land?(dir>0?W*.03:W*.97-bw):10,by=(land?H-bh2-H*.05:cy+hh+16)+(1-q)*20,al=q*(land&&D.hit?clamp(1-(t-ht-.3)/.3,0,1):1),pw=bh2*1.05;c.globalAlpha=al;c.fillStyle='#0c0810';c.fillRect(bx-3,by-3,bw+6,bh2+6);c.fillStyle='#241a2c';c.fillRect(bx,by,bw,bh2);c.fillStyle=col;c.fillRect(bx,by,bw,3);c.fillRect(bx,by+bh2-3,bw,3);
       const px=dir>0?bx:bx+bw-pw;c.save();c.beginPath();c.rect(px+4,by+6,pw-8,bh2-12);c.clip();if(ok(E)){c.drawImage(E,px-pw*.2,by,bh2*E.width/E.height,bh2)}spr(c,o.a.A,t<tf?'charge':'idle',dir>0?1:7,D.real,px+pw/2,by+bh2*1.02,bh2*1.05,{});c.restore();
-      const fx2=clamp(bh2*.36,20,40),L=dir>0,tx2=L?bx+pw+12:bx+bw-pw-12,mw=bw-pw-24;let fs=fx2;c.font=o.font&&o.font.includes('px')?o.font:`${fs}px ${o.font||'"Black Han Sans"'}`;const tw=c.measureText(o.sk.n+'!').width;if(tw>mw)fs*=mw/tw;txt(c,o.a.n,tx2,by+bh2*.34,fx2*.62,col,L?'left':'right',o.font);txt(c,o.sk.n+'!',tx2,by+bh2*.78,fs,'#fff6da',L?'left':'right',o.font);c.globalAlpha=1}}
-  return {step,draw,skip,get done(){return !!D.out&&D.real-D.out>=F.wipe},D,ht}}
+      const fx2=clamp(bh2*.36,20,40),L=dir>0,tx2=L?bx+pw+12:bx+bw-pw-12,mw=bw-pw-24;let fs=fx2;c.font=o.font&&o.font.includes('px')?o.font:`${fs}px ${o.font||'"Black Han Sans"'}`;const tw=c.measureText(o.sk.n+'!').width;if(tw>mw)fs*=mw/tw;txt(c,o.a.n,tx2,by+bh2*.34,fx2*.62,'#ffd9a0',L?'left':'right',o.font);txt(c,o.sk.n+'!',tx2,by+bh2*.78,fs,'#fff6da',L?'left':'right',o.font);c.globalAlpha=1}}
+  return {step,draw,skip,resize(w,h,t,b){W=w;H=h;top=t;bottom=b;lay()},get W(){return W},get H(){return H},get done(){return !!D.out&&D.real-D.out>=F.wipe},D,ht}}
 return {F,make,preload(theme,types){img(bgm(theme));for(const t of types)img(cut(t))}}})();
