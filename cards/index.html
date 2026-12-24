@@ -566,7 +566,7 @@ function commit(list){const before=new Set(Object.keys(S.dex));for(const o of li
   save();upd();return before}
 function claimMiles(p){const g=prog(p),got=S.ms[p.pack]=S.ms[p.pack]||[];const out=[];for(const[m,r]of MILES)if(g.pct>=m&&!got.includes(m)){got.push(m);S.gold+=r;out.push([m,r])}save();upd();return out}
 /* detail: graded case */
-function openDetail(id){const copies=S.own.map((o,i)=>({...o,i})).filter(o=>o.id===id).sort((a,b)=>b.g-a.g||market(b.id,b.g)-market(a.id,a.g));
+function openDetail(id,key){const copies=S.own.map((o,i)=>({...o,i})).filter(o=>o.id===id).sort((a,b)=>b.g-a.g||market(b.id,b.g)-market(a.id,a.g));
   const show=k=>{const o=copies[k];$('#detCase').innerHTML=caseHTML(o);paint($('#detCase'));const v=market(o.id,o.g),sp=sellPrice(o);
     {const c=byId[o.id],t=trend(o.id);$('#certNo').innerHTML=`CERT No.<br>${cert(o)}`;
      $('#certF').innerHTML=`<div class="f"><span>카드</span><b>${esc(c.n)}</b></div><div class="f"><span>희귀도</span><b>${SYM[c.r]} ${RNAME[c.r]}</b></div><div class="f"><span>감정 등급</span><b>${GNAME[o.g]} ${o.g}</b></div>
@@ -582,7 +582,7 @@ function openDetail(id){const copies=S.own.map((o,i)=>({...o,i})).filter(o=>o.id
       if(GAME&&!(await NET.fresh().catch(()=>false)))return;const idx=S.own.findIndex(x=>o.k?x.k===o.k:(x.t===o.t&&x.id===o.id&&x.g===o.g));if(idx<0)return;S.own.splice(idx,1);S.issued[o.id]=Math.max(0,(S.issued[o.id]||0)-1);
       if(GAME){try{parent.postMessage({type:'jd-card-sold',id:o.id,gold:sp},'*')}catch(err){}NET.toGame(GKEY,sp).then(v=>{if(v)sheet(`<div class="sh-h"><img src="ui/ic/coin.webp" alt=""><b>팔았어요</b></div><p class="big">+${v.toLocaleString()}</p><p class="dn2" style="text-align:center">${GNAME2[GKEY]||'게임머니'}로 들어가요. 게임으로 돌아가면 바로 받아요</p><div class="act"><button class="bbtn" data-x>확인</button></div>`)})}else S.gold+=sp;
       play('el_coin');save();upd();$('#det').classList.remove('on');renderBinder()}};
-  show(0);$('#det').classList.add('on');play('el_reveal',.5)}
+  /* 누른 그 한 장을 먼저 보여 줌 */show(Math.max(0,copies.findIndex(o=>key&&o.k===key)));$('#det').classList.add('on');play('el_reveal',.5)}
 $('#det').addEventListener('click',e=>{if(e.target.id==='det')$('#det').classList.remove('on')});
 /* binder book: 2D pokeball zipper binder, 8 pockets per spread */
 let bPack=-1,sp=0,side=0,hintShown=false,flipping=false,bSort='get';
@@ -757,7 +757,7 @@ function renderVault(){const v=$('#vault');if(!v)return;const ALL=slabs(),pages=
   v.innerHTML=`<div class="vtop"><div class="vplate"><span>정도 슬랩 진열장</span></div><button class="vtag" id="vInfo" aria-label="진열장 설명"><b>+${Math.round(b*100)}%</b><small>판매 보너스</small></button></div>${ALL.length>1?vsBtns():''}
   <div class="cab"><img src="ui/cabinet2.webp" alt="">${cells}${pages>1?`<button class="vnav l" id="vPrev" aria-label="이전 칸"></button><button class="vnav r" id="vNext" aria-label="다음 칸"></button>`:''}<div class="vcount">${ALL.length?`${vPage+1} / ${pages} · 슬랩 ${ALL.length}장`:'9등급 이상이 나오면 여기 놓여요'}</div></div>`;
   if($('#vPrev')){$('#vPrev').onclick=()=>{vPage=(vPage-1+pages)%pages;play('el_card',.5);renderVault()};$('#vNext').onclick=()=>{vPage=(vPage+1)%pages;play('el_card',.5);renderVault()}}
-  paint(v);v.querySelectorAll('.mini').forEach(bt=>bt.onclick=()=>{const o=S.own.find(x=>x.k===bt.dataset.k);if(o)openDetail(o.id)});
+  paint(v);v.querySelectorAll('.mini').forEach(bt=>bt.onclick=()=>{const o=S.own.find(x=>x.k===bt.dataset.k);if(o)openDetail(o.id,o.k)});
   vsBind(v,()=>{vPage=0;renderVault()});
   $('#vInfo').onclick=()=>sheet(`<div class="sh-h"><img src="ui/tag.webp" alt=""><b>슬랩 진열장</b></div>
    <div class="vinfo"><div><img src="ui/plate.webp" alt=""><p><b>전시하기</b><span>9·10등급 카드는 자동으로 여기 진열돼요. 한 칸에 ${VSLOTS}장씩, 많으면 옆으로 넘겨 봐요. 8등급 이하는 바인더에 들어가요</span></p></div>
@@ -960,7 +960,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&window.NE
 async function boot(){const goV=/[?&]v=binder/.test(location.search);await NET.probe();
   if(!NET.online&&!NET.me)NET.setMe('0001',{tok:'demo',n:SIMM?'체험생':'김도윤'});
   try{const q=new URLSearchParams(location.search),qn=(q.get('no')||'').replace(/\D/g,''),qt=q.get('tk')||'';
-    if(qn&&qt&&!(NET.me&&NET.me.no===qn&&NET.me.tok===qt)){let x=null;if(NET.online){try{x=(await NET.findNo(qn)).find(v=>v.tok===qt)}catch(e){}}const qn2=(q.get('n')||'').trim();if(x&&qn2)x={...x,n:qn2};if(!x&&qn2)x={tok:qt,n:qn2};if(x)NET.setMe(qn,x)}
+    if(qn&&qt&&!(NET.me&&NET.me.no===qn&&NET.me.tok===qt)){let x=null;for(let t=0;t<3&&!x&&NET.online;t++){if(t)await new Promise(z=>setTimeout(z,700));try{const L=await NET.findNo(qn);x=L.find(v=>v.tok===qt);if(!x)break}catch(e){}}const qn2=(q.get('n')||'').trim();if(x&&qn2)x={...x,n:qn2};if(!x&&qn2)x={tok:qt,n:qn2};if(x)NET.setMe(qn,x);else if(NET.online){/* 못 찾았으면 이 폰에 남은 다른 아이 카드를 열지 않고 번호부터 다시 */NET.logout();try{localStorage.removeItem(SKEY)}catch(e){}S={gold:0,own:[],issued:{},dex:{},ms:{}}}}
     if(qn)history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
   if(!NET.me)await loginUI();
   $('#meName').textContent=NET.me.n;$('#meNo').textContent='출결번호 '+(NET.me.dn||NET.me.no);
@@ -1142,7 +1142,7 @@ if(/(^|\.)github\.io$/.test(location.hostname)){
   try{localStorage.setItem('jd_sim_ok',H)}catch(e){}}
 const b=document.getElementById('simBar');b.hidden=false;document.documentElement.classList.add('sim');
 document.getElementById('simReset').onclick=()=>{if(!confirm('모은 카드를 다 지우고 처음부터 할까요?'))return;['jd_sim_v1','jd_sim_net_v1','jd_sim_me_v1'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});location.reload()}})()</script>
-<script src="feel.js?v=1"></script><script src="battle.js?v=44"></script>
+<script src="feel.js?v=1"></script><script src="battle.js?v=45"></script>
 <script src="spin.js?v=1"></script>
 <script>/* 배틀은 관장님 최종 점검 전까지 ?bt=1 주소에서만 보임 */if(/[?&]bt=1/.test(location.search)){document.getElementById('btTab').hidden=false;document.getElementById('rkBtSeg').hidden=false}</script>
 <link rel="stylesheet" href="v3.css?v=8"><script src="lab-fit.js?v=2"></script>

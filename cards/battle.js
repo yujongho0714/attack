@@ -854,8 +854,10 @@ function camMode(){let m=0;try{m=+(localStorage.getItem('jd_bt_cam')||0)}catch(e
 function camNext(){const m=(camMode()+1)%3;try{localStorage.setItem('jd_bt_cam',m)}catch(e){}fitView();R3.resize();const b=$('#btCam');if(b)b.textContent=BT.view.modes[m][0];P().play('el_bpop1',.4)}
 /* ---------- 로비 (배틀 탭) ---------- */
 const LOBBY={foes:[],lastFoe:null};
-const heroPick=()=>{try{return localStorage.getItem('jd_bt_hero')||''}catch(e){return ''}};
-const PICK={get(){try{const a=JSON.parse(localStorage.getItem('jd_bt_pick')||'[]');return Array.isArray(a)?a.filter(x=>typeof x==='string').slice(0,BT.deckSize):[]}catch(e){return []}},set(a){try{localStorage.setItem('jd_bt_pick',JSON.stringify(a))}catch(e){}}};
+/* 고른 대장·덱은 아이마다 따로 기억 (같은 기기를 여럿이 씀) */
+const pkKey=k=>k+'_'+((window.NET&&NET.me&&NET.me.uid)||'0');
+const heroPick=()=>{try{const v=localStorage.getItem(pkKey('jd_bt_hero'));return v==null?localStorage.getItem('jd_bt_hero')||'':v}catch(e){return ''}},heroSet=v=>{try{localStorage.setItem(pkKey('jd_bt_hero'),v)}catch(e){}};
+const PICK={get(){try{const a=JSON.parse(localStorage.getItem(pkKey('jd_bt_pick'))||'[]');return Array.isArray(a)?a.filter(x=>typeof x==='string').slice(0,BT.deckSize):[]}catch(e){return []}},set(a){try{localStorage.setItem(pkKey('jd_bt_pick'),JSON.stringify(a))}catch(e){}}};
 /* 덱: 대장 1 + 나머지. list(직접 고른 카드 번호)가 있으면 그것부터, 빈 자리는 좋은 카드로 자동 */
 function team(own,pick,list,free){/* free: 모험 판의 상대는 정해 둔 팀 그대로(등급 제한 없음) */const all=[];for(const o of own){const u=unitStats(o);if(u)all.push(u)}all.sort((a,b)=>b.power-a.power);let hero=pick&&all.find(u=>u.id===pick);if(!hero)hero=(list&&list.length&&all.find(u=>u.id===list[0]))||all[0];
   if(!hero){hero=fillDeck([])[0]}const H=heroFrom([hero],hero.id).hero,use=free?{free:1}:{},base=[];limAdd(use,hero);
@@ -869,12 +871,12 @@ async function foeTeam(f){await loadData();let own=null,h='';
 async function fight(f){if(LOBBY.busy||G)return;LAND.on();const run=LOBBY.busy=Date.now(),tok=LOBBY.tok;try{LOBBY.lastFoe=f;const slow=new Promise((_,n)=>setTimeout(()=>n(new Error('slow')),25000));
     const [a,b]=await Promise.race([Promise.all([myTeam(),foeTeam(f)]),slow]);const ok=()=>LOBBY.tok===tok&&!$('#battle').hidden;if(!ok())return;await start(a.deck,a.hero,b.deck,b.hero,f,ok)}
   catch(e){if(LOBBY.tok===tok){toastAB(e&&e.message==='other'?'다른 화면에서 배틀하고 있어요. 잠시 뒤에 다시 해요':'배틀을 못 열었어요. 다시 눌러 주세요');renderLobby()}}finally{if(LOBBY.busy===run)LOBBY.busy=0}}
-async function playSoccer(mode){if(LOBBY.busy)return;LOBBY.busy=1;try{if(!window.JDSoccer)await loadScript('soccer.js?v=10');const a=await myTeam(),cpu={cpu:1,n:'연습 상대',uid:'cpu',own:[{id:'a1-25',g:8},{id:'a1-4',g:8},{id:'a1-7',g:8},{id:'a1-1',g:8},{id:'a1-33',g:7},{id:'a1-56',g:8},{id:'a1-94',g:7},{id:'a1-146',g:8},{id:'a1-129',g:8}]};const b=await foeTeam(cpu);
-  const me=[a.hero,...a.deck].filter(u=>u&&!u.loan),foe=[b.hero,...b.deck];const fill=[...a.deck];while(me.length<6&&fill.length)me.push(fill.shift());
+async function playSoccer(mode){if(LOBBY.busy)return;LOBBY.busy=1;try{if(!window.JDSoccer)await loadScript('soccer.js?v=11');const a=await myTeam(),cpu={cpu:1,n:'연습 상대',uid:'cpu',own:[{id:'a1-25',g:8},{id:'a1-4',g:8},{id:'a1-7',g:8},{id:'a1-1',g:8},{id:'a1-33',g:7},{id:'a1-56',g:8},{id:'a1-94',g:7},{id:'a1-146',g:8},{id:'a1-129',g:8}]};const b=await foeTeam(cpu);
+  const me=[a.hero,...a.deck].filter(u=>u&&!u.loan),foe=[b.hero,...b.deck];const fill=a.deck.filter(u=>u.loan);while(me.length<6&&fill.length)me.push(fill.shift());
   const nm=(P().S().nm||(window.NET&&NET.me&&NET.me.nm)||'나');const run=async()=>{await window.JDSoccer.open({mode,map:window.JDSoccer.map,me:me.length>=4?me:[a.hero,...a.deck],foe,foeName:'연습 상대',meName:nm});const g=window.JDSoccer._state();if(g)g.reopen=run};await run()}finally{LOBBY.busy=0}}
 function abOwnKeys(){const set=new Set();for(const o of (P().S().own||[])){const c=window.__byId&&window.__byId(o.id);if(!c)continue;try{const sp=species(c);if(sp&&sp.dexKey)set.add(String(sp.dexKey).toUpperCase())}catch(e){}}return [...set]}
 /* 오토배틀: 새 입체판(auto.js). 안 되는 폰이면 예전 판을 그대로 엶 */
-async function openAB(keys){if($('#ja')||$('#abOv'))return;if(/[?&]ab=old/.test(location.search))return openABold(keys);if(!window.JDAuto)try{await loadScript('auto.js?v=3',9000)}catch(e){return openABold(keys)}stageOffLobby();
+async function openAB(keys){if($('#ja')||$('#abOv'))return;if(/[?&]ab=old/.test(location.search))return openABold(keys);if(!window.JDAuto)try{await loadScript('auto.js?v=4',9000)}catch(e){return openABold(keys)}stageOffLobby();
   await window.JDAuto.open({own:keys,name:(P().S().nm||(window.NET&&NET.me&&NET.me.nm)||'나'),onEnd:abReward,onClose:()=>renderLobby(),onFail:()=>openABold(keys)})}
 function abReward(place){const g=BT.abGold[place]||0;if(!g)return;const S=P().S(),today=P().today();if(S.btGoldDay!==today){S.btGoldDay=today;S.btGoldN=0}
   if((S.btGoldN||0)<BT.goldWinLimit){S.btGoldN=(S.btGoldN||0)+1;P().addGold(g);P().save&&P().save(true);toastAB(`${place}등! 카드 골드 +${g}`)}else toastAB('오늘 골드 보상은 다 받았어요')}
@@ -914,10 +916,10 @@ async function renderLobby(){const sec=$('#battle');if(!sec||sec.hidden)return;c
     const r=await ladder();if(!live()||!$('#btRec'))return;const m=r.me;$('.home .em')&&($('.home .em').src=K+'t'+(m?m.ti:0)+'.webp');$('#btRec').innerHTML=m&&m.rk?`${m.rk}위 · ${BT.tiers[m.ti][0]} ${m.p}점`:`${BT.tiers[0][0]} · 첫 승에 도전`;return}
   if(V==='deck'){hub('deck','deck',head('내 덱')+`<div class="pan"><div class="dkTop"><span class="lims" id="dkL"></span><button class="kbtn" id="dkA">좋은 카드로 자동</button></div><div class="btDeck" id="btDeck"></div><p class="tip dkT">내 덱을 누르면 대장이 되고, 다른 카드를 누르면 넣고 빼요</p><div class="dkAll" id="dkAll"></div></div>`);back();
     await loadData();if(!live())return;const D=$('#btDeck'),AL=$('#dkAll');if(!D)return;let shown=60;
-    const draw=()=>{const T0=mineTeam(),hero=T0.hero,L=PICK.get(),dk=[hero,...T0.deck].slice(0,BT.deckSize+1),cnt=BT.limit.map((l,i)=>dk.filter(u=>!u.loan&&limOf(u.r)===i).length);
+    const draw=()=>{/* 팔아서 없는 카드는 고른 목록에서도 뺌 */{const own=new Set((P().S().own||[]).map(o=>o.id)),a=PICK.get(),b=a.filter(x=>own.has(x));if(b.length!==a.length)PICK.set(b)}const T0=mineTeam(),hero=T0.hero,L=PICK.get(),dk=[hero,...T0.deck].slice(0,BT.deckSize+1),cnt=BT.limit.map((l,i)=>dk.filter(u=>!u.loan&&limOf(u.r)===i).length);
       $('#dkL').innerHTML=BT.limit.map((l,i)=>`<i class="${cnt[i]>=l[2]?'full':''}">${l[0]} <b>${cnt[i]}/${l[2]}</b></i>`).join('');$('#dkA').classList.toggle('on',!L.length&&!heroPick());
       D.innerHTML=dk.map(u=>`<div class="dc${u.id===hero.id?' hero':''}${u.loan?' loan':''}" data-id="${esc(u.id)}">${P().ci(u.id)}<span class="cost">${u.cost}</span>${u.id===hero.id?`<img class="hb" src="${K}ic_crown.webp" alt="대장">`:''}<span class="ln">${u.loan?'빌린 카드':esc(BT.ROLE[u.role].ko+' · '+u.n)}</span></div>`).join('');P().paint(D);
-      D.querySelectorAll('.dc:not(.loan)').forEach(d=>d.onclick=()=>{try{localStorage.setItem('jd_bt_hero',d.dataset.id)}catch(e){}P().play('el_bpop1',.6);draw()});
+      D.querySelectorAll('.dc:not(.loan)').forEach(d=>d.onclick=()=>{heroSet(d.dataset.id);P().play('el_bpop1',.6);draw()});
       const ids=new Set(),A=T0.all.filter(u=>!ids.has(u.id)&&ids.add(u.id)),inD=new Set(dk.filter(u=>!u.loan).map(u=>u.id)),y=AL.scrollTop;
       AL.innerHTML=A.slice(0,shown).map(u=>{const n=L.indexOf(u.id);return `<button class="dc${inD.has(u.id)?' in':''}${n>=0?' pk':''}" data-id="${esc(u.id)}">${P().ci(u.id)}<span class="cost">${u.cost}</span><span class="ln">${esc(u.r+' · '+u.n)}</span>${inD.has(u.id)?`<em>${n>=0?'고름':'자동'}</em>`:''}</button>`}).join('')+(A.length>shown?'<button class="more" id="dkM">더 보기</button>':'');P().paint(AL);AL.scrollTop=y;if($('#dkM'))$('#dkM').onclick=()=>{shown+=60;draw()};
       AL.querySelectorAll('.dc').forEach(d=>d.onclick=()=>{const id=d.dataset.id,u=A.find(x=>x.id===id);
@@ -926,10 +928,10 @@ async function renderLobby(){const sec=$('#battle');if(!sec||sec.hidden)return;c
         else{const P0=N.map(x=>A.find(q=>q.id===x)).filter(Boolean),use={};limAdd(use,hero);
           /* 같은 포켓몬은 하나만: 새로 고른 쪽으로 바꿈 */const same=P0.find(q=>q.dex===u.dex);if(u.dex===hero.dex){toastAB('대장과 같은 포켓몬이에요');return}if(same)N=N.filter(x=>x!==same.id);
           for(const q of P0)if(q!==same&&q.id!==hero.id)limAdd(use,q);
-          if(!limOK(use,u)){const l=BT.limit[limOf(u.r)];/* 자동으로 뽑힌 대장이 자리를 차지한 것이면, 고른 카드를 대장으로 */if(!heroPick()&&limOf(hero.r)===limOf(u.r)){try{localStorage.setItem('jd_bt_hero',id)}catch(e){}P().play('el_bpop1',.6);draw();toastAB(u.n+', 이제 대장이에요');return}toastAB(`${l[0]} 카드는 대장까지 ${l[2]}장만 쓸 수 있어요`);P().play('el_slap1',.4);return}
+          if(!limOK(use,u)){const l=BT.limit[limOf(u.r)];/* 자동으로 뽑힌 대장이 자리를 차지한 것이면, 고른 카드를 대장으로 */if(!heroPick()&&limOf(hero.r)===limOf(u.r)){heroSet(id);P().play('el_bpop1',.6);draw();toastAB(u.n+', 이제 대장이에요');return}toastAB(`${l[0]} 카드는 대장까지 ${l[2]}장만 쓸 수 있어요`);P().play('el_slap1',.4);return}
           if(N.filter(x=>x!==hero.id).length>=BT.deckSize){toastAB(`${BT.deckSize}장을 다 골랐어요. 하나를 먼저 빼 주세요`);return}N.push(id)}
         PICK.set(N);P().play('el_bpop1',.6);draw()})};
-    $('#dkA').onclick=()=>{PICK.set([]);try{localStorage.removeItem('jd_bt_hero')}catch(e){}P().play('el_grand1',.4);draw();toastAB('좋은 카드부터 자동으로 골랐어요')};draw();return}
+    $('#dkA').onclick=()=>{PICK.set([]);heroSet('');P().play('el_grand1',.4);draw();toastAB('좋은 카드부터 자동으로 골랐어요')};draw();return}
   const rkI=k=>k.rk&&k.rk<=9?`<span class="rkn"><img src="${K}rk${k.rk}.webp" alt=""><b>${k.rk}</b></span>`:`<span class="rkn no"><b>${k.rk||'-'}</b></span>`;
   const line=(k,end,o='')=>`<${o?'button':'div'} class="ln2${k.me?' me':''}${k.cpu?' cpu':''}" ${o}>${k.cpu?`<span class="rkn no"><img class="shd" src="${K}ic_shield.webp" alt=""></span>`:rkI(k)}<img class="em" src="${K}t${k.ti||0}.webp" alt="">${k.top&&window.__byId(k.top)?P().ci(k.top):'<i class="nc"></i>'}<span class="nm2"><b>${esc(k.n)}${k.me?' (나)':''}</b><small style="color:${BT.tiers[k.ti||0][2]}">${k.cpu?'점수 없이 가볍게':`${BT.tiers[k.ti][0]} ${k.p}점`}</small></span>${end}</${o?'button':'div'}>`;
   const mine=m=>{if(!m)return '';const a=BT.tiers[m.ti],b=BT.tiers[m.ti+1],q=b?clamp((m.p-a[1])/(b[1]-a[1]),0,1):1;return `<div class="pan my"><img class="bem" src="${K}t${m.ti}.webp" alt=""><div><b style="color:${a[2]}">${a[0]}</b><em>${m.rk?m.rk+'위':'순위 없음'} · ${m.p}점 · ${m.w||0}승 ${m.l||0}패</em><div class="xp"><i style="width:${q*100}%"></i></div><small>${b?`${b[0]}까지 ${b[1]-m.p}점`:'가장 높은 계급이에요'}</small></div></div>`};

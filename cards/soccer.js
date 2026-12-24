@@ -229,7 +229,8 @@ const POSE={
   axe:(q,h)=>{const u=clamp(q/h,0,1),w=clamp((q-h)/(1-h),0,1);return {z:q<h?(u<.72?6.4*Math.sin(u/.72*Math.PI/2):6.4*(1-((u-.72)/.28)**2)+.5):.5*(1-w),x:.5*u,r:q<h?(u<.72?-.35*u:-.35+1*(u-.72)/.28):.65*(1-w),b:[1.4,.6]}},
   fly:(q,h)=>{const u=clamp((q-.3)/(h-.3),0,1),w=clamp((q-h)/(1-h),0,1);return {z:q<.3?0:q<h?2*Math.sin(u*Math.PI/2):2*(1-w*w),x:q<.3?-2.6*Math.sin(q/.3*Math.PI/2):lerp(-2.6,1.4,u*u)+1.6*w,r:q<.3?.12:-.95*u*(1-w),b:[2,1.9]}}};
 function acroStep(dt){const a=G.acro,p=a.p,b=G.ball;if(G.over||G.state==='kick'||G.state==='wait'){acroEnd(p);G.acro=null;return}
-  let q0=a.t/a.T;/* 필살기는 차기 직전에 뜸을 들임 */if(a.sup&&!a.done&&q0>a.hit-.05&&!a.held){a.held=1;a.hold=window.JDFeel?JDFeel.pre(G,G.t):.2;song2(.05)}if(a.hold>0){a.hold-=dt;dt*=.12;if(a.hold<=0)song2(.26)}
+  /* 클래식: 준비하는 사이에 뺏기면 못 참 */if(!a.done&&b.own&&b.own!==p){acroEnd(p);G.acro=null;return}
+  let q0=a.t/a.T;/* 필살기는 차기 직전에 뜸을 들임 */if(a.sup&&!a.done&&q0>a.hit-.05&&!a.held){a.held=1;a.hold=window.JDFeel?JDFeel.pre(G,G.t):.2;if(a.hold>0)song2(.05)}if(a.hold>0){a.hold-=dt;dt*=.12;if(a.hold<=0)song2(.26)}
   a.t+=dt;if(!G.M.plain){G.t+=dt;if(!G.noRec)record()}const q=Math.min(1,a.t/a.T),o=POSE[a.k](q,a.hit);p.z=o.z;p.vz=0;p.x=clamp(a.x0+o.x*a.dir,-L2+1,L2-1.2);p.y=a.y0;p.rz=o.r;if(o.yaw!=null){const y=o.yaw;p.fo=[Math.cos(y)*a.dir,Math.sin(y)]}
   if(!a.done){const e=clamp(q/a.hit,0,1),k=e*e*(3-2*e);b.x=lerp(a.b0[0],a.x0+(o.x+o.b[0])*a.dir,k);b.y=lerp(a.b0[1],a.y0+.1,k);b.z=lerp(a.b0[2],o.b[1],k)+Math.sin(e*Math.PI)*(a.k==='over'?1.6:a.k==='axe'?0:.5);b.rot+=dt*8;
     if(q>=a.hit){a.done=1;p.anim='attack';p.fi=0;a.cb();if(!G)return;if(!G.M.plain&&G.acro===a){/* 공은 바로 날아가고, 몸은 뒤에서 마저 내려옴 */G.acro=null;p.land={k:a.k,t:a.t,T:a.T,h:a.hit,dir:a.dir,x0:a.x0};return}}}
@@ -270,10 +271,10 @@ function step(dt,rdt){if(G.over)return;G.t+=dt;for(const f of G.fx)f.t+=dt*(f.ra
     if(p.blk>0){p.blk-=dt;p.vx=p.vy=0;if(b.own&&b.own.team!==p.team&&dist2(p,b)<5.5&&!p.bk){p.bk=1;steal(p,.5)}else if(!b.own&&b.last&&b.last.team!==p.team&&dist2(p,b)<SC.block.r**2&&b.z<4&&!p.bk){p.bk=1;if(Math.random()<(b.sup?.2:SC.block.win)){b.own=p;b.sup=b.shotBy=null;b.vx=b.vy=b.vz=b.z=0;G.fx=[];tag(p,'막았다!','#ffe27a');addSp(p.team,SC.sp.steal);sfx('og11_thud',.5);hit(p.x,p.y,.2)}}if(p.blk<=0)p.bk=0;continue}
     if(p.dod>0){p.dod-=dt;const v=p.spd*SC.dribble.k;p.vx=p.dx*v;p.vy=p.dy*v;p.x+=p.vx*dt;p.y+=p.vy*dt;lim(p);continue}
     if(p===G.ctrl&&!G.auto)human(p,dt);else ai(p,dt,th);lim(p)}
-  sep();if(G.air)airWait();if(!(G.acro&&G.M.plain))moveBall(dt);if(!G)return;
+  sep();if(G.air)airWait();if(!(G.acro&&G.M.plain&&!G.acro.done))moveBall(dt);if(!G)return;
   /* 필살 슛이 지나가며 앞을 막는 선수를 날림 */
   if(b.sup)for(const e of G.pl)if(e.team!==b.sup.team&&!e.gk&&e.stun<=0&&e.blk<=0&&dist2(e,b)<SC.sup.knock**2){e.stun=1.3;e.vx=b.vx*.3;e.vy=b.vy*.3+rnd(-6,6);e.vz=5;e.z=.01;e.anim='hurt';if(window.JDFeel)JDFeel.end(e,b.sup.t,b.vx>0?1:-1,1);hit(e.x,e.y,.3);sfx('k2_h2',.5)}
-  if(G.state==='play'&&!b.own&&b.z<2.4&&!b.sup&&!G.acro){let best=null,bd=1e9;for(const p of G.pl){if(p.stun>0||p.slide>0)continue;const d=dist2(p,b);if(d<SC.ball.ctrl**2&&d<bd&&!(b.last===p&&G.t-b.lt<.3)){bd=d;best=p}}
+  if(G.state==='play'&&!b.own&&b.z<2.4&&!b.sup&&!(G.acro&&!G.acro.done)){let best=null,bd=1e9;for(const p of G.pl){if(p.stun>0||p.slide>0)continue;const d=dist2(p,b);if(d<SC.ball.ctrl**2&&d<bd&&!(b.last===p&&G.t-b.lt<.3)){bd=d;best=p}}
     if(best){const fast=len(b.vx,b.vy);if(best.gk?b.shotBy==null||fast<14:fast<24||b.passTo===best||Math.random()<.12+best.ctrl*.25){if(b.last&&b.last.team===best.team&&b.passTo===best)addSp(best.team,SC.sp.pass);b.own=best;b.vx=b.vy=b.vz=b.z=0;b.shotBy=b.passTo=null;best.hold=0}}}
   if(!G.auto&&b.own&&b.own===G.ctrl&&!G.tip&&G.t>2.2){G.tip=1;let n=0;try{n=+localStorage.jd_soc_tip||0;localStorage.jd_soc_tip=n+1}catch(e){}if(n<4&&!G.M.plain)banner(n%2?'띄운 공이 올 때 슛을 누르면 공중 슛!':'패스나 슛을 꾹 누르고 그어 보세요',2200)}
   trail();record()}
