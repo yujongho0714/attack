@@ -156,7 +156,7 @@ window.addEventListener('pagehide',()=>{if(!bLive)return;const b=bGet(bLive.u);i
 const bNet=()=>{if(!SIM&&!online)throw new Error('offline')};/* 연결이 없을 때 기기 안 자료로 정산해 버리지 않게 */
 async function battleOf(uid){return await DB.get(T+'/'+enc(uid))}
 async function battleBegin(uid){if(!me||isOp()||!uid||uid===me.uid)return '';bNet();const id=outKey(),u=me.uid;try{await battleFix()}catch(e){}
-  let op=0;for(let i=0;i<2;i++)try{op=((await lim(DB.get(T+'/'+enc(uid)),4000))||{}).p||0;break}catch(e){}
+  let op=0,opOk=0;for(let i=0;i<2;i++)try{op=((await lim(DB.get(T+'/'+enc(uid)),4000))||{}).p||0;opOk=1;break}catch(e){}if(!opOk&&T==='sc')throw new Error('slow');/* 상대 점수를 모르면 +5 를 못 받을 수 있으니 시작 안 함 */
   const r=await lim(DB.tx(T+'/'+u,c=>{c=c||{n:me.n,w:0,l:0,p:0};if(c.pn&&c.pn.id!==id)return undefined;return {...c,pn:{id,f:uid,t:Date.now(),op,d:today()}}}));if(!r||!r.pn||r.pn.id!==id)throw new Error('other');bLive={u,id};bSet(u,{u,id,hb:Date.now()});return id}
 /* 화면이 제대로 열린 뒤에만 부름. 못 적으면 그 판은 도중에 꺼도 지지 않음(아이에게 유리한 쪽) */
 async function battleLive(id){if(!bLive||bLive.id!==id)return;try{await DB.tx(T+'/'+bLive.u,c=>!c||!c.pn||c.pn.id!==id||c.pn.live?undefined:{...c,pn:{...c.pn,live:1,t:Date.now()}})}catch(e){}}
@@ -164,7 +164,7 @@ async function battleDrop(u,id){await lim(DB.tx(T+'/'+u,c=>{if(!c||!c.pn||c.pn.i
 async function battleVoid(id){if(!me||!id)return;const u=bLive&&bLive.id===id?bLive.u:me.uid;if(bLive&&bLive.id===id)bLive=null;try{await battleDrop(u,id)}catch(e){}}
 async function battleSettle(u,q){const pt=q.pt||{win:3,up:5,lose:1,same:3};let got=0,out=null;
   const r=await lim(DB.tx(T+'/'+u,c=>{out=null;if(!c||!c.pn||c.pn.id!==q.id)return undefined;const pn=c.pn,d=pn.d||today(),late=(c.d||0)>d,vs=c.d===d?{...(c.vs||{})}:{},k=enc(pn.f),p0=c.p||0;let w=c.w||0,l=c.l||0;got=0;
-    if(q.res==='win'){if((vs[k]||0)<pt.same){got=(pn.op||0)>p0?pt.up:pt.win;vs[k]=(vs[k]||0)+1;w++}}else if(q.res==='lose'){got=-Math.min(p0,pt.lose);l++}
+    if(q.res==='win'){if((vs[k]||0)<pt.same){got=(pn.op||0)>p0?pt.up:pt.win;vs[k]=(vs[k]||0)+1;w++}}else if(q.res==='lose'){got=T==='sc'&&(vs[k]||0)>=pt.same?0:-Math.min(p0,pt.lose);l++}/* 축구: 오늘 점수를 다 받은 친구와는 져도 안 깎임 */
     out={...(c.g||q.g||c.dr||q.res==='draw'&&T!=='bt'?{g:(c.g||0)+(q.g||0),dr:(c.dr||0)+(q.res==='draw'?1:0)}:{}),n:me&&me.uid===u?me.n:c.n,w,l,p:p0+got,t:Date.now(),top:q.top||c.top||null,d:late?c.d:d,vs:late?c.vs||{}:vs,last:q.id,lg:got,lr:q.res};return out}));
   /* 저장은 됐는데 대답만 못 받았던 판: 적혀 있는 값을 그대로 */
   if(!out&&r&&r.last===q.id&&r.lr===q.res)return {...r,got:r.lg||0};return out?{...out,got}:null}

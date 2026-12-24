@@ -889,14 +889,14 @@ async function fight(f){if(LOBBY.busy||G)return;LAND.on();const run=LOBBY.busy=D
   catch(e){if(LOBBY.tok===tok){toastAB(e&&e.message==='other'?'다른 화면에서 배틀하고 있어요. 잠시 뒤에 다시 해요':'배틀을 못 열었어요. 다시 눌러 주세요');renderLobby()}}finally{if(LOBBY.busy===run)LOBBY.busy=0}}
 /* 축구. f 가 친구면 순위전: 실시간 4대4 하나로 고정, 점수는 원정대와 같은 규칙(BT.pt)으로 축구 순위(NET.soc)에 따로 쌓임 */
 async function playSoccer(mode,f){if(LOBBY.busy)return;const run=LOBBY.busy=Date.now(),tok=LOBBY.tok,ok=()=>LOBBY.tok===tok&&!$('#battle').hidden;let mid='';const N=window.NET&&NET.soc,rk=!!(f&&!f.cpu&&N);LAND.on();
-  try{if(!window.JDSoccer)await loadScript('soccer.js?v=15');const a=await myTeam(),b=await foeTeam(rk?f:CPUFOE);if(!ok())return;
+  try{if(!window.JDSoccer)await loadScript('soccer.js?v=16');const a=await myTeam(),b=await foeTeam(rk?f:CPUFOE);if(!ok())return;
     const four=T=>{const L=[T.hero,...T.deck].filter(u=>u&&!u.loan),fill=T.deck.filter(u=>u.loan);while(L.length<6&&fill.length)L.push(fill.shift());return L.length>=4?L:[T.hero,...T.deck]};
     const nm=(P().S().nm||(window.NET&&NET.me&&NET.me.nm)||(P().me&&P().me())||'나');
     if(rk){mid=await N.battleBegin(f.uid);if(!ok()){N.battleVoid(mid);return}}
     const o={mode:rk?'tecmo':mode,map:window.JDSoccer.map,me:four(a),foe:rk?four(b):[b.hero,...b.deck],foeName:rk?f.n:'연습 상대',meName:nm};
     if(rk)o.rank={id:mid,live:()=>N.battleLive(mid),void:()=>N.battleVoid(mid),done:(res,g)=>N.battleResult(res,{uid:f.uid,top:a.hero.id,pt:BT.pt,id:mid,g}).catch(()=>({fail:1})),text:rkText,tier:tierShow,move:async()=>{const from=LOBBY.scRk||0,r=await ladder(N),to=r.me&&r.me.rk||0;LOBBY.scRk=to;return !to?'':!from?`처음으로 ${to}위!`:from===to?`그대로 ${to}위`:`${from}위 → ${to}위`+(to<from?'!':'')},pack:()=>{const S=P().S(),t=P().today();if(S.btWin===t)return '';S.btWin=t;S.btPack=(S.btPack||0)+BT.firstWinPack;return '오늘 첫 승 보너스 팩'},back:()=>{LOBBY.view='scf';renderLobby()}};
-    await window.JDSoccer.open(o);const g=window.JDSoccer._state();if(g)g.reopen=()=>playSoccer(mode,f)}
-  catch(e){if(mid&&N)N.battleVoid(mid);if(LOBBY.tok===tok){toastAB(e&&e.message==='other'?'다른 화면에서 시합하고 있어요. 잠시 뒤에 다시 해요':'축구를 못 열었어요. 다시 눌러 주세요');renderLobby()}}finally{if(LOBBY.busy===run)LOBBY.busy=0}}
+    await Promise.race([window.JDSoccer.open(o),new Promise((_,n)=>setTimeout(()=>n(new Error('slow')),30000))]);const g=window.JDSoccer._state();if(!g)throw new Error('open');g.reopen=()=>playSoccer(mode,f)}
+  catch(e){try{window.JDSoccer&&window.JDSoccer._cancel()}catch(x){}if(mid&&N)N.battleVoid(mid);if(LOBBY.tok===tok){toastAB(e&&e.message==='other'?'다른 화면에서 시합하고 있어요. 잠시 뒤에 다시 해요':'축구를 못 열었어요. 다시 눌러 주세요');renderLobby()}}finally{if(LOBBY.busy===run)LOBBY.busy=0}}
 function abOwnKeys(){const set=new Set();for(const o of (P().S().own||[])){const c=window.__byId&&window.__byId(o.id);if(!c)continue;try{const sp=species(c);if(sp&&sp.dexKey)set.add(String(sp.dexKey).toUpperCase())}catch(e){}}return [...set]}
 /* 오토배틀: 새 입체판(auto.js). 안 되는 폰이면 예전 판을 그대로 엶 */
 async function openAB(keys){if($('#ja')||$('#abOv'))return;if(/[?&]ab=old/.test(location.search))return openABold(keys);if(!window.JDAuto)try{await loadScript('auto.js?v=8',9000)}catch(e){return openABold(keys)}stageOffLobby();
@@ -985,7 +985,7 @@ async function renderLobby(){const sec=$('#battle');if(!sec||sec.hidden)return;c
 /* 모든 친구를 순위대로: 배틀 점수 → 이긴 수 → 카드 자산. 한 판도 안 한 친구는 순위 번호 없이 뒤에 */
 const tierOf=p=>{let t=0;BT.tiers.forEach((x,i)=>{if(p>=x[1])t=i});return t};
 /* 다음 목표: 이기면 순위가 오르는 가장 가까운 윗 친구. 오늘 점수를 다 받은 친구는 뺌 */
-function aimOf(r){const m=r.me;if(!m)return null;const L=r.L.filter(k=>k.rk&&!k.me),vs=m.d===P().today()?m.vs||{}:{},place=p=>L.filter(k=>k.p>p||k.p===p&&k.w>(m.w||0)+1).length+1,can=k=>(k.c||0)>=5&&(vs[k.uid]||0)<BT.pt.same,now=m.rk||L.length+1;
+function aimOf(r){const m=r.me;if(!m)return null;const L=r.L.filter(k=>k.rk&&!k.me),vs=m.d===P().today()?m.vs||{}:{},place=p=>L.filter(k=>k.p>p||k.p===p&&(k.w>(m.w||0)+1||k.w===(m.w||0)+1&&k.v>(m.v||0))).length+1,can=k=>(k.c||0)>=5&&(vs[k.uid]||0)<BT.pt.same,now=m.rk||L.length+1;
   const up=L.filter(k=>can(k)&&k.p>=m.p).sort((a,b)=>a.p-b.p||Math.abs((a.v||0)-(m.v||0))-Math.abs((b.v||0)-(m.v||0)));for(const f of up){const to=place(m.p+(f.p>m.p?BT.pt.up:BT.pt.win));if(to<now||!m.rk)return {f,to}}return null}
 const aimText=r=>{const m=r.me,a=aimOf(r);if(a)return `${a.f.n} 이기면 ${a.to}위!`;if(m&&m.rk===1)return '지금 1위예요. 자리를 지켜요';return m&&m.rk?'이기면 축구 점수가 올라요':`한 번만 이기면 ${r.L.filter(k=>k.rk&&k.p>BT.pt.win).length+1}위!`};
 async function ladder(N){const r=await rankInfo(N);let A=[];try{A=await window.NET.rank()}catch(e){}const u=window.NET.me&&window.NET.me.uid,M={};

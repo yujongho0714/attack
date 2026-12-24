@@ -74,8 +74,8 @@ let lastM=[];function nextMap(){const K=Object.keys(SC.maps).filter(k=>!lastM.in
 const supName=p=>TN[p.t]?TN[p.t]+' 슛':'파워 슛',defName=p=>(TN[p.t]||'파워')+' 막기';
 
 /* ---------- 시작 ---------- */
-let opening=0;
-async function open(o){if(G||opening)return;opening=1;try{const M=SC.modes[o.mode]||SC.modes.tecmo;await B()._loadData();await Promise.all([loadThree(),B()._engines?B()._engines().catch(()=>{}):0]);
+let opening=0,opTok=0;
+async function open(o){if(G||opening)return;opening=1;const tk=++opTok;try{const M=SC.modes[o.mode]||SC.modes.tecmo;await B()._loadData();await Promise.all([loadThree(),B()._engines?B()._engines().catch(()=>{}):0]);if(tk!==opTok)return;
   const g={mode:o.mode,M,t:0,left:M.sec,score:[0,0],pl:[],ball:{x:0,y:0,z:0,vx:0,vy:0,vz:0,own:null,last:null,lt:0,rot:0},ctrl:null,input:{x:0,y:0},hold:null,sp:[20,0],state:'wait',st:0,over:false,foeName:o.foeName||'연습 상대',meName:o.meName||'나',
     stat:{shots:[0,0],saves:[0,0],steals:[0,0],passes:[0,0]},think:0,slow:1,freeze:0,shake:0,zoom:0,tags:[],fx:[],trail:[],gh:[],fo:100,sl:1,rec:[],tw:[],rank:o.rank||null,map:SC.maps[o.map]||nextMap(),auto:o.mode==='coach'};
   const a=pickTeam(o.me,M.n),b=pickTeam(o.foe,M.n),hs=homeSpots(M.n);G=g;
@@ -83,7 +83,9 @@ async function open(o){if(G||opening)return;opening=1;try{const M=SC.modes[o.mod
   buildUI();await R3.init();await Promise.all(g.pl.map(async p=>{p.spr=await B()._sprite(p.u.key);if(G===g)R3.add(p)}));if(G!==g)return;
   if(window.CUPFX&&CUPFX.ready)CUPFX.preload(g.pl.map(p=>({r:'UR',skills:[fxSk(p,'projectile')]})),{},2500).catch(()=>{});
   song(1);if(o.mode==='turn')turnMode(g);else if(o.mode==='pk')pkMode(g);else kickoff(0);g.last=performance.now();loop()}
-  catch(e){close();throw e}finally{opening=0}}
+  catch(e){if(tk===opTok)close();throw e}finally{if(tk===opTok)opening=0}}
+/* 너무 오래 걸리면 준비를 버리고 로비로 */
+function cancelOpen(){opTok++;opening=0;if(G)close()}
 const fxSk=(p,k)=>({id:'soc_'+p.t.toLowerCase(),t:p.t,k,n:supName(p),p:100});
 let au=null;function song(on){try{if(au){au.pause();au=null}if(on&&(!B()._sound||B()._sound())){au=new Audio('bgm/'+(G.mode==='turn'||G.mode==='pk'?'3_dojang':'1_dolgyeok')+'.mp3');au.loop=true;au.volume=.26;au.play().catch(()=>{})}}catch(e){}}
 
@@ -552,5 +554,5 @@ function css(){if($('#socCss'))return;const s=document.createElement('style');s.
 #soc .tier{display:none}#soc .tier:not(:empty){display:grid;grid-template-columns:58px 1fr;gap:10px;align-items:center;text-align:left;margin:6px 0 2px;padding:0 8px;box-sizing:border-box}#soc .tier img{width:58px;image-rendering:pixelated}#soc .tier b{font-size:20px;font-weight:400}#soc .tier small{font:700 13px "Gothic A1",sans-serif;color:#d9c090}#soc .tier .xp{height:10px;background:#1a0f08;box-shadow:0 0 0 2px #6b4a22;margin:4px 2px}#soc .tier .xp i{display:block;height:100%;background:linear-gradient(#ffe48a 0 40%,#e2a02e 40%)}#soc .rw{margin:3px!important}#soc .sRes{position:absolute;inset:0;display:none;place-items:center;background:#000a;z-index:4}#soc .sRes.on{display:grid}#soc .sRes .box{position:relative!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;height:auto!important;overflow:visible!important;width:min(92vw,460px);box-sizing:border-box;border:18px solid transparent;border-image:url(ui/kit/pn_small.webp) 22 fill/18px stretch;text-align:center;margin-top:46px}#soc .rw0{position:relative;width:240px;margin:-74px auto 0}#soc .rw0 img{width:100%;display:block;image-rendering:pixelated}#soc .rw0 h2{position:absolute;left:24%;right:24%;top:59%;height:20%;margin:0;display:grid;place-items:center;font-weight:400;font-size:26px;color:#ffeeb0;text-shadow:0 2px 0 #3a1406}#soc .tro{height:min(26vh,150px);display:block;margin:0 auto -4px}#soc .lose .rw0 img{filter:grayscale(.8)}#soc .sc{margin:2px 0;font-size:44px;color:#ffe9a8;text-shadow:0 3px 0 #1a0f08}#soc .st{margin:0 0 8px;font:700 15px "Gothic A1",sans-serif;color:#f1dcb0}#soc .rw{display:inline-block;padding:4px 12px;background:#1c0f0a;box-shadow:0 0 0 2px #b98032;font-size:17px}#soc .row{display:flex;gap:8px;justify-content:center;margin-top:10px}#soc .row button{border:14px solid transparent;border-image:url(ui/kit/bt_red.webp) 26 30 fill/14px 16px stretch;background:none;padding:2px 12px;font-size:20px;color:#fff2c4}#soc .row .b2{border-image-source:url(ui/kit/bt_gold.webp)}
 @media (orientation:portrait){#soc .sCmd{top:104px}#soc .ops{flex-direction:column}#soc .sTop{width:min(78vw,470px);top:44px}#soc .sSp{top:12px;width:34vw}#soc .sSp:after{left:auto;right:-96px;top:-2px}#soc .sBan{top:28%}}
 `;document.head.append(s)}
-window.JDSoccer={open,SC,_auto:()=>{if(G)G.auto=1},_state:()=>G,_tick:tick,_press:press,_release:release,_step:s=>{for(let i=0;i<s*60&&G&&!G.over;i++){if(G.freeze>0){G.freeze=0;const f=G.fcb;G.fcb=null;$('#sCut').innerHTML='';f&&f()}if(G.state==='replay')G.st=0;if(G.save)saveDone(null);if(G.acro&&!G.M.plain){acroStep(1/60);continue}if(G.acro)acroStep(1/60);step(1/60,1/60)}}};
+window.JDSoccer={open,_cancel:cancelOpen,SC,_auto:()=>{if(G)G.auto=1},_state:()=>G,_tick:tick,_press:press,_release:release,_step:s=>{for(let i=0;i<s*60&&G&&!G.over;i++){if(G.freeze>0){G.freeze=0;const f=G.fcb;G.fcb=null;$('#sCut').innerHTML='';f&&f()}if(G.state==='replay')G.st=0;if(G.save)saveDone(null);if(G.acro&&!G.M.plain){acroStep(1/60);continue}if(G.acro)acroStep(1/60);step(1/60,1/60)}}};
 })();

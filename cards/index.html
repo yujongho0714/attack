@@ -421,7 +421,7 @@ html .sh .dload{color:#aab3e0}
 </div>
 
 <link rel="stylesheet" href="theme.css?v=20261219y">
-<script src="net.js?v=20261225a"></script>
+<script src="net.js?v=20261225b"></script>
 <script>
 /* 12/22: 실제 기기에서 난 오류·멈춤을 서버(cardz/errlog/날짜)에 남김. 이름은 안 남김 */
 (function(){let n=0;const day=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
@@ -1143,7 +1143,7 @@ if(/(^|\.)github\.io$/.test(location.hostname)){
   try{localStorage.setItem('jd_sim_ok',H)}catch(e){}}
 const b=document.getElementById('simBar');b.hidden=false;document.documentElement.classList.add('sim');
 document.getElementById('simReset').onclick=()=>{if(!confirm('모은 카드를 다 지우고 처음부터 할까요?'))return;['jd_sim_v1','jd_sim_net_v1','jd_sim_me_v1'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});location.reload()}})()</script>
-<script src="feel.js?v=3"></script><script src="duel.js?v=2"></script><script src="battle.js?v=55"></script>
+<script src="feel.js?v=3"></script><script src="duel.js?v=2"></script><script src="battle.js?v=56"></script>
 <script src="spin.js?v=1"></script>
 <script>/* 배틀: 12/24 관장님 "열어 그냥" → 폰에서는 모두 보임. 키오스크에서는 카드 게임을 안 하므로 숨김 */if(!document.documentElement.classList.contains('kiosk')){document.getElementById('btTab').hidden=false;document.getElementById('rkBtSeg').hidden=false}</script>
 <link rel="stylesheet" href="v3.css?v=8"><script src="lab-fit.js?v=2"></script>
