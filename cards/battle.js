@@ -854,7 +854,7 @@ async function playSoccer(mode){if(LOBBY.busy)return;LOBBY.busy=1;try{if(!window
   const nm=(P().S().nm||(window.NET&&NET.me&&NET.me.nm)||'나');const run=async()=>{await window.JDSoccer.open({mode,map:window.JDSoccer.map,me:me.length>=4?me:[a.hero,...a.deck],foe,foeName:'연습 상대',meName:nm});const g=window.JDSoccer._state();if(g)g.reopen=run};await run()}finally{LOBBY.busy=0}}
 function abOwnKeys(){const set=new Set();for(const o of (P().S().own||[])){const c=window.__byId&&window.__byId(o.id);if(!c)continue;try{const sp=species(c);if(sp&&sp.dexKey)set.add(String(sp.dexKey).toUpperCase())}catch(e){}}return [...set]}
 /* 오토배틀: 새 입체판(auto.js). 안 되는 폰이면 예전 판을 그대로 엶 */
-async function openAB(keys){if($('#ja')||$('#abOv'))return;if(/[?&]ab=old/.test(location.search))return openABold(keys);if(!window.JDAuto)try{await loadScript('auto.js?v=1',9000)}catch(e){return openABold(keys)}stageOffLobby();
+async function openAB(keys){if($('#ja')||$('#abOv'))return;if(/[?&]ab=old/.test(location.search))return openABold(keys);if(!window.JDAuto)try{await loadScript('auto.js?v=2',9000)}catch(e){return openABold(keys)}stageOffLobby();
   await window.JDAuto.open({own:keys,name:(P().S().nm||(window.NET&&NET.me&&NET.me.nm)||'나'),onEnd:abReward,onClose:()=>renderLobby(),onFail:()=>openABold(keys)})}
 function abReward(place){const g=BT.abGold[place]||0;if(!g)return;const S=P().S(),today=P().today();if(S.btGoldDay!==today){S.btGoldDay=today;S.btGoldN=0}
   if((S.btGoldN||0)<BT.goldWinLimit){S.btGoldN=(S.btGoldN||0)+1;P().addGold(g);P().save&&P().save(true);toastAB(`${place}등! 카드 골드 +${g}`)}else toastAB('오늘 골드 보상은 다 받았어요')}
