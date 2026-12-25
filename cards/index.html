@@ -454,7 +454,7 @@ const save=now=>{if(window.NET&&NET.stale)return;try{localStorage.setItem(SKEY,J
 
 /* sound */
 const SFX={};let sndOn=true;try{sndOn=localStorage.getItem('jd_rip_snd')!=='0'}catch(e){}
-['el_card','el_slap1','el_swoosh1','el_swoosh2','el_whoosh1','el_reveal','el_reveal2','el_spark1','el_coin','el_lvup','el_chime3','el_drama3','el_grand1','el_bpop1','el_ding1','el_tick1','el_aura'].forEach(n=>{const a=new Audio('sfx/'+n+'.mp3');a.preload='auto';SFX[n]=a});
+['el_card','el_slap1','el_swoosh1','el_swoosh2','el_whoosh1','el_reveal','el_reveal2','el_spark1','el_coin','el_lvup','el_chime3','el_drama3','el_grand1','el_bpop1','el_ding1','el_tick1','el_aura','el_cheer','el_whistle'].forEach(n=>{const a=new Audio('sfx/'+n+'.mp3');a.preload='auto';SFX[n]=a});
 const play=(n,v=1)=>{if(!sndOn||!SFX[n])return null;try{const a=SFX[n].cloneNode();a.volume=v;a.play().catch(()=>{});return a}catch(e){return null}};
 const sndBtn=()=>{$('#snd').classList.toggle('on',sndOn);$('#snd').textContent=sndOn?'소리 켜짐':'소리 꺼짐';$('#snd').setAttribute('aria-pressed',sndOn)};
 if(location.hash.startsWith('#game')){const m=document.getElementById('modeSw');m.href='#';m.textContent='출결 키오스크 화면'}
@@ -1143,7 +1143,7 @@ if(/(^|\.)github\.io$/.test(location.hostname)){
   try{localStorage.setItem('jd_sim_ok',H)}catch(e){}}
 const b=document.getElementById('simBar');b.hidden=false;document.documentElement.classList.add('sim');
 document.getElementById('simReset').onclick=()=>{if(!confirm('모은 카드를 다 지우고 처음부터 할까요?'))return;['jd_sim_v1','jd_sim_net_v1','jd_sim_me_v1'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});location.reload()}})()</script>
-<script src="feel.js?v=3"></script><script src="duel.js?v=2"></script><script src="battle.js?v=56"></script>
+<script src="feel.js?v=3"></script><script src="duel.js?v=2"></script><script src="demo.js?v=1"></script><script src="battle.js?v=57"></script>
 <script src="spin.js?v=1"></script>
 <script>/* 배틀: 12/24 관장님 "열어 그냥" → 폰에서는 모두 보임. 키오스크에서는 카드 게임을 안 하므로 숨김 */if(!document.documentElement.classList.contains('kiosk')){document.getElementById('btTab').hidden=false;document.getElementById('rkBtSeg').hidden=false}</script>
 <link rel="stylesheet" href="v3.css?v=8"><script src="lab-fit.js?v=2"></script>
