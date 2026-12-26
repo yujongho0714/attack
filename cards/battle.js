@@ -91,7 +91,7 @@ async function stageOff(why){if(!R3.stage||stageBad)return;stageBad=true;console
   try{if(!window.THREE)await loadScript(PK+'lib/three.min.js');if(!g||G!==g)return;R3.init();for(const v of g.units)R3.add(v);g.cam=null;g.last=performance.now();g.paused=false;keep&&keep()}
   catch(e){if(G===g&&g){const id=g.mid;close();if(id)window.NET.battleVoid(id);toastAB('이 폰에서 배틀 화면을 못 열었어요')}}}
 const stageX=()=>({BT,sizeOf,G:()=>G,sideOf,clamp,TCOL,broken:w=>stageOff(w),thud:(v,e)=>{if(!G)return;if(e.amp>=1)G.shake=Math.max(G.shake,.16);SND.play('og11_thud',.18+.2*e.amp)}});
-async function loadStage(){if(stageBad||/[?&]stage=0/.test(location.search))return false;if(!window.JDStage)try{await loadScript('stage.js?v=17',9000)}catch(e){return false}return !!window.JDStage&&await Promise.race([JDStage.load(),new Promise(r=>setTimeout(()=>r(false),9000))])}
+async function loadStage(){if(stageBad||/[?&]stage=0/.test(location.search))return false;if(!window.JDStage)try{await loadScript('stage.js?v=18',9000)}catch(e){return false}return !!window.JDStage&&await Promise.race([JDStage.load(),new Promise(r=>setTimeout(()=>r(false),9000))])}
 /* 로비 화면 위쪽 무대에 포켓몬 세우기. L=[{id,x,z,side,k,tag}] → 안 되면 false(그냥 그림 배경) */
 const actor=(u,o)=>({u:{...u,size:(u.size||1)*(o.k||1)},side:o.side||'me',x:o.x,z:o.z??200,hero:0,st:'idle',fi:Math.random()*3|0,ft:0,born:-9,hp:1,max:1,hurt:0,flash:0,stop:0,dt:0,air:0,tag:o.tag||''});
 async function stand(host,L,o,live0){const live=()=>live0()&&!G&&!LOBBY.lock;if(!host||!await loadStage()||!live())return false;const A=(await Promise.all(L.map(async q=>{try{const u=q.u||unitStats({id:q.id,g:8});if(!u||!u.key)return null;const spr=await sprite(u.key);return spr?actor({...u,spr},q):null}catch(e){return null}}))).filter(Boolean);
@@ -315,7 +315,7 @@ function castSkill(v,sk,ult){const ST=skillTarget(v,sk,ult);if(!ST.ok)return fal
     const hg=t?gapOf(v,t,1):44;if(S.m==='hit'&&d0>hg+4){v.push+=dir*(d0-hg);if(sk.k==='leap')v.air=.3}
     if(S.m==='strike'&&!cupOn())R3.warn(cx,cz,S.r*big);
     try{R3.skillFx(v,sk,t,cx,cz,ult,delay)}catch(e){(G.errs=G.errs||[]).push('fx '+e)}SND.play(ult?'dl_ult':pick(['el_cast1','el_cast2','el_cast3','el_cast4']),ult?.8:.4);if(ult)G.skT=G.t+BT.skGap+.3;if(ult&&!quick){G.slowT=1.25;G.foc=[v,t,cx]}
-    G.call=G.call||{};G.call[v.side]={n:sk.n,who:v.u.n,col:TCOL[sk.t]||'#ddd',t:0,ult};G.fxDim=ult?0:.7;v.glow=.5;v.glowC=TCOL[sk.t]||'#fff';
+    G.call=(G.call||[]).filter(q=>q.v!==v);G.call.push({v,n:sk.n,col:TCOL[sk.t]||'#ddd',t:0,ult});G.fxDim=ult?0:.7;v.glow=.5;v.glowC=TCOL[sk.t]||'#fff';
     const N=(S.tick||1)+(ult?S.tick?2:1:0),ox=v.x,oz=v.z,fly=S.m==='shot'||S.m==='spin',seen=new Set(),T0=G.t+delay;let hitN=0,based=0;
     /* 쓰는 쪽이 쓰러지면 남은 공격은 멈춤. 이미 날아간 공은 끝까지 감 */
     const FL=window.JDFeel;const strikeAt=k=>{if(v.dead&&!ult&&!fly)return;if(t&&t.dead){if(fly){const o=G.units.filter(e=>!e.dead&&e.side!==v.side&&Math.hypot(e.x-cx,e.z-cz)<80).sort((a,b)=>Math.abs(a.x-cx)-Math.abs(b.x-cx))[0];t=o||null}else t=null}if(t){cx=t.x;cz=t.z}
@@ -539,9 +539,6 @@ const R3={
       if(f.kind==='spark'){const im=fxImg(f.type);if(im.complete&&im.naturalWidth){const n=Math.max(1,Math.round(im.naturalWidth/im.naturalHeight));const fi=Math.min(n-1,Math.floor(f.t/.3*n));const p=this.scr(f.x,f.y,f.z);const s=(f.big?54:36)*sc;c.globalCompositeOperation='screen';c.drawImage(im,fi*im.naturalHeight,0,im.naturalHeight,im.naturalHeight,p.x-s/2,p.y-s/2,s,s);c.globalCompositeOperation='source-over'}return f.t<.3}
       if(f.kind==='cannon'){const dir=f.w==='me'?1:-1;const p=this.scr(f.x+dir*(60+f.t*700),40,0);c.fillStyle=`rgba(255,240,200,${1-f.t*2})`;c.beginPath();c.ellipse(p.x,p.y,40*sc,16*sc,0,0,7);c.fill();return f.t<.5}
       return false});
-    /* 기술 이름: 화면 위 정해진 자리(왼쪽 우리, 오른쪽 상대). 포켓몬 위를 가리지 않게 */
-    if(G.call)for(const w of ['me','foe']){const q=G.call[w];if(!q)continue;q.t+=dtr;if(q.t>1.5){G.call[w]=null;continue}const land=this.W>this.H,fs=clamp(this.H*(land?.042:.03),13,27),x=w==='me'?this.W*.03:this.W*.97,y=this.H*(G.rd?(land?.3:.26):land?.24:.2),k=Math.min(1,q.t*9),al=q.t>1.2?(1.5-q.t)/.3:1;c.globalAlpha=al;c.textAlign=w==='me'?'left':'right';c.font=`${Math.round(fs)}px "Black Han Sans"`;const tw=Math.max(c.measureText(q.n).width,fs*3)+fs*1.5,x0=Math.round((w==='me'?x:x-tw)+(w==='me'?-1:1)*(1-k)*tw),h=Math.round(fs*1.6);
-      c.fillStyle='#120c18';c.fillRect(x0-3,y-3,tw+6,h+6);c.fillStyle='#2a1a10';c.fillRect(x0,y,tw,h);c.fillStyle=q.col;c.fillRect(w==='me'?x0:x0+tw-fs*.4,y,fs*.4,h);const tx=w==='me'?x0+fs*.8:x0+tw-fs*.8;c.lineWidth=4;c.strokeStyle='#120c18';c.strokeText(q.n,tx,y+h*.72);c.fillStyle='#fff2cc';c.fillText(q.n,tx,y+h*.72);c.globalAlpha=1}
     /* 체력 막대: 작은 도트 막대(검은 테두리 1칸), 다치거나 대장일 때만 */
     c.imageSmoothingEnabled=false;
     for(const v of G.units){if(v.dead||v.boss)continue;const show=v.hero||v.hp<v.max||(G.t-v.born<1.5);if(!show)continue;const p=this.scr(v.x,(v.topY||40)+4,v.z);
@@ -558,7 +555,9 @@ const R3={
       else if(n.txt){c.font=`${Math.round(11*sc)}px "Black Han Sans"`;c.lineWidth=3;c.strokeStyle='#3a2600';c.strokeText(n.txt,p.x,p.y-12*sc);c.fillStyle='#ffe9a8';c.fillText(n.txt,p.x,p.y-12*sc)}
       else if(n.heal){c.font=`${Math.round(13*sc)}px "Black Han Sans"`;c.lineWidth=3;c.strokeStyle='#0b3a12';c.strokeText('+'+n.heal,p.x,p.y);c.fillStyle='#8dff8a';c.fillText('+'+n.heal,p.x,p.y)}
       else{const big=n.e;c.font=`${Math.round((n.u?27:big?17:13)*sc)}px "Black Han Sans"`;c.lineWidth=3;c.strokeStyle=big?'#5a1000':'#14183a';c.strokeText(n.v,p.x,p.y);c.fillStyle=big?'#ffd54a':'#fff';c.fillText(n.v,p.x,p.y)}
-      c.globalAlpha=1}},
+      c.globalAlpha=1}
+    /* 기술 이름: 쓴 포켓몬 머리 바로 위. 체력 막대와 안 겹치게 그 위로, 둘이 겹치면 한 칸 올림 */
+    if(G.call){const L=G.call=G.call.filter(q=>(q.t+=dtr)<1.25),land=this.W>this.H,f0=clamp(this.H*(land?.034:.024),12,21),used=[];for(const q of L){const v=q.v,p=this.scr(v.x,(v.topY||60)+4,v.z),f=f0*(q.ult?1.35:1);let y=p.y-(v.boss?f*.2:9*Math.max(1,Math.round(sc*1.5))+f*.5);for(const u of used)if(Math.abs(u[0]-p.x)<f*5&&Math.abs(u[1]-y)<f*1.5)y=u[1]-f*1.6;used.push([p.x,y]);JDName(c,q.n,q.col,p.x,y,f,q.t,1.25,this.W,{big:q.ult,top:G.rd?this.H*(land?.2:.14):6})}}},
   dispose(){try{if(this.sc)this.sc.traverse(o=>{if(o.geometry)o.geometry.dispose();const m=o.material;if(m){if(m.map&&!this.tex.has(m.map.image))m.map.dispose();m.dispose()}});this.shTex&&this.shTex.dispose()}catch(e){}try{this.r&&this.r.dispose();this.r.domElement.remove()}catch(e){}this.r=null;this.sc=null;for(const t of (this.tex||new Map()).values())t.dispose();this.tex=new Map();this.objs=new Map();if(this.fx2)this.fx2.style.display='none'}
 };
 const FXI={};function fxImg(t){const k=(t||'NORMAL').toLowerCase();if(!FXI[k]){FXI[k]=new Image();FXI[k].src=PK+'ui/fx2/dt_'+k+'1.webp'}return FXI[k]}
@@ -774,9 +773,9 @@ function buildUI(){css();fitView();let el=$('#bt');if(el)el.remove();el=document
   <div class="ctl"><button class="rb sk" id="btSk" aria-label="대장 기술"><span class="face"><canvas id="btFace" width="32" height="32"></canvas></span><span class="cd" id="btSkC"></span></button><button class="rb cn" id="btCn" aria-label="요새포"><span class="cd" id="btCnC"></span></button><span id="btSkN" hidden></span></div>
   <div class="uls" id="btUl"></div>
   <div class="tray"><div class="en"><div class="eg"><b id="btEg">6</b><div class="ch"><i id="btEb"></i></div><span id="btEt"></span></div><button class="rb up" id="btUp" aria-label="에너지 강화"><small id="btUpC">5</small></button></div><div class="hwrap"><div class="hand" id="btHand"></div></div></div><div class="res" id="btRes"></div>`;
-  document.body.append(el);$('#btCam').onclick=camNext;
+  document.body.append(el);$('#btCam').onclick=camNext;if(window.JDZoom)JDZoom.bind($('#btFld'),{skip:'button,.res'});
   JDDemo.mount(el,{rank:!!G.mid,get:()=>G&&G.demo,sfx:k=>P().play(k,.6),set:v=>{if(!G||G.over)return;G.demo=G.auto=v?1:0;G.dmq=null;if(v)G.dmUsed=1;ui.lastUl='-'}});
-  el.addEventListener('pointerdown',e=>{if(G&&!G.over&&!G.cine&&!e.target.closest('.x,.dmBt,.res,#btDu'))JDDemo.hand()},true);
+  el.addEventListener('pointerdown',e=>{if(G&&!G.over&&!G.cine&&!e.target.closest('.x,.dmBt,.res,#btDu,.fld'))JDDemo.hand()},true);
   ui={mb:$('#btMB'),fb:$('#btFB'),ml:$('#btML'),fl:$('#btFL'),mh:$('#btMH'),fh:$('#btFH'),clk:$('#btClk'),hand:$('#btHand'),eg:$('#btEg'),eb:$('#btEb'),et:$('#btEt'),up:$('#btUp'),upc:$('#btUpC'),mini:$('#btMini'),vw:$('#btVw'),sk:$('#btSk'),skc:$('#btSkC'),ul:$('#btUl'),lastUl:'',cn:$('#btCn'),cnc:$('#btCnC'),lastHand:''};drawFace();
   $('#btSkN').textContent=(G.me.heroU.skills[0]||{}).n||'';
   const mv=d=>{G.me.move=G.me.move===d?0:d;$('#btL').classList.toggle('on',G.me.move<0);$('#btR').classList.toggle('on',G.me.move>0)};
@@ -898,7 +897,7 @@ async function fight(f){if(LOBBY.busy||G)return;LAND.on();const run=LOBBY.busy=D
   catch(e){if(LOBBY.tok===tok){toastAB(e&&e.message==='other'?'다른 화면에서 배틀하고 있어요. 잠시 뒤에 다시 해요':'배틀을 못 열었어요. 다시 눌러 주세요');renderLobby()}}finally{if(LOBBY.busy===run)LOBBY.busy=0}}
 /* 축구. f 가 친구면 순위전: 실시간 4대4 하나로 고정, 점수는 원정대와 같은 규칙(BT.pt)으로 축구 순위(NET.soc)에 따로 쌓임 */
 async function playSoccer(mode,f){if(LOBBY.busy)return;const run=LOBBY.busy=Date.now(),tok=LOBBY.tok,ok=()=>LOBBY.tok===tok&&!$('#battle').hidden;let mid='';const N=window.NET&&NET.soc,rk=!!(f&&!f.cpu&&N);LAND.on();
-  try{if(!window.JDSoccer)await loadScript('soccer.js?v=17');const a=await myTeam(),b=await foeTeam(rk?f:CPUFOE);if(!ok())return;
+  try{if(!window.JDSoccer)await loadScript('soccer.js?v=18');const a=await myTeam(),b=await foeTeam(rk?f:CPUFOE);if(!ok())return;
     const four=T=>{const L=[T.hero,...T.deck].filter(u=>u&&!u.loan),fill=T.deck.filter(u=>u.loan);while(L.length<6&&fill.length)L.push(fill.shift());return L.length>=4?L:[T.hero,...T.deck]};
     const nm=(P().S().nm||(window.NET&&NET.me&&NET.me.nm)||(P().me&&P().me())||'나');
     if(rk){mid=await N.battleBegin(f.uid);if(!ok()){N.battleVoid(mid);return}}
@@ -908,7 +907,7 @@ async function playSoccer(mode,f){if(LOBBY.busy)return;const run=LOBBY.busy=Date
   catch(e){try{window.JDSoccer&&window.JDSoccer._cancel()}catch(x){}if(mid&&N)N.battleVoid(mid);if(LOBBY.tok===tok){toastAB(e&&e.message==='other'?'다른 화면에서 시합하고 있어요. 잠시 뒤에 다시 해요':'축구를 못 열었어요. 다시 눌러 주세요');renderLobby()}}finally{if(LOBBY.busy===run)LOBBY.busy=0}}
 function abOwnKeys(){const set=new Set();for(const o of (P().S().own||[])){const c=window.__byId&&window.__byId(o.id);if(!c)continue;try{const sp=species(c);if(sp&&sp.dexKey)set.add(String(sp.dexKey).toUpperCase())}catch(e){}}return [...set]}
 /* 오토배틀: 새 입체판(auto.js). 안 되는 폰이면 예전 판을 그대로 엶 */
-async function openAB(keys){if($('#ja')||$('#abOv'))return;if(/[?&]ab=old/.test(location.search))return openABold(keys);if(!window.JDAuto)try{await loadScript('auto.js?v=9',9000)}catch(e){return openABold(keys)}stageOffLobby();
+async function openAB(keys){if($('#ja')||$('#abOv'))return;if(/[?&]ab=old/.test(location.search))return openABold(keys);if(!window.JDAuto)try{await loadScript('auto.js?v=10',9000)}catch(e){return openABold(keys)}stageOffLobby();
   await window.JDAuto.open({own:keys,name:(P().S().nm||(window.NET&&NET.me&&NET.me.nm)||'나'),onEnd:abReward,onClose:()=>renderLobby(),onFail:()=>openABold(keys)})}
 function abReward(place){const g=BT.abGold[place]||0;if(!g)return;const S=P().S(),today=P().today();if(S.btGoldDay!==today){S.btGoldDay=today;S.btGoldN=0}
   if((S.btGoldN||0)<BT.goldWinLimit){S.btGoldN=(S.btGoldN||0)+1;P().addGold(g);P().save&&P().save(true);toastAB(`${place}등! 카드 골드 +${g}`)}else toastAB('오늘 골드 보상은 다 받았어요')}

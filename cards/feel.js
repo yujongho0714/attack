@@ -53,3 +53,19 @@ return (c,x,y,w,h,k,lag,col,o={})=>{const u=o.u||1,d=o.d||2,R=(X,Y,W,H,f)=>{c.fi
   const fill=(q,f)=>{if(q<=0)return;const a=X(q),b=Math.max(u,Math.round(h*.3/u)*u);R(a,y,q,h,f);R(a,y,q,u,sh(f,.45));R(a,y+h-b,q,b,sh(f,-.34));for(let i=1;i<=d;i++)R(a+i*u,y-i*u,q,u,sh(f,i===d?.62:.32));if(!o.right||q>=w)for(let i=1;i<=d;i++)R(a+q+(i-1)*u,y-i*u+u,u,h-u,sh(f,-.5))};
   if(lw>kw)fill(lw,'#fff0cc');fill(kw,col);
   if(o.n)for(let i=1;i<o.n;i++){const a=x+Math.round(w*i/o.n/u)*u;R(a,y,u,h,'rgba(12,8,14,.38)');for(let j=1;j<=d;j++)R(a+j*u,y-j*u,u,u,'rgba(12,8,14,.25)')}}})();
+/* 가까이·멀리 (2026-12-26). 종호 님: "화면 스크롤이나 양손으로 스와이프 해서 크기 조절가능해야함 / 내가 만드는 던전게임처럼"
+   두 손가락 벌리기·오므리기, 마우스 바퀴, + - 글쇠. 원정대·오토배틀·축구가 같이 쓰고, 정한 크기는 다음에도 그대로 */
+window.JDZoom=(()=>{const Z={z:1,x:0,y:0,min:.7,max:1.7},cl=v=>Math.max(Z.min,Math.min(Z.max,v));try{Z.z=cl(+localStorage.getItem('jd_zoom')||1)}catch(e){}
+  let kt=0;const keep=()=>{clearTimeout(kt);kt=setTimeout(()=>{try{localStorage.setItem('jd_zoom',Z.z.toFixed(3))}catch(e){}},300)};
+  Z.set=v=>{v=cl(v);if(Math.abs(v-1)<.03)v=1;const r=v/Z.z;Z.z=v;keep();return r};
+  /* o.skip 건너뛸 단추, o.cancel 두 손가락이 되면 하던 끌기 그만, o.at(배수,x,y) 고치는 화면에서 그 자리를 붙잡고 커지게, o.pan(dx,dy), o.done */
+  Z.bind=(el,o={})=>{const F=new Map();let p=null;el.style.touchAction='none';const sp=()=>{const [a,b]=[...F.values()];return[Math.hypot(a.x-b.x,a.y-b.y),(a.x+b.x)/2,(a.y+b.y)/2]},go=(v,x,y)=>{const r=Z.set(v);if(o.at)o.at(r,x,y);if(o.done)o.done()};
+    el.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||o.skip&&e.target.closest(o.skip))return;F.set(e.pointerId,{x:e.clientX,y:e.clientY});if(F.size===2){const s=sp();p={d:s[0],z:Z.z,x:s[1],y:s[2],on:0};if(o.cancel)o.cancel();e.stopPropagation();e.preventDefault()}},true);
+    el.addEventListener('pointermove',e=>{const f=F.get(e.pointerId);if(!f)return;f.x=e.clientX;f.y=e.clientY;if(!p||F.size!==2)return;e.stopPropagation();const s=sp();if(!p.on&&(Math.abs(s[0]-p.d)>14||o.pan&&Math.hypot(s[1]-p.x,s[2]-p.y)>10)){p.on=1;p.d=s[0];p.x=s[1];p.y=s[2]}if(!p.on)return;if(o.pan)o.pan(s[1]-p.x,s[2]-p.y);p.x=s[1];p.y=s[2];go(p.z*s[0]/Math.max(30,p.d),s[1],s[2])},true);
+    for(const n of ['pointerup','pointercancel'])el.addEventListener(n,e=>{if(!F.delete(e.pointerId)||!p)return;if(F.size)e.stopPropagation();else{p=null;e.stopPropagation()}},true);
+    el.addEventListener('wheel',e=>{if(o.skip&&e.target.closest(o.skip))return;e.preventDefault();go(Z.z*Math.exp(-Math.max(-60,Math.min(60,e.deltaY))*.002),e.clientX,e.clientY)},{passive:false});
+    Z.last={el,go}};
+  addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA)$/.test(e.target.tagName||''))return;const k=e.key==='='||e.key==='+'?1.1:e.key==='-'||e.key==='_'?1/1.1:0;if(k&&Z.last&&Z.last.el.isConnected)Z.last.go(Z.z*k,innerWidth/2,innerHeight/2)});
+  return Z})();
+/* 기술 이름: 쓴 포켓몬 바로 위에 살짝. 종호 님 12/26 "스킬발동하면 스킬 명 살짝 쓴 캐릭터 위에 나옴" */
+window.JDName=(c,n,col,x,y,f,t,T,W,o={})=>{const q=Math.min(1,t/.13),s=q<1?.55+.6*q:1+.15*Math.max(0,1-(t-.13)/.1),a=t>T-.25?Math.max(0,(T-t)/.25):1;f=Math.round(f);c.save();c.font=`${o.w||''} ${f}px ${o.ff||'"Black Han Sans"'}`;const w=c.measureText(n).width;x=Math.max(w/2+8,Math.min(W-w/2-8,x));y=Math.max(f*1.5+(o.top||0),y)-Math.min(1,t*5)*f*.25;c.globalAlpha=a;c.translate(Math.round(x),Math.round(y));c.scale(s,s);c.textAlign='center';c.lineJoin='round';c.fillStyle='#120c18';c.fillRect(-w*.32-2,f*.18-2,w*.64+4,Math.max(3,f*.14)+4);c.fillStyle=col;c.fillRect(-w*.32,f*.18,w*.64,Math.max(3,f*.14));c.lineWidth=Math.max(4,f*.28);c.strokeStyle='#120c18';c.strokeText(n,0,0);c.fillStyle=o.big?'#ffe27a':'#fff6dc';c.fillText(n,0,0);c.restore()};
