@@ -971,7 +971,7 @@ async function boot(){const goV=/[?&]v=binder/.test(location.search);await NET.p
   {let tries=0;const rs=()=>{if(!(S.pend&&S.pend.length))return;if(!packs.length&&tries++<40)return setTimeout(rs,250);if(!$('#stage').classList.contains('on'))window.resumeRip(S.pend)};
    const first=()=>{if(!packs.length&&tries++<40)return setTimeout(first,250);if(S.own.some(o=>o.lock&&o.lock<=Date.now())){toastMsg('감정 회사에서 봉투가 도착했어요');setTimeout(()=>openMail(()=>setTimeout(rs,300)),500)}else rs()};setTimeout(first,700)}
   const ag=await NET.attendanceGold(S);if(ag){S.gold+=ag;play('el_coin');setTimeout(()=>sheet(`<div class="sh-h"><img src="ui/ic/coin.webp" alt=""><b>오늘 출석 보상</b></div><p class="big">+${ag}G</p><div class="act"><button class="bbtn" data-x>받기</button></div>`),400)}
-  save();upd();renderShelf();qrInit();if(goV)try{document.querySelector('#tabs [data-v="binder"]').click()}catch(e){}await pullInbox();setInterval(pullInbox,45000)}
+  save();upd();renderShelf();qrInit();if(goV)try{document.querySelector('#tabs [data-v="binder"]').click()}catch(e){}/* 눕힌 화면(wide.html) 안이면 바로 배틀로 */try{if(parent!==window&&parent.JDWIDE&&!$('#btTab').hidden)$('#btTab').click()}catch(e){}await pullInbox();setInterval(pullInbox,45000)}
 /* 키오스크에서 폰으로 바로: QR 에 이 아이의 카드함 주소(출결번호와 연결표)를 담음. 이름은 안 담음
    (12/24 "애들 카드함에서 qr로 바로갈 수 있게 해줘 자꾸 물어봐서 스트레스 키오스크에서") */
 const qrURL=()=>'https://yujongho0714.github.io/attack/cards/?v=binder&no='+encodeURIComponent(NET.me.no)+'&tk='+encodeURIComponent(NET.me.tok||'');
@@ -1138,7 +1138,7 @@ if(/(^|\.)github\.io$/.test(location.hostname)){
   document.body.innerHTML='<div style="min-height:100vh;display:grid;place-items:center;background:#11142b;color:#e9e6ff;font:18px/1.6 Gothic A1,sans-serif;text-align:center;padding:24px"><div><b style="font-size:24px">체험판은 문을 닫았어요</b><br><a href="./" style="color:#ffd34d">정도 카드로 가기</a></div></div>';return}
 const b=document.getElementById('simBar');b.hidden=false;document.documentElement.classList.add('sim');
 document.getElementById('simReset').onclick=()=>{if(!confirm('모은 카드를 다 지우고 처음부터 할까요?'))return;['jd_sim_v1','jd_sim_net_v1','jd_sim_me_v1'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});location.reload()}})()</script>
-<script src="feel.js?v=4"></script><script src="duel.js?v=2"></script><script src="demo.js?v=2"></script><script src="hud26.js?v=3"></script><script src="battle.js?v=65"></script>
+<script src="feel.js?v=4"></script><script src="zoomtut.js?v=1"></script><script src="duel.js?v=2"></script><script src="demo.js?v=2"></script><script src="hud26.js?v=3"></script><script src="battle.js?v=66"></script>
 <script src="spin.js?v=1"></script>
 <script>/* 배틀: 12/24 관장님 "열어 그냥" → 폰에서는 모두 보임. 키오스크에서는 카드 게임을 안 하므로 숨김 */if(!document.documentElement.classList.contains('kiosk')){document.getElementById('btTab').hidden=false;document.getElementById('rkBtSeg').hidden=false}</script>
 <link rel="stylesheet" href="v3.css?v=8"><script src="lab-fit.js?v=2"></script>
