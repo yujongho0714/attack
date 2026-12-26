@@ -270,7 +270,7 @@ function hurt(t,d,a,crit,type,who){if(t.dead)return;const TR=BT.TRAIT;if(t.boss)
   {const o=t.num;if(o&&o.t<.45&&G.nums.includes(o)){o.v+=d;o.t=Math.min(o.t,.08);o.e=o.e||crit;o.u=o.u||G.ultHit;o.x=t.x}else G.nums.push(t.num={x:t.x,z:t.z,t:0,v:d,e:crit,u:G.ultHit,h:t.boss?100+Math.random()*40:t.topY,col:type?TCOL[type]:null})}
   if(t.hp<=0){t.dead=1;if(t.ultTap&&!t.ultUsed&&t.side==='me')banner('쓰러져서 필살기를 못 썼어요');t.st='faint';t.fi=0;t.ft=0;SND.play(t.hero?'ko':'el_faint',t.hero?.7:.45);R3.burst(t,1.2);
     if(t.u.ex&&!t.hero&&!G.rd){const S=sideOf(other(t.side));S.energy=Math.min(BT.energyCaps[S.elv],S.energy+BT.exKoEnergy);say(t,'ex 쓰러짐! 상대 에너지 +'+BT.exKoEnergy)}
-    if(t.hero){const S=sideOf(t.side);S.heroDead=G.t+BT.hero.respawn;if(t.side==='me')banner('대장이 쓰러졌어요')}
+    if(t.hero){const S=sideOf(t.side);S.heroDead=G.t+BT.hero.respawn;if(!G.rd)banner(t.side==='me'?'우리 대장이 쓰러졌어요':'상대 대장을 쓰러뜨렸어요!',1)}
     if((a||who)&&!t.hero&&!t.u.ex){const S=sideOf(a?a.side:who);S.energy=Math.min(BT.energyCaps[S.elv],S.energy+BT.koEnergy);if((a?a.side:who)==='me')G.nums.push({x:t.x,z:t.z,t:-.25,txt:'에너지 +'+BT.koEnergy})}if(a){G.stats[a.side+a.u.id]=(G.stats[a.side+a.u.id]||0)+1}}}
 function hitBase(a,mul){if(G.rd){if(a.side==='me'&&!G.rd.b.dead)hurt(G.rd.b,dmgOf(a,G.rd.b,mul,a.u.types[0]),a,false,a.u.types[0]);return}const S=sideOf(other(a.side));const ot=G.t>BT.matchSec-BT.overtimeSec?BT.otAtk:1;const d=Math.min(Math.round(BT.baseHp*BT.baseHitCap),Math.max(1,Math.round(a.u.atk*mul*BT.siegeMul*ot*(G.easy&&a.side==='foe'?BT.cpuBase:1)*(a.hero?BT.hero.baseMul:1))));G.baseDmg=G.baseDmg||{me:0,foe:0};G.baseDmg[a.side]+=d;const b0=S.base/BT.baseHp;S.base=Math.max(0,S.base-d);for(const k of BT.burst.at)if(b0>k&&S.base/BT.baseHp<=k&&S.base>0)fortBurst(S,other(a.side));SND.play(pick(['og11_thud','og11_stomp']),.45);
   G.nums.push({x:a.side==='me'?BT.fieldLen-30:30,z:0,t:0,v:d,base:1});R3.baseHit(a.side==='me'?'foe':'me',d);a.stop=Math.max(a.stop||0,d>=60?.09:.05);SND.play(d>=60?'og11_thud':'og11_stomp',d>=60?.55:.3)}
@@ -540,9 +540,9 @@ const R3={
       if(f.kind==='cannon'){const dir=f.w==='me'?1:-1;const p=this.scr(f.x+dir*(60+f.t*700),40,0);c.fillStyle=`rgba(255,240,200,${1-f.t*2})`;c.beginPath();c.ellipse(p.x,p.y,40*sc,16*sc,0,0,7);c.fill();return f.t<.5}
       return false});
     /* 체력 막대: 작은 도트 막대(검은 테두리 1칸), 다치거나 대장일 때만 */
-    c.imageSmoothingEnabled=false;
+    c.imageSmoothingEnabled=false;const bars=[];
     for(const v of G.units){if(v.dead||v.boss)continue;const show=v.hero||v.hp<v.max||(G.t-v.born<1.5);if(!show)continue;const p=this.scr(v.x,(v.topY||40)+4,v.z);
-      const px=Math.max(1,Math.round(sc*1.5));const bw=(v.hero?18:12)*px,bh=2*px;const x0=Math.round(p.x-bw/2),y0=Math.round(p.y-bh-2*px);
+      const px=Math.max(1,Math.round(sc*1.5));const bw=(v.hero?18:12)*px,bh=2*px;const x0=Math.round(p.x-bw/2),y0=Math.round(p.y-bh-2*px);bars.push([p.x,y0-(v.hero?6:1)*px,y0+bh+3*px,bw/2]);
             const k=Math.max(0,v.hp/v.max);if(v.lagK==null||k>v.lagK)v.lagK=k;if(v.pk!=null&&k<v.pk-1e-4)v.lagT=G.t;v.pk=k;if(k<v.lagK&&G.t-(v.lagT||0)>.3)v.lagK=Math.max(k,v.lagK-dtr*.8);
       const col=v.side==='me'?(k>.5?'#4fc3ff':k>.25?'#ffd23a':'#ff5a3a'):(k>.5?'#ff5a4a':k>.25?'#ffa53a':'#ff3a3a');JDBar(c,x0,y0,bw,bh,k,v.lagK,col,{u:px,d:v.hero?2:1});
       if(v.u.ult&&!v.ultUsed){c.fillStyle='#120a04';c.fillRect(x0-px,y0+bh+px,bw+2*px,px*2);c.fillStyle='#ffd54a';c.fillRect(x0,y0+bh+px,Math.round(bw*Math.min(1,v.ult/BT.ult.charge)/px)*px,px)}
@@ -557,7 +557,7 @@ const R3={
       else{const big=n.e;c.font=`${Math.round((n.u?27:big?17:13)*sc)}px "Black Han Sans"`;c.lineWidth=3;c.strokeStyle=big?'#5a1000':'#14183a';c.strokeText(n.v,p.x,p.y);c.fillStyle=big?'#ffd54a':'#fff';c.fillText(n.v,p.x,p.y)}
       c.globalAlpha=1}
     /* 기술 이름: 쓴 포켓몬 머리 바로 위. 체력 막대와 안 겹치게 그 위로, 둘이 겹치면 한 칸 올림 */
-    if(G.call){const L=G.call=G.call.filter(q=>(q.t+=dtr)<1.25),land=this.W>this.H,f0=clamp(this.H*(land?.034:.024),12,21),used=[];for(const q of L){const v=q.v,p=this.scr(v.x,(v.topY||60)+4,v.z),f=f0*(q.ult?1.35:1);let y=p.y-(v.boss?f*.2:9*Math.max(1,Math.round(sc*1.5))+f*.5);for(const u of used)if(Math.abs(u[0]-p.x)<f*5&&Math.abs(u[1]-y)<f*1.5)y=u[1]-f*1.6;used.push([p.x,y]);JDName(c,q.n,q.col,p.x,y,f,q.t,1.25,this.W,{big:q.ult,top:G.rd?this.H*(land?.2:.14):6})}}},
+    if(G.call){const L=G.call=G.call.filter(q=>(q.t+=dtr)<1.25),land=this.W>this.H,f0=clamp(this.H*(land?.034:.024),12,21),used=[];for(const q of L){const v=q.v,p=this.scr(v.x,(v.topY||60)+4,v.z),f=f0*(q.ult?1.35:1);let y=p.y-(v.boss?f*.2:9*Math.max(1,Math.round(sc*1.5))+f*.5);for(let k=0;k<5;k++){let hit=0;for(const u of used)if(Math.abs(u[0]-p.x)<f*5&&Math.abs(u[1]-y)<f*1.5){y=u[1]-f*1.6;hit=1}for(const b of bars)if(Math.abs(b[0]-p.x)<b[3]+q.n.length*f*.5&&b[1]<y+f*.4&&b[2]>y-f*1.2){y=b[1]-f*.5;hit=1}if(!hit)break}/* 다른 이름, 체력 막대와 안 겹칠 때까지 올림 */used.push([p.x,y]);JDName(c,q.n,q.col,p.x,y,f,q.t,1.25,this.W,{big:q.ult,top:G.rd?this.H*(land?.2:.14):6})}}},
   dispose(){try{if(this.sc)this.sc.traverse(o=>{if(o.geometry)o.geometry.dispose();const m=o.material;if(m){if(m.map&&!this.tex.has(m.map.image))m.map.dispose();m.dispose()}});this.shTex&&this.shTex.dispose()}catch(e){}try{this.r&&this.r.dispose();this.r.domElement.remove()}catch(e){}this.r=null;this.sc=null;for(const t of (this.tex||new Map()).values())t.dispose();this.tex=new Map();this.objs=new Map();if(this.fx2)this.fx2.style.display='none'}
 };
 const FXI={};function fxImg(t){const k=(t||'NORMAL').toLowerCase();if(!FXI[k]){FXI[k]=new Image();FXI[k].src=PK+'ui/fx2/dt_'+k+'1.webp'}return FXI[k]}
@@ -786,7 +786,7 @@ function buildUI(){css();fitView();let el=$('#bt');if(el)el.remove();el=document
   $('#btX').onclick=()=>{if(G&&G.over&&!$('#btRes').classList.contains('on'))return;if(G&&!G.over){if(!$('#btX').dataset.ok){$('#btX').dataset.ok=1;$('#btX').textContent='한 번 더 누르면 나가요';setTimeout(()=>{const b=$('#btX');if(b){b.dataset.ok='';b.textContent='그만하기'}},2500);return}if(G.paused){const id=G.mid;close();if(id)window.NET.battleVoid(id);return}if(G.rd)JDRaid.finish();else finish('lose');return}close()};
   window.addEventListener('resize',onResize)}
 function onResize(){fitView();R3.resize()}
-function banner(t){const b=$('#btBan');if(!b)return;b.textContent=t;b.classList.add('on');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('on'),1100)}
+function banner(t,sm){const b=$('#btBan');if(!b)return;b.textContent=t;b.style.cssText=sm?'font-size:clamp(20px,5.6vh,34px);top:25%':'';b.classList.add('on');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('on'),1100)}
 function drawFace(){const c=$('#btFace');if(!c||!G)return;const A=G.me.heroU.spr;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,32,32);
   const a=A&&(A.idle||A.walk);if(!a){const im=new Image();im.onload=()=>{x.drawImage(im,0,0,im.width,im.width,0,0,32,32)};im.src='c/'+((window.__byId(G.me.heroU.id)||{}).i)+'.webp';return}
   const row=Math.min(a.rows-1,0);const fw=a.w,fh=a.h;x.drawImage(a.im,0,row*fh,fw,fh,(32-fw*.9)/2,(32-fh*.9)/2+2,fw*.9,fh*.9)}
