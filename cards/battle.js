@@ -91,7 +91,7 @@ async function stageOff(why){if(!R3.stage||stageBad)return;stageBad=true;console
   try{if(!window.THREE)await loadScript(PK+'lib/three.min.js');if(!g||G!==g)return;R3.init();for(const v of g.units)R3.add(v);g.cam=null;g.last=performance.now();g.paused=false;keep&&keep()}
   catch(e){if(G===g&&g){const id=g.mid;close();if(id)window.NET.battleVoid(id);toastAB('이 폰에서 배틀 화면을 못 열었어요')}}}
 const stageX=()=>({BT,sizeOf,G:()=>G,sideOf,clamp,TCOL,broken:w=>stageOff(w),thud:(v,e)=>{if(!G)return;if(e.amp>=1)G.shake=Math.max(G.shake,.16);SND.play('og11_thud',.18+.2*e.amp)}});
-async function loadStage(){if(stageBad||/[?&]stage=0/.test(location.search))return false;if(!window.JDStage)try{await loadScript('stage.js?v=19',9000)}catch(e){return false}return !!window.JDStage&&await Promise.race([JDStage.load(),new Promise(r=>setTimeout(()=>r(false),9000))])}
+async function loadStage(){if(stageBad||/[?&]stage=0/.test(location.search))return false;if(!window.JDStage)try{await loadScript('stage.js?v=20',9000)}catch(e){return false}return !!window.JDStage&&await Promise.race([JDStage.load(),new Promise(r=>setTimeout(()=>r(false),9000))])}
 /* 로비 화면 위쪽 무대에 포켓몬 세우기. L=[{id,x,z,side,k,tag}] → 안 되면 false(그냥 그림 배경) */
 const actor=(u,o)=>({u:{...u,size:(u.size||1)*(o.k||1)},side:o.side||'me',x:o.x,z:o.z??200,hero:0,st:'idle',fi:Math.random()*3|0,ft:0,born:-9,hp:1,max:1,hurt:0,flash:0,stop:0,dt:0,air:0,tag:o.tag||''});
 async function stand(host,L,o,live0){const live=()=>live0()&&!G&&!LOBBY.lock;if(!host||!await loadStage()||!live())return false;const A=(await Promise.all(L.map(async q=>{try{const u=q.u||unitStats({id:q.id,g:8});if(!u||!u.key)return null;const spr=await sprite(u.key);return spr?actor({...u,spr},q):null}catch(e){return null}}))).filter(Boolean);
@@ -103,7 +103,7 @@ async function loadEngines(){
   /* 새 무대(stage.js). 안 되는 기기면 예전 화면 */
   if(!R3.stage&&await loadStage()){R3old={...R3};viewOld={...BT.view};Object.assign(R3,JDStage.over(R3,stageX()));Object.assign(BT.view,BT.view.stage)}
   if(!R3.stage&&!window.THREE)await loadScript(PK+'lib/three.min.js');
-  if(!window.CUPFX){try{await loadScript('fxskill.js?v=8')}catch(e){}}
+  if(!window.CUPFX){try{await loadScript('fxskill.js?v=9')}catch(e){}}
   if(window.CUPFX)await CUPFX.load();
   /* 월드컵 그림을 못 받았을 때만 예전 연출 */
   if(!(window.CUPFX&&CUPFX.ready)&&!window.PKFX){try{await loadScript(PK+'pkfx.js?v=2612161200')}catch(e){}}
@@ -322,7 +322,7 @@ function castSkill(v,sk,ult){const ST=skillTarget(v,sk,ult);if(!ST.ok)return fal
       const tg=hitList(v,S,big,ox,oz,cx,cz,t,60),last=k===N-1;
       for(const [e,w] of tg){const gap=isLine(S.m)?Math.max(0,(e.x-ox)*dir)/1400:0,go=()=>{if(e.dead)return;G.ultHit=ult&&last&&e===tg[0][0]?1:0;hurt(e,dmgOf(v,e,mul*w*1.06/N,sk.t),v,last,sk.t);G.ultHit=0;if(last&&FL&&(ult||e===tg[0][0]))FL.end(e,sk.t,dir,ult?1:.55);e.tint=.2;if(last)e.push+=(ult?26:12)*dir*(e.u.role==='tank'?.4:1);e.stop=Math.max(e.stop||0,last?ult?.14:.08:.04);if(!cupOn())R3.spark(e,sk.t,true)};gap?G.ev.push({at:G.t+gap,fn:go}):go();seen.add(e);hitN++}
       const bx=v.side==='me'?BT.fieldLen-40:40,near=isLine(S.m)?Math.abs(bx-ox)<=S.reach:(!t||S.r>60)&&Math.abs(bx-ox)<=S.reach+40&&Math.abs(bx-cx)<=S.r*big+40;if(near&&!based){based=1;hitBase(v,mul*BT.skillBaseRatio)}
-      if(!k){R3.light(cx,cz,sk.t,ult?1.6:1);SND.play('k2_'+sk.t,ult?.8:.5)}G.shake=Math.max(G.shake,last?ult?.38:.13:.05);if(last){if(FL&&hitN)G.hs=Math.max(G.hs||0,FL.stop(ult?'ult':['UR','IM','AN','SSR'].includes(v.u.r)?'big':'skill',G.t));if(ult){SND.play('k2_boom',.7);G.zoom=.6}if(hitN&&v.u.ult&&!v.ultUsed&&!ult)v.ult+=BT.ult.skill;if(window.__SK)__SK({m:S.m,k:sk.k,r:v.u.r,n:seen.size+(based?.5:0),ult})}};
+      if(!k){R3.light(cx,cz,sk.t,ult?1.6:1);SND.play('k2_'+sk.t,ult?.8:.5)}G.shake=Math.max(G.shake,last?ult?.38:.08:0);if(last){if(FL&&hitN)G.hs=Math.max(G.hs||0,FL.stop(ult?'ult':['UR','IM','AN','SSR'].includes(v.u.r)?'big':'skill',G.t));if(ult){SND.play('k2_boom',.7);G.zoom=.6}if(hitN&&v.u.ult&&!v.ultUsed&&!ult)v.ult+=BT.ult.skill;if(window.__SK)__SK({m:S.m,k:sk.k,r:v.u.r,n:seen.size+(based?.5:0),ult})}};
     /* 필살기: 마지막 한 방이 터지기 직전 잠깐 조용해짐 */
     if(ult&&FL&&!quick)G.ev.push({at:T0+(N-1)*(S.tick?.17:.26)-.05,fn:()=>{const p=FL.pre(G,G.t);if(p){G.pre=p;BGM.duck(.2)}}});
     for(let k=0;k<N;k++)G.ev.push({at:T0+k*(S.tick?.17:.26),fn:()=>strikeAt(k)})};
@@ -358,6 +358,13 @@ function castUlt(v){if(!G||G.over||G.paused)return false;if(!castSkill(v,v.u.ult
 function useHeroSkill(S){if(!G||G.over||G.paused)return false;const h=S.hero;if(!h||h.dead||S.heroCd>0||!h.u.skills.length)return false;if(!castSkill(h,h.u.skills[0],false)){if(S===G.me)banner('아직 너무 멀어요');return false}S.heroCd=BT.hero.skillCd;return true}
 function upgrade(S){if(!G||G.over||G.paused)return false;if(S.elv>=BT.energyUpgrade.length)return false;const c=BT.energyUpgrade[S.elv];if(S.energy<c)return false;S.energy-=c;S.elv++;return true}
 
+/* 떨림 막기(종호 님 12/27 "포켓몬이 낀거처럼 엄청 흔들리거나"): 싸움 규칙은 그대로 두고 그릴 때만 자리와 걷기·멈춤을 부드럽게.
+   앞이 막히면 규칙에서는 1초에 4번씩 걷다 서다 함 */
+const SM={k:11,far:16,hold:.22,render(dt){const L=[];if(G&&!G.rd)for(const v of G.units){if(v.dead){v.sx=null;continue}
+  if(v.sx==null||Math.abs(v.x-v.sx)>60)v.sx=v.x;else{v.sx+=(v.x-v.sx)*Math.min(1,dt*this.k);v.sx=clamp(v.sx,v.x-this.far,v.x+this.far)}
+  const w=v.st==='walk'||v.st==='idle';if(!w)v.ds=null;else if(v.ds==null)v.ds=v.st,v.dsT=0;else if(v.ds!==v.st){v.dsT+=dt;if(v.dsT>this.hold){v.ds=v.st;v.dsT=0}}else v.dsT=Math.max(0,v.dsT-dt*.5);
+  const ds=w?v.ds:v.st;L.push([v,v.x,v.st,v.sx,ds]);v.x=v.sx;v.st=ds}
+  try{R3.render(dt)}finally{for(const [v,x,st,sx,ds] of L){if(v.x===sx)v.x=x;if(v.st===ds)v.st=st}}}};
 const raidX=()=>({G:()=>G,BT,R3,SND,BGM,P,hurt,dmgOf,banner,close,again:raidGo});
 function stepUnit(v,dt){if(v.boss){JDRaid.unit(v,dt);return}if(v.dead){v.dt+=dt;return}if(v.stop>0){v.stop-=dt;return}
   v.hurt=Math.max(0,v.hurt-dt);v.flash=Math.max(0,v.flash-dt);v.air=Math.max(0,v.air-dt);v.cd-=dt;v.skCd-=dt;
@@ -491,7 +498,7 @@ const R3={
   shot(v,t,isBase,type,delay){const tx=isBase?(v.side==='me'?BT.fieldLen-40:40):t.x,tz=isBase?0:t.z;this.fx.push({kind:'shot',x0:v.x,z0:v.z,x1:tx,z1:tz,t:0,d:delay,type})},
   warn(x,z,r){this.fx.push({kind:'warn',x,z,r,t:0,d:BT.KIND.delayed.wait})},
   light(x,z,type,k){if(!this.q&&!k)return;const L=this.lights.sort((a,b)=>a.t-b.t)[0];L.t=.45*k;L.k=k;L.pl.color.set(TCOL[type]||'#fff');L.pl.position.set(x,60,z+40)},
-  baseHit(w,d){const b=this.base[w];const k=clamp((d||20)/120,.25,1);b.hit=.16+.14*k;b.fl=.09+.06*k;b.sq=k;G.shake=Math.max(G.shake,.06+.18*k);if(k>.5)for(let i=0;i<6;i++)this.fx.push({kind:'dust',x:b.x+(w==='foe'?-1:1)*(60+Math.random()*80),z:-10+Math.random()*50,t:0,k:1.4})},
+  baseHit(w,d){const b=this.base[w];const k=clamp((d||20)/120,.25,1);b.hit=.16+.14*k;b.fl=.09+.06*k;b.sq=k;b.ph=0;if(k>=.6&&G.t-(G.bsT??-9)>.6){G.bsT=G.t;G.shake=Math.max(G.shake,.16*k)}if(k>.5)for(let i=0;i<6;i++)this.fx.push({kind:'dust',x:b.x+(w==='foe'?-1:1)*(60+Math.random()*80),z:-10+Math.random()*50,t:0,k:1.4})},
   cannon(w){const b=this.base[w];this.fx.push({kind:'cannon',x:b.x,w,t:0})},
   /* 월드컵에서 매긴 순위 = 카드 등급별 그림. lv = 강화 단계 */
   cup(v,sk,t,cx,cz,ult,delay){const q=shapeOf(v,sk).q;if(!q)return false;const live=this.fx.filter(f=>f.kind==='cup').length;if(live>=(this.low?CUPFX.CFG.maxLiveLow:CUPFX.CFG.maxLive)&&!ult&&!v.hero)return true;
@@ -522,7 +529,7 @@ const R3={
     /* 성능 자동 조절 */
     this.fpsT+=dtr;this.fpsN++;if(this.fpsT>3){const fps=this.fpsN/this.fpsT;this.fpsT=0;this.fpsN=0;if(fps<27&&!this.low){this.low=1;this.r.setPixelRatio(1);this.resize()}}},
   /* 2.5D 연출용 시점: k 쏘는 쪽→맞는 쪽, h 높이, l 옆 (단위 = 캐릭터 키 × 1.3) */
-  v25(f,H){const un=H*(this.stage?1.04:1.3),dx=f.cx-f.x0,dz=f.cz-f.z0,L=Math.hypot(dx,dz)||1,ux=dx/L,uz=dz/L,R=Math.max(L,un*1.1);return{len:R/un,p:(k,h,l)=>{const x=f.cx-ux*R*(1-k)+uz*l*un,z=f.cz-uz*R*(1-k)-ux*l*un,b=this.scr(x,h*un*.8,z),c0=this.scr(x,0,z),c1=this.scr(x,un,z);return[b.x,b.y,Math.max(8,c0.y-c1.y)]}}},
+  v25(f,H){const un=H*(this.stage?1.04:1.3),dx=f.cx-f.x0,dz=f.cz-f.z0,L=Math.hypot(dx,dz)||1,ux=dx/L,uz=dz/L,R=Math.max(L,un*1.1);return{len:R/un,mouth:Math.min(R/un*.62,sizeOf(f.v).w*.5/un+.4),p:(k,h,l)=>{const x=f.cx-ux*R*(1-k)+uz*l*un,z=f.cz-uz*R*(1-k)-ux*l*un,b=this.scr(x,h*un*.8,z),c0=this.scr(x,0,z),c1=this.scr(x,un,z);return[b.x,b.y,Math.max(8,c0.y-c1.y)]}}},
   draw2d(dtr){const c=this.oc;c.clearRect(0,0,this.W,this.H);if(G.rd)JDRaid.floor(c,this);const sc=Math.min(this.W/390,Math.max(.62,this.H/250));
     if(G.rings)for(const r of G.rings){if(r.t<0)continue;const q=r.t/.6;const p=this.scr(r.x,0,r.z),e=this.scr(r.x+r.r*(.5+.5*q),0,r.z),f=this.scr(r.x,0,r.z+r.r*.6*(.5+.5*q));const rx=Math.abs(e.x-p.x),ry=Math.max(3,Math.abs(f.y-p.y));
       c.globalAlpha=(1-q)*.9;c.lineWidth=Math.round((r.ult?5:3)*sc);c.strokeStyle='#120c18';c.beginPath();c.ellipse(p.x,p.y,rx+2,ry+1,0,0,Math.PI*2);c.stroke();c.lineWidth=Math.round((r.ult?3:2)*sc);c.strokeStyle=r.col;c.beginPath();c.ellipse(p.x,p.y,rx,ry,0,0,Math.PI*2);c.stroke();c.globalAlpha=1}
@@ -532,7 +539,10 @@ const R3={
       if(f.kind==='shot'){const q=Math.min(1,f.t/f.d),at=k=>this.scr(f.x0+(f.x1-f.x0)*k,42+Math.sin(k*3.14)*12,f.z0+(f.z1-f.z0)*k),bs=f.g||(f.g=cupOn()&&CUPFX.basic?CUPFX.basic(f.type):null);if(bs&&bs.g){const a=at(q),b=at(Math.min(1.02,q+.04)),r=Math.atan2(b.y-a.y,b.x-a.x),z=30*sc;for(let i=2;i>=0;i--){const k=q-i*.08;if(k<0)continue;const p=at(k);CUPFX.fr(c,bs.g,Math.floor(f.t*20)%bs.g.n,p.x,p.y,CUPFX.fitH(bs.g,z,z*1.7),{rot:r,a:i?.4-i*.1:1,s:1-i*.14})}}return q<1}
       if(f.kind==='cup'){if(!f.v.dead){f.x0=f.v.x;f.z0=f.v.z}if(f.e&&!f.e.dead){f.cx=f.e.x;f.cz=f.e.z}
         const H=BT.bodyH*Math.min(1.3,f.v.u.size),a=this.scr(f.x0,H*.52,f.z0),b=this.scr(f.cx,f.e?BT.bodyH*.5:46,f.cz),gd=this.scr(f.cx,0,f.cz),q0=this.scr(f.x0,0,f.z0),q1=this.scr(f.x0,H,f.z0);
-        const dir=Math.abs(b.x-a.x)<4?f.dir:(b.x>=a.x?1:-1);f.dir=dir;c.globalAlpha=1;const more=CUPFX.draw(c,f,{cx:a.x,cy:a.y,tx:b.x,ty:b.y,gy:gd.y,bh:Math.max(20,q0.y-q1.y),H:this.H,W:this.W,low:this.low,...this.v25(f,H)});c.globalAlpha=1;return more}
+        const dir=Math.abs(b.x-a.x)<4?f.dir:(b.x>=a.x?1:-1);f.dir=dir;c.globalAlpha=1;const more=CUPFX.draw(c,f,{cx:a.x,cy:a.y,tx:b.x,ty:b.y,gy:gd.y,bh:Math.max(20,q0.y-q1.y),H:this.H,W:this.W,low:this.low,...this.v25(f,H)});c.globalAlpha=1;
+        /* 종호 님 12/27 "발사하는 포켓몬까지 가려버려": 쏘는 포켓몬 몸 자리는 빛을 지움 */
+        if(more&&f.e!==f.v&&!f.v.dead&&f.t<f.ht+1){const sz=sizeOf(f.v),q2=this.scr(f.x0+sz.w*.5,0,f.z0),rw=Math.max(10,Math.abs(q2.x-q0.x)*1.12),rh=Math.max(12,(q0.y-this.scr(f.x0,f.v.topY||H,f.z0).y)*.62),my=q0.y-rh*.8,g=c.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'rgba(0,0,0,.9)');g.addColorStop(.7,'rgba(0,0,0,.8)');g.addColorStop(1,'rgba(0,0,0,0)');c.save();c.globalCompositeOperation='destination-out';c.translate(q0.x,my);c.scale(rw,rh);c.fillStyle=g;c.beginPath();c.arc(0,0,1,0,7);c.fill();c.restore()}
+        return more}
       if(f.kind==='warn'){const p=this.scr(f.x,1,f.z);const k=f.t/f.d;c.strokeStyle=`rgba(255,80,40,${.8-.5*k})`;c.lineWidth=2;c.beginPath();c.ellipse(p.x,p.y,f.r*.62*sc*(.6+.4*k),f.r*.18*sc*(.6+.4*k),0,0,7);c.stroke();return f.t<f.d}
       if(f.kind==='dust'){const p=this.scr(f.x,2,f.z);const k=f.t/.5;c.fillStyle=`rgba(214,186,140,${.5*(1-k)})`;for(let i=0;i<6;i++){const a=i/6*Math.PI*2;c.beginPath();c.arc(p.x+Math.cos(a)*k*24*sc*f.k,p.y+Math.sin(a)*k*6*sc,(3+4*k)*sc*f.k,0,7);c.fill()}return f.t<.5}
       if(f.kind==='spark'&&cupOn()&&CUPFX.basic){const bs=f.g||(f.g=CUPFX.basic(f.type)),d=.32,p=this.scr(f.x,f.y+6,f.z),s=(f.big?74:52)*sc;if(bs&&bs.h)CUPFX.fr(c,bs.h,Math.floor(f.t/d*bs.h.n),p.x,p.y,CUPFX.fitH(bs.h,s,s*1.15),{});if(f.sw&&bs&&bs.s&&f.t<.2)CUPFX.fr(c,bs.s,Math.floor(f.t*24)%bs.s.n,p.x+(f.t/.2-.5)*34*sc*f.sw,p.y,CUPFX.fitH(bs.s,s*.85,s),{rot:f.t*-16*f.sw,a:.8});return f.t<d}
@@ -572,7 +582,7 @@ function loop(now){if(!G)return;let dt=Math.min(.1,(now-G.last)/1000);G.last=now
   if(!R3.stage&&!G.paused&&!G.over&&R3.r&&R3.r.getContext().isContextLost()){const id=G.mid;close();if(id)window.NET.battleVoid(id);toastAB('배틀 화면이 꺼져서 없던 판으로 했어요');return}
   if(G.cine)try{cineStep(dt)}catch(e){(G.errs=G.errs||[]).push('cine '+e);const f=G.cine&&G.cine.fire;cineEnd();if(f){G.quick=1;try{f()}catch(x){}if(G)G.quick=0}}else if(!G.paused)G.acc+=dt;while(G&&G.acc>=BT.tick&&!G.cine){try{step(BT.tick)}catch(e){(G.errs=G.errs||[]).push('step '+e);if((G.badS=(G.badS||0)+1)>20&&!G.over){const id=G.mid;close();if(id)window.NET.battleVoid(id);toastAB('배틀에 문제가 생겨서 없던 판으로 했어요');return}}if(G)G.acc-=BT.tick}
   /* 그리다 오류가 나도 멈추지 않게 */
-  if(G&&!G.paused&&!covered())try{R3.render(dt)}catch(e){(G.errs=G.errs||[]).push(String(e));if(R3.stage)stageOff(e);else if((G.bad=(G.bad||0)+1)>30&&!G.over){const id=G.mid;close();if(id)window.NET.battleVoid(id);toastAB('배틀 화면에 문제가 생겨서 없던 판으로 했어요');return}}
+  if(G&&!G.paused&&!covered())try{SM.render(dt)}catch(e){(G.errs=G.errs||[]).push(String(e));if(R3.stage)stageOff(e);else if((G.bad=(G.bad||0)+1)>30&&!G.over){const id=G.mid;close();if(id)window.NET.battleVoid(id);toastAB('배틀 화면에 문제가 생겨서 없던 판으로 했어요');return}}
   if(G&&G.mid&&!G.liveOk&&!G.paused&&!(window.JDZTut&&JDZTut.need)){G.liveOk=1;window.NET.battleLive(G.mid)}if(G)hud();raf=requestAnimationFrame(loop)}
 
 /* ---------- 화면 ---------- */
@@ -1015,6 +1025,6 @@ async function ladder(N){const r=await rankInfo(N);let A=[];try{A=await window.N
   for(const x of A)M[x.uid]={uid:x.uid,n:x.n,v:x.v||0,c:x.c||0,top:x.top&&x.top.id};for(const x of r.L)M[x.uid]={v:0,c:0,...M[x.uid],...x,top:x.top||(M[x.uid]||{}).top,n:x.n||(M[x.uid]||{}).n};
   if(u&&!M[u])M[u]={uid:u,n:window.NET.me.n,v:0,c:(P().S().own||[]).length};const L=Object.values(M);for(const x of L){x.p=x.p||0;x.w=x.w||0;x.l=x.l||0;x.ti=tierOf(x.p);x.pl=x.w+x.l>0;x.g=x.g||0;x.me=x.uid===u;if(x.me){try{const h=team(P().S().own,heroPick()).hero;if(h&&!h.loan)x.top=h.id}catch(e){}}}
   L.sort((a,b)=>b.pl-a.pl||b.p-a.p||b.w-a.w||b.v-a.v);let q=0;for(const x of L)x.rk=x.pl?++q:0;return {L,me:L.find(x=>x.me)}}
-window.JDBattle={TCOL,_raid:raidGo,_snd:(n,v,rt)=>{SND.init();SND.play(n,v,rt||1)},_loadStage:loadStage,_adv:ADV,_advFoe:advFoe,_advSpeed:advSpeed,_engines:loadEngines,_hsk:()=>useHeroSkill(G.me),_can:()=>useCannon(G.me,"me"),_deploy:deploy,_team:team,_sound:()=>SND.on(),_moves:()=>MOVES,_cast:castSkill,_sprite:sprite,_myTeam:myTeam,_foeTeam:foeTeam,renderLobby,BT,_unitStats:unitStats,_loadData:loadData,_start:start,_state:()=>G,_bestDeck:bestDeck,_heroFrom:heroFrom,_species:species,_R3:R3,_fight:fight,_ff:sec=>{for(let i=0;i<sec*30&&G&&!G.over;i++){if(G.cine)cineStep(BT.tick);else step(BT.tick)}return G&&{t:G.t,me:G.me.base,foe:G.foe.base,over:G.over}},_auto:v=>{if(G)G.auto=v},_frame:dt=>{if(!G)return;cancelAnimationFrame(raf);dt=tempo(dt);if(G.cine)cineStep(dt);else G.acc+=dt;while(G.acc>=BT.tick&&!G.cine){step(BT.tick);G.acc-=BT.tick}if(G&&!covered())R3.render(dt);hud()}};
+window.JDBattle={TCOL,_raid:raidGo,_snd:(n,v,rt)=>{SND.init();SND.play(n,v,rt||1)},_loadStage:loadStage,_adv:ADV,_advFoe:advFoe,_advSpeed:advSpeed,_engines:loadEngines,_hsk:()=>useHeroSkill(G.me),_can:()=>useCannon(G.me,"me"),_deploy:deploy,_team:team,_sound:()=>SND.on(),_moves:()=>MOVES,_cast:castSkill,_sprite:sprite,_myTeam:myTeam,_foeTeam:foeTeam,renderLobby,BT,_unitStats:unitStats,_loadData:loadData,_start:start,_state:()=>G,_bestDeck:bestDeck,_heroFrom:heroFrom,_species:species,_R3:R3,_fight:fight,_ff:sec=>{for(let i=0;i<sec*30&&G&&!G.over;i++){if(G.cine)cineStep(BT.tick);else step(BT.tick)}return G&&{t:G.t,me:G.me.base,foe:G.foe.base,over:G.over}},_auto:v=>{if(G)G.auto=v},_frame:dt=>{if(!G)return;cancelAnimationFrame(raf);dt=tempo(dt);if(G.cine)cineStep(dt);else G.acc+=dt;while(G.acc>=BT.tick&&!G.cine){step(BT.tick);G.acc-=BT.tick}if(G&&!covered())SM.render(dt);hud()}};
 /* 거대 보스전 시험판은 비공개 카드 작업실로 옮김(12/26). 여는 단추와 raid.js 는 여기 없음 */
 })();

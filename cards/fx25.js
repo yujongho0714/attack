@@ -134,7 +134,7 @@ const FX={T,STY,SPIKE,init,
     const hold=T.hold[m]&&m!=='strike'?T.hold[m]:kd==='drop'?T.hold.strike:0,te=ht+hold,fin=te+(hold?.02:.2),big=1+lv*.09,X=tex(need[0]),col=PL?PL.c:hcol(X.c),HX=c.h?tex(need[1]):X;
     const tot=Math.max(te+T.tail,ht+.62+(lv>2?.36:lv?.17:0),lv>3?fin+.8:0)+(V.flat?0:st.extra||0);if(t>=tot)return false;
     begin(w,h);const u=1/V.len,A=V.p(0,T.mouth,0),B=V.p(1,T.chest,0),dir=B[0]>=A[0]?1:-1,scr=Math.atan2(B[1]-A[1],B[0]-A[0]);
-    const mouth=.34*u,path=k=>V.p(k,mix(T.mouth,T.chest,k),0),sd=Math.floor(t*22)*31,flk=st.fl?.72+.5*H(sd):1;
+    const mouth=(V.mouth||.34)*u,path=k=>V.p(k,mix(T.mouth,T.chest,k),0),sd=Math.floor(t*22)*31,flk=st.fl?.72+.5*H(sd):1;
     const shootK=clamp((t-tf)/tr,0,1),alive=t>=tf&&t<te+T.tail,live=t>=ht&&t<te;
     /* 속성 조각이 줄기에서 떨어져 나옴: fk 어디서(k) */
     const motes=(n,fk,fl,sz)=>{for(let i=0;i<n;i++){const lf=.38+.3*H(i+60),c0=t/lf+H(i+30),cy=Math.floor(c0),a=(c0-cy)*lf,j=i+cy*37;if(t-a<tf)continue;const k=fk(j),e=a/lf,sw=st.sw||0,an=H(j+2)*6.283+a*sw*4,r=.16+a*(st.suck?-.25:1)*(.7+sw*.25)+(st.suck?.7*(1-e):0),q=V.p(k,Math.max(.03,mix(T.mouth,T.chest,k)+Math.sin(an)*r+(st.g>0?a*1.3:0)-st.g*a*a*.5),fl(j)+Math.cos(an)*r);mote(st,q[0],q[1],q[2]*(.1+.11*H(j+4))*(sz||1)*(st.p===1?.75:st.p===3?.85:1.15),(1-e*e)*.95,j,t,col,B[0]-A[0],-V.p(0,0,0)[2]*(1-st.g*.2)*.6)}flush({kind:st.p,add:st.p===1?1:0})};
@@ -149,8 +149,8 @@ const FX={T,STY,SPIKE,init,
       for(const [s,r,d] of R){const v=(t-s)/d;if(v>0&&v<1&&(s!==tf||m!=='rise'))floor(V,s===tf&&t<ht?mouth*1.4:1,0,r*ease(v),r*ease(v)*.92,rgb(col,(1-v)*.8,.25))}flush({kind:2,add:1})}
     /* ---------- 기 모으기: 빛 조각이 입 앞으로 빨려 듦 ---------- */
     if(t<tf&&tf>.08&&m!=='hit'){const o=path(mouth),s=o[2],k=t/tf;for(let i=0;i<26;i++){const ph=(t*2.6+H(i))%1,an=H(i+40)*6.283+t*1.5,rr=(1-ph)*(1-ph)*(.75+.5*H(i+9))*s,x=o[0]+Math.cos(an)*rr,y=o[1]+Math.sin(an)*rr*.8;streak(x,y,-Math.cos(an),-Math.sin(an)*.8,s*.2*(1.2-ph),s*.045,rgb(col,ph*k*1.1,.35))}
-      const p=s*(.25+.75*k)*(1+.08*Math.sin(t*50));spr(o[0],o[1],p*1.3,p*1.3,0,.9*k,.5,.5,rgb(col,1,.25));flush({kind:1,add:1});
-      if(lv>1&&FX.ready([im(el.au.p)])){const hh=s*(1.25+lv*.15)*(.6+.4*k);anim(tex(im(el.au.p)),el.au,(t*16)%el.au.n,o[0],o[1],fit(el.au,hh,1e9),{rot:-t*6,a:Math.min(1,k*1.6),wrap:1})}}
+      const p=s*(.25+.75*k)*(1+.08*Math.sin(t*50))*(V.mouth?.55:1);spr(o[0],o[1],p*1.3,p*1.3,0,.9*k,.5,.5,rgb(col,1,.25));flush({kind:1,add:1});
+      if(lv>1&&FX.ready([im(el.au.p)])){const hh=s*(1.25+lv*.15)*(.6+.4*k)*(V.mouth?.6:1);anim(tex(im(el.au.p)),el.au,(t*16)%el.au.n,o[0],o[1],fit(el.au,hh,1e9),{rot:-t*6,a:Math.min(1,k*1.6),wrap:1})}}
     /* ---------- 빔 ---------- */
     if(m==='beam'&&alive){const W3=st.wob||[0,1,1],zz=k=>{const x=k*8,i=Math.floor(x),f=x-i;return mix(H(i+sd),H(i+1+sd),f)-.5},wv=k=>{const e=Math.sin(clamp(k,0,1)*3.14),j=(Math.sin(k*W3[1]-t*W3[2])*W3[0]+Math.sin(k*W3[1]*2.3-t*W3[2]*1.6)*W3[0]*.5+(st.zig?zz(k)*st.zig:0))*(.35+.65*e),l=(Math.cos(k*W3[1]*.9-t*W3[2]*.8)*W3[0]+(st.zig?(H(Math.floor(k*8)+sd+50)-.5)*st.zig*.5:0))*e;return V.p(k,mix(T.mouth,T.chest,k)+j,l)};
       const k1=mix(mouth,1,ease(shootK)),k0=t>te?mix(mouth,1.02,Math.pow((t-te)/T.tail,1.3)):mouth,pin=t>te?1-.55*(t-te)/T.tail:1,pl=(1+.07*Math.sin(t*47)+.05*Math.sin(t*83))*(st.fl?.8+.45*H(sd+5):1),FL=T.flow.beam*st.sp,wd0=T.beamW*big*pin*pl,wd=wd0,tp=t>te?(k,f)=>wd0*Math.min(1,.06+f*2.4):null;
