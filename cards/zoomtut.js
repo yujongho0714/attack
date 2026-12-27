@@ -2,7 +2,7 @@
    원정대·보스전·오토배틀·축구가 같이 씀. 해 볼 때까지 게임이 멈춰 있음. 숫자는 T 에서만. 손 그림은 제미나이 */
 window.JDZTut=(()=>{const T={wait:1.3,big:1.25,small:.85,help:5,bye:1.7},KEY='jd_zoom_tut',Z=window.JDZoom;let t=0,E=null,s=0,z0=1,h=0,old=null,done=false,mouse=false;
 try{done=localStorage.getItem(KEY)==='1'}catch(e){}
-const TX=[['두 손가락을 벌려 보세요','화면이 커져요','마우스 바퀴를 위로 굴려 보세요'],['이제 오므려 보세요','화면이 작아져요','이제 바퀴를 아래로 굴려 보세요'],['잘했어요!','게임하다가 언제든 바꿀 수 있어요','잘했어요!']];
+const TX=[['두 손가락을 벌려 보세요','화면이 커져요','마우스 휠을 위로'],['이제 오므려 보세요','화면이 작아져요','이제 바퀴를 아래로 굴려 보세요'],['잘했어요!','게임하다가 언제든 바꿀 수 있어요','잘했어요!']];
 function css(){if(document.getElementById('zt6'))return;const c=document.createElement('style');c.id='zt6';c.textContent=`
 #zT{position:absolute;inset:0;z-index:70;--u:min(calc(100vw/844),calc(100dvh/390));touch-action:none;user-select:none;-webkit-user-select:none;font-family:"Black Han Sans",sans-serif;background:linear-gradient(#0c0806c0,#0c080638 38%,#0c080638 62%,#0c0806b0)}
 #zT .p{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + var(--u)*16);transform:translateX(-50%);width:calc(var(--u)*430);height:calc(var(--u)*98);box-sizing:border-box;padding:calc(var(--u)*17) calc(var(--u)*34) 0;text-align:center;background:url(ui/h26/quest.webp) center/100% 100% no-repeat;color:#fff3d8;text-shadow:0 1px 1px #120a05,0 0 2px #120a05cc}
