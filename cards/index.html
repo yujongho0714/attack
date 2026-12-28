@@ -421,7 +421,7 @@ html .sh .dload{color:#aab3e0}
 </div>
 
 <link rel="stylesheet" href="theme.css?v=20261219y">
-<script src="net.js?v=20261225b"></script>
+<script src="share.js?v=1"></script><script src="net.js?v=20261225b"></script>
 <script>
 /* 12/22: 실제 기기에서 난 오류·멈춤을 서버(cardz/errlog/날짜)에 남김. 이름은 안 남김 */
 (function(){let n=0;const day=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
@@ -962,11 +962,11 @@ function loginUI(){return new Promise(res=>{const o=document.createElement('div'
 window.JD_STALE=()=>{try{localStorage.removeItem(SKEY)}catch(e){}sheet('<div class="sh-h"><img src="ui/ic/cards.webp" alt=""><b>다른 기기에서 카드를 썼어요</b></div><p class="dn2" style="text-align:center">최신 카드로 다시 불러올게요</p>');setTimeout(()=>location.reload(),1800)};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&window.NET&&NET.online)NET.fresh().catch(()=>{})});
 async function boot(){const goV=/[?&]v=binder/.test(location.search);await NET.probe();
-  if(!NET.online&&!NET.me)NET.setMe('0001',{tok:'demo',n:SIMM?'체험생':'김도윤'});
+  if(!NET.online&&!NET.me&&!window.JDShare)NET.setMe('0001',{tok:'demo',n:SIMM?'체험생':'김도윤'});
   try{const q=new URLSearchParams(location.search),qn=(q.get('no')||'').replace(/\D/g,''),qt=q.get('tk')||'';
     if(qn&&qt&&!(NET.me&&NET.me.no===qn&&NET.me.tok===qt)){let x=null;for(let t=0;t<3&&!x&&NET.online;t++){if(t)await new Promise(z=>setTimeout(z,700));try{const L=await NET.findNo(qn);x=L.find(v=>v.tok===qt);if(!x)break}catch(e){}}const qn2=(q.get('n')||'').trim();if(x&&qn2)x={...x,n:qn2};if(!x&&qn2)x={tok:qt,n:qn2};if(x)NET.setMe(qn,x);else if(NET.online){/* 못 찾았으면 이 폰에 남은 다른 아이 카드를 열지 않고 번호부터 다시 */NET.logout();try{localStorage.removeItem(SKEY)}catch(e){}S={gold:0,own:[],issued:{},dex:{},ms:{}}}}
     if(qn)history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
-  if(!NET.me)await loginUI();
+  if(!NET.me)await(window.JDShare?JDShare.login():loginUI());if(window.JDShare)JDShare.ready();
   $('#meName').textContent=NET.me.n;$('#meNo').textContent='출결번호 '+(NET.me.dn||NET.me.no);
   if(NET.online){try{const st=await NET.loadState();if(st){if(st.n&&!st.n.includes('*')&&String(NET.me.n).includes('*')){NET.setName(st.n);$('#meName').textContent=st.n}S=Object.assign({gold:0,own:[],issued:{},dex:{},ms:{}},st);S.own=S.own||[];S.dex=S.dex||{};S.ms=S.ms||{}}else{S={gold:90,own:[],issued:{},dex:{},ms:{},gameMoney:0}}}catch(e){NET.block();S={gold:0,own:[],issued:{},dex:{},ms:{}};setTimeout(()=>{$('#price').innerHTML='서버에 연결이 안 돼요. 닫았다가 다시 열어 주세요';$('#buyBtn').disabled=true},800)}
     try{ISS=await NET.issuedMap()}catch(e){}}
@@ -974,7 +974,7 @@ async function boot(){const goV=/[?&]v=binder/.test(location.search);await NET.p
   {let tries=0;const rs=()=>{if(!(S.pend&&S.pend.length))return;if(!packs.length&&tries++<40)return setTimeout(rs,250);if(!$('#stage').classList.contains('on'))window.resumeRip(S.pend)};
    const first=()=>{if(!packs.length&&tries++<40)return setTimeout(first,250);if(S.own.some(o=>o.lock&&o.lock<=Date.now())){toastMsg('감정 회사에서 봉투가 도착했어요');setTimeout(()=>openMail(()=>setTimeout(rs,300)),500)}else rs()};setTimeout(first,700)}
   const ag=await NET.attendanceGold(S);if(ag){S.gold+=ag;play('el_coin');setTimeout(()=>sheet(`<div class="sh-h"><img src="ui/ic/coin.webp" alt=""><b>오늘 출석 보상</b></div><p class="big">+${ag}G</p><div class="act"><button class="bbtn" data-x>받기</button></div>`),400)}
-  save();upd();renderShelf();qrInit();if(goV)try{document.querySelector('#tabs [data-v="binder"]').click()}catch(e){}/* 눕힌 화면(wide.html) 안이면 바로 배틀로 */try{if(parent!==window&&parent.JDWIDE&&!$('#btTab').hidden)$('#btTab').click()}catch(e){}await pullInbox();setInterval(pullInbox,45000)}
+  save();upd();renderShelf();qrInit();if(goV)try{document.querySelector('#tabs [data-v="binder"]').click()}catch(e){}/* 눕힌 화면(wide.html) 안이면 바로 배틀로 */try{if((window.JDShare&&JDShare.go||parent!==window&&parent.JDWIDE)&&!$('#btTab').hidden)$('#btTab').click()}catch(e){}await pullInbox();setInterval(pullInbox,45000)}
 /* 키오스크에서 폰으로 바로: QR 에 이 아이의 카드함 주소(출결번호와 연결표)를 담음. 이름은 안 담음
    (12/24 "애들 카드함에서 qr로 바로갈 수 있게 해줘 자꾸 물어봐서 스트레스 키오스크에서") */
 const qrURL=()=>'https://yujongho0714.github.io/attack/cards/?v=binder&no='+encodeURIComponent(NET.me.no)+'&tk='+encodeURIComponent(NET.me.tok||'');
@@ -984,7 +984,7 @@ async function qrShow(){try{await qrLib()}catch(e){return sheet('<div class="sh-
   sheet(`<div class="sh-h"><img src="ui/ic/binder.webp" alt=""><b>폰으로 내 카드 보기</b></div><div class="qrBox"><canvas id="qrC"></canvas></div><p class="qrT">폰 카메라로 찍으면<br><b>${esc(NET.me.n)}</b> 카드함이 바로 열려요</p><p class="dn2" style="text-align:center">번호를 안 넣어도 돼요. 내 QR이니까 다른 친구에게는 보여 주지 마세요</p><div class="act"><button class="bbtn" data-x>닫기</button></div>`,el=>qrDraw(el.querySelector('#qrC'),qrURL()))}
 function qrInit(){if(!document.documentElement.classList.contains('kiosk')||!NET.me||!NET.me.tok||NET.op)return;const b=$('#qrBtn'),B=$('#qrBar');b.hidden=B.hidden=false;b.onclick=B.onclick=()=>{play('el_bpop1',.6);qrShow()};
   B.innerHTML='<canvas width="8" height="8"></canvas><span><b>폰으로 내 카드 보기</b><small>폰 카메라로 QR을 찍으면 내 카드함이 바로 열려요 · 누르면 크게</small></span>';qrLib().then(()=>qrDraw(B.querySelector('canvas'),qrURL())).catch(()=>{B.querySelector('canvas').remove()})}
-$('#meSw').onclick=()=>{NET.logout();location.reload()};
+$('#meSw').onclick=async()=>{if(!NET.blocked&&NET.online)try{await Promise.race([NET.saveNow(S,mkv),new Promise(r=>setTimeout(r,5000))])}catch(e){}NET.logout();location.reload()};
 $$('#aucSeg button').forEach(b=>b.onclick=()=>{aucView=b.dataset.v;drawAuction()});
 $$('#rkSeg button').forEach(b=>b.onclick=()=>{rkMode=b.dataset.v;play('el_bpop1',.6);renderRankNet()});
 
