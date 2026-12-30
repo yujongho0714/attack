@@ -535,10 +535,12 @@ const KG=()=>{try{return window.JDKiosk?Math.max(0,JDKiosk.gold()|0):null}catch(
 function showKG(){let k=null;try{k=KG()}catch(e){return}const el=$('#kgStat');if(el)el.hidden=true;if(k!==null){$('#gold').textContent=(S.gold+k).toLocaleString();$('#goldLbl').textContent=`골드 · 카드 ${S.gold.toLocaleString()} + 보관함 ${k.toLocaleString()}`}}
 let paying=false;
 const totalGold=()=>S.gold+(KG()||0);
+/* 12/30 키오스크에서는 팩 뜯기를 하루 한 번만 (앱이 기억). 구경은 언제든 · 폰(QR)은 JDKiosk 가 없어서 제한 없음 */
+const kioskCan=()=>{try{return window.JDKiosk&&JDKiosk.canPull?!!JDKiosk.canPull():true}catch(e){return true}};
 function topUp(n){return new Promise(res=>{const need=Math.max(0,n-S.gold);if(!need)return res(true);const k=KG();if(k===null||k<need)return res(false);
   let done=false;NET.kgLog&&NET.kgLog(need,'try',k);
   window.__kgCb=(ok,left)=>{if(done)return;done=true;if(ok){S.gold+=need;save(true)}NET.kgLog&&NET.kgLog(need,ok?'ok':'no',left);showKG();res(!!ok)};try{JDKiosk.spend(need,'__kgCb')}catch(e){done=true;res(false)}})}
-function showPrice(){showKG();try{let w=$('#buyWho');if(!w){w=document.createElement('div');w.id='buyWho';$('#buyBtn').after(w)}w.textContent=NET.me?NET.me.n+' 카드로 들어가요':''}catch(e){}const c=cost(),k=KG()||0,need=Math.max(0,c-S.gold);$('#price').innerHTML=(freeOk()?(c?`오늘 1팩 무료 · ${c}골드`:'오늘 무료'):`${c}골드`);$('#buyBtn').disabled=paying||NET.blocked||totalGold()<c;$('#buyBtn').classList.toggle('free',freeOk())}
+function showPrice(){showKG();try{let w=$('#buyWho');if(!w){w=document.createElement('div');w.id='buyWho';$('#buyBtn').after(w)}w.textContent=NET.me?NET.me.n+' 카드로 들어가요':''}catch(e){}const c=cost(),k=KG()||0,need=Math.max(0,c-S.gold);$('#price').innerHTML=(freeOk()?(c?`오늘 1팩 무료 · ${c}골드`:'오늘 무료'):`${c}골드`);$('#buyBtn').disabled=paying||NET.blocked||totalGold()<c;if(!kioskCan()){$('#buyBtn').disabled=true;$('#price').innerHTML='오늘은 뜯었어요 · 내일 또 뜯어요'}$('#buyBtn').classList.toggle('free',freeOk())}
 const todayN=()=>window.JDDAY?JDDAY():(()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()})();const freeOk=()=>!SIMM&&S.freeDay!==todayN();const cost=()=>PRICE*qty-(freeOk()?PRICE:0);
 function upd(){try{renderMail()}catch(e){}const p=packs[sel];if(SIMM&&S.gold<500000)S.gold=999999;$('#gold').textContent=SIMM?'무제한':S.gold.toLocaleString();showKG();$('#asset').textContent=S.own.reduce((s,o)=>s+market(o.id,o.g),0).toLocaleString();
   if(sel<0){$('#shopnote').textContent=`팩 ${packs.length}종 중 하나가 무작위로 나와요. 어떤 팩인지는 뜯을 때 알 수 있어요`;showPrice();$('#miles').innerHTML='';$('#odds').innerHTML='팩마다 다섯째 칸 확률은 그 팩과 같아요';return}
@@ -993,10 +995,11 @@ window.__P={commitOwn,sellOwned,draw,rollGrade,preload,ci,paint,slab,commit,clai
   packBy:k=>packs.find(p=>p.pack===k),setPend:l=>{S.pend=l;save()},shiftPend:()=>{if(S.pend&&S.pend.length)S.pend.shift()},pack:()=>{try{return cur||packs[Math.max(0,sel)]}catch(e){return packs[Math.max(0,sel)]}},randPack:()=>packs[Math.random()*packs.length|0],tier:id=>TIER[byId[id].r],isRare:id=>RARE(byId[id].r),r:id=>byId[id].r,rname:id=>RNAME[byId[id].r],glow:id=>GLOW[byId[id].r]||'#ffffff',
   S:()=>S,save:now=>save(now),today:()=>todayN(),me:()=>NET.me?NET.me.n:'나',
   has:id=>!!S.dex[id],mk:o=>market(o.id,o.g),sp:o=>sellPrice(o),addGold:n=>{S.gold+=n;save();upd()},renderShelf};
-$('#buyBtn').onclick=async()=>{const c=cost();if(paying||totalGold()<c)return;paying=true;const fz=await NET.fresh().catch(()=>true);paying=false;if(!fz)return;
+$('#buyBtn').onclick=async()=>{const c=cost();if(paying||totalGold()<c||!kioskCan())return;paying=true;const fz=await NET.fresh().catch(()=>true);paying=false;if(!fz)return;
   if(c>S.gold){paying=true;showPrice();const ok=await topUp(c);paying=false;if(!ok||S.gold<c){showPrice();$('#price').innerHTML='골드가 모자라요';return}}
   if(freeOk())S.freeDay=todayN();S.gold-=c;
   try{window.startRip(sel<0?null:packs[sel],qty)}catch(e){S.gold+=c;save(true);upd();$('#price').innerHTML='팩을 못 열었어요. 골드는 그대로예요';return}
+  try{window.JDKiosk&&JDKiosk.pulled&&JDKiosk.pulled()}catch(e){}
   save(true);upd();play('el_coin',.7)};
 Promise.all([fetch('data.json').then(r=>r.json()),fetch('bst.json?v=1').then(r=>r.json()).catch(()=>({}))]).then(([d,bs])=>{BST=bs||{};D=d;cards=d.cards.map((c,i)=>({id:c[0],r:c[1],n:c[2],d:c[3],k:c[4],p:c[5],i}));cards.forEach(c=>byId[c.id]=c);
   const feat={Charizard:'리자몽',Mewtwo:'뮤츠',Pikachu:'피카츄',Dialga:'디아루가',Palkia:'펄기아',Lunala:'루나아라',Solgaleo:'솔가레오','Ho-Oh':'칠색조',Lugia:'루기아','Mega Altaria':'메가파비코리','Mega Blaziken':'메가번치코','Mega Gyarados':'메가갸라도스','Dual Fusion Mega Mewtwo X':'메가뮤츠X','Dual Fusion Pikachu':'피카츄'};
