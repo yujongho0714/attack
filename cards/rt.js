@@ -97,4 +97,6 @@ async function flush(m,force){if(m.busy||m.dead)return;const n=now(),db=N().db;l
 function off(m){if(!m||m.dead)return;m.dead=1;if(m.es)m.es.close();if(M===m)M=null;const P=m.P;if(!m.live)N().db.put(P+'/bye',1).catch(()=>{});if(m.role==='a')setTimeout(()=>N().db.del(P).catch(()=>{}),25000)}
 /* 창을 닫으면 상대가 오래 기다리지 않게 */
 addEventListener('pagehide',()=>{try{if(L&&L.st==='wait')fetch(N().url+'/rt/w/'+L.me.uid+'.json',{method:'DELETE',keepalive:true});if(M&&M.live&&!M.over)fetch(N().url+'/'+M.P+'/end.json',{method:'PUT',keepalive:true,body:JSON.stringify({k:M.tick,w:M.ot,why:'quit'})})}catch(e){}});
-return {T,enter,leave,ask,H,again(){want=M?M.opp.uid:''},get m(){return M},get l(){return L}}})();
+/* 첫 화면에 보여 줄 기다리는 친구 수. 폰 시계가 틀려도 맞게 서버 시각으로 */
+let skew=null;async function count(){try{if(!N().online||!N().db||!N().me)return 0;if(skew==null){const r=await fetch(location.pathname+'?rt='+Date.now(),{method:'HEAD',cache:'no-store'}),h=Date.parse(r.headers.get('date')||'');skew=h?h-Date.now():0}const a=await N().db.get('rt/w')||{},t=Date.now()+skew;return Object.entries(a).filter(([u,v])=>u!==N().me.uid&&v&&v.t&&!v.by&&t-v.t<T.stale).length}catch(e){return 0}}
+return {T,count,enter,leave,ask,H,again(){want=M?M.opp.uid:''},get m(){return M},get l(){return L}}})();
